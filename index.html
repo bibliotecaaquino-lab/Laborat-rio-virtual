@@ -1086,6 +1086,12 @@ body::after {
   border-top: 1px solid var(--borda);
 }
 
+.equipe__prof-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .equipe__btn--prof {
   padding: 12px 14px;
   border-color: var(--ouro-borda);
@@ -1652,15 +1658,25 @@ body::after {
         </ul>
 
         <div class="equipe__responsavel-wrap">
-          <span class="secao__eyebrow" style="margin-bottom:8px;">Professora responsável</span>
-          <button type="button" class="equipe__btn equipe__btn--prof" data-membro="agda">
-            <span class="equipe__avatar equipe__avatar--prof" aria-hidden="true">AE</span>
-            <span class="equipe__prof-info">
-              <span class="equipe__prof-nome">Agda Eunice de Souza Albas</span>
-              <span class="equipe__prof-sub">agda.souza@unesp.br</span>
-            </span>
-            <span class="equipe__acao">Perfil →</span>
-          </button>
+          <span class="secao__eyebrow" style="margin-bottom:8px;">Coordenação e idealização</span>
+          <div class="equipe__prof-lista">
+            <button type="button" class="equipe__btn equipe__btn--prof" data-membro="agda">
+              <span class="equipe__avatar equipe__avatar--prof" aria-hidden="true">AE</span>
+              <span class="equipe__prof-info">
+                <span class="equipe__prof-nome">Agda Eunice de Souza Albas</span>
+                <span class="equipe__prof-sub">Professora responsável · agda.souza@unesp.br</span>
+              </span>
+              <span class="equipe__acao">Perfil →</span>
+            </button>
+            <button type="button" class="equipe__btn equipe__btn--prof" data-membro="constantino">
+              <span class="equipe__avatar equipe__avatar--prof" aria-hidden="true">CJ</span>
+              <span class="equipe__prof-info">
+                <span class="equipe__prof-nome">Carlos José Leopoldo Constantino</span>
+                <span class="equipe__prof-sub">Professor idealizador · carlos.constantino@unesp.br</span>
+              </span>
+              <span class="equipe__acao">Perfil →</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1973,9 +1989,18 @@ body::after {
         nome: "Agda Eunice de Souza Albas",
         iniciais: "AE",
         tag: "Professora responsável · FCT-Unesp",
-        papel: "Professora responsável pela disciplina e idealizadora do projeto.",
+        papel: "Professora responsável pela disciplina de Laboratório de Estrutura da Matéria em 2026 e idealizadora do projeto.",
         email: "agda.souza@unesp.br",
         lattes: "https://busca-cv-lattes.cnpq.br/curriculo/6770941534966452",
+        prof: true
+      },
+      constantino: {
+        nome: "Carlos José Leopoldo Constantino",
+        iniciais: "CJ",
+        tag: "Professor idealizador · FCT-Unesp",
+        papel: "Professor responsável pela disciplina de Estrutura da Matéria II em 2026 e idealizador do projeto.",
+        email: "carlos.constantino@unesp.br",
+        lattes: "https://busca-cv-lattes.cnpq.br/curriculo/6118325967319836",
         prof: true
       }
     };
