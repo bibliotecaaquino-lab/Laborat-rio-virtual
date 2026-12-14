@@ -39,6 +39,7 @@
   --bg-recurso: rgba(255, 255, 255, 0.035);
   --bg-modal-backdrop: rgba(6, 9, 14, 0.74);
   --bg-diagrama: linear-gradient(160deg, rgba(20, 27, 38, 0.84), rgba(12, 16, 23, 0.92));
+  --bg-toast: rgba(18, 24, 34, 0.78);
 
   --grade-cor: rgba(255, 255, 255, 0.022);
   --grade-tam: 64px;
@@ -72,16 +73,6 @@
   --sombra-hover: 0 14px 32px -18px rgba(0, 0, 0, 0.65);
   --sombra-modal: 0 28px 64px -18px rgba(0, 0, 0, 0.78);
 
-  /* Cores do diagrama SVG */
-  --svg-eixo: rgba(226, 232, 240, 0.12);
-  --svg-anel-ext: rgba(226, 232, 240, 0.08);
-  --svg-anel-azul: rgba(108, 180, 238, 0.24);
-  --svg-anel-ouro: rgba(229, 169, 60, 0.28);
-  --svg-orbita-1: rgba(108, 180, 238, 0.44);
-  --svg-orbita-2: rgba(229, 169, 60, 0.4);
-  --svg-nucleo-halo: rgba(229, 169, 60, 0.16);
-  --svg-nucleo: #f1efe9;
-
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -103,6 +94,7 @@
   --bg-recurso: #f6f4ee;
   --bg-modal-backdrop: rgba(24, 32, 44, 0.42);
   --bg-diagrama: #fffdf9;
+  --bg-toast: rgba(255, 253, 249, 0.86);
 
   --grade-cor: rgba(20, 50, 90, 0.045);
   --grade-tam: 48px;
@@ -135,15 +127,6 @@
   --sombra-card: 0 2px 8px rgba(24, 32, 44, 0.04), 0 1px 2px rgba(24, 32, 44, 0.03);
   --sombra-hover: 0 12px 28px -12px rgba(24, 32, 44, 0.14), 0 2px 6px rgba(24, 32, 44, 0.05);
   --sombra-modal: 0 24px 60px -16px rgba(24, 32, 44, 0.28);
-
-  --svg-eixo: rgba(24, 38, 58, 0.16);
-  --svg-anel-ext: rgba(24, 38, 58, 0.1);
-  --svg-anel-azul: rgba(20, 83, 154, 0.28);
-  --svg-anel-ouro: rgba(180, 105, 24, 0.34);
-  --svg-orbita-1: rgba(20, 83, 154, 0.52);
-  --svg-orbita-2: rgba(180, 105, 24, 0.48);
-  --svg-nucleo-halo: rgba(180, 105, 24, 0.14);
-  --svg-nucleo: #18202c;
 }
 
 html { scroll-behavior: smooth; }
@@ -440,7 +423,7 @@ body::after {
   color: var(--ouro);
 }
 
-/* Prancha técnica / diagrama do Hero */
+/* Prancha técnica / diagrama interativo do Hero (FIG. 01) */
 .hero__diagrama {
   position: relative;
   margin: 0;
@@ -472,10 +455,80 @@ body::after {
   letter-spacing: 0.04em;
 }
 
-.diagrama__svg {
+.diagrama__palco {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 240px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#atomCanvas {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.diagrama__hud {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  width: max-content;
+  max-width: calc(100% - 16px);
+}
+
+.photon-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-toast);
+  color: var(--txt);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+.photon-toast.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.photon-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.hint-pill {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  opacity: 0.78;
+  text-align: center;
+  user-select: none;
 }
 
 .diagrama__legenda {
@@ -492,26 +545,6 @@ body::after {
 .diagrama__legenda span strong {
   color: var(--txt-2);
   font-weight: 500;
-}
-
-@keyframes orbita-lenta {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-@keyframes pulsar-suave {
-  0%, 100% { opacity: 0.5; }
-  50%      { opacity: 0.98; }
-}
-.svg-orbita-1 {
-  transform-origin: 200px 150px;
-  animation: orbita-lenta 38s linear infinite;
-}
-.svg-orbita-2 {
-  transform-origin: 200px 150px;
-  animation: orbita-lenta 56s linear infinite reverse;
-}
-.svg-feixe {
-  animation: pulsar-suave 5s ease-in-out infinite;
 }
 
 /* ===================== BOTÕES ===================== */
@@ -1364,7 +1397,6 @@ body::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .svg-orbita-1, .svg-orbita-2, .svg-feixe { animation: none; }
   html { scroll-behavior: auto; }
 }
 </style>
@@ -1485,39 +1517,24 @@ body::after {
         </div>
       </div>
 
-      <!-- Prancha esquemática adaptativa aos dois temas -->
-      <figure class="hero__diagrama" aria-label="Diagrama esquemático de níveis de energia e trajetórias de partículas">
+      <!-- Prancha interativa adaptativa aos dois temas (FIG. 01 — figura1.js) -->
+      <figure class="hero__diagrama" aria-label="Animação interativa de órbitas quânticas e emissão de fótons">
         <div class="diagrama__topo">
           <span>FIG. 01 · FÍSICA MODERNA</span>
           <span>λ = h / p</span>
         </div>
 
-        <svg class="diagrama__svg" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <line x1="28" y1="150" x2="372" y2="150" stroke="var(--svg-eixo)" stroke-dasharray="3 5"/>
-          <line x1="200" y1="24" x2="200" y2="276" stroke="var(--svg-eixo)" stroke-dasharray="3 5"/>
+        <div id="atomStage" class="diagrama__palco">
+          <canvas id="atomCanvas" aria-label="Animação interativa de órbitas quânticas ao redor de um núcleo vermelho"></canvas>
 
-          <circle cx="200" cy="150" r="112" stroke="var(--svg-anel-ext)"/>
-          <circle cx="200" cy="150" r="78" stroke="var(--svg-anel-azul)" stroke-dasharray="4 4"/>
-          <circle cx="200" cy="150" r="44" stroke="var(--svg-anel-ouro)"/>
-
-          <g class="svg-orbita-1">
-            <ellipse cx="200" cy="150" rx="126" ry="44" transform="rotate(-24 200 150)" stroke="var(--svg-orbita-1)" stroke-width="1.25"/>
-            <circle cx="315" cy="99" r="4.2" fill="var(--accent)"/>
-          </g>
-
-          <g class="svg-orbita-2">
-            <ellipse cx="200" cy="150" rx="116" ry="40" transform="rotate(32 200 150)" stroke="var(--svg-orbita-2)" stroke-width="1.25"/>
-            <circle cx="101" cy="88" r="3.8" fill="var(--ouro)"/>
-          </g>
-
-          <path class="svg-feixe" d="M 36 184 Q 185 180 356 82" stroke="var(--ouro)" stroke-width="1.55" stroke-linecap="round"/>
-
-          <circle cx="200" cy="150" r="10" fill="var(--svg-nucleo-halo)"/>
-          <circle cx="200" cy="150" r="4.5" fill="var(--svg-nucleo)"/>
-
-          <text x="38" y="42" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10">E = hν</text>
-          <text x="318" y="266" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10">e / m</text>
-        </svg>
+          <div class="diagrama__hud" aria-live="polite">
+            <div id="photonToast" class="photon-toast">
+              <span id="photonDot" class="photon-dot"></span>
+              <span id="photonText">Fóton emitido · λ = 486 nm</span>
+            </div>
+            <div class="hint-pill">Clique 2× no átomo para excitar e emitir um fóton</div>
+          </div>
+        </div>
 
         <figcaption class="diagrama__legenda">
           <span><strong>Bancada virtual</strong> · Licenciatura em Física</span>
@@ -1713,6 +1730,7 @@ body::after {
 </footer>
 
 <script src="dados.js"></script>
+<script src="figura1.js"></script>
 <script>
   /* ==================== ALTERNADOR DE TEMA (COMPARTILHADO) ==================== */
   (function () {
