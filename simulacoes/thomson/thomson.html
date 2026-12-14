@@ -1,0 +1,3128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tubo de Thomson — Laboratório Virtual de Estrutura da Matéria (FCT Unesp)</title>
+
+<!-- Aplica o tema salvo antes da primeira pintura (evita flash de cor) -->
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
+</script>
+
+<!-- Tipografia editorial (Google Fonts) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Bibliotecas via CDN -->
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<style>
+/* ============================================================
+   TOKENS DE COR — ESCURO EDITORIAL & CLARO "CADERNO DE LAB"
+   ============================================================ */
+:root, [data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-item: rgba(12, 16, 23, 0.55);
+  --grade-cor: rgba(255, 255, 255, 0.022);
+  --grade-tam: 64px;
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --accent: #6cb4ee;
+  --ouro: #e5a93c;
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+
+  /* Auxiliares semânticos do laboratório */
+  --accent-soft: rgba(108, 180, 238, 0.12);
+  --accent-borda: rgba(108, 180, 238, 0.34);
+  --ouro-soft: rgba(229, 169, 60, 0.12);
+  --ouro-borda: rgba(229, 169, 60, 0.34);
+  --mag: #c084fc;
+  --mag-soft: rgba(192, 132, 252, 0.11);
+  --mag-borda: rgba(192, 132, 252, 0.34);
+  --ok-bg: rgba(34, 197, 94, 0.09);
+  --ok-borda: rgba(74, 222, 128, 0.28);
+  --ok-txt: #86efac;
+  --warn-bg: rgba(229, 169, 60, 0.10);
+  --warn-borda: rgba(229, 169, 60, 0.34);
+  --warn-txt: #f3c873;
+  --err-bg: rgba(239, 68, 68, 0.10);
+  --err-borda: rgba(248, 113, 113, 0.32);
+  --err-txt: #fca5a5;
+  --luz-1: rgba(108, 180, 238, 0.055);
+  --luz-2: rgba(229, 169, 60, 0.04);
+  --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --sombra-modal: 0 24px 60px rgba(0, 0, 0, 0.62);
+}
+
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-item: #f6f4ee;
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --accent: #14539a;
+  --ouro: #b46918;
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
+
+  /* Auxiliares semânticos do laboratório */
+  --accent-soft: rgba(20, 83, 154, 0.08);
+  --accent-borda: rgba(20, 83, 154, 0.28);
+  --ouro-soft: rgba(180, 105, 24, 0.09);
+  --ouro-borda: rgba(180, 105, 24, 0.30);
+  --mag: #7e22ce;
+  --mag-soft: rgba(126, 34, 206, 0.07);
+  --mag-borda: rgba(126, 34, 206, 0.28);
+  --ok-bg: rgba(21, 128, 61, 0.08);
+  --ok-borda: rgba(21, 128, 61, 0.26);
+  --ok-txt: #166534;
+  --warn-bg: rgba(180, 105, 24, 0.09);
+  --warn-borda: rgba(180, 105, 24, 0.30);
+  --warn-txt: #92400e;
+  --err-bg: rgba(185, 28, 28, 0.06);
+  --err-borda: rgba(185, 28, 28, 0.26);
+  --err-txt: #991b1b;
+  --luz-1: rgba(20, 83, 154, 0.045);
+  --luz-2: rgba(180, 105, 24, 0.035);
+  --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  --sombra-modal: 0 24px 60px rgba(24, 38, 58, 0.22);
+}
+
+/* ============================================================
+   BASE & TEXTURA DE LABORATÓRIO
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--txt);
+  line-height: 1.6;
+  min-height: 100vh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Grade milimetrada sutil */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+}
+
+/* Luz ambiente discreta */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+    radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+}
+
+.ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.ico-sm { width: 14px; height: 14px; }
+.ico-lg { width: 20px; height: 20px; }
+
+/* ============================================================
+   TOPBAR INSTITUCIONAL
+   ============================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.topbar__marca {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--txt);
+  min-width: 0;
+}
+.topbar__icone {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.topbar__texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.topbar__nome {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--txt);
+  letter-spacing: -0.01em;
+}
+.topbar__inst {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.topbar__acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  white-space: nowrap;
+}
+.btn-top:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--borda-forte);
+  color: var(--txt);
+}
+.btn-top--destaque {
+  border-color: var(--ouro-borda);
+  background: var(--ouro-soft);
+  color: var(--ouro);
+}
+.btn-top--destaque:hover {
+  border-color: var(--ouro);
+  background: var(--ouro-soft);
+  color: var(--txt);
+}
+
+/* Ícones do botão de tema */
+.btn-tema .ico-lua { display: none; }
+.btn-tema .ico-sol { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+/* ============================================================
+   CABEÇALHO EDITORIAL DO EXPERIMENTO
+   ============================================================ */
+.exp-header {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 26px 28px 16px;
+}
+.exp-header__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ouro);
+  margin-bottom: 8px;
+}
+.exp-header h1 {
+  margin: 0 0 6px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--txt);
+}
+.exp-header h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.exp-header__sub {
+  margin: 0;
+  color: var(--txt-2);
+  font-size: 0.92rem;
+  max-width: 74ch;
+}
+
+/* ============================================================
+   LAYOUT PRINCIPAL DA BANCADA
+   ============================================================ */
+.container {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 28px 42px;
+}
+
+main.bancada {
+  display: grid;
+  grid-template-columns: 348px 1fr;
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 22px;
+}
+
+.painel {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 18px 18px 20px;
+  box-shadow: var(--sombra-card);
+}
+.painel__titulo {
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--borda);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Controles ---------- */
+.grupo {
+  margin-bottom: 15px;
+  padding: 6px 8px;
+  margin-left: -8px;
+  margin-right: -8px;
+  border-radius: 10px;
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.grupo label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--txt-2);
+  margin-bottom: 6px;
+}
+.grupo .val {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--bg-item);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--borda);
+  white-space: nowrap;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 22px;
+  cursor: pointer;
+}
+.oculto { display: none !important; }
+
+/* Botões segmentados */
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--bg-item);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+}
+.seg {
+  padding: 8px 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s, color 0.16s, border-color 0.16s;
+  font-family: inherit;
+}
+.seg:hover { color: var(--txt); }
+.seg.ativo {
+  background: var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
+}
+
+/* Botões de ação */
+.botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-elevado);
+  color: var(--txt);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  font-family: inherit;
+}
+.btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent);
+}
+.btn.primario {
+  background: var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
+  border-color: var(--btn-pri-bg);
+}
+.btn.primario:hover {
+  opacity: 0.9;
+}
+.btn.perigo {
+  border-color: var(--err-borda);
+  background: var(--err-bg);
+  color: var(--err-txt);
+}
+.btn.perigo:hover {
+  border-color: var(--err-txt);
+}
+.btn.full { grid-column: 1 / -1; }
+
+/* ---------- Área visual (Visor óptico em câmara escura) ---------- */
+.visual {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.visor-moldura {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: var(--sombra-card);
+}
+.visor-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 6px 10px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.visor-barra__modo {
+  color: var(--ouro);
+  font-weight: 600;
+}
+
+canvas#canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  background: #070c14; /* Câmara escura preservada nos dois temas */
+  border: 1px solid rgba(226, 232, 240, 0.14);
+  transition: box-shadow 0.2s;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.stat {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--sombra-card);
+}
+.stat .rot {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+.stat .v {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1rem;
+  color: var(--txt);
+  font-weight: 600;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-borda);
+  color: var(--warn-txt);
+}
+.aviso.ok {
+  background: var(--ok-bg);
+  border-color: var(--ok-borda);
+  color: var(--ok-txt);
+}
+.aviso__ico-warn { display: inline-block; }
+.aviso__ico-ok   { display: none; }
+.aviso.ok .aviso__ico-warn { display: none; }
+.aviso.ok .aviso__ico-ok   { display: inline-block; }
+
+/* ============================================================
+   SEÇÕES (GRÁFICO & ROTEIRO)
+   ============================================================ */
+.secao {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 22px 24px;
+  margin-bottom: 22px;
+  box-shadow: var(--sombra-card);
+}
+.secao__cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.secao h2 {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 400;
+  font-size: 1.45rem;
+  color: var(--txt);
+  letter-spacing: -0.01em;
+}
+.secao h2 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.secao__meta {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+#plot { width: 100%; }
+
+/* ============================================================
+   ROTEIRO DE INVESTIGAÇÃO INTERATIVO
+   ============================================================ */
+.roteiro-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--borda);
+}
+.roteiro-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-borda);
+  color: var(--accent);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.roteiro-titulo {
+  margin: 0 0 6px !important;
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 400 !important;
+  font-size: 1.6rem !important;
+  color: var(--txt) !important;
+}
+.roteiro-objetivo {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--txt-2);
+  max-width: 68ch;
+}
+.roteiro-objetivo strong { color: var(--txt); }
+
+/* Barra de progresso */
+.progresso-box {
+  min-width: 240px;
+  flex: 0 1 310px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.progresso-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--txt-2);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.progresso-cab strong {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  color: var(--accent);
+  font-size: 0.76rem;
+}
+.progresso-trilha {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--borda);
+  overflow: hidden;
+}
+.progresso-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+/* Banner de conquista */
+.conquista-banner {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-borda);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  color: var(--ok-txt);
+}
+.conquista-banner.visivel { display: flex; }
+.conquista-icone {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--ok-borda);
+  color: var(--ok-txt);
+  flex-shrink: 0;
+}
+.conquista-banner h3 {
+  margin: 0 0 2px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.1rem;
+  color: var(--ok-txt);
+}
+.conquista-banner p { margin: 0; font-size: 0.85rem; color: var(--txt-2); }
+
+/* Abas das etapas */
+.roteiro-abas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.aba-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--borda);
+  background: var(--bg-item);
+  color: var(--txt-2);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s, background-color 0.16s, color 0.16s;
+  font-family: inherit;
+}
+.aba-btn:hover {
+  border-color: var(--borda-forte);
+  background: var(--bg-card-hover);
+  color: var(--txt);
+}
+.aba-btn.ativa {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--txt);
+}
+.aba-icone {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.aba-btn.ativa .aba-icone {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffdf9;
+}
+[data-tema="escuro"] .aba-btn.ativa .aba-icone {
+  color: #0c1017;
+}
+.aba-info small {
+  display: block;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.67rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  font-weight: 600;
+}
+.aba-info span {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--txt);
+}
+
+.aba-painel { display: none; }
+.aba-painel.ativa { display: block; }
+
+.intro-bloco {
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--ouro);
+  border-radius: 0 10px 10px 0;
+  padding: 13px 16px;
+  margin-bottom: 18px;
+  font-size: 0.89rem;
+  color: var(--txt-2);
+}
+.intro-bloco strong { color: var(--txt); }
+
+.setup-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--accent-soft);
+  border: 1px dashed var(--accent-borda);
+  border-radius: 10px;
+  padding: 11px 15px;
+  margin: 14px 0 16px;
+  font-size: 0.86rem;
+  color: var(--txt);
+}
+.setup-barra.mag {
+  background: var(--mag-soft);
+  border-color: var(--mag-borda);
+}
+.setup-barra__txt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-acao-sim {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
+  font-weight: 600;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: opacity 0.16s, border-color 0.16s, background-color 0.16s;
+  font-family: inherit;
+}
+.btn-acao-sim:hover { opacity: 0.88; }
+.btn-acao-sim.mag {
+  background: var(--mag);
+  border-color: var(--mag);
+  color: #fffdf9;
+}
+[data-tema="escuro"] .btn-acao-sim.mag { color: #0c1017; }
+.btn-acao-sim.suave {
+  background: var(--bg-card);
+  border-color: var(--borda-forte);
+  color: var(--accent);
+  font-size: 0.76rem;
+  padding: 6px 10px;
+}
+.btn-acao-sim.suave:hover {
+  opacity: 1;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.subbloco-titulo {
+  margin: 22px 0 10px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.76rem;
+  color: var(--ouro);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.missao-card {
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  transition: border-color 0.18s, background-color 0.18s;
+}
+.missao-card.concluida {
+  border-color: var(--ok-borda);
+  background: var(--ok-bg);
+}
+.missao-cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.missao-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  flex: 1;
+  font-size: 0.9rem;
+  color: var(--txt);
+}
+.missao-check-label input[type=checkbox] {
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.missao-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-borda);
+  color: var(--accent);
+  margin-right: 6px;
+}
+.missao-card.concluida .missao-badge {
+  background: var(--bg-card);
+  border-color: var(--ok-borda);
+  color: var(--ok-txt);
+}
+
+.dica-box {
+  margin: 8px 0 10px 27px;
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.83rem;
+  color: var(--txt-2);
+}
+.dica-box summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ouro);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+}
+.dica-box summary::-webkit-details-marker { display: none; }
+.dica-box p { margin: 8px 0 2px; color: var(--txt-2); }
+
+.nota-area {
+  margin-left: 27px;
+  margin-top: 8px;
+}
+.nota-area textarea {
+  width: 100%;
+  min-height: 60px;
+  resize: vertical;
+  border-radius: 9px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt);
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  transition: border-color 0.16s, box-shadow 0.16s;
+}
+.nota-area textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.nota-area textarea::placeholder { color: var(--muted); }
+
+.roteiro-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--borda);
+}
+.roteiro-rodape__info {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Toast */
+.toast-sim {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 999;
+  background: var(--bg-card);
+  border: 1px solid var(--accent);
+  color: var(--txt);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: var(--sombra-modal);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.22s, transform 0.22s;
+}
+.toast-sim.mostrar {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================================
+   MISSÃO GUIADA — PROF. FÓTON (RECONHECIMENTO DO AMBIENTE)
+   ============================================================ */
+.tour-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 18, 0.72);
+  z-index: 1000;
+  display: none;
+  backdrop-filter: blur(2px);
+}
+.tour-backdrop.ativo { display: block; }
+
+.tour-destaque {
+  position: relative !important;
+  z-index: 1002 !important;
+  background: var(--bg-card) !important;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px var(--accent-soft) !important;
+}
+canvas.tour-destaque {
+  background: #070c14 !important;
+  box-shadow: 0 0 0 2px var(--ouro), 0 0 0 5px var(--ouro-soft) !important;
+}
+
+.tour-popup {
+  position: fixed;
+  z-index: 1010;
+  width: min(448px, calc(100vw - 28px));
+  background: var(--bg-card);
+  border: 1px solid var(--borda-forte);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--sombra-modal);
+  display: none;
+  flex-direction: column;
+  gap: 13px;
+  transition: top 0.25s ease, left 0.25s ease, transform 0.25s ease;
+}
+.tour-popup.ativo { display: flex; }
+
+.tour-popup.pos-centro {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.tour-popup.pos-esquerda {
+  top: 96px;
+  left: 24px;
+  width: min(365px, calc(100vw - 28px));
+  transform: none;
+}
+.tour-popup.pos-direita {
+  top: 96px;
+  left: 396px;
+  width: min(450px, calc(100vw - 420px));
+  transform: none;
+}
+
+.tour-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tour-missao-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ouro-soft);
+  border: 1px solid var(--ouro-borda);
+  color: var(--ouro);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.tour-passo-contador {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.tour-prog-trilha {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--borda);
+  overflow: hidden;
+}
+.tour-prog-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.foton-card {
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 13px;
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 13px;
+  align-items: start;
+}
+.foton-avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 11px;
+  background: #0c1017;
+  border: 1px solid var(--borda-forte);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.foton-nome {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.foton-humor {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  color: var(--ouro);
+  background: var(--ouro-soft);
+  border: 1px solid var(--ouro-borda);
+  padding: 1px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.tour-titulo-passo {
+  margin: 0 0 6px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.12rem;
+  color: var(--txt);
+  line-height: 1.25;
+}
+.foton-fala {
+  font-size: 0.85rem;
+  color: var(--txt-2);
+  margin: 0;
+  line-height: 1.5;
+}
+.foton-fala strong { color: var(--txt); }
+
+.tour-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+.tour-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-pular {
+  background: transparent;
+  border: 1px solid var(--borda-forte);
+  color: var(--muted);
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s, color 0.16s, background-color 0.16s;
+  font-family: inherit;
+}
+.btn-pular:hover {
+  border-color: var(--err-borda);
+  color: var(--err-txt);
+  background: var(--err-bg);
+}
+.btn-tour-voltar {
+  background: var(--bg-elevado);
+  border: 1px solid var(--borda-forte);
+  color: var(--txt-2);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s, color 0.16s;
+  font-family: inherit;
+}
+.btn-tour-voltar:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--txt);
+}
+.btn-tour-voltar:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn-tour-prox {
+  background: var(--btn-pri-bg);
+  border: 1px solid var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.16s;
+  font-family: inherit;
+}
+.btn-tour-prox:hover { opacity: 0.9; }
+
+/* ============================================================
+   RESPONSIVIDADE
+   ============================================================ */
+@media (max-width: 1020px) {
+  main.bancada { grid-template-columns: 1fr; }
+  .topbar__inner, .exp-header, .container { padding-left: 16px; padding-right: 16px; }
+  .tour-popup.pos-esquerda,
+  .tour-popup.pos-direita,
+  .tour-popup.pos-centro {
+    top: auto;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100vw - 24px);
+    max-height: 52vh;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .roteiro-abas { grid-template-columns: 1fr; }
+  .secao { padding: 18px 16px; }
+  .btn-top__txt-hide { display: none; }
+  .nota-area, .dica-box { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ TOPBAR ============================ -->
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html">
+      <span class="topbar__icone" aria-hidden="true">
+        <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(90 12 12)"/>
+        </svg>
+      </span>
+      <span class="topbar__texto">
+        <span class="topbar__nome">Laboratório Virtual de Estrutura da Matéria</span>
+        <span class="topbar__inst">FCT Unesp · Presidente Prudente</span>
+      </span>
+    </a>
+
+    <div class="topbar__acoes">
+      <button class="btn-top btn-top--destaque" id="btnExplicarExperimento" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v.01"/>
+          <path d="M11 12h1v4h1"/>
+        </svg>
+        <span>Explicando o experimento</span>
+      </button>
+
+      <a class="btn-top" href="../../experimentos.html?id=deflexao-eletrons-campos">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span class="btn-top__txt-hide">Voltar à teoria</span>
+      </a>
+
+      <button class="btn-top btn-tema" id="btnTema" type="button" aria-label="Alternar tema claro ou escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Claro</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============================ CABEÇALHO EDITORIAL ============================ -->
+<section class="exp-header">
+  <div class="exp-header__kicker">
+    <span>Tubo de Thomson</span>
+    <span>·</span>
+    <span>Licenciatura em Física · Eletricidade</span>
+  </div>
+  <h1>Investigando a deflexão de elétrons em campos <em>elétricos e magnéticos</em></h1>
+  <p class="exp-header__sub">
+    Simulação didática de bancada para análise qualitativa e quantitativa da trajetória de feixes eletrônicos sob campos cruzados e determinação da razão carga-massa $e/m$.
+  </p>
+</section>
+
+<div class="container">
+  <main class="bancada">
+    <!-- ============================ CONTROLES ============================ -->
+    <section class="painel" id="painelControle">
+      <h2 class="painel__titulo">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+          <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+          <line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>
+        </svg>
+        Painel de controle
+      </h2>
+
+      <div class="grupo" id="ctrlModo">
+        <label>Modo de operação</label>
+        <div class="segmented">
+          <button class="seg ativo" data-modo="eletrico" type="button">Campo Elétrico</button>
+          <button class="seg" data-modo="magnetico" type="button">Campo Magnético</button>
+        </div>
+      </div>
+
+      <div class="grupo" id="ctrlSentido">
+        <label>Sentido da deflexão (polaridade)</label>
+        <div class="segmented">
+          <button class="seg ativo" data-sentido="1" type="button">Padrão (+y)</button>
+          <button class="seg" data-sentido="-1" type="button">Invertido (−y)</button>
+        </div>
+      </div>
+
+      <div class="grupo" id="ctrlUA">
+        <label for="ua"><span>Tensão de aceleração U<sub>A</sub></span> <span class="val" id="uaVal">4,0 kV</span></label>
+        <input type="range" id="ua" min="1" max="5" step="0.1" value="4">
+      </div>
+
+      <div class="grupo" id="ctrlD">
+        <label for="d"><span>Distância entre placas d</span> <span class="val" id="dVal">5,5 cm</span></label>
+        <input type="range" id="d" min="3" max="8" step="0.1" value="5.5">
+      </div>
+
+      <div class="grupo" id="grupoUP">
+        <label for="up"><span>Tensão nas placas U<sub>P</sub></span> <span class="val" id="upVal">2,0 kV</span></label>
+        <input type="range" id="up" min="0" max="5" step="0.1" value="2">
+      </div>
+
+      <div class="grupo oculto" id="grupoI">
+        <label for="i"><span>Corrente nas bobinas I</span> <span class="val" id="iVal">100 mA</span></label>
+        <input type="range" id="i" min="0" max="300" step="5" value="100">
+      </div>
+
+      <div class="grupo" id="ctrlX">
+        <label for="xleitura"><span>Posição de leitura x</span> <span class="val" id="xVal">9,0 cm</span></label>
+        <input type="range" id="xleitura" min="1" max="9" step="0.1" value="9">
+      </div>
+
+      <div class="botoes">
+        <button class="btn primario" id="btnRegistrar" type="button">Registrar ponto</button>
+        <button class="btn" id="btnSerie" type="button">Série x = 1…9</button>
+        <button class="btn" id="btnLimpar" type="button">Limpar dados</button>
+        <button class="btn" id="btnCSV" type="button">Exportar CSV</button>
+        <button class="btn perigo full" id="btnReset" type="button">Resetar simulação</button>
+      </div>
+    </section>
+
+    <!-- ============================ VISUAL ============================ -->
+    <section class="visual">
+      <div class="visor-moldura">
+        <div class="visor-barra">
+          <span>Câmara do tubo de raios catódicos · vista lateral</span>
+          <span class="visor-barra__modo" id="visorModoLabel">Modo: Campo Elétrico</span>
+        </div>
+        <canvas id="canvas" width="960" height="520"></canvas>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="rot">Campo magnético B</span><span class="v" id="stB">—</span></div>
+        <div class="stat"><span class="rot">Raio da trajetória r</span><span class="v" id="stR">—</span></div>
+        <div class="stat"><span class="rot">Deflexão y em x</span><span class="v" id="stY">—</span></div>
+        <div class="stat"><span class="rot">e/m estimado</span><span class="v" id="stEM">—</span></div>
+      </div>
+
+      <div class="aviso ok" id="aviso">
+        <svg class="ico ico-sm aviso__ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 6L9 17l-5-5"/>
+        </svg>
+        <svg class="ico ico-sm aviso__ico-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span id="avisoTexto">Feixe atingindo a tela luminosa.</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================ GRÁFICO ============================ -->
+  <section class="secao">
+    <div class="secao__cab">
+      <h2>Gráfico <em>y × x</em> da trajetória</h2>
+      <span class="secao__meta">Curva teórica contínua e pontos registrados</span>
+    </div>
+    <div id="plot"></div>
+  </section>
+
+  <!-- ============================ ROTEIRO DE INVESTIGAÇÃO ============================ -->
+  <section class="secao roteiro-secao" id="roteiro-investigacao">
+    <div class="roteiro-topo">
+      <div>
+        <span class="roteiro-tag">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+          Missão Científica · Diário Interativo
+        </span>
+        <h2 class="roteiro-titulo">Roteiro de Investigação: <em>O Tubo de Thomson Virtual</em></h2>
+        <p class="roteiro-objetivo">
+          <strong>Objetivo da missão:</strong> investigar como os campos elétricos e os campos magnéticos
+          afetam a trajetória dos elétrons, testando hipóteses diretamente na bancada acima.
+        </p>
+      </div>
+
+      <div class="progresso-box">
+        <div class="progresso-cab">
+          <span>Progresso da expedição</span>
+          <strong id="progTexto">0 / 9 etapas</strong>
+        </div>
+        <div class="progresso-trilha">
+          <div class="progresso-fill" id="progFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="conquista-banner" id="bannerConquista">
+      <div class="conquista-icone" aria-hidden="true">
+        <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+      </div>
+      <div>
+        <h3>Expedição Concluída — Cientista de Bancada</h3>
+        <p>Você completou todas as etapas do Roteiro de Investigação do Tubo de Thomson Virtual. Se quiser, exporte seu diário de anotações logo abaixo.</p>
+      </div>
+    </div>
+
+    <!-- Abas das Etapas -->
+    <div class="roteiro-abas" role="tablist">
+      <button class="aba-btn ativa" data-aba="etapa2p1" role="tab" type="button">
+        <div class="aba-icone" aria-hidden="true">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <div class="aba-info">
+          <small>Parte 1</small>
+          <span>Campo Elétrico em Ação</span>
+        </div>
+      </button>
+
+      <button class="aba-btn" data-aba="etapa2p2" role="tab" type="button">
+        <div class="aba-icone" aria-hidden="true">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/>
+            <path d="m5 8 4 4"/>
+            <path d="m12 15 4 4"/>
+          </svg>
+        </div>
+        <div class="aba-info">
+          <small>Parte 2</small>
+          <span>Campo Magnético em Ação</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- ==================== ABA 1: CAMPO ELÉTRICO ==================== -->
+    <div class="aba-painel ativa" id="aba-etapa2p1">
+      <div class="intro-bloco">
+        <strong>Hora de colocar a mão na massa.</strong> Agora você vai mexer nos controles deslizantes
+        e observar como o feixe de elétrons reage ao <strong>campo elétrico</strong>. Anote suas conclusões
+        nos campos abaixo — elas são fundamentais para sua aprendizagem.
+      </div>
+
+      <div class="setup-barra">
+        <span class="setup-barra__txt">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <span>Verifique se o modo de operação <strong>“Campo Elétrico”</strong> está selecionado no painel acima.</span>
+        </span>
+        <button class="btn-acao-sim" data-preset="eletrico_polaridade" type="button">Selecionar Modo Elétrico</button>
+      </div>
+
+      <div class="subbloco-titulo">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        Desafio A — Investigando a polaridade das placas
+      </div>
+
+      <div class="missao-card" data-missao="e1">
+        <div class="missao-cab">
+          <label class="missao-check-label">
+            <input type="checkbox" data-check="e1">
+            <span><span class="missao-badge">Questão 1</span> Selecione o sentido da deflexão como <strong>padrão (+y)</strong>. O feixe é desviado em direção a qual placa? Por quê?</span>
+          </label>
+          <button class="btn-acao-sim suave" data-preset="eletrico_pos" type="button">Testar Padrão (+y)</button>
+        </div>
+        <div class="nota-area">
+          <textarea data-nota="e1" placeholder="Anote para qual placa o feixe se desvia e o motivo físico..."></textarea>
+        </div>
+      </div>
+
+      <div class="missao-card" data-missao="e2">
+        <div class="missao-cab">
+          <label class="missao-check-label">
+            <input type="checkbox" data-check="e2">
+            <span><span class="missao-badge">Questão 2</span> Selecione o sentido da deflexão como <strong>invertido (−y)</strong>. O feixe é desviado em direção a qual placa? Por quê?</span>
+          </label>
+          <button class="btn-acao-sim suave" data-preset="eletrico_neg" type="button">Testar Invertido (−y)</button>
+        </div>
+        <div class="nota-area">
+          <textarea data-nota="e2" placeholder="Anote o que aconteceu ao inverter a polaridade e por quê..."></textarea>
+        </div>
+      </div>
+
+      <div class="subbloco-titulo">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+          <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+          <line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>
+        </svg>
+        Desafio B — Variando as tensões $U_P$ e $U_A$
+      </div>
+
+      <div class="setup-barra">
+        <span class="setup-barra__txt">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+          </svg>
+          <span>Mantenha o sentido como <strong>padrão (+y)</strong>. Para facilitar a análise, ajuste <strong>$U_A = 3{,}0\text{ kV}$</strong> e <strong>$d = 8{,}0\text{ cm}$</strong>.</span>
+        </span>
+        <button class="btn-acao-sim" data-preset="eletrico_base" type="button">Aplicar $U_A = 3{,}0$ kV, $d = 8{,}0$ cm, $U_P = 0$ kV</button>
+      </div>
+
+      <div class="missao-card" data-missao="e3">
+        <div class="missao-cab">
+          <label class="missao-check-label">
+            <input type="checkbox" data-check="e3">
+            <span><span class="missao-badge">Questão 1</span> Ajuste <strong>$U_P = 0\text{ kV}$</strong>. Qual é a trajetória observada para o feixe de elétrons? Por que isso ocorre?</span>
+          </label>
+          <button class="btn-acao-sim suave" data-preset="eletrico_base" type="button">Ajustar $U_P = 0$ kV</button>
+        </div>
+        <div class="nota-area">
+          <textarea data-nota="e3" placeholder="Descreva a forma da trajetória quando U_P = 0 kV e explique fisicamente..."></textarea>
+        </div>
+      </div>
+
+      <div class="missao-card" data-missao="e4">
+        <div class="missao-cab">
+          <label class="missao-check-label">
+            <input type="checkbox" data-check="e4">
+            <span><span class="missao-badge">Questão 2</span> Aumente <strong>$U_P$ de $1{,}0$ em $1{,}0\text{ kV}$</strong>. O que acontece com a trajetória dos elétrons? O desvio vertical aumenta ou diminui? Justifique fisicamente.</span>
+          </label>
+        </div>
+        <div class="nota-area">
+          <textarea data-nota="e4" placeholder="Registre o efeito de aumentar U_P e sua justificativa física..."></textarea>
+        </div>
+      </div>
+
+      <div class="missao-card" data-missao="e5">
+        <div class="missao-cab">
+          <label class="missao-check-label">
+            <input type="checkbox" data-check="e5">
+            <span><span class="missao-badge">Questão 3</span> Escolha um valor fixo e não nulo para <strong>$U_P$</strong> e varie <strong>$U_A$ de $1{,}0$ a $5{,}0\text{ kV}$</strong>. O que acontece com a trajetória do feixe? O desvio aumenta ou diminui? Por quê?</span>
+          </label>
+          <button class="btn-acao-sim suave" data-preset="eletrico_up2" type="button">Fixar $U_P = 2{,}0$ kV</button>
+        </div>
+        <details class="dica-box">
+          <summary>
+            <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18h6"/><path d="M10 22h4"/>
+              <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>
+            </svg>
+            Dica do Laboratório
+          </summary>
+          <p>Pense na relação entre $U_A$, a velocidade com que o elétron entra entre as placas e o tempo que ele passa sob ação do campo elétrico.</p>
+        </details>
+        <div class="nota-area">
+          <textarea data-nota="e5" placeholder="O que mudou ao variar U_A de 1,0 a 5,0 kV? Explique o porquê..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ABA 2: CAMPO MAGNÉTICO ==================== -->
+    <div class="aba-painel" id="aba-etapa2p2">
+      <div class="intro-bloco">
+        <strong>Agora é a vez das bobinas de Helmholtz.</strong> Vamos acionar o <strong>campo magnético</strong>
+        e descobrir como a corrente elétrica nas bobinas curva o caminho dos elétrons. Anote cada descoberta.
+      </div>
+
+      <div class="setup-barra mag">
+        <span class="setup-barra__txt">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/>
+            <path d="m5 8 4 4"/><path d="m12 15 4 4"/>
+          </svg>
+          <span>Verifique se o modo <strong>“Campo Magnético”</strong> está selecionado. Ajuste <strong>$U_A = 3{,}0\text{ kV}$</strong>, <strong>$d = 8{,}0\text{ cm}$</strong> e sentido <strong>padrão (+y)</strong>.</span>
+        </span>
+        <button class="btn-acao-sim mag" data-preset="magnetico_base" type="button">Aplicar $U_A = 3{,}0$ kV, $d = 8{,}0$ cm, $i = 0$ mA</button>
+      </div>
+
+      <div class="missao-card" data-missao="m1">
+        <div class="missao-cab">
+          <label class="missao-check-label">
+            <input type="checkbox" data-check="m1">
+            <span><span class="missao-badge">Questão 1</span> Ajuste a corrente nas bobinas para <strong>$i = 0\text{ mA}$</strong>. Qual é a trajetória observada para o feixe de elétrons? Por que isso ocorre?</span>
+          </label>
+          <button class="btn-acao-sim suave" data-preset="magnetico_base" type="button">Ajustar $i = 0$ mA</button>
+        </div>
+        <div class="nota-area">
+          <textarea data-nota="m1" placeholder="Descreva a trajetória com i = 0 mA e explique o motivo..."></textarea>
+        </div>
+      </div>
+
+      <div class="missao-card" data-missao="m2">
+        <div class="missao-cab">
+          <label class="missao-check-label">
+            <input type="checkbox" data-check="m2">
+            <span><span class="missao-badge">Questão 2</span> Aumente gradualmente a corrente <strong>$i$</strong>. O que acontece com a trajetória do feixe? O desvio vertical aumenta ou diminui?</span>
+          </label>
+          <button class="btn-acao-sim suave" data-preset="magnetico_100" type="button">Testar $i = 100$ mA</button>
+        </div>
+        <div class="nota-area">
+          <textarea data-nota="m2" placeholder="Descreva o que acontece com o feixe conforme você aumenta a corrente i..."></textarea>
+        </div>
+      </div>
+
+      <div class="missao-card" data-missao="m3">
+        <div class="missao-cab">
+          <label class="missao-check-label">
+            <input type="checkbox" data-check="m3">
+            <span><span class="missao-badge">Questão 3</span> Com base no comportamento observado, o que é possível concluir sobre a intensidade da <strong>força magnética</strong> e do <strong>campo magnético</strong>? Lembre-se de que $U_A$ é mantida fixa.</span>
+          </label>
+        </div>
+        <div class="nota-area">
+          <textarea data-nota="m3" placeholder="Escreva sua conclusão sobre a força magnética e o campo magnético..."></textarea>
+        </div>
+      </div>
+
+      <div class="missao-card" data-missao="m4">
+        <div class="missao-cab">
+          <label class="missao-check-label">
+            <input type="checkbox" data-check="m4">
+            <span><span class="missao-badge">Questão 4</span> Com base no sentido de propagação dos elétrons e no desvio observado, utilize a <strong>regra da mão direita</strong> para determinar a direção e o sentido do campo magnético na região entre as placas.</span>
+          </label>
+        </div>
+        <details class="dica-box">
+          <summary>
+            <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18h6"/><path d="M10 22h4"/>
+              <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>
+            </svg>
+            Dica da Regra da Mão Direita
+          </summary>
+          <p>Atenção ao sinal da carga: na força de Lorentz $\vec{F} = q\,\vec{v}\times\vec{B}$, o elétron tem carga <strong>negativa</strong> ($q = -e$), então o sentido da força magnética é <em>oposto</em> ao vetor $\vec{v}\times\vec{B}$.</p>
+        </details>
+        <div class="nota-area">
+          <textarea data-nota="m4" placeholder="Indique a direção e o sentido do campo magnético (entrando ou saindo da tela?) e explique..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="roteiro-rodape">
+      <span class="roteiro-rodape__info">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/>
+          <polyline points="7 3 7 8 15 8"/>
+        </svg>
+        Suas marcas e anotações ficam salvas automaticamente neste navegador.
+      </span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn primario" id="btnExportarDiario" type="button">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar anotações (.txt)
+        </button>
+        <button class="btn perigo" id="btnLimparRoteiro" type="button">Limpar progresso</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================ MISSÃO DE RECONHECIMENTO (PROF. FÓTON) ============================ -->
+<div class="tour-backdrop" id="tourBackdrop"></div>
+
+<div class="tour-popup pos-centro" id="tourPopup" role="dialog" aria-modal="true" aria-labelledby="tourTituloPasso">
+  <div class="tour-cab">
+    <span class="tour-missao-badge" id="tourBadge">Missão · Reconhecimento do Ambiente</span>
+    <span class="tour-passo-contador" id="tourContador">1 / 17</span>
+  </div>
+
+  <div class="tour-prog-trilha">
+    <div class="tour-prog-fill" id="tourProgFill"></div>
+  </div>
+
+  <div class="foton-card">
+    <div class="foton-avatar" aria-hidden="true">
+      <!-- Avatar ilustrado do Professor Fóton -->
+      <svg viewBox="0 0 80 80" width="66" height="66" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="fotonAura" cx="50%" cy="45%" r="50%">
+            <stop offset="0%" stop-color="#e5a93c" stop-opacity="0.38"/>
+            <stop offset="60%" stop-color="#6cb4ee" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#0c1017" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="fotonJaleco" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#f1efe9"/>
+            <stop offset="100%" stop-color="#cbd5e1"/>
+          </linearGradient>
+        </defs>
+        <rect width="80" height="80" fill="#0c1017"/>
+        <circle cx="40" cy="36" r="34" fill="url(#fotonAura)"/>
+        <ellipse cx="40" cy="34" rx="30" ry="11" fill="none" stroke="#6cb4ee" stroke-opacity="0.35" stroke-width="1.2" transform="rotate(-22 40 34)"/>
+        <ellipse cx="40" cy="34" rx="30" ry="11" fill="none" stroke="#e5a93c" stroke-opacity="0.35" stroke-width="1.2" transform="rotate(22 40 34)"/>
+        <path d="M16 80 C18 61, 28 56, 40 56 C52 56, 62 61, 64 80 Z" fill="url(#fotonJaleco)"/>
+        <polygon points="34,56 46,56 40,70" fill="#14539a"/>
+        <polygon points="33,59 40,62 33,65" fill="#e5a93c"/>
+        <polygon points="47,59 40,62 47,65" fill="#e5a93c"/>
+        <circle cx="40" cy="62" r="2.2" fill="#f6e0a8"/>
+        <rect x="35" y="49" width="10" height="9" rx="4" fill="#f1c29b"/>
+        <path d="M19 36 C16 22, 26 11, 40 12 C54 11, 64 22, 61 36 C59 27, 52 21, 40 21 C28 21, 21 27, 19 36 Z" fill="#f6e0a8"/>
+        <path d="M22 25 L15 19 L25 20 M58 25 L65 19 L55 20 M36 13 L40 6 L44 13" stroke="#e5a93c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="#f6e0a8"/>
+        <circle cx="40" cy="37" r="16" fill="#f7cfb0"/>
+        <circle cx="24" cy="38" r="3" fill="#f1c29b"/>
+        <circle cx="56" cy="38" r="3" fill="#f1c29b"/>
+        <circle cx="33.5" cy="36.5" r="5.6" fill="#0c1017" fill-opacity="0.22" stroke="#6cb4ee" stroke-width="1.9"/>
+        <circle cx="46.5" cy="36.5" r="5.6" fill="#0c1017" fill-opacity="0.22" stroke="#6cb4ee" stroke-width="1.9"/>
+        <line x1="39.1" y1="36.5" x2="40.9" y2="36.5" stroke="#6cb4ee" stroke-width="1.9"/>
+        <circle cx="33.5" cy="36.5" r="2" fill="#0f172a"/>
+        <circle cx="46.5" cy="36.5" r="2" fill="#0f172a"/>
+        <circle cx="34.2" cy="35.7" r="0.7" fill="#ffffff"/>
+        <circle cx="47.2" cy="35.7" r="0.7" fill="#ffffff"/>
+        <path d="M33 44 Q36.5 41.5 40 43.5 Q43.5 41.5 47 44" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M35.5 46.5 Q40 50.5 44.5 46.5" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div>
+      <div class="foton-nome">
+        <span>Prof. Fóton</span>
+        <span class="foton-humor" id="fotonHumor">Guia da Missão</span>
+      </div>
+      <h3 class="tour-titulo-passo" id="tourTituloPasso">Bem-vindo(a) à bancada</h3>
+      <p class="foton-fala" id="tourTextoPasso"></p>
+    </div>
+  </div>
+
+  <div class="tour-acoes">
+    <button class="btn-pular" id="btnTourPular" type="button">Pular tudo</button>
+    <div class="tour-nav">
+      <button class="btn-tour-voltar" id="btnTourVoltar" type="button">← Anterior</button>
+      <button class="btn-tour-prox" id="btnTourProx" type="button">Próximo →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-sim" id="toastSim">Configuração aplicada na bancada.</div>
+
+<script>
+/* ==================================================================
+   0. SISTEMA DE TEMA DUPLO SINCRONIZADO (lab-tema)
+   ================================================================== */
+function obterTemaAtual() {
+  return document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro';
+}
+
+function atualizarRotuloTema() {
+  const txt = document.getElementById('txtTema');
+  if (!txt) return;
+  txt.textContent = obterTemaAtual() === 'claro' ? 'Escuro' : 'Claro';
+}
+
+function aplicarTema(tema, salvar = true) {
+  const valido = (tema === 'claro' || tema === 'escuro') ? tema : 'escuro';
+  document.documentElement.dataset.tema = valido;
+  if (salvar) {
+    try { localStorage.setItem('lab-tema', valido); } catch (e) {}
+  }
+  atualizarRotuloTema();
+  if (typeof atualizarGrafico === 'function') {
+    atualizarGrafico();
+  }
+}
+
+document.getElementById('btnTema').addEventListener('click', () => {
+  aplicarTema(obterTemaAtual() === 'claro' ? 'escuro' : 'claro', true);
+});
+
+window.addEventListener('storage', (e) => {
+  if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+    aplicarTema(e.newValue, false);
+  }
+});
+
+atualizarRotuloTema();
+
+/* ==================================================================
+   1. CONSTANTES FÍSICAS
+   ================================================================== */
+const E_CARGA   = 1.602176634e-19;       // C  — carga elementar
+const M_ELETRON = 9.1093837015e-31;      // kg — massa do elétron
+const EM_LIT    = E_CARGA / M_ELETRON;   // C/kg ≈ 1.7588e11 (valor de literatura)
+const MU0       = 4 * Math.PI * 1e-7;    // T·m/A
+const N_ESPIRAS = 320;                   // número de espiras de cada bobina
+const R_BOBINA  = 0.067;                 // m — raio médio da bobina (6,7 cm)
+const F_HELM    = Math.pow(4/5, 1.5);    // (4/5)^(3/2) ≈ 0,7155
+const F_CORRECAO= 0.75;                  // fator de correção experimental — eq. (2)
+
+/* ==================================================================
+   2. ESTADO DA SIMULAÇÃO
+   ================================================================== */
+const PADRAO = { modo:'eletrico', sentido:1, UA:4.0, d:5.5, UP:2.0, I:100, xLeitura:9.0 };
+let estado = { ...PADRAO };
+
+// Destaque ativo dentro do canvas durante a missão do Prof. Fóton
+let tourCanvasAlvo = null;
+
+// Séries de dados registrados: Map<chave, {modo, UA, d, UP, I, rotulo, pontos[]}>
+const series = new Map();
+
+/* ==================================================================
+   3. FUNÇÕES FÍSICAS
+   ================================================================== */
+function campoB(I_A){
+  return MU0 * F_HELM * N_ESPIRAS * I_A / R_BOBINA;
+}
+
+function yEletrico(x_cm, UA_kV, UP_kV, d_cm){
+  return F_CORRECAO * UP_kV / (4 * UA_kV * d_cm) * x_cm * x_cm;
+}
+
+function raioMagnetico(UA_kV, I_mA){
+  const B = campoB(I_mA / 1000);
+  if (B <= 0) return Infinity;
+  return Math.sqrt(2 * UA_kV * 1000 / EM_LIT) / B * 100;
+}
+
+function yMagnetico(x_cm, r_cm){
+  if (!isFinite(r_cm)) return 0;
+  if (x_cm >= r_cm) return null;
+  return r_cm - Math.sqrt(r_cm * r_cm - x_cm * x_cm);
+}
+
+function yEm(x){
+  const half = estado.d / 2;
+  const dir = (estado.sentido === -1) ? -1 : 1;
+  let y;
+  if (estado.modo === 'eletrico'){
+    y = yEletrico(x, estado.UA, estado.UP, estado.d);
+  } else {
+    const r = raioMagnetico(estado.UA, estado.I);
+    y = yMagnetico(x, r);
+    if (y === null) return null;
+  }
+  y = y * dir;
+  if (Math.abs(y) > half) return null;
+  return y;
+}
+
+function trajetoria(){
+  const half  = estado.d / 2;
+  const dir   = (estado.sentido === -1) ? -1 : 1;
+  const xmax  = 9.0;
+  const passo = 0.02;
+  const pts   = [];
+  let B = null, r = null;
+
+  if (estado.modo === 'magnetico'){
+    B = campoB(estado.I / 1000);
+    r = raioMagnetico(estado.UA, estado.I);
+  }
+
+  for (let x = 0; x <= xmax + 1e-9; x += passo){
+    let y;
+    if (estado.modo === 'eletrico'){
+      y = yEletrico(x, estado.UA, estado.UP, estado.d);
+    } else {
+      if (!isFinite(r)) { y = 0; }
+      else if (x >= r)  { break; }
+      else              { y = r - Math.sqrt(r*r - x*x); }
+    }
+    y = y * dir;
+
+    if (Math.abs(y) > half){
+      pts.push({ x: x, y: Math.sign(y) * half });
+      return { pts, half, B, r, colisao:true };
+    }
+    pts.push({ x: x, y: y });
+  }
+  return { pts, half, B, r, colisao:false };
+}
+
+/* ==================================================================
+   4. CANVAS — DESENHO ESQUEMÁTICO 3D + DESTAQUE DA MISSÃO
+   ================================================================== */
+const cv  = document.getElementById('canvas');
+const ctx = cv.getContext('2d');
+
+const W = 960, H = 520;
+const X0PX = 140;
+const SX   = 76;
+const SY   = 30;
+const Y0PX = 225;
+
+const px = x => X0PX + x * SX;
+const py = y => Y0PX - y * SY;
+
+let fase = 0;
+
+function retanguloArredondado(c, x, y, w, h, r){
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y,     x + w, y + h, r);
+  c.arcTo(x + w, y + h, x,     y + h, r);
+  c.arcTo(x,     y + h, x,     y,     r);
+  c.arcTo(x,     y,     x + w, y,     r);
+  c.closePath();
+}
+
+function desenharBobinaTraseira(){
+  const cx = px(4.5) - 25;
+  const cy = Y0PX - 12;
+  const R  = 135;
+  const isMag = estado.modo === 'magnetico';
+
+  ctx.save();
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = isMag ? '#a855f7' : '#334155';
+  ctx.globalAlpha = isMag ? 0.6 : 0.35;
+
+  if (isMag){
+    ctx.shadowColor = '#c084fc';
+    ctx.shadowBlur = 10;
+  }
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = isMag ? '#d8b4fe' : '#475569';
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function desenharBobinaFrontal(){
+  const cx = px(4.5) + 25;
+  const cy = Y0PX + 12;
+  const R  = 160;
+  const isMag = estado.modo === 'magnetico';
+
+  ctx.save();
+
+  if (isMag){
+    ctx.shadowColor = '#c084fc';
+    ctx.shadowBlur = 22;
+  }
+
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = isMag ? 'rgba(168, 85, 247, 0.85)' : 'rgba(51, 65, 85, 0.7)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = isMag ? '#f0abfc' : '#64748b';
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function desenharReguaX(){
+  const yLine = 448;
+  const x0 = px(0), x9 = px(9);
+
+  ctx.save();
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x0, yLine);
+  ctx.lineTo(x9, yLine);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#64748b';
+  ctx.fillStyle   = '#94a3b8';
+  ctx.font = '11px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+
+  for (let x = 0; x <= 9.001; x += 0.5){
+    const xp = px(x);
+    const isMajor = Math.abs(x - Math.round(x)) < 1e-6;
+    const tickLen = isMajor ? 8 : 4;
+
+    ctx.beginPath();
+    ctx.moveTo(xp, yLine);
+    ctx.lineTo(xp, yLine + tickLen);
+    ctx.stroke();
+
+    if (isMajor){
+      ctx.fillText(x.toFixed(0), xp, yLine + tickLen + 13);
+    }
+  }
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '600 12px "JetBrains Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('x (cm)', x9 + 14, yLine + 5);
+  ctx.restore();
+}
+
+/* Destaque sobre a região do canvas sendo explicada na missão */
+function desenharDestaqueCanvas(th){
+  if (!tourCanvasAlvo) return;
+
+  const pulso = 0.5 + 0.5 * Math.sin(Date.now() / 260);
+  const corBorda = '#e5a93c';
+  const xPl1  = px(0.45);
+  const xPl2  = px(8.75);
+  const yTopo = py(th.half);
+  const yBase = py(-th.half);
+  const xTela = px(9.0);
+
+  let regioes = [];
+  let tag = '';
+  let tagX = 480, tagY = 74;
+
+  if (tourCanvasAlvo === 'catodo'){
+    regioes = [{ x:44, y:Y0PX - 54, w:84, h:136, r:16 }];
+    tag = 'Cátodo aquecido';
+    tagX = 86; tagY = Y0PX - 68;
+  } else if (tourCanvasAlvo === 'anodo'){
+    regioes = [{ x:112, y:Y0PX - 88, w:54, h:184, r:14 }];
+    tag = 'Ânodo';
+    tagX = 139; tagY = Y0PX - 102;
+  } else if (tourCanvasAlvo === 'fenda'){
+    regioes = [{ x:118, y:Y0PX - 26, w:42, h:52, r:16 }];
+    tag = 'Fenda colimadora';
+    tagX = 139; tagY = Y0PX - 40;
+  } else if (tourCanvasAlvo === 'placas'){
+    regioes = [{ x:xPl1 - 12, y:yTopo - 34, w:(xPl2 - xPl1) + 24, h:(yBase - yTopo) + 68, r:16 }];
+    tag = 'Placa (+) e Placa (−)';
+    tagX = (xPl1 + xPl2) / 2; tagY = yTopo - 48;
+  } else if (tourCanvasAlvo === 'tela'){
+    regioes = [{ x:xTela - 34, y:24, w:110, h:345, r:16 }];
+    tag = 'Tela luminosa';
+    tagX = xTela - 60; tagY = 60;
+  } else if (tourCanvasAlvo === 'eixos'){
+    regioes = [
+      { x:px(0) - 18, y:434, w:(px(9) - px(0)) + 98, h:46, r:12 },
+      { x:xTela - 6, y:py(4.3) - 8, w:86, h:(py(-4.3) - py(4.3)) + 16, r:12 }
+    ];
+    tag = 'Eixos de coordenadas (x, y)';
+    tagX = px(4.5); tagY = 418;
+  } else if (tourCanvasAlvo === 'bobinas'){
+    regioes = [{ x:px(4.5) - 178, y:Y0PX - 166, w:384, h:354, r:175 }];
+    tag = 'Bobinas (Campo Magnético)';
+    tagX = px(4.5) + 12; tagY = 48;
+  }
+
+  if (!regioes.length) return;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, W, H);
+  regioes.forEach(rg => {
+    ctx.moveTo(rg.x + rg.r, rg.y);
+    ctx.arcTo(rg.x + rg.w, rg.y, rg.x + rg.w, rg.y + rg.h, rg.r);
+    ctx.arcTo(rg.x + rg.w, rg.y + rg.h, rg.x, rg.y + rg.h, rg.r);
+    ctx.arcTo(rg.x, rg.y + rg.h, rg.x, rg.y, rg.r);
+    ctx.arcTo(rg.x, rg.y, rg.x + rg.w, rg.y, rg.r);
+    ctx.closePath();
+  });
+  ctx.fillStyle = 'rgba(7, 12, 20, 0.74)';
+  ctx.fill('evenodd');
+
+  regioes.forEach(rg => {
+    retanguloArredondado(ctx, rg.x, rg.y, rg.w, rg.h, rg.r);
+    ctx.strokeStyle = corBorda;
+    ctx.lineWidth = 2.5 + pulso * 1.2;
+    ctx.shadowColor = '#e5a93c';
+    ctx.shadowBlur = 10 + pulso * 8;
+    ctx.stroke();
+  });
+
+  ctx.shadowBlur = 0;
+  ctx.font = '600 12px "JetBrains Mono", monospace';
+  const tw = ctx.measureText(tag).width + 24;
+  const bx = Math.max(14, Math.min(W - tw - 14, tagX - tw / 2));
+  const by = Math.max(10, tagY - 14);
+  retanguloArredondado(ctx, bx, by, tw, 26, 7);
+  ctx.fillStyle = '#e5a93c';
+  ctx.fill();
+  ctx.fillStyle = '#0c1017';
+  ctx.textAlign = 'center';
+  ctx.fillText(tag, bx + tw / 2, by + 17);
+
+  ctx.restore();
+}
+
+function desenhar(){
+  ctx.clearRect(0, 0, W, H);
+  const th = trajetoria();
+
+  desenharBobinaTraseira();
+
+  retanguloArredondado(ctx, 20, 50, 920, 350, 46);
+  ctx.fillStyle = 'rgba(108, 180, 238, 0.032)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(62, Y0PX - 26, 44, 52);
+  const grad = ctx.createRadialGradient(106, Y0PX, 2, 106, Y0PX, 46);
+  grad.addColorStop(0, 'rgba(229, 169, 60, 0.85)');
+  grad.addColorStop(1, 'rgba(229, 169, 60, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(106, Y0PX, 46, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#7c889b';
+  ctx.font = '11px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('cátodo', 84, Y0PX + 52);
+  ctx.fillText('(aquecido)', 84, Y0PX + 67);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(134, Y0PX - 64, 10, 56);
+  ctx.fillRect(134, Y0PX + 8,  10, 56);
+  ctx.fillStyle = '#7c889b';
+  ctx.textAlign = 'center';
+  ctx.fillText('ânodo', 140, Y0PX - 72);
+  ctx.fillText('fenda', 140, Y0PX + 80);
+
+  const yTopo = py(th.half);
+  const yBase = py(-th.half);
+  const xPl1  = px(0.45);
+  const xPl2  = px(8.75);
+
+  ctx.fillStyle = '#e5a93c';
+  ctx.fillRect(xPl1, yTopo - 5, xPl2 - xPl1, 10);
+  ctx.fillRect(xPl1, yBase - 5, xPl2 - xPl1, 10);
+
+  ctx.strokeStyle = 'rgba(229, 169, 60, 0.35)';
+  ctx.lineWidth = 1;
+  for (let xx = xPl1 + 12; xx < xPl2; xx += 22){
+    ctx.beginPath(); ctx.moveTo(xx, yTopo - 5); ctx.lineTo(xx, yTopo + 5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xx, yBase - 5); ctx.lineTo(xx, yBase + 5); ctx.stroke();
+  }
+
+  const invertido = estado.sentido === -1;
+  ctx.fillStyle = '#e5a93c';
+  ctx.font = '11px "JetBrains Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(invertido ? 'placa −' : 'placa +', xPl1 + 4, yTopo - 12);
+  ctx.fillText(invertido ? 'placa +' : 'placa −', xPl1 + 4, yBase + 22);
+  ctx.textAlign = 'right';
+  ctx.fillText('d = ' + estado.d.toFixed(1).replace('.', ',') + ' cm', xPl2 - 4, yTopo - 12);
+
+  const xTela = px(9.0);
+  ctx.strokeStyle = '#22c55e';
+  ctx.lineWidth = 6;
+  ctx.shadowColor = '#22c55e';
+  ctx.shadowBlur = 14;
+  ctx.beginPath();
+  ctx.moveTo(xTela, py(4.3));
+  ctx.lineTo(xTela, py(-4.3));
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  ctx.strokeStyle = 'rgba(134, 239, 172, 0.55)';
+  ctx.lineWidth = 1;
+  for (let yy = -4; yy <= 4.001; yy += 0.5){
+    const p = py(yy);
+    const comp = (Math.abs(yy % 1) < 1e-6) ? 10 : 5;
+    ctx.beginPath();
+    ctx.moveTo(xTela, p);
+    ctx.lineTo(xTela + comp, p);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(134, 239, 172, 0.95)';
+  ctx.font = '11px "JetBrains Mono", monospace';
+  ctx.textAlign = 'left';
+  for (let yy = -4; yy <= 4.001; yy += 1){
+    if (yy === 0) continue;
+    ctx.fillText(yy.toFixed(0), xTela + 26, py(yy) + 4);
+  }
+  ctx.fillStyle = '#86efac';
+  ctx.font = '600 10px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('TELA LUMINOSA', xTela, 38);
+
+  ctx.save();
+  ctx.translate(xTela + 54, Y0PX);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#86efac';
+  ctx.font = '600 11px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('y (cm)', 0, 0);
+  ctx.restore();
+
+  const pts = th.pts;
+  if (pts.length > 1){
+    ctx.save();
+    ctx.strokeStyle = '#67e8f9';
+    ctx.shadowColor = '#22d3ee';
+    ctx.shadowBlur = 16;
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(px(pts[0].x), py(pts[0].y));
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(px(pts[i].x), py(pts[i].y));
+    ctx.stroke();
+    ctx.restore();
+
+    const ultimo = pts[pts.length - 1];
+    if (ultimo.x >= 8.99 && !th.colisao){
+      const g2 = ctx.createRadialGradient(xTela, py(ultimo.y), 1, xTela, py(ultimo.y), 20);
+      g2.addColorStop(0, 'rgba(165, 243, 252, 0.95)');
+      g2.addColorStop(0.35, 'rgba(34, 211, 238, 0.55)');
+      g2.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      ctx.fillStyle = g2;
+      ctx.beginPath();
+      ctx.arc(xTela, py(ultimo.y), 20, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (th.colisao){
+      const pCol = pts[pts.length - 1];
+      const g3 = ctx.createRadialGradient(px(pCol.x), py(pCol.y), 1, px(pCol.x), py(pCol.y), 26);
+      g3.addColorStop(0, 'rgba(248, 113, 113, 0.95)');
+      g3.addColorStop(1, 'rgba(248, 113, 113, 0)');
+      ctx.fillStyle = g3;
+      ctx.beginPath();
+      ctx.arc(px(pCol.x), py(pCol.y), 26, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const N = 16;
+    const n = pts.length;
+    ctx.save();
+    for (let k = 0; k < N; k++){
+      const t = (fase + k / N) % 1;
+      const idx = Math.min(n - 1, Math.floor(t * (n - 1)));
+      const p = pts[idx];
+      ctx.beginPath();
+      ctx.arc(px(p.x), py(p.y), 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 12;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  desenharBobinaFrontal();
+
+  const yL = yEm(estado.xLeitura);
+  if (yL !== null){
+    const mx = px(estado.xLeitura), my = py(yL);
+    ctx.strokeStyle = 'rgba(108, 180, 238, 0.75)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(mx, my);
+    ctx.lineTo(mx, py(0));
+    ctx.lineTo(X0PX - 10, py(0));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(mx, my, 6, 0, Math.PI * 2);
+    ctx.strokeStyle = '#6cb4ee';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const textLeft = estado.xLeitura > 7;
+    ctx.fillStyle = '#b6dcfa';
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    ctx.textAlign = textLeft ? 'right' : 'left';
+    const tx = textLeft ? mx - 10 : mx + 10;
+    ctx.fillText('x = ' + estado.xLeitura.toFixed(1).replace('.', ',') + ' cm', tx, my - 12);
+    ctx.fillText('y = ' + yL.toFixed(2).replace('.', ',') + ' cm', tx, my + 2);
+  }
+
+  desenharReguaX();
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = '11px "JetBrains Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('escala vertical ampliada (×' + (SX / SY).toFixed(1).replace('.', ',') + ')', 30, 498);
+
+  ctx.fillStyle = estado.modo === 'eletrico' ? '#e5a93c' : '#c084fc';
+  ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(
+    estado.modo === 'eletrico'
+      ? 'Deflexão em campo ELÉTRICO (trajetória parabólica)'
+      : 'Deflexão em campo MAGNÉTICO (trajetória circular)',
+    W / 2, 28
+  );
+
+  // Sobrepõe o destaque da missão do Prof. Fóton quando ativo
+  desenharDestaqueCanvas(th);
+}
+
+function animar(){
+  fase = (fase + 0.0022) % 1;
+  desenhar();
+  requestAnimationFrame(animar);
+}
+
+/* ==================================================================
+   5. GRÁFICO (Plotly — adaptativo ao tema claro/escuro)
+   ================================================================== */
+const CORES = ['#e05252', '#d99026', '#2da464', '#3b82f6', '#9b5de5', '#e05798', '#1f9d95', '#e67e22'];
+
+function atualizarGrafico(){
+  const th = trajetoria();
+  const claro = obterTemaAtual() === 'claro';
+  const traces = [];
+
+  traces.push({
+    x: th.pts.map(p => p.x),
+    y: th.pts.map(p => p.y),
+    mode: 'lines',
+    type: 'scatter',
+    name: 'Curva atual',
+    line: { color: claro ? '#14539a' : '#6cb4ee', width: 2.8 },
+    hovertemplate: 'x = %{x:.2f} cm<br>y = %{y:.3f} cm<extra></extra>'
+  });
+
+  let ci = 0;
+  series.forEach((s) => {
+    if (s.modo !== estado.modo) return;
+    traces.push({
+      x: s.pontos.map(p => p.x),
+      y: s.pontos.map(p => p.y),
+      mode: 'markers',
+      type: 'scatter',
+      name: s.rotulo,
+      marker: {
+        size: 9,
+        color: CORES[ci % CORES.length],
+        symbol: 'circle',
+        line: { color: claro ? '#fffdf9' : '#0c1017', width: 1.5 }
+      },
+      hovertemplate: s.rotulo + '<br>x = %{x:.2f} cm<br>y = %{y:.3f} cm<extra></extra>'
+    });
+    ci++;
+  });
+
+  const layout = {
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: claro ? '#f6f4ee' : '#0c1017',
+    font: {
+      color: claro ? '#465366' : '#b6c0cf',
+      family: '"Plus Jakarta Sans", system-ui, sans-serif',
+      size: 12
+    },
+    xaxis: {
+      title: { text: 'x (cm)', font: { size: 12, family: '"JetBrains Mono", monospace' } },
+      range: [0, 9.6],
+      gridcolor: claro ? 'rgba(24, 38, 58, 0.09)' : 'rgba(226, 232, 240, 0.08)',
+      zerolinecolor: claro ? 'rgba(24, 38, 58, 0.28)' : 'rgba(226, 232, 240, 0.24)',
+      zerolinewidth: 1.5
+    },
+    yaxis: {
+      title: { text: 'y (cm)', font: { size: 12, family: '"JetBrains Mono", monospace' } },
+      gridcolor: claro ? 'rgba(24, 38, 58, 0.09)' : 'rgba(226, 232, 240, 0.08)',
+      zerolinecolor: claro ? 'rgba(24, 38, 58, 0.28)' : 'rgba(226, 232, 240, 0.24)',
+      zerolinewidth: 1.5
+    },
+    margin: { t: 20, r: 22, b: 56, l: 62 },
+    legend: { orientation: 'h', y: -0.22, font: { size: 11, family: '"JetBrains Mono", monospace' } },
+    height: 420,
+    hovermode: 'closest'
+  };
+
+  Plotly.react('plot', traces, layout, { responsive: true, displaylogo: false });
+}
+
+/* ==================================================================
+   6. ATUALIZAÇÃO DA INTERFACE
+   ================================================================== */
+const $ = id => document.getElementById(id);
+
+function fmt(v, dec = 1){ return v.toFixed(dec).replace('.', ','); }
+
+function sincronizarControles(){
+  $('ua').value = estado.UA;
+  $('d').value  = estado.d;
+  $('up').value = estado.UP;
+  $('i').value  = estado.I;
+  $('xleitura').value = estado.xLeitura;
+
+  document.querySelectorAll('.seg[data-modo]').forEach(b => {
+    b.classList.toggle('ativo', b.dataset.modo === estado.modo);
+  });
+  document.querySelectorAll('.seg[data-sentido]').forEach(b => {
+    b.classList.toggle('ativo', parseInt(b.dataset.sentido, 10) === estado.sentido);
+  });
+}
+
+function atualizarTudo(){
+  $('uaVal').textContent = fmt(estado.UA, 1) + ' kV';
+  $('dVal').textContent  = fmt(estado.d, 1) + ' cm';
+  $('upVal').textContent = fmt(estado.UP, 1) + ' kV';
+  $('iVal').textContent  = estado.I.toFixed(0) + ' mA';
+  $('xVal').textContent  = fmt(estado.xLeitura, 1) + ' cm';
+
+  const eletrico = estado.modo === 'eletrico';
+  $('grupoUP').classList.toggle('oculto', !eletrico);
+  $('grupoI').classList.toggle('oculto', eletrico);
+  $('visorModoLabel').textContent = eletrico ? 'Modo: Campo Elétrico' : 'Modo: Campo Magnético';
+
+  const th = trajetoria();
+
+  if (estado.modo === 'magnetico'){
+    const B = campoB(estado.I / 1000);
+    $('stB').textContent = (B * 1000).toFixed(3).replace('.', ',') + ' mT';
+  } else {
+    $('stB').textContent = '0,000 mT';
+  }
+
+  if (estado.modo === 'magnetico'){
+    const r = raioMagnetico(estado.UA, estado.I);
+    $('stR').textContent = isFinite(r) ? fmt(r, 1) + ' cm' : '∞';
+  } else {
+    $('stR').textContent = '—';
+  }
+
+  const yL = yEm(estado.xLeitura);
+  $('stY').textContent = (yL === null) ? '—' : fmt(yL, 2) + ' cm';
+
+  if (estado.modo === 'magnetico' && yL !== null && Math.abs(yL) > 1e-4){
+    const x = estado.xLeitura;
+    const r_cm = (x * x + yL * yL) / (2 * Math.abs(yL));
+    const r_m  = r_cm / 100;
+    const B    = campoB(estado.I / 1000);
+    if (B > 0){
+      const em = 2 * estado.UA * 1000 / Math.pow(B * r_m, 2);
+      $('stEM').textContent = (em / 1e11).toFixed(2).replace('.', ',') + ' ×10¹¹ C/kg';
+    } else {
+      $('stEM').textContent = '—';
+    }
+  } else {
+    $('stEM').textContent = '—';
+  }
+
+  const aviso = $('aviso');
+  const avisoTexto = $('avisoTexto');
+  if (th.colisao){
+    const p = th.pts[th.pts.length - 1];
+    aviso.className = 'aviso';
+    avisoTexto.textContent = 'O feixe atinge a placa do capacitor em x ≈ '
+      + fmt(p.x, 2) + ' cm. Aumente U_A, diminua U_P ou aumente d.';
+  } else if (estado.modo === 'magnetico' && !isFinite(raioMagnetico(estado.UA, estado.I))){
+    aviso.className = 'aviso';
+    avisoTexto.textContent = 'Corrente nula: não há campo magnético, o feixe segue retilíneo.';
+  } else {
+    aviso.className = 'aviso ok';
+    avisoTexto.textContent = 'Feixe atingindo a tela luminosa em x = 9,0 cm.';
+  }
+
+  atualizarGrafico();
+}
+
+/* ==================================================================
+   7. REGISTRO DE DADOS & CSV
+   ================================================================== */
+function chaveSerieAtual(){
+  if (estado.modo === 'eletrico'){
+    return `E|${estado.UA.toFixed(1)}|${estado.UP.toFixed(1)}|${estado.d.toFixed(1)}`;
+  }
+  return `M|${estado.UA.toFixed(1)}|${estado.I.toFixed(0)}|${estado.d.toFixed(1)}`;
+}
+
+function rotuloSerieAtual(){
+  if (estado.modo === 'eletrico'){
+    return `U_P = ${fmt(estado.UP,1)} kV`;
+  }
+  return `I = ${estado.I.toFixed(0)} mA`;
+}
+
+function obterOuCriarSerie(){
+  const k = chaveSerieAtual();
+  if (!series.has(k)){
+    series.set(k, {
+      modo: estado.modo,
+      UA: estado.UA,
+      d: estado.d,
+      UP: estado.modo === 'eletrico' ? estado.UP : null,
+      I:  estado.modo === 'magnetico' ? estado.I : null,
+      rotulo: rotuloSerieAtual(),
+      pontos: []
+    });
+  }
+  return series.get(k);
+}
+
+function registrarPonto(x){
+  const y = yEm(x);
+  if (y === null) return false;
+  const s = obterOuCriarSerie();
+  const idx = s.pontos.findIndex(p => Math.abs(p.x - x) < 1e-6);
+  if (idx >= 0) s.pontos[idx].y = y;
+  else s.pontos.push({ x: x, y: y });
+  s.pontos.sort((a, b) => a.x - b.x);
+  return true;
+}
+
+function registrarSerie(){
+  let n = 0;
+  for (let x = 1; x <= 9; x++){
+    if (registrarPonto(x)) n++;
+  }
+  atualizarTudo();
+  return n;
+}
+
+function exportarCSV(){
+  const linhas = ['modo;UA_kV;d_cm;UP_kV;I_mA;x_cm;y_cm'];
+  series.forEach((s) => {
+    s.pontos.forEach((p) => {
+      linhas.push([
+        s.modo,
+        s.UA.toFixed(1),
+        s.d.toFixed(1),
+        s.UP !== null ? s.UP.toFixed(1) : '',
+        s.I  !== null ? s.I.toFixed(0)  : '',
+        p.x.toFixed(2),
+        p.y.toFixed(4)
+      ].join(';'));
+    });
+  });
+
+  if (linhas.length === 1){
+    alert('Nenhum dado registrado ainda. Use "Registrar ponto" ou "Série x = 1…9".');
+    return;
+  }
+
+  const csv = '\ufeff' + linhas.join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = 'tubo_thomson_dados.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/* ==================================================================
+   8. MISSÃO GUIADA: RECONHECIMENTO DO AMBIENTE (PROF. FÓTON)
+   ================================================================== */
+const PASSOS_MISSAO = [
+  {
+    secao: 'Missão · Boas-vindas',
+    humor: 'Guia',
+    titulo: 'Olá, eu sou o Prof. Fóton',
+    texto: 'Bem-vindo(a) à bancada do <strong>Tubo de Thomson Virtual</strong>. Antes de começar os testes, vou guiar você em uma missão rápida de <strong>reconhecimento do ambiente</strong>, destacando cada peça da tela e cada comando do painel. Vamos lá?',
+    pos: 'pos-centro'
+  },
+  // --- NA TELA DA SIMULAÇÃO ---
+  {
+    secao: 'Na Tela da Simulação (1/7)',
+    humor: 'Observe',
+    titulo: 'Cátodo aquecido',
+    texto: 'Veja o destaque à direita: o <strong>cátodo aquecido</strong> é o ponto de partida — é daqui que os elétrons são ejetados por emissão termiônica.',
+    dom: 'canvas',
+    canvasAlvo: 'catodo',
+    modoSim: 'eletrico',
+    pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Na Tela da Simulação (2/7)',
+    humor: 'Atenção',
+    titulo: 'Ânodo',
+    texto: 'Logo à frente está o <strong>ânodo</strong>: ele cria uma diferença de potencial que acelera os elétrons ejetados pela agitação térmica em direção ao tubo.',
+    dom: 'canvas',
+    canvasAlvo: 'anodo',
+    modoSim: 'eletrico',
+    pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Na Tela da Simulação (3/7)',
+    humor: 'Foco',
+    titulo: 'Fenda colimadora',
+    texto: 'Essa pequena abertura no ânodo é a <strong>fenda</strong>. Ela direciona e alinha o feixe de elétrons para que entrem na região entre as placas em linha reta.',
+    dom: 'canvas',
+    canvasAlvo: 'fenda',
+    modoSim: 'eletrico',
+    pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Na Tela da Simulação (4/7)',
+    humor: 'Elétrico',
+    titulo: 'Placa (+) e placa (−)',
+    texto: 'As barras douradas destacam a <strong>placa (+)</strong> e a <strong>placa (−)</strong>. Elas formam o capacitor de placas paralelas, responsável por gerar o campo elétrico.',
+    dom: 'canvas',
+    canvasAlvo: 'placas',
+    modoSim: 'eletrico',
+    pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Na Tela da Simulação (5/7)',
+    humor: 'Detecção',
+    titulo: 'Tela luminosa',
+    texto: 'Na extremidade direita fica a <strong>tela luminosa</strong> (em verde). Ela emite luz exatamente no ponto em que é atingida pelo feixe de elétrons.',
+    dom: 'canvas',
+    canvasAlvo: 'tela',
+    modoSim: 'eletrico',
+    pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Na Tela da Simulação (6/7)',
+    humor: 'Precisão',
+    titulo: 'Eixo de coordenadas (x, y)',
+    texto: 'A régua horizontal <strong>x (cm)</strong> e a escala vertical <strong>y (cm)</strong> permitem medir e registrar com precisão os pontos da trajetória percorrida pelos elétrons.',
+    dom: 'canvas',
+    canvasAlvo: 'eixos',
+    modoSim: 'eletrico',
+    pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Na Tela da Simulação (7/7)',
+    humor: 'Magnético',
+    titulo: 'Aros circulares (Bobinas)',
+    texto: 'Os <strong>aros circulares</strong> em roxo representam as bobinas de Helmholtz, responsáveis pela geração do <strong>campo magnético</strong> na região do tubo.',
+    dom: 'canvas',
+    canvasAlvo: 'bobinas',
+    modoSim: 'magnetico',
+    pos: 'pos-esquerda'
+  },
+  // --- NO PAINEL DE CONTROLE ---
+  {
+    secao: 'No Painel de Controle (1/9)',
+    humor: 'Controle',
+    titulo: 'Modo de operação',
+    texto: 'Agora vamos ao painel. O <strong>Modo de operação</strong> permite estudar separadamente a influência do <strong>campo elétrico</strong> ou do <strong>campo magnético</strong> na trajetória do feixe.',
+    dom: 'ctrlModo',
+    modoSim: 'eletrico',
+    pos: 'pos-direita'
+  },
+  {
+    secao: 'No Painel de Controle (2/9)',
+    humor: 'Polaridade',
+    titulo: 'Sentido da deflexão',
+    texto: 'Este controle define se o feixe será defletido para cima (<strong>padrão +y</strong>) ou para baixo (<strong>invertido −y</strong>), invertendo a polaridade.',
+    dom: 'ctrlSentido',
+    modoSim: 'eletrico',
+    pos: 'pos-direita'
+  },
+  {
+    secao: 'No Painel de Controle (3/9)',
+    humor: 'Velocidade',
+    titulo: 'Tensão de aceleração ($U_A$)',
+    texto: 'A <strong>tensão de aceleração ($U_A$)</strong> altera a velocidade com que o elétron entra na região entre as placas.',
+    dom: 'ctrlUA',
+    modoSim: 'eletrico',
+    pos: 'pos-direita'
+  },
+  {
+    secao: 'No Painel de Controle (4/9)',
+    humor: 'Geometria',
+    titulo: 'Distância entre placas ($d$)',
+    texto: 'O controle <strong>$d$</strong> modifica a distância entre as placas superior e inferior do capacitor.',
+    dom: 'ctrlD',
+    modoSim: 'eletrico',
+    pos: 'pos-direita'
+  },
+  {
+    secao: 'No Painel de Controle (5/9)',
+    humor: 'Campo E',
+    titulo: 'Tensão nas placas ($U_P$)',
+    texto: 'No modo elétrico, a <strong>tensão nas placas ($U_P$)</strong> altera a intensidade (módulo) do campo elétrico gerado entre elas.',
+    dom: 'grupoUP',
+    modoSim: 'eletrico',
+    pos: 'pos-direita'
+  },
+  {
+    secao: 'No Painel de Controle (6/9)',
+    humor: 'Campo B',
+    titulo: 'Corrente nas bobinas ($i$)',
+    texto: 'Quando o modo <strong>Campo Magnético</strong> está ativo, este controle aparece para você variar a <strong>corrente ($i$)</strong> que percorre as bobinas.',
+    dom: 'grupoI',
+    modoSim: 'magnetico',
+    pos: 'pos-direita'
+  },
+  {
+    secao: 'No Painel de Controle (7/9)',
+    humor: 'Medição',
+    titulo: 'Posição de leitura ($x$)',
+    texto: 'Permite escolher qualquer posição horizontal $x$ de $1$ a $9\\text{ cm}$ para ler diretamente as coordenadas $(x, y)$ dos elétrons na trajetória.',
+    dom: 'ctrlX',
+    modoSim: 'eletrico',
+    pos: 'pos-direita'
+  },
+  {
+    secao: 'No Painel de Controle (8/9)',
+    humor: 'Coleta',
+    titulo: 'Registrar ponto',
+    texto: 'Salva as coordenadas $(x, y)$ do ponto selecionado na “posição de leitura” e plota esse dado no gráfico logo abaixo.',
+    dom: 'btnRegistrar',
+    modoSim: 'eletrico',
+    pos: 'pos-direita'
+  },
+  {
+    secao: 'No Painel de Controle (9/9)',
+    humor: 'Conclusão',
+    titulo: 'Exportar CSV — Missão pronta',
+    texto: 'O botão <strong>Exportar CSV</strong> gera uma planilha com todos os dados registrados. Nem todas as funções serão usadas no roteiro, mas você pode explorá-las livremente. <strong>Bom experimento!</strong>',
+    dom: 'btnCSV',
+    modoSim: 'eletrico',
+    pos: 'pos-direita'
+  }
+];
+
+let tourIndice = 0;
+let tourAtivo = false;
+let elementoDestacadoAtual = null;
+
+function limparDestaqueTour(){
+  if (elementoDestacadoAtual){
+    elementoDestacadoAtual.classList.remove('tour-destaque');
+    elementoDestacadoAtual = null;
+  }
+  tourCanvasAlvo = null;
+}
+
+function renderizarPassoTour(){
+  limparDestaqueTour();
+  const passo = PASSOS_MISSAO[tourIndice];
+  const total = PASSOS_MISSAO.length;
+
+  if (passo.modoSim && estado.modo !== passo.modoSim){
+    estado.modo = passo.modoSim;
+    sincronizarControles();
+    atualizarTudo();
+  }
+
+  $('tourBadge').textContent = passo.secao;
+  $('tourContador').textContent = `${tourIndice + 1} / ${total}`;
+  $('tourProgFill').style.width = `${Math.round(((tourIndice + 1) / total) * 100)}%`;
+  $('fotonHumor').textContent = passo.humor;
+  $('tourTituloPasso').innerHTML = passo.titulo;
+  $('tourTextoPasso').innerHTML = passo.texto;
+
+  $('btnTourVoltar').disabled = (tourIndice === 0);
+  $('btnTourProx').textContent = (tourIndice === total - 1) ? 'Concluir missão' : 'Próximo →';
+
+  const popup = $('tourPopup');
+  popup.classList.remove('pos-centro', 'pos-esquerda', 'pos-direita');
+  popup.classList.add(passo.pos || 'pos-centro');
+
+  if (passo.dom){
+    const el = $(passo.dom);
+    if (el){
+      el.classList.add('tour-destaque');
+      elementoDestacadoAtual = el;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+  if (passo.canvasAlvo){
+    tourCanvasAlvo = passo.canvasAlvo;
+  }
+
+  if (window.MathJax && window.MathJax.typesetPromise){
+    MathJax.typesetPromise([popup]).catch(() => {});
+  }
+}
+
+function iniciarMissaoAmbiente(){
+  tourAtivo = true;
+  tourIndice = 0;
+  $('tourBackdrop').classList.add('ativo');
+  $('tourPopup').classList.add('ativo');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderizarPassoTour();
+}
+
+function encerrarMissaoAmbiente(pulou = false){
+  tourAtivo = false;
+  limparDestaqueTour();
+  $('tourBackdrop').classList.remove('ativo');
+  $('tourPopup').classList.remove('ativo');
+
+  estado = { ...PADRAO };
+  sincronizarControles();
+  atualizarTudo();
+
+  mostrarToast(
+    pulou
+      ? 'Reconhecimento pulado. Clique em "Explicando o experimento" quando quiser rever.'
+      : 'Reconhecimento concluído. Agora explore a bancada e o roteiro abaixo.'
+  );
+}
+
+$('btnTourProx').addEventListener('click', () => {
+  if (tourIndice < PASSOS_MISSAO.length - 1){
+    tourIndice++;
+    renderizarPassoTour();
+  } else {
+    encerrarMissaoAmbiente(false);
+  }
+});
+
+$('btnTourVoltar').addEventListener('click', () => {
+  if (tourIndice > 0){
+    tourIndice--;
+    renderizarPassoTour();
+  }
+});
+
+$('btnTourPular').addEventListener('click', () => encerrarMissaoAmbiente(true));
+$('btnExplicarExperimento').addEventListener('click', iniciarMissaoAmbiente);
+
+window.addEventListener('keydown', (e) => {
+  if (!tourAtivo) return;
+  if (e.key === 'ArrowRight' || e.key === 'Enter'){
+    e.preventDefault();
+    $('btnTourProx').click();
+  } else if (e.key === 'ArrowLeft'){
+    e.preventDefault();
+    $('btnTourVoltar').click();
+  } else if (e.key === 'Escape'){
+    e.preventDefault();
+    encerrarMissaoAmbiente(true);
+  }
+});
+
+/* ==================================================================
+   9. INTERATIVIDADE DO ROTEIRO
+   ================================================================== */
+const STORAGE_KEY = 'roteiro_thomson_agda_v1';
+let toastTimer = null;
+
+function mostrarToast(msg){
+  const t = $('toastSim');
+  t.textContent = msg;
+  t.classList.add('mostrar');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('mostrar'), 3000);
+}
+
+function abrirAba(idAba){
+  document.querySelectorAll('.aba-btn').forEach(b => {
+    b.classList.toggle('ativa', b.dataset.aba === idAba);
+  });
+  document.querySelectorAll('.aba-painel').forEach(p => {
+    p.classList.toggle('ativa', p.id === 'aba-' + idAba);
+  });
+}
+
+document.querySelectorAll('.aba-btn').forEach(btn => {
+  btn.addEventListener('click', () => abrirAba(btn.dataset.aba));
+});
+
+const PRESETS = {
+  eletrico_polaridade: { modo:'eletrico', msg:'Modo Campo Elétrico ativado.' },
+  eletrico_pos:        { modo:'eletrico', sentido:1, UP:2.0, msg:'Campo Elétrico em sentido padrão (+y).' },
+  eletrico_neg:        { modo:'eletrico', sentido:-1, UP:2.0, msg:'Campo Elétrico em sentido invertido (−y).' },
+  eletrico_base:       { modo:'eletrico', sentido:1, UA:3.0, d:8.0, UP:0.0, msg:'Ajustado: Elétrico (+y), U_A = 3,0 kV, d = 8,0 cm, U_P = 0 kV.' },
+  eletrico_up2:        { modo:'eletrico', sentido:1, UA:3.0, d:8.0, UP:2.0, msg:'U_P fixado em 2,0 kV — agora varie U_A de 1,0 a 5,0 kV.' },
+  magnetico_base:      { modo:'magnetico', sentido:1, UA:3.0, d:8.0, I:0, msg:'Ajustado: Magnético (+y), U_A = 3,0 kV, d = 8,0 cm, i = 0 mA.' },
+  magnetico_100:       { modo:'magnetico', sentido:1, UA:3.0, d:8.0, I:100, msg:'Corrente ajustada para i = 100 mA.' }
+};
+
+document.querySelectorAll('[data-preset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[btn.dataset.preset];
+    if (!p) return;
+    if (p.modo !== undefined)    estado.modo = p.modo;
+    if (p.sentido !== undefined) estado.sentido = p.sentido;
+    if (p.UA !== undefined)      estado.UA = p.UA;
+    if (p.d !== undefined)       estado.d = p.d;
+    if (p.UP !== undefined)      estado.UP = p.UP;
+    if (p.I !== undefined)       estado.I = p.I;
+    sincronizarControles();
+    atualizarTudo();
+    mostrarToast(p.msg);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+function atualizarProgressoRoteiro(){
+  const checks = [...document.querySelectorAll('input[data-check]')];
+  let feitos = 0;
+  checks.forEach(c => {
+    const card = c.closest('.missao-card');
+    if (card) card.classList.toggle('concluida', c.checked);
+    if (c.checked) feitos++;
+  });
+  const total = checks.length;
+  const pct = total ? Math.round((feitos / total) * 100) : 0;
+  $('progTexto').textContent = `${feitos} / ${total} etapas`;
+  $('progFill').style.width = pct + '%';
+  $('bannerConquista').classList.toggle('visivel', feitos === total && total > 0);
+}
+
+function salvarRoteiro(){
+  const dados = { checks:{}, notas:{} };
+  document.querySelectorAll('input[data-check]').forEach(c => {
+    dados.checks[c.dataset.check] = c.checked;
+  });
+  document.querySelectorAll('textarea[data-nota]').forEach(t => {
+    dados.notas[t.dataset.nota] = t.value;
+  });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dados)); } catch (e) {}
+}
+
+function carregarRoteiro(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const dados = JSON.parse(raw);
+    if (dados.checks){
+      Object.entries(dados.checks).forEach(([k, v]) => {
+        const el = document.querySelector(`input[data-check="${k}"]`);
+        if (el) el.checked = !!v;
+      });
+    }
+    if (dados.notas){
+      Object.entries(dados.notas).forEach(([k, v]) => {
+        const el = document.querySelector(`textarea[data-nota="${k}"]`);
+        if (el) el.value = v || '';
+      });
+    }
+  } catch (e) {}
+}
+
+document.querySelectorAll('input[data-check]').forEach(c => {
+  c.addEventListener('change', () => {
+    atualizarProgressoRoteiro();
+    salvarRoteiro();
+  });
+});
+
+document.querySelectorAll('textarea[data-nota]').forEach(t => {
+  t.addEventListener('input', salvarRoteiro);
+});
+
+$('btnExportarDiario').addEventListener('click', () => {
+  const itens = [
+    ['PARTE 1: CAMPO ELÉTRICO', [
+      ['e1', '1. Sentido padrão (+y): para qual placa o feixe é desviado e por quê?'],
+      ['e2', '2. Sentido invertido (-y): para qual placa o feixe é desviado e por quê?'],
+      ['e3', '1 (U_A=3,0 kV, d=8,0 cm). Com U_P = 0 kV: qual a trajetória e por quê?'],
+      ['e4', '2. Aumentando U_P de 1,0 em 1,0 kV: o que ocorre com a trajetória e o desvio?'],
+      ['e5', '3. Com U_P fixo e variando U_A de 1,0 a 5,0 kV: o que ocorre e por quê?']
+    ]],
+    ['PARTE 2: CAMPO MAGNÉTICO', [
+      ['m1', '1 (U_A=3,0 kV, d=8,0 cm, +y). Com i = 0 mA: qual a trajetória e por quê?'],
+      ['m2', '2. Aumentando gradualmente a corrente i: o que acontece com o desvio?'],
+      ['m3', '3. O que concluir sobre a intensidade da força magnética e do campo magnético?'],
+      ['m4', '4. Regra da mão direita: direção e sentido do campo magnético entre as placas.']
+    ]]
+  ];
+
+  const linhas = [
+    'ROTEIRO DE INVESTIGAÇÃO — O TUBO DE THOMSON VIRTUAL',
+    'Diário de Conclusões do(a) Estudante',
+    '====================================================',
+    ''
+  ];
+
+  itens.forEach(([sec, qs]) => {
+    linhas.push(sec);
+    linhas.push('-'.repeat(sec.length));
+    qs.forEach(([k, enunciado]) => {
+      const val = (document.querySelector(`textarea[data-nota="${k}"]`)?.value || '').trim();
+      linhas.push(enunciado);
+      linhas.push('Resposta: ' + (val || '(não preenchida)'));
+      linhas.push('');
+    });
+  });
+
+  const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/plain;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'diario_investigacao_thomson.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+});
+
+$('btnLimparRoteiro').addEventListener('click', () => {
+  if (!confirm('Limpar todas as marcações e anotações do roteiro?')) return;
+  document.querySelectorAll('input[data-check]').forEach(c => c.checked = false);
+  document.querySelectorAll('textarea[data-nota]').forEach(t => t.value = '');
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  atualizarProgressoRoteiro();
+  mostrarToast('Progresso do roteiro limpo.');
+});
+
+/* ==================================================================
+   10. EVENTOS DO SIMULADOR
+   ================================================================== */
+document.querySelectorAll('.seg[data-modo]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.seg[data-modo]').forEach(b => b.classList.remove('ativo'));
+    btn.classList.add('ativo');
+    estado.modo = btn.dataset.modo;
+    atualizarTudo();
+  });
+});
+
+document.querySelectorAll('.seg[data-sentido]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.seg[data-sentido]').forEach(b => b.classList.remove('ativo'));
+    btn.classList.add('ativo');
+    estado.sentido = (parseInt(btn.dataset.sentido, 10) === -1) ? -1 : 1;
+    atualizarTudo();
+  });
+});
+
+$('ua').addEventListener('input', e => { estado.UA = parseFloat(e.target.value); atualizarTudo(); });
+$('d').addEventListener('input',  e => { estado.d  = parseFloat(e.target.value); atualizarTudo(); });
+$('up').addEventListener('input', e => { estado.UP = parseFloat(e.target.value); atualizarTudo(); });
+$('i').addEventListener('input',  e => { estado.I  = parseFloat(e.target.value); atualizarTudo(); });
+$('xleitura').addEventListener('input', e => { estado.xLeitura = parseFloat(e.target.value); atualizarTudo(); });
+
+$('btnRegistrar').addEventListener('click', () => {
+  const ok = registrarPonto(estado.xLeitura);
+  if (!ok) alert('Nesta posição o feixe não atinge a tela (colisão com a placa).');
+  atualizarTudo();
+});
+
+$('btnSerie').addEventListener('click', () => {
+  const n = registrarSerie();
+  if (n === 0) alert('Não foi possível registrar nenhum ponto — o feixe colide com a placa.');
+});
+
+$('btnLimpar').addEventListener('click', () => {
+  if (series.size === 0) return;
+  if (confirm('Remover todos os dados registrados?')){
+    series.clear();
+    atualizarTudo();
+  }
+});
+
+$('btnCSV').addEventListener('click', exportarCSV);
+
+$('btnReset').addEventListener('click', () => {
+  estado = { ...PADRAO };
+  series.clear();
+  sincronizarControles();
+  atualizarTudo();
+});
+
+/* ==================================================================
+   11. INICIALIZAÇÃO
+   ================================================================== */
+carregarRoteiro();
+atualizarProgressoRoteiro();
+atualizarTudo();
+animar();
+
+// Inicia automaticamente a missão de reconhecimento ao entrar
+window.addEventListener('load', () => {
+  if (window.MathJax && window.MathJax.typesetPromise){
+    MathJax.typesetPromise().catch(() => {});
+  }
+  iniciarMissaoAmbiente();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratório Virtual de Estrutura da Matéria · FCT Unesp</title>
+<meta name="description" content="Laboratório Virtual de Estrutura da Matéria — iniciativa dos alunos de Licenciatura em Física da FCT Unesp (Presidente Prudente).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Aplica o tema salvo antes da primeira pintura para evitar flash de cor -->
+<script>
+  (function () {
+    try {
+      const salvo = localStorage.getItem("lab-tema");
+      if (salvo === "claro" || salvo === "escuro") {
+        document.documentElement.dataset.tema = salvo;
+      }
+    } catch (_) {}
+  })();
+</script>
+
+<style>
+/* ===================== RESET & TOKENS ===================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Tema padrão: Escuro Editorial */
+:root,
+[data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-secao-alt: transparent;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-input: rgba(20, 27, 38, 0.78);
+  --bg-item: rgba(12, 16, 23, 0.48);
+  --bg-recurso: rgba(255, 255, 255, 0.035);
+  --bg-modal-backdrop: rgba(6, 9, 14, 0.74);
+  --bg-diagrama: linear-gradient(160deg, rgba(20, 27, 38, 0.84), rgba(12, 16, 23, 0.92));
+
+  --grade-cor: rgba(255, 255, 255, 0.022);
+  --grade-tam: 64px;
+  --luz-1: rgba(108, 180, 238, 0.06);
+  --luz-2: rgba(229, 169, 60, 0.04);
+
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --muted-2: #556175;
+
+  --accent: #6cb4ee;
+  --accent-suave: rgba(108, 180, 238, 0.11);
+  --accent-borda: rgba(108, 180, 238, 0.28);
+  --ouro: #e5a93c;
+  --ouro-suave: rgba(229, 169, 60, 0.07);
+  --ouro-borda: rgba(229, 169, 60, 0.3);
+  --insta: #f9c6dc;
+  --insta-borda: rgba(232, 121, 169, 0.55);
+  --insta-bg: rgba(232, 121, 169, 0.07);
+
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+  --btn-pri-hover: #ffffff;
+  --btn-sec-hover-bg: rgba(255, 255, 255, 0.04);
+
+  --sombra-card: none;
+  --sombra-hover: 0 14px 32px -18px rgba(0, 0, 0, 0.65);
+  --sombra-modal: 0 28px 64px -18px rgba(0, 0, 0, 0.78);
+
+  /* Cores do diagrama SVG */
+  --svg-eixo: rgba(226, 232, 240, 0.12);
+  --svg-anel-ext: rgba(226, 232, 240, 0.08);
+  --svg-anel-azul: rgba(108, 180, 238, 0.24);
+  --svg-anel-ouro: rgba(229, 169, 60, 0.28);
+  --svg-orbita-1: rgba(108, 180, 238, 0.44);
+  --svg-orbita-2: rgba(229, 169, 60, 0.4);
+  --svg-nucleo-halo: rgba(229, 169, 60, 0.16);
+  --svg-nucleo: #f1efe9;
+
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --raio: 10px;
+  --raio-g: 14px;
+}
+
+/* Tema Claro: Caderno de Laboratório */
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-secao-alt: rgba(255, 253, 249, 0.48);
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-input: #fffdf9;
+  --bg-item: #f6f4ee;
+  --bg-recurso: #f6f4ee;
+  --bg-modal-backdrop: rgba(24, 32, 44, 0.42);
+  --bg-diagrama: #fffdf9;
+
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+  --luz-1: rgba(20, 83, 154, 0.055);
+  --luz-2: rgba(180, 105, 24, 0.05);
+
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --muted-2: #8a95a6;
+
+  --accent: #14539a;
+  --accent-suave: rgba(20, 83, 154, 0.08);
+  --accent-borda: rgba(20, 83, 154, 0.24);
+  --ouro: #b46918;
+  --ouro-suave: rgba(180, 105, 24, 0.08);
+  --ouro-borda: rgba(180, 105, 24, 0.3);
+  --insta: #b8326a;
+  --insta-borda: rgba(184, 50, 106, 0.55);
+  --insta-bg: rgba(184, 50, 106, 0.05);
+
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
+  --btn-pri-hover: #14539a;
+  --btn-sec-hover-bg: #ffffff;
+
+  --sombra-card: 0 2px 8px rgba(24, 32, 44, 0.04), 0 1px 2px rgba(24, 32, 44, 0.03);
+  --sombra-hover: 0 12px 28px -12px rgba(24, 32, 44, 0.14), 0 2px 6px rgba(24, 32, 44, 0.05);
+  --sombra-modal: 0 24px 60px -16px rgba(24, 32, 44, 0.28);
+
+  --svg-eixo: rgba(24, 38, 58, 0.16);
+  --svg-anel-ext: rgba(24, 38, 58, 0.1);
+  --svg-anel-azul: rgba(20, 83, 154, 0.28);
+  --svg-anel-ouro: rgba(180, 105, 24, 0.34);
+  --svg-orbita-1: rgba(20, 83, 154, 0.52);
+  --svg-orbita-2: rgba(180, 105, 24, 0.48);
+  --svg-nucleo-halo: rgba(180, 105, 24, 0.14);
+  --svg-nucleo: #18202c;
+}
+
+html { scroll-behavior: smooth; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  color: var(--txt);
+  background-color: var(--bg);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Grade milimetrada sutil */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+  pointer-events: none;
+  z-index: -2;
+}
+
+/* Luz ambiente sutil */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 78% 12%, var(--luz-1), transparent 45%),
+    radial-gradient(circle at 14% 85%, var(--luz-2), transparent 45%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Canvas de partículas sutis em profundidade */
+#bg-particulas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ===================== TOPBAR ===================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--borda);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.topbar__inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 13px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar__marca {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--txt);
+  flex-shrink: 0;
+}
+
+.topbar__icone {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--ouro);
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+}
+[data-tema="claro"] .topbar__icone {
+  color: var(--accent);
+}
+
+.topbar__nome {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.topbar__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+}
+
+.topbar__link {
+  padding: 6px 12px;
+  border-radius: 7px;
+  color: var(--txt-2);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition: color 0.18s, background 0.18s;
+  white-space: nowrap;
+}
+.topbar__link:hover {
+  color: var(--txt);
+  background: var(--btn-sec-hover-bg);
+}
+
+.topbar__busca {
+  position: relative;
+  flex: 1;
+  max-width: 330px;
+  margin-left: auto;
+}
+
+.topbar__busca svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.topbar__busca input {
+  width: 100%;
+  padding: 8px 14px 8px 36px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-input);
+  color: var(--txt);
+  font-family: inherit;
+  font-size: 0.84rem;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+}
+.topbar__busca input::placeholder { color: var(--muted-2); }
+.topbar__busca input:focus {
+  outline: none;
+  border-color: var(--ouro);
+  background: var(--bg-card);
+}
+[data-tema="claro"] .topbar__busca input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(20, 83, 154, 0.12);
+}
+
+/* Botão de alternância de tema */
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.18s, border-color 0.18s, background 0.18s, transform 0.16s;
+}
+.btn-tema:hover {
+  color: var(--txt);
+  border-color: var(--txt-2);
+  background: var(--bg-card-hover);
+}
+.btn-tema:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 2px;
+}
+.btn-tema svg {
+  width: 15px;
+  height: 15px;
+  color: var(--ouro);
+  flex-shrink: 0;
+}
+[data-tema="claro"] .btn-tema svg {
+  color: var(--accent);
+}
+
+/* Mostra sol no modo escuro (para mudar para claro) e lua no modo claro */
+.btn-tema .ico-lua { display: none; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+[data-tema="claro"] .btn-tema .ico-lua { display: block; }
+
+/* ===================== HERO ===================== */
+.hero {
+  position: relative;
+  padding: 70px 24px 76px;
+}
+
+.hero__inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  font-weight: 500;
+  margin-bottom: 18px;
+}
+.hero__eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 1.5px;
+  background: var(--ouro);
+}
+
+.hero__titulo {
+  margin: 0 0 20px;
+  font-family: var(--font-serif);
+  font-size: clamp(2.4rem, 4.8vw, 3.85rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--txt);
+}
+
+.hero__titulo em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.hero__descricao {
+  margin: 0 0 30px;
+  max-width: 560px;
+  font-size: 1rem;
+  line-height: 1.72;
+  color: var(--txt-2);
+}
+.hero__descricao strong {
+  color: var(--txt);
+  font-weight: 600;
+}
+
+.hero__acoes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.hero__notas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--borda);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.hero__nota {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.hero__nota svg {
+  width: 14px;
+  height: 14px;
+  color: var(--ouro);
+}
+
+/* Prancha técnica / diagrama do Hero */
+.hero__diagrama {
+  position: relative;
+  margin: 0;
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-g);
+  background: var(--bg-diagrama);
+  box-shadow: var(--sombra-card);
+  padding: 20px;
+  overflow: hidden;
+  transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+[data-tema="claro"] .hero__diagrama::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 65%, var(--ouro) 65%, var(--ouro) 100%);
+}
+
+.diagrama__topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+  letter-spacing: 0.04em;
+}
+
+.diagrama__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.diagrama__legenda {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--borda);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--muted);
+}
+.diagrama__legenda span strong {
+  color: var(--txt-2);
+  font-weight: 500;
+}
+
+@keyframes orbita-lenta {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes pulsar-suave {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 0.98; }
+}
+.svg-orbita-1 {
+  transform-origin: 200px 150px;
+  animation: orbita-lenta 38s linear infinite;
+}
+.svg-orbita-2 {
+  transform-origin: 200px 150px;
+  animation: orbita-lenta 56s linear infinite reverse;
+}
+.svg-feixe {
+  animation: pulsar-suave 5s ease-in-out infinite;
+}
+
+/* ===================== BOTÕES ===================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.87rem;
+  text-decoration: none;
+  transition: transform 0.16s, background 0.16s, border-color 0.16s, color 0.16s, box-shadow 0.16s;
+  cursor: pointer;
+}
+.btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+.btn--primario {
+  background: var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
+  border: 1px solid var(--btn-pri-bg);
+}
+.btn--primario:hover {
+  background: var(--btn-pri-hover);
+  border-color: var(--btn-pri-hover);
+  transform: translateY(-1px);
+}
+
+.btn--secundario {
+  background: transparent;
+  color: var(--txt);
+  border: 1px solid var(--borda-forte);
+}
+[data-tema="claro"] .btn--secundario {
+  background: var(--bg-card);
+}
+.btn--secundario:hover {
+  border-color: var(--txt-2);
+  background: var(--btn-sec-hover-bg);
+  transform: translateY(-1px);
+}
+
+.btn--insta {
+  background: transparent;
+  color: var(--txt-2);
+  border: 1px solid var(--borda-forte);
+}
+[data-tema="claro"] .btn--insta {
+  background: var(--bg-card);
+}
+.btn--insta:hover {
+  border-color: var(--insta-borda);
+  color: var(--insta);
+  background: var(--insta-bg);
+  transform: translateY(-1px);
+}
+
+/* ===================== EXPERIMENTOS ===================== */
+.experimentos {
+  position: relative;
+  padding: 68px 24px 92px;
+  border-top: 1px solid var(--borda);
+  background: var(--bg-secao-alt);
+  scroll-margin-top: 64px;
+}
+
+.experimentos__inner {
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.experimentos__cabecalho {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.secao__eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.experimentos__cabecalho h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--txt);
+}
+
+.experimentos__contador {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, color 0.18s;
+}
+.chip:hover {
+  border-color: var(--txt);
+  color: var(--txt);
+}
+.chip.ativo {
+  border-color: var(--btn-pri-bg);
+  background: var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
+}
+.chip__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.chip small {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+/* ===================== GRID DE EXPERIMENTOS ===================== */
+.lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.exp {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 26px 26px 22px;
+  border-radius: var(--raio-g);
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  box-shadow: var(--sombra-card);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  height: 100%;
+}
+.exp:hover {
+  border-color: var(--borda-forte);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-hover);
+}
+.exp:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 2px;
+}
+
+.exp__topo-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.exp__categoria {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--txt-2);
+  font-weight: 500;
+}
+
+.exp__cat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cor, var(--accent));
+}
+
+.exp__indice {
+  color: var(--muted-2);
+}
+
+.exp__titulo {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  font-weight: 400;
+  color: var(--txt);
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+}
+
+.exp__descricao {
+  margin: 0;
+  font-size: 0.89rem;
+  color: var(--txt-2);
+  line-height: 1.62;
+  flex: 1;
+}
+
+.exp__recursos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recurso {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--bg-recurso);
+  border: 1px solid var(--borda);
+  color: var(--txt-2);
+}
+.recurso svg {
+  width: 13px;
+  height: 13px;
+  color: var(--ouro);
+}
+[data-tema="claro"] .recurso svg {
+  color: var(--accent);
+}
+
+.exp__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borda);
+  margin-top: auto;
+}
+
+.exp__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tag {
+  font-size: 0.69rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.exp__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--txt);
+  font-weight: 600;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.18s, transform 0.18s;
+}
+[data-tema="claro"] .exp__cta {
+  color: var(--accent);
+}
+.exp:hover .exp__cta {
+  color: var(--ouro);
+  transform: translateX(3px);
+}
+[data-tema="claro"] .exp:hover .exp__cta {
+  color: var(--txt);
+}
+.exp__cta svg { width: 14px; height: 14px; }
+
+/* ===================== VAZIO ===================== */
+.vazio {
+  text-align: center;
+  padding: 64px 20px;
+  border: 1px dashed var(--borda-forte);
+  border-radius: var(--raio-g);
+  background: var(--bg-card);
+}
+.vazio__icone {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+  color: var(--muted);
+}
+.vazio h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.3rem;
+  color: var(--txt);
+}
+.vazio p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.btn-limpar {
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: transparent;
+  color: var(--txt);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+.btn-limpar:hover {
+  border-color: var(--btn-pri-bg);
+  background: var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
+}
+
+/* ===================== SOBRE & EQUIPE ===================== */
+.sobre {
+  padding: 76px 24px 92px;
+  border-top: 1px solid var(--borda);
+  scroll-margin-top: 64px;
+}
+
+.sobre__inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+.sobre__card {
+  padding: 32px 34px;
+  border-radius: var(--raio-g);
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  box-shadow: var(--sombra-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sobre__card h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+  font-weight: 400;
+  line-height: 1.18;
+  color: var(--txt);
+}
+
+.sobre__texto {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.75;
+  color: var(--txt-2);
+}
+.sobre__texto strong {
+  color: var(--txt);
+  font-weight: 600;
+}
+
+.sobre__agradecimento {
+  margin: 8px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.14rem;
+  font-style: italic;
+  color: var(--ouro);
+  text-align: center;
+}
+
+.sobre__institucional {
+  margin-top: auto;
+  padding-top: 22px;
+  border-top: 1px solid var(--borda);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.unesp-selo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.unesp-selo strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--txt);
+}
+.unesp-selo span {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sobre__links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sobre__links .btn {
+  padding: 8px 14px;
+  font-size: 0.81rem;
+}
+
+.equipe__dica {
+  margin: -6px 0 2px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.equipe__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.equipe__btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--borda);
+  background: var(--bg-item);
+  color: var(--txt);
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 0.89rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, transform 0.16s;
+}
+.equipe__btn:hover {
+  border-color: var(--borda-forte);
+  background: var(--bg-card-hover);
+  transform: translateX(2px);
+}
+[data-tema="claro"] .equipe__btn:hover {
+  border-color: var(--accent);
+}
+.equipe__btn:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 2px;
+}
+
+.equipe__nome {
+  flex: 1;
+  min-width: 0;
+}
+
+.equipe__acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  opacity: 0.72;
+  transition: opacity 0.18s, color 0.18s, transform 0.18s;
+  flex-shrink: 0;
+}
+.equipe__btn:hover .equipe__acao {
+  opacity: 1;
+  color: var(--ouro);
+  transform: translateX(2px);
+}
+[data-tema="claro"] .equipe__btn:hover .equipe__acao {
+  color: var(--accent);
+}
+
+.equipe__avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  background: var(--accent-suave);
+  border: 1px solid var(--accent-borda);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.equipe__responsavel-wrap {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--borda);
+}
+
+.equipe__btn--prof {
+  padding: 12px 14px;
+  border-color: var(--ouro-borda);
+  background: var(--ouro-suave);
+}
+.equipe__btn--prof:hover {
+  border-color: var(--ouro);
+  background: var(--bg-card-hover);
+}
+.equipe__btn--prof:hover .equipe__acao {
+  color: var(--ouro);
+}
+
+.equipe__avatar--prof {
+  width: 36px;
+  height: 36px;
+  background: var(--ouro-suave);
+  border-color: var(--ouro-borda);
+  color: var(--ouro);
+}
+
+.equipe__prof-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.equipe__prof-nome {
+  color: var(--txt);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.equipe__prof-sub {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+/* ===================== MODAL DE PERFIL ===================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: var(--bg-modal-backdrop);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.modal-backdrop.aberto {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal {
+  width: 100%;
+  max-width: 470px;
+  border-radius: 16px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-elevado);
+  box-shadow: var(--sombra-modal);
+  padding: 28px;
+  position: relative;
+  transform: translateY(10px) scale(0.98);
+  transition: transform 0.22s ease;
+}
+.modal-backdrop.aberto .modal {
+  transform: translateY(0) scale(1);
+}
+
+.modal__fechar {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: var(--bg-item);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.16s, border-color 0.16s, background 0.16s;
+}
+.modal__fechar:hover {
+  color: var(--txt);
+  border-color: var(--borda-forte);
+  background: var(--bg-card-hover);
+}
+
+.modal__topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding-right: 32px;
+}
+
+.modal__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 500;
+  background: var(--accent-suave);
+  border: 1px solid var(--accent-borda);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.modal__avatar--prof {
+  background: var(--ouro-suave);
+  border-color: var(--ouro-borda);
+  color: var(--ouro);
+}
+
+.modal__tag {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  margin-bottom: 3px;
+}
+
+.modal__nome {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.42rem;
+  font-weight: 400;
+  line-height: 1.18;
+  color: var(--txt);
+}
+
+.modal__papel {
+  margin: 0 0 22px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+  background: var(--bg-item);
+  color: var(--txt-2);
+  font-size: 0.9rem;
+  line-height: 1.62;
+}
+
+.modal__contato-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  margin-bottom: 14px;
+}
+
+.modal__email-info {
+  min-width: 0;
+}
+.modal__email-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.modal__email-link {
+  display: block;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.modal__email-link:hover {
+  text-decoration: underline;
+}
+
+.btn-copiar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-elevado);
+  color: var(--txt-2);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.16s, border-color 0.16s, background 0.16s;
+}
+.btn-copiar:hover {
+  color: var(--txt);
+  border-color: var(--txt-2);
+  background: var(--bg-card-hover);
+}
+.btn-copiar.copiado {
+  border-color: var(--ouro);
+  color: var(--ouro);
+  background: var(--ouro-suave);
+}
+
+.modal__acoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.modal__acoes .btn {
+  flex: 1;
+}
+
+/* ===================== RODAPÉ ===================== */
+.rodape {
+  border-top: 1px solid var(--borda);
+  background: var(--bg-elevado);
+  padding: 28px 24px;
+}
+
+.rodape__inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rodape__texto p {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.rodape__texto p strong { color: var(--txt); }
+.rodape__mini {
+  font-family: var(--font-mono);
+  font-size: 0.72rem !important;
+  color: var(--muted-2) !important;
+}
+
+.rodape__links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.rodape__links a {
+  color: var(--txt-2);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: color 0.18s;
+}
+.rodape__links a:hover { color: var(--ouro); }
+[data-tema="claro"] .rodape__links a:hover { color: var(--accent); }
+
+/* ===================== RESPONSIVO ===================== */
+@media (max-width: 960px) {
+  .hero__inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .hero__diagrama {
+    max-width: 520px;
+  }
+  .lista { grid-template-columns: 1fr; }
+  .sobre__inner { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .topbar__inner { padding: 11px 16px; gap: 10px; }
+  .topbar__nome, .topbar__nav { display: none; }
+  .topbar__busca { max-width: none; margin-left: 0; }
+  .btn-tema__texto { display: none; }
+  .btn-tema { padding: 8px 10px; }
+
+  .hero { padding: 44px 18px 52px; }
+  .hero__acoes .btn { width: 100%; }
+
+  .experimentos { padding: 48px 16px 68px; }
+  .exp { padding: 20px; }
+
+  .sobre { padding: 52px 16px 68px; }
+  .sobre__card { padding: 24px 20px; }
+
+  .modal { padding: 22px 20px; }
+  .modal__acoes { flex-direction: column; }
+
+  .rodape__inner { flex-direction: column; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg-orbita-1, .svg-orbita-2, .svg-feixe { animation: none; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- Fundo sutil de partículas em profundidade -->
+<canvas id="bg-particulas" aria-hidden="true"></canvas>
+
+<!-- ============================ TOPBAR ============================ -->
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="#topo">
+      <span class="topbar__icone" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"/>
+        </svg>
+      </span>
+      <span class="topbar__nome">Lab. Virtual · Estrutura da Matéria</span>
+    </a>
+
+    <nav class="topbar__nav" aria-label="Navegação principal">
+      <a class="topbar__link" href="#experimentos">Experimentos</a>
+      <a class="topbar__link" href="#sobre">Sobre e Equipe</a>
+    </nav>
+
+    <div class="topbar__busca">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+      </svg>
+      <input
+        type="search"
+        id="busca"
+        placeholder="Buscar por nome, tema ou tag…"
+        autocomplete="off"
+        aria-label="Buscar experimentos">
+    </div>
+
+    <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro/escuro">
+      <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2"/><path d="M12 20v2"/>
+        <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+        <path d="M2 12h2"/><path d="M20 12h2"/>
+        <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+      </svg>
+      <svg class="ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+      </svg>
+      <span id="btn-tema-texto" class="btn-tema__texto">Claro</span>
+    </button>
+  </div>
+</header>
+
+<main id="topo">
+
+  <!-- ============================ HERO ============================ -->
+  <section class="hero">
+    <div class="hero__inner">
+      <div>
+        <span class="hero__eyebrow">FCT · Unesp · Presidente Prudente</span>
+
+        <h1 class="hero__titulo">
+          Laboratório Virtual de<br>
+          <em>Estrutura da Matéria</em>
+        </h1>
+
+        <p class="hero__descricao">
+          Simulações interativas, roteiros teóricos e jogos educativos sobre os
+          experimentos fundamentais da física moderna, uma iniciativa gratuita da
+          <strong>Licenciatura em Física da FCT-Unesp</strong> para professores e estudantes.
+        </p>
+
+        <div class="hero__acoes">
+          <a class="btn btn--primario" href="#experimentos">
+            Explorar experimentos
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
+            </svg>
+          </a>
+
+          <a class="btn btn--secundario" href="https://www.fct.unesp.br" target="_blank" rel="noopener">
+            Conheça a FCT Unesp
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
+            </svg>
+          </a>
+
+          <a class="btn btn--insta" href="https://www.instagram.com/fisica.fct?cnvx=MW01MncwOG1mMHBnNg==" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+            </svg>
+            @fisica.fct
+          </a>
+        </div>
+
+        <div class="hero__notas">
+          <span class="hero__nota">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
+            Simulações no navegador
+          </span>
+          <span class="hero__nota">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            Roteiros teóricos e jogos
+          </span>
+          <span class="hero__nota">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            Acesso aberto e gratuito
+          </span>
+        </div>
+      </div>
+
+      <!-- Prancha esquemática adaptativa aos dois temas -->
+      <figure class="hero__diagrama" aria-label="Diagrama esquemático de níveis de energia e trajetórias de partículas">
+        <div class="diagrama__topo">
+          <span>FIG. 01 · FÍSICA MODERNA</span>
+          <span>λ = h / p</span>
+        </div>
+
+        <svg class="diagrama__svg" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="28" y1="150" x2="372" y2="150" stroke="var(--svg-eixo)" stroke-dasharray="3 5"/>
+          <line x1="200" y1="24" x2="200" y2="276" stroke="var(--svg-eixo)" stroke-dasharray="3 5"/>
+
+          <circle cx="200" cy="150" r="112" stroke="var(--svg-anel-ext)"/>
+          <circle cx="200" cy="150" r="78" stroke="var(--svg-anel-azul)" stroke-dasharray="4 4"/>
+          <circle cx="200" cy="150" r="44" stroke="var(--svg-anel-ouro)"/>
+
+          <g class="svg-orbita-1">
+            <ellipse cx="200" cy="150" rx="126" ry="44" transform="rotate(-24 200 150)" stroke="var(--svg-orbita-1)" stroke-width="1.25"/>
+            <circle cx="315" cy="99" r="4.2" fill="var(--accent)"/>
+          </g>
+
+          <g class="svg-orbita-2">
+            <ellipse cx="200" cy="150" rx="116" ry="40" transform="rotate(32 200 150)" stroke="var(--svg-orbita-2)" stroke-width="1.25"/>
+            <circle cx="101" cy="88" r="3.8" fill="var(--ouro)"/>
+          </g>
+
+          <path class="svg-feixe" d="M 36 184 Q 185 180 356 82" stroke="var(--ouro)" stroke-width="1.55" stroke-linecap="round"/>
+
+          <circle cx="200" cy="150" r="10" fill="var(--svg-nucleo-halo)"/>
+          <circle cx="200" cy="150" r="4.5" fill="var(--svg-nucleo)"/>
+
+          <text x="38" y="42" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10">E = hν</text>
+          <text x="318" y="266" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10">e / m</text>
+        </svg>
+
+        <figcaption class="diagrama__legenda">
+          <span><strong>Bancada virtual</strong> · Licenciatura em Física</span>
+          <span>Unesp · Pres. Prudente</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ========================= EXPERIMENTOS ========================= -->
+  <section id="experimentos" class="experimentos">
+    <div class="experimentos__inner">
+
+      <header class="experimentos__cabecalho">
+        <div>
+          <span class="secao__eyebrow">Acervo interativo</span>
+          <h2>Experimentos disponíveis</h2>
+          <p id="contador" class="experimentos__contador">Carregando…</p>
+        </div>
+        <div id="filtros" class="chips" role="group" aria-label="Filtrar por categoria"></div>
+      </header>
+
+      <div id="lista" class="lista"></div>
+
+      <div id="vazio" class="vazio" hidden>
+        <div class="vazio__icone" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </div>
+        <h3>Nenhum experimento encontrado</h3>
+        <p>Tente outro termo de busca ou limpe os filtros selecionados.</p>
+        <button id="limpar" class="btn-limpar">Limpar busca</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================= SOBRE E EQUIPE ========================= -->
+  <section id="sobre" class="sobre">
+    <div class="sobre__inner">
+
+      <div class="sobre__card">
+        <span class="secao__eyebrow">Sobre o projeto</span>
+        <h2>Física moderna mais prática, lúdica e acessível</h2>
+        <p class="sobre__texto">
+          O projeto nasceu como uma iniciativa conjunta desenvolvida durante as disciplinas
+          <strong>Estrutura da Matéria II</strong> e <strong>Laboratório de Estrutura da Matéria</strong>
+          da <strong>Licenciatura em Física</strong> da FCT-Unesp (Presidente Prudente).
+        </p>
+        <p class="sobre__texto">
+          Desenvolvida por alunos da graduação, a plataforma reúne simulações virtuais e jogos
+          educativos abertos para apoiar o ensino e transformar a sala de aula em um ambiente mais
+          interativo para todos!
+        </p>
+        <p class="sobre__agradecimento">Obrigado por acessar nosso site!</p>
+
+        <div class="sobre__institucional">
+          <div class="unesp-selo">
+            <strong>UNESP</strong>
+            <span>FCT · Presidente Prudente</span>
+          </div>
+          <div class="sobre__links">
+            <a class="btn btn--secundario" href="https://www.fct.unesp.br" target="_blank" rel="noopener">
+              Site da FCT
+            </a>
+            <a class="btn btn--insta" href="https://www.instagram.com/fisica.fct?cnvx=MW01MncwOG1mMHBnNg==" target="_blank" rel="noopener">
+              @fisica.fct
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sobre__card">
+        <span class="secao__eyebrow">Equipe</span>
+        <h2>Autores e coordenação</h2>
+        <p class="equipe__dica">Clique em um integrante para ver função, e-mail e Currículo Lattes.</p>
+
+        <ul class="equipe__lista">
+          <li>
+            <button type="button" class="equipe__btn" data-membro="luiz">
+              <span class="equipe__avatar" aria-hidden="true">LG</span>
+              <span class="equipe__nome">Luiz Guilherme Santos Aquino</span>
+              <span class="equipe__acao">Perfil →</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="equipe__btn" data-membro="carlos">
+              <span class="equipe__avatar" aria-hidden="true">CE</span>
+              <span class="equipe__nome">Carlos Eduardo da Silva Guimarães</span>
+              <span class="equipe__acao">Perfil →</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="equipe__btn" data-membro="juliana">
+              <span class="equipe__avatar" aria-hidden="true">JC</span>
+              <span class="equipe__nome">Juliana Cristina do Prado Palma</span>
+              <span class="equipe__acao">Perfil →</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="equipe__btn" data-membro="vinicius">
+              <span class="equipe__avatar" aria-hidden="true">VP</span>
+              <span class="equipe__nome">Vinícius Pimentel Venturim</span>
+              <span class="equipe__acao">Perfil →</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="equipe__btn" data-membro="pablo">
+              <span class="equipe__avatar" aria-hidden="true">PH</span>
+              <span class="equipe__nome">Pablo Henrique Grotto Tosta</span>
+              <span class="equipe__acao">Perfil →</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="equipe__responsavel-wrap">
+          <span class="secao__eyebrow" style="margin-bottom:8px;">Professora responsável</span>
+          <button type="button" class="equipe__btn equipe__btn--prof" data-membro="agda">
+            <span class="equipe__avatar equipe__avatar--prof" aria-hidden="true">AE</span>
+            <span class="equipe__prof-info">
+              <span class="equipe__prof-nome">Agda Eunice de Souza Albas</span>
+              <span class="equipe__prof-sub">agda.souza@unesp.br</span>
+            </span>
+            <span class="equipe__acao">Perfil →</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ========================= MODAL DE INTEGRANTE ========================= -->
+<div id="modal-membro" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-nome" hidden>
+  <div class="modal">
+    <button type="button" id="modal-fechar" class="modal__fechar" aria-label="Fechar janela">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+      </svg>
+    </button>
+
+    <div class="modal__topo">
+      <span id="modal-avatar" class="modal__avatar" aria-hidden="true">LG</span>
+      <div>
+        <span id="modal-tag" class="modal__tag">Licenciatura em Física · FCT-Unesp</span>
+        <h3 id="modal-nome" class="modal__nome"></h3>
+      </div>
+    </div>
+
+    <p id="modal-papel" class="modal__papel"></p>
+
+    <div class="modal__contato-box">
+      <div class="modal__email-info">
+        <span class="modal__email-label">E-mail institucional</span>
+        <a id="modal-email" class="modal__email-link" href="#"></a>
+      </div>
+      <button type="button" id="modal-copiar" class="btn-copiar">Copiar</button>
+    </div>
+
+    <div class="modal__acoes">
+      <a id="modal-lattes" class="btn btn--primario" href="#" target="_blank" rel="noopener">
+        Currículo Lattes
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
+        </svg>
+      </a>
+      <a id="modal-enviar-email" class="btn btn--secundario" href="#">
+        Enviar e-mail
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Para adicionar novos experimentos, edite o array EXPERIMENTOS no arquivo dados.js -->
+<footer class="rodape">
+  <div class="rodape__inner">
+    <div class="rodape__texto">
+      <p>
+        <strong>Laboratório Virtual de Estrutura da Matéria</strong> ·
+        FCT Unesp — Presidente Prudente
+      </p>
+      <p id="rodape-info" class="rodape__mini"></p>
+    </div>
+
+    <div class="rodape__links">
+      <a href="https://www.fct.unesp.br" target="_blank" rel="noopener">FCT Unesp</a>
+      <a href="https://www.instagram.com/fisica.fct?cnvx=MW01MncwOG1mMHBnNg==" target="_blank" rel="noopener">Instagram @fisica.fct</a>
+      <a href="mailto:agda.souza@unesp.br">Contato</a>
+    </div>
+  </div>
+</footer>
+
+<script src="dados.js"></script>
+<script>
+  /* ==================== ALTERNADOR DE TEMA (COMPARTILHADO) ==================== */
+  (function () {
+    const $btn   = document.getElementById("btn-tema");
+    const $texto = document.getElementById("btn-tema-texto");
+    const root   = document.documentElement;
+
+    function atualizarRotulo() {
+      const claro = root.dataset.tema === "claro";
+      $texto.textContent = claro ? "Escuro" : "Claro";
+      $btn.setAttribute("aria-label", claro ? "Mudar para tema escuro" : "Mudar para tema claro");
+    }
+
+    atualizarRotulo();
+
+    $btn.addEventListener("click", () => {
+      const proximo = root.dataset.tema === "claro" ? "escuro" : "claro";
+      root.dataset.tema = proximo;
+      try { localStorage.setItem("lab-tema", proximo); } catch (_) {}
+      atualizarRotulo();
+    });
+  })();
+
+  /* ==================== CATÁLOGO DE EXPERIMENTOS ==================== */
+  (function () {
+
+    const ui = { busca: "", categoria: "todas" };
+
+    const $lista    = document.getElementById("lista");
+    const $vazio    = document.getElementById("vazio");
+    const $busca    = document.getElementById("busca");
+    const $filtros  = document.getElementById("filtros");
+    const $contador = document.getElementById("contador");
+    const $limpar   = document.getElementById("limpar");
+    const $rodape   = document.getElementById("rodape-info");
+    const $expSec   = document.getElementById("experimentos");
+
+    const dados = (typeof EXPERIMENTOS !== "undefined" && Array.isArray(EXPERIMENTOS))
+      ? EXPERIMENTOS
+      : [];
+
+    const categorias = (() => {
+      const mapa = new Map();
+      dados.forEach(e => {
+        const cat = e.categoria || "Outras";
+        const atual = mapa.get(cat) || { nome: cat, cor: e.cor || "#6cb4ee", total: 0 };
+        atual.total += 1;
+        mapa.set(cat, atual);
+      });
+      return [...mapa.values()].sort((a, b) => a.nome.localeCompare(b.nome));
+    })();
+
+    const ICONES = {
+      simulacao: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>`,
+      jogo:      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>`,
+      teoria:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`
+    };
+
+    function construirChips() {
+      const todos = document.createElement("button");
+      todos.className = "chip ativo";
+      todos.dataset.cat = "todas";
+      todos.innerHTML = `Todos <small>${dados.length}</small>`;
+      todos.addEventListener("click", () => selecionarCategoria("todas"));
+      $filtros.appendChild(todos);
+
+      categorias.forEach(cat => {
+        const b = document.createElement("button");
+        b.className = "chip";
+        b.dataset.cat = cat.nome;
+        b.innerHTML = `
+          <span class="chip__dot" style="background:${cat.cor}"></span>
+          ${escapar(cat.nome)} <small>${cat.total}</small>`;
+        b.addEventListener("click", () => selecionarCategoria(cat.nome));
+        $filtros.appendChild(b);
+      });
+    }
+
+    function selecionarCategoria(cat) {
+      ui.categoria = cat;
+      [...$filtros.children].forEach(c =>
+        c.classList.toggle("ativo", c.dataset.cat === cat));
+      render();
+    }
+
+    function filtrar() {
+      const termo = ui.busca.trim().toLowerCase();
+      return dados.filter(e => {
+        if (ui.categoria !== "todas" && e.categoria !== ui.categoria) return false;
+        if (!termo) return true;
+        const alvo = [
+          e.titulo, e.descricao, e.categoria, e.autor || "",
+          ...(e.tags || [])
+        ].join(" ").toLowerCase();
+        return alvo.includes(termo);
+      });
+    }
+
+    function render() {
+      const lista = filtrar();
+
+      $contador.textContent = lista.length === 1
+        ? "1 experimento disponível"
+        : `${lista.length} experimentos disponíveis`;
+
+      $vazio.hidden = lista.length !== 0;
+      $lista.innerHTML = "";
+      lista.forEach((e, idx) => $lista.appendChild(criarItem(e, idx)));
+
+      $rodape.textContent = `${dados.length} experimentos · ${categorias.length} categorias`;
+    }
+
+    function criarItem(e, idx) {
+      const card = document.createElement("a");
+      card.className = "exp";
+      card.href = `experimentos.html?id=${encodeURIComponent(e.id)}`;
+      card.style.setProperty("--cor", e.cor || "#6cb4ee");
+
+      const num = String(idx + 1).padStart(2, "0");
+
+      const recursos = [];
+      if (e.simulacao) recursos.push(`<span class="recurso">${ICONES.simulacao} Simulação</span>`);
+      if (e.jogo)      recursos.push(`<span class="recurso">${ICONES.jogo} Jogo</span>`);
+      if (e.teoria)    recursos.push(`<span class="recurso">${ICONES.teoria} Teoria</span>`);
+
+      card.innerHTML = `
+        <div class="exp__topo-meta">
+          <span class="exp__categoria">
+            <span class="exp__cat-dot"></span>
+            ${escapar(e.categoria || "Física Moderna")}
+          </span>
+          <span class="exp__indice">EXP ${num}</span>
+        </div>
+
+        <h3 class="exp__titulo">${escapar(e.titulo)}</h3>
+        <p class="exp__descricao">${escapar(e.descricao)}</p>
+
+        ${recursos.length ? `<div class="exp__recursos">${recursos.join("")}</div>` : ""}
+
+        <div class="exp__rodape">
+          <div class="exp__tags">
+            ${e.tags && e.tags.length
+              ? e.tags.slice(0, 3).map(t => `<span class="tag">#${escapar(t)}</span>`).join("")
+              : ""}
+          </div>
+          <span class="exp__cta">
+            Abrir roteiro
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+            </svg>
+          </span>
+        </div>
+      `;
+
+      return card;
+    }
+
+    function escapar(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    $busca.addEventListener("input", ev => {
+      ui.busca = ev.target.value;
+      render();
+
+      if (ui.busca.trim().length > 0) {
+        const rect = $expSec.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.55) {
+          $expSec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    });
+
+    $limpar.addEventListener("click", () => {
+      $busca.value = "";
+      ui.busca = "";
+      selecionarCategoria("todas");
+    });
+
+    construirChips();
+    render();
+
+  })();
+
+  /* ==================== MODAL DA EQUIPE ==================== */
+  (function () {
+    const EQUIPE = {
+      luiz: {
+        nome: "Luiz Guilherme Santos Aquino",
+        iniciais: "LG",
+        tag: "Licenciatura em Física · FCT-Unesp",
+        papel: "Aluno idealizador da proposta, responsável pela construção das simulações e implementação do site.",
+        email: "lgs.aquino@unesp.br",
+        lattes: "https://busca-cv-lattes.cnpq.br/curriculo/7036547092249305",
+        prof: false
+      },
+      carlos: {
+        nome: "Carlos Eduardo da Silva Guimarães",
+        iniciais: "CE",
+        tag: "Licenciatura em Física · FCT-Unesp",
+        papel: "Aluno responsável por testar e analisar os códigos em coordenação com o grupo.",
+        email: "carlos.guimaraes@unesp.br",
+        lattes: "https://busca-cv-lattes.cnpq.br/curriculo/4736503366902873",
+        prof: false
+      },
+      juliana: {
+        nome: "Juliana Cristina do Prado Palma",
+        iniciais: "JC",
+        tag: "Licenciatura em Física · FCT-Unesp",
+        papel: "Aluna responsável por testar os códigos e pela criação dos roteiros para as experimentações guiadas.",
+        email: "juliana.palma@unesp.br",
+        lattes: "https://busca-cv-lattes.cnpq.br/curriculo/1804747840199550",
+        prof: false
+      },
+      vinicius: {
+        nome: "Vinícius Pimentel Venturim",
+        iniciais: "VP",
+        tag: "Licenciatura em Física · FCT-Unesp",
+        papel: "Aluno responsável por testar os códigos e pelo desenvolvimento dos minigames.",
+        email: "vinicius.venturim@unesp.br",
+        lattes: "https://busca-cv-lattes.cnpq.br/curriculo/5448264041224189",
+        prof: false
+      },
+      pablo: {
+        nome: "Pablo Henrique Grotto Tosta",
+        iniciais: "PH",
+        tag: "Licenciatura em Física · FCT-Unesp",
+        papel: "Aluno responsável pelo desenvolvimento dos minigames.",
+        email: "pablo.grotto@unesp.br",
+        lattes: "https://busca-cv-lattes.cnpq.br/curriculo/0465527402053845",
+        prof: false
+      },
+      agda: {
+        nome: "Agda Eunice de Souza Albas",
+        iniciais: "AE",
+        tag: "Professora responsável · FCT-Unesp",
+        papel: "Professora responsável pela disciplina e idealizadora do projeto.",
+        email: "agda.souza@unesp.br",
+        lattes: "https://busca-cv-lattes.cnpq.br/curriculo/6770941534966452",
+        prof: true
+      }
+    };
+
+    const $backdrop = document.getElementById("modal-membro");
+    const $fechar   = document.getElementById("modal-fechar");
+    const $avatar   = document.getElementById("modal-avatar");
+    const $tag      = document.getElementById("modal-tag");
+    const $nome     = document.getElementById("modal-nome");
+    const $papel    = document.getElementById("modal-papel");
+    const $email    = document.getElementById("modal-email");
+    const $copiar   = document.getElementById("modal-copiar");
+    const $lattes   = document.getElementById("modal-lattes");
+    const $enviar   = document.getElementById("modal-enviar-email");
+
+    let emailAtual = "";
+    let ultimoFoco = null;
+    let timerCopiado = null;
+
+    function abrirModal(id) {
+      const pessoa = EQUIPE[id];
+      if (!pessoa) return;
+
+      ultimoFoco = document.activeElement;
+      emailAtual = pessoa.email;
+
+      $avatar.textContent = pessoa.iniciais;
+      $avatar.classList.toggle("modal__avatar--prof", pessoa.prof);
+      $tag.textContent = pessoa.tag;
+      $nome.textContent = pessoa.nome;
+      $papel.textContent = pessoa.papel;
+
+      $email.textContent = pessoa.email;
+      $email.href = `mailto:${pessoa.email}`;
+      $enviar.href = `mailto:${pessoa.email}`;
+      $lattes.href = pessoa.lattes;
+
+      $copiar.textContent = "Copiar";
+      $copiar.classList.remove("copiado");
+
+      $backdrop.hidden = false;
+      requestAnimationFrame(() => $backdrop.classList.add("aberto"));
+      document.body.style.overflow = "hidden";
+      $fechar.focus();
+    }
+
+    function fecharModal() {
+      if ($backdrop.hidden) return;
+      $backdrop.classList.remove("aberto");
+      document.body.style.overflow = "";
+      setTimeout(() => {
+        $backdrop.hidden = true;
+        if (ultimoFoco && typeof ultimoFoco.focus === "function") {
+          ultimoFoco.focus();
+        }
+      }, 200);
+    }
+
+    document.querySelectorAll("[data-membro]").forEach(btn => {
+      btn.addEventListener("click", () => abrirModal(btn.dataset.membro));
+    });
+
+    $fechar.addEventListener("click", fecharModal);
+
+    $backdrop.addEventListener("click", ev => {
+      if (ev.target === $backdrop) fecharModal();
+    });
+
+    document.addEventListener("keydown", ev => {
+      if (ev.key === "Escape" && !$backdrop.hidden) fecharModal();
+    });
+
+    $copiar.addEventListener("click", () => {
+      if (!emailAtual) return;
+      navigator.clipboard?.writeText(emailAtual).then(() => {
+        clearTimeout(timerCopiado);
+        $copiar.textContent = "Copiado!";
+        $copiar.classList.add("copiado");
+        timerCopiado = setTimeout(() => {
+          $copiar.textContent = "Copiar";
+          $copiar.classList.remove("copiado");
+        }, 2000);
+      });
+    });
+  })();
+
+  /* ==================== PARTÍCULAS SUTIS ADAPTATIVAS AO TEMA ==================== */
+  (function () {
+    const canvas = document.getElementById("bg-particulas");
+    if (!canvas) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = canvas.getContext("2d");
+    const root = document.documentElement;
+    let w = 0, h = 0, scrollY = window.scrollY;
+    const mouse = { x: 0, y: 0, alvoX: 0, alvoY: 0 };
+
+    const TOTAL = 42;
+    const particulas = [];
+
+    function redimensionar() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function inicializar() {
+      particulas.length = 0;
+      for (let i = 0; i < TOTAL; i++) {
+        const z = 0.25 + Math.random() * 0.75;
+        particulas.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          z,
+          r: 0.75 + z * 1.15,
+          vx: (Math.random() - 0.5) * 0.13 * z,
+          vy: (Math.random() - 0.5) * 0.13 * z,
+          quente: Math.random() > 0.7
+        });
+      }
+    }
+
+    window.addEventListener("resize", () => { redimensionar(); inicializar(); });
+    window.addEventListener("scroll", () => { scrollY = window.scrollY; }, { passive: true });
+    window.addEventListener("mousemove", e => {
+      mouse.alvoX = (e.clientX / w - 0.5) * 18;
+      mouse.alvoY = (e.clientY / h - 0.5) * 18;
+    }, { passive: true });
+
+    redimensionar();
+    inicializar();
+
+    function animar() {
+      ctx.clearRect(0, 0, w, h);
+
+      const claro = root.dataset.tema === "claro";
+      mouse.x += (mouse.alvoX - mouse.x) * 0.04;
+      mouse.y += (mouse.alvoY - mouse.y) * 0.04;
+
+      for (const p of particulas) {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < -10) p.x = w + 10;
+        if (p.x > w + 10) p.x = -10;
+        if (p.y < -10) p.y = h + 10;
+        if (p.y > h + 10) p.y = -10;
+
+        const px = p.x + mouse.x * p.z;
+        const py = ((p.y - scrollY * 0.055 * p.z) % h + h) % h + mouse.y * p.z;
+
+        const cor = claro
+          ? (p.quente ? "180, 105, 24" : "20, 83, 154")
+          : (p.quente ? "229, 169, 60" : "180, 208, 238");
+        const alpha = claro
+          ? (0.08 + p.z * 0.15)
+          : (0.12 + p.z * 0.28);
+
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${cor}, ${alpha})`;
+        ctx.fill();
+      }
+
+      requestAnimationFrame(animar);
+    }
+
+    animar();
+  })();
+</script>
+</body>
+</html>

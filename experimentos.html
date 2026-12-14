@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Experimento · Laboratório Virtual de Estrutura da Matéria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Aplica o tema salvo antes da primeira pintura para evitar flash de cor -->
+<script>
+  (function () {
+    try {
+      const salvo = localStorage.getItem("lab-tema");
+      if (salvo === "claro" || salvo === "escuro") {
+        document.documentElement.dataset.tema = salvo;
+      }
+    } catch (_) {}
+  })();
+</script>
+
+<!-- MathJax para renderização de equações LaTeX na aba Teoria -->
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+  };
+</script>
+<script id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<style>
+/* ===================== RESET & TOKENS ===================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Tema padrão: Escuro Editorial */
+:root,
+[data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-item: rgba(12, 16, 23, 0.55);
+  --bg-eq: rgba(10, 14, 21, 0.86);
+  --bg-destaque: rgba(22, 78, 55, 0.24);
+  --borda-destaque: #34d399;
+  --txt-destaque: #c6f6d5;
+
+  --grade-cor: rgba(255, 255, 255, 0.022);
+  --grade-tam: 64px;
+  --luz-1: rgba(108, 180, 238, 0.06);
+  --luz-2: rgba(229, 169, 60, 0.04);
+
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --muted-2: #556175;
+
+  --accent: #6cb4ee;
+  --accent-suave: rgba(108, 180, 238, 0.11);
+  --accent-borda: rgba(108, 180, 238, 0.28);
+  --ouro: #e5a93c;
+  --ouro-suave: rgba(229, 169, 60, 0.08);
+
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+  --btn-pri-hover: #ffffff;
+  --btn-sec-hover-bg: rgba(255, 255, 255, 0.04);
+
+  --sombra-card: none;
+  --sombra-hover: 0 14px 32px -18px rgba(0, 0, 0, 0.65);
+
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --raio: 10px;
+  --raio-g: 14px;
+}
+
+/* Tema Claro: Caderno de Laboratório */
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-item: #f6f4ee;
+  --bg-eq: #f3f0e8;
+  --bg-destaque: rgba(21, 128, 61, 0.075);
+  --borda-destaque: #15803d;
+  --txt-destaque: #14532d;
+
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+  --luz-1: rgba(20, 83, 154, 0.055);
+  --luz-2: rgba(180, 105, 24, 0.05);
+
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --muted-2: #8a95a6;
+
+  --accent: #14539a;
+  --accent-suave: rgba(20, 83, 154, 0.08);
+  --accent-borda: rgba(20, 83, 154, 0.24);
+  --ouro: #b46918;
+  --ouro-suave: rgba(180, 105, 24, 0.08);
+
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
+  --btn-pri-hover: #14539a;
+  --btn-sec-hover-bg: rgba(24, 32, 44, 0.05);
+
+  --sombra-card: 0 2px 8px rgba(24, 32, 44, 0.04), 0 1px 2px rgba(24, 32, 44, 0.03);
+  --sombra-hover: 0 12px 28px -12px rgba(24, 32, 44, 0.14), 0 2px 6px rgba(24, 32, 44, 0.05);
+}
+
+html { scroll-behavior: smooth; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  color: var(--txt);
+  background-color: var(--bg);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Grade milimetrada sutil */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+  pointer-events: none;
+  z-index: -2;
+}
+
+/* Luz ambiente sutil */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 78% 12%, var(--luz-1), transparent 45%),
+    radial-gradient(circle at 14% 85%, var(--luz-2), transparent 45%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+#bg-particulas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: var(--accent);
+}
+
+/* ===================== TOPBAR ===================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--borda);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.topbar__inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 13px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar__marca {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--txt);
+  flex-shrink: 0;
+}
+
+.topbar__icone {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--ouro);
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+}
+[data-tema="claro"] .topbar__icone {
+  color: var(--accent);
+}
+
+.topbar__nome {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.topbar__acoes {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar__voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--txt-2);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition: color 0.16s, background 0.16s;
+  white-space: nowrap;
+}
+.topbar__voltar:hover {
+  color: var(--txt);
+  background: var(--btn-sec-hover-bg);
+}
+
+/* Botão de alternância de tema */
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.18s, border-color 0.18s, background 0.18s;
+}
+.btn-tema:hover {
+  color: var(--txt);
+  border-color: var(--txt-2);
+  background: var(--bg-card-hover);
+}
+.btn-tema:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 2px;
+}
+.btn-tema svg {
+  width: 15px;
+  height: 15px;
+  color: var(--ouro);
+  flex-shrink: 0;
+}
+[data-tema="claro"] .btn-tema svg {
+  color: var(--accent);
+}
+.btn-tema .ico-lua { display: none; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+[data-tema="claro"] .btn-tema .ico-lua { display: block; }
+
+/* ===================== CONTEÚDO ===================== */
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 44px 24px 88px;
+}
+
+/* Hero do experimento */
+.exp-hero {
+  padding: 12px 0 36px;
+  border-bottom: 1px solid var(--borda);
+  margin-bottom: 36px;
+}
+
+.exp-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--txt-2);
+  margin-bottom: 16px;
+}
+
+.exp-hero__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor, var(--accent));
+}
+
+.exp-hero h1 {
+  margin: 0 0 16px;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4.4vw, 3.05rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--txt);
+}
+
+.exp-hero__desc {
+  margin: 0 0 22px;
+  font-size: 1.02rem;
+  line-height: 1.72;
+  color: var(--txt-2);
+  max-width: 760px;
+}
+
+.exp-hero__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  color: var(--muted);
+}
+
+/* ===================== CARDS DE ACESSO ===================== */
+.acessos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 52px;
+}
+
+.acesso-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+  border-radius: var(--raio-g);
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  box-shadow: var(--sombra-card);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.acesso-card::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--cor, var(--accent));
+  opacity: 0.85;
+}
+.acesso-card:hover {
+  border-color: var(--borda-forte);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-hover);
+}
+.acesso-card:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 2px;
+}
+.acesso-card.inativo {
+  opacity: 0.52;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.acesso-card__icone {
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  color: var(--ouro);
+  flex-shrink: 0;
+}
+[data-tema="claro"] .acesso-card__icone {
+  color: var(--accent);
+}
+.acesso-card__icone svg {
+  width: 22px;
+  height: 22px;
+}
+
+.acesso-card__corpo {
+  flex: 1;
+  min-width: 0;
+}
+
+.acesso-card__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.acesso-card__titulo {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  font-weight: 400;
+  color: var(--txt);
+  line-height: 1.2;
+}
+
+.acesso-card__desc {
+  margin: 4px 0 0;
+  font-size: 0.83rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.acesso-card__seta {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: transform 0.18s, color 0.18s;
+}
+.acesso-card:hover .acesso-card__seta {
+  color: var(--ouro);
+  transform: translateX(4px);
+}
+[data-tema="claro"] .acesso-card:hover .acesso-card__seta {
+  color: var(--accent);
+}
+
+/* ===================== TEORIA (FOLHA DE LEITURA) ===================== */
+.teoria {
+  padding: 36px 38px;
+  border-radius: var(--raio-g);
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  box-shadow: var(--sombra-card);
+}
+
+.teoria__cabecalho {
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.teoria__eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  margin-bottom: 6px;
+}
+
+.teoria__titulo {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 2.8vw, 2rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--txt);
+}
+
+.teoria__conteudo {
+  font-size: 0.98rem;
+  line-height: 1.82;
+  color: var(--txt-2);
+  width: 100%;
+  max-width: 100%;
+}
+
+.teoria__conteudo h3 {
+  margin: 32px 0 14px;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--txt);
+  letter-spacing: -0.01em;
+  border-left: 3px solid var(--cor, var(--accent));
+  padding-left: 13px;
+}
+.teoria__conteudo h3:first-child { margin-top: 0; }
+
+.teoria__conteudo h4 {
+  margin: 24px 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.teoria__conteudo p { margin: 0 0 15px; }
+.teoria__conteudo strong { color: var(--txt); font-weight: 600; }
+.teoria__conteudo em { color: var(--accent); font-style: italic; }
+
+.teoria__conteudo ol,
+.teoria__conteudo ul {
+  margin: 0 0 18px;
+  padding-left: 22px;
+}
+.teoria__conteudo li { margin-bottom: 8px; }
+.teoria__conteudo a { color: var(--accent); }
+.teoria__conteudo a:hover { text-decoration: underline; }
+
+/* Blocos importados da Explicação Física e Tarefas */
+.teoria__conteudo .eq {
+  background: var(--bg-eq);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 14px 20px;
+  margin: 16px 0 20px;
+  overflow-x: auto;
+  font-size: 0.98rem;
+  color: var(--txt);
+}
+
+.teoria__conteudo .destaque {
+  background: var(--bg-destaque);
+  border-left: 3px solid var(--borda-destaque);
+  border-radius: 0 10px 10px 0;
+  padding: 14px 18px;
+  margin: 18px 0 22px;
+  color: var(--txt-destaque);
+  font-size: 0.93rem;
+}
+.teoria__conteudo .destaque strong {
+  color: inherit;
+}
+
+.teoria__conteudo .teoria-sep {
+  border: none;
+  border-top: 1px solid var(--borda);
+  margin: 36px 0 30px;
+}
+
+.teoria__conteudo .tarefas {
+  padding-left: 20px;
+}
+.teoria__conteudo .tarefas li {
+  margin-bottom: 14px;
+  padding: 14px 18px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+}
+.teoria__conteudo .tarefas b {
+  color: var(--ouro);
+}
+[data-tema="claro"] .teoria__conteudo .tarefas b {
+  color: var(--accent);
+}
+
+/* ===================== ERRO ===================== */
+.erro {
+  text-align: center;
+  padding: 72px 24px;
+  border: 1px dashed var(--borda-forte);
+  border-radius: var(--raio-g);
+  background: var(--bg-card);
+}
+.erro h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.6rem;
+  color: var(--txt);
+}
+.erro p {
+  margin: 0 0 22px;
+  color: var(--muted);
+}
+.erro a {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 9px;
+  background: var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: background 0.16s, transform 0.16s;
+}
+.erro a:hover {
+  background: var(--btn-pri-hover);
+  transform: translateY(-1px);
+}
+
+/* ===================== RODAPÉ ===================== */
+.rodape {
+  border-top: 1px solid var(--borda);
+  background: var(--bg-elevado);
+  padding: 24px;
+}
+.rodape__inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.rodape__inner strong { color: var(--txt); }
+.rodape__inner a {
+  color: var(--txt-2);
+  text-decoration: none;
+  font-weight: 500;
+}
+.rodape__inner a:hover { color: var(--ouro); }
+[data-tema="claro"] .rodape__inner a:hover { color: var(--accent); }
+
+/* ===================== RESPONSIVO ===================== */
+@media (max-width: 760px) {
+  main { padding: 28px 16px 64px; }
+  .topbar__inner { padding: 11px 16px; gap: 10px; }
+  .topbar__nome { display: none; }
+  .btn-tema__texto { display: none; }
+  .btn-tema { padding: 8px 10px; }
+
+  .acessos { grid-template-columns: 1fr; }
+  .acesso-card { padding: 18px; }
+  .acesso-card__icone { width: 42px; height: 42px; }
+
+  .teoria { padding: 24px 20px; }
+  .rodape__inner { flex-direction: column; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-particulas" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="index.html">
+      <span class="topbar__icone" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"/>
+        </svg>
+      </span>
+      <span class="topbar__nome">Lab. Virtual · Estrutura da Matéria</span>
+    </a>
+
+    <div class="topbar__acoes">
+      <a class="topbar__voltar" href="index.html#experimentos">← Experimentos</a>
+
+      <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro/escuro">
+        <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2"/><path d="M12 20v2"/>
+          <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+          <path d="M2 12h2"/><path d="M20 12h2"/>
+          <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+        <svg class="ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+        <span id="btn-tema-texto" class="btn-tema__texto">Claro</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo"><p style="color:var(--muted)">Carregando…</p></main>
+
+<footer class="rodape">
+  <div class="rodape__inner">
+    <span><strong>Laboratório Virtual de Estrutura da Matéria</strong> · FCT Unesp</span>
+    <a href="index.html">← Voltar à página inicial</a>
+  </div>
+</footer>
+
+<script src="dados.js"></script>
+<script>
+/* ==================== ALTERNADOR DE TEMA (SINCRONIZADO) ==================== */
+(function () {
+  const $btn   = document.getElementById("btn-tema");
+  const $texto = document.getElementById("btn-tema-texto");
+  const root   = document.documentElement;
+
+  function atualizarRotulo() {
+    const claro = root.dataset.tema === "claro";
+    $texto.textContent = claro ? "Escuro" : "Claro";
+    $btn.setAttribute("aria-label", claro ? "Mudar para tema escuro" : "Mudar para tema claro");
+  }
+
+  atualizarRotulo();
+
+  $btn.addEventListener("click", () => {
+    const proximo = root.dataset.tema === "claro" ? "escuro" : "claro";
+    root.dataset.tema = proximo;
+    try { localStorage.setItem("lab-tema", proximo); } catch (_) {}
+    atualizarRotulo();
+  });
+
+  // Sincroniza se o tema for alterado em outra aba aberta
+  window.addEventListener("storage", ev => {
+    if (ev.key === "lab-tema" && (ev.newValue === "claro" || ev.newValue === "escuro")) {
+      root.dataset.tema = ev.newValue;
+      atualizarRotulo();
+    }
+  });
+})();
+
+/* ==================== RENDERIZAÇÃO DO EXPERIMENTO ==================== */
+(function () {
+  const $conteudo = document.getElementById("conteudo");
+  const params    = new URLSearchParams(location.search);
+  const id        = params.get("id");
+  const lista     = (typeof EXPERIMENTOS !== "undefined" && Array.isArray(EXPERIMENTOS)) ? EXPERIMENTOS : [];
+  const exp       = lista.find(e => e.id === id);
+
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+
+  if (!exp) {
+    $conteudo.innerHTML = `
+      <div class="erro">
+        <h2>Experimento não encontrado</h2>
+        <p>O link pode estar quebrado ou o experimento foi removido.</p>
+        <a href="index.html">Voltar para a lista</a>
+      </div>`;
+    return;
+  }
+
+  document.title = `${exp.titulo} · Lab. Virtual de Estrutura da Matéria`;
+  document.documentElement.style.setProperty("--cor", exp.cor || "#6cb4ee");
+
+  /* Garante link do simulador de Thomson mesmo se acessado diretamente */
+  const simUrl  = exp.simulacao || (exp.id === "deflexao-eletrons-campos" ? "simulacoes/thomson/thomson.html" : "");
+  const temSim  = !!simUrl;
+  const temJogo = !!exp.jogo;
+
+  const ICO_SIM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>`;
+  const ICO_JOGO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>`;
+
+  $conteudo.innerHTML = `
+    <section class="exp-hero">
+      <div class="exp-hero__eyebrow">
+        <span class="exp-hero__dot"></span>
+        <span>${esc(exp.categoria || "Física Moderna")}</span>
+      </div>
+      <h1>${esc(exp.titulo)}</h1>
+      <p class="exp-hero__desc">${esc(exp.descricao)}</p>
+      ${exp.tags && exp.tags.length
+        ? `<div class="exp-hero__tags">${exp.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join("")}</div>`
+        : ""}
+    </section>
+
+    <section class="acessos">
+      <a class="acesso-card ${temSim ? "" : "inativo"}"
+         ${temSim ? `href="${encodeURI(simUrl)}" target="_blank" rel="noopener"` : ""}>
+        <div class="acesso-card__icone">${ICO_SIM}</div>
+        <div class="acesso-card__corpo">
+          <span class="acesso-card__label">Simulação</span>
+          <h2 class="acesso-card__titulo">${temSim ? "Abrir simulação" : "Em breve"}</h2>
+          <p class="acesso-card__desc">${temSim ? (exp.id === "deflexao-eletrons-campos" ? "Tubo de Thomson interativo + roteiro guiado" : "Experimento interativo no navegador") : "Simulação em desenvolvimento"}</p>
+        </div>
+        <svg class="acesso-card__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </a>
+
+      <a class="acesso-card ${temJogo ? "" : "inativo"}"
+         ${temJogo ? `href="${encodeURI(exp.jogo)}" target="_blank" rel="noopener"` : ""}>
+        <div class="acesso-card__icone">${ICO_JOGO}</div>
+        <div class="acesso-card__corpo">
+          <span class="acesso-card__label">Jogo</span>
+          <h2 class="acesso-card__titulo">${temJogo ? "Abrir jogo" : "Em breve"}</h2>
+          <p class="acesso-card__desc">${temJogo ? "Aprenda brincando com desafios" : "Jogo educativo em desenvolvimento"}</p>
+        </div>
+        <svg class="acesso-card__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </a>
+    </section>
+
+    <section class="teoria">
+      <header class="teoria__cabecalho">
+        <span class="teoria__eyebrow">Roteiro e fundamentação</span>
+        <h2 class="teoria__titulo">Teoria</h2>
+      </header>
+      <div class="teoria__conteudo">
+        ${exp.teoria || "<p>Conteúdo teórico em preparação.</p>"}
+      </div>
+    </section>
+  `;
+
+  /* Renderiza equações LaTeX na teoria assim que o MathJax estiver pronto */
+  function renderMath() {
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetPromise([$conteudo]).catch(() => {});
+    }
+  }
+  if (window.MathJax && window.MathJax.typesetPromise) {
+    renderMath();
+  } else {
+    const mjScript = document.getElementById("MathJax-script");
+    if (mjScript) mjScript.addEventListener("load", renderMath);
+    window.addEventListener("load", renderMath);
+  }
+})();
+
+/* ==================== PARTÍCULAS SUTIS ADAPTATIVAS AO TEMA ==================== */
+(function () {
+  const canvas = document.getElementById("bg-particulas");
+  if (!canvas) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const ctx = canvas.getContext("2d");
+  const root = document.documentElement;
+  let w = 0, h = 0, scrollY = window.scrollY;
+
+  const TOTAL = 28;
+  const particulas = [];
+
+  function redimensionar() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function inicializar() {
+    particulas.length = 0;
+    for (let i = 0; i < TOTAL; i++) {
+      const z = 0.25 + Math.random() * 0.75;
+      particulas.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        z,
+        r: 0.7 + z * 1.1,
+        vx: (Math.random() - 0.5) * 0.1 * z,
+        vy: (Math.random() - 0.5) * 0.1 * z,
+        quente: Math.random() > 0.7
+      });
+    }
+  }
+
+  window.addEventListener("resize", () => { redimensionar(); inicializar(); });
+  window.addEventListener("scroll", () => { scrollY = window.scrollY; }, { passive: true });
+
+  redimensionar();
+  inicializar();
+
+  function animar() {
+    ctx.clearRect(0, 0, w, h);
+    const claro = root.dataset.tema === "claro";
+
+    for (const p of particulas) {
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < -10) p.x = w + 10;
+      if (p.x > w + 10) p.x = -10;
+      if (p.y < -10) p.y = h + 10;
+      if (p.y > h + 10) p.y = -10;
+
+      const py = ((p.y - scrollY * 0.04 * p.z) % h + h) % h;
+      const cor = claro
+        ? (p.quente ? "180, 105, 24" : "20, 83, 154")
+        : (p.quente ? "229, 169, 60" : "180, 208, 238");
+      const alpha = claro
+        ? (0.06 + p.z * 0.12)
+        : (0.09 + p.z * 0.2);
+
+      ctx.beginPath();
+      ctx.arc(p.x, py, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${cor}, ${alpha})`;
+      ctx.fill();
+    }
+
+    requestAnimationFrame(animar);
+  }
+
+  animar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interferômetro de Michelson — Simulação Interativa</title>
+
+<!-- Configuração e carregamento do MathJax para renderização de equações físicas -->
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #131a22;
+    --panel-2: #1a232e;
+    --border: #263140;
+    --text: #e6edf3;
+    --muted: #8b98a8;
+    --accent: #ff4d4d;
+    --accent-2: #4fc3f7;
+    --danger: #ff5c5c;
+    --ok: #4ade80;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  header {
+    padding: 20px 24px 8px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+  header h1 { margin: 0 0 4px; font-size: 1.45rem; letter-spacing: -0.3px; }
+  header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+  .app {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 16px;
+    padding: 16px 24px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1250px) {
+    .app { grid-template-columns: 290px 1fr; }
+    .graph-panel { grid-column: 1 / -1; }
+  }
+  @media (max-width: 780px) {
+    .app { grid-template-columns: 1fr; padding: 12px; }
+    .graph-panel { grid-column: auto; }
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .panel h2 {
+    margin: 0 0 12px;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .control-group { margin-bottom: 16px; }
+  .control-group label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .control-group .value {
+    display: block;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 6px;
+  }
+  .control-group.amb .value { color: var(--accent-2); }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 24px;
+  }
+  input[type="range"].cool { accent-color: var(--accent-2); }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .btn-row.full { grid-template-columns: 1fr; }
+
+  button {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  button:hover:not(:disabled) {
+    background: #24303e;
+    border-color: #3a4a5e;
+  }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  button.primary { border-color: var(--accent); color: var(--accent); }
+  button.primary:hover:not(:disabled) { background: rgba(255,77,77,0.12); }
+  button.cool { border-color: var(--accent-2); color: var(--accent-2); }
+  button.cool:hover:not(:disabled) { background: rgba(79,195,247,0.12); }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+  button.danger:hover:not(:disabled) { background: rgba(255,92,92,0.12); }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .checkbox-row input { accent-color: var(--accent); cursor: pointer; }
+
+  select {
+    width: 100%;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 0.82rem;
+    font-family: inherit;
+  }
+
+  .visual-panel { display: flex; flex-direction: column; gap: 10px; }
+
+  #scene {
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    display: block;
+    border-radius: 8px;
+    background: #0d1117;
+  }
+
+  .screen-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 500px) {
+    .screen-container { grid-template-columns: 1fr; }
+  }
+
+  .screen-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .screen-box h3 {
+    margin: 0 0 6px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  #fringeCanvas {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 200px;
+    border-radius: 50%;
+    background: #000;
+    border: 2px solid #263140;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .readouts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .readout {
+    background: var(--panel-2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-width: 0;
+  }
+  .readout .label {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .readout .value {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .readout .value.accent { color: var(--accent); }
+  .readout .value.accent-2 { color: var(--accent-2); }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: var(--panel-2);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .status-bar #valStatus { flex: 1; }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #555; flex-shrink: 0;
+  }
+  .dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.laser { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .dot.warning { background: #ffd166; box-shadow: 0 0 8px #ffd166; }
+
+  .graph-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: var(--panel-2);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+  .graph-meta span strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  #plot { width: 100%; height: 380px; }
+
+  .table-box {
+    margin-top: 14px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .table-header h3 {
+    margin: 0;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+  }
+  .table-wrap {
+    max-height: 220px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-2);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    white-space: nowrap;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: #101720;
+    color: var(--muted);
+    font-weight: 600;
+    z-index: 1;
+  }
+  tr:last-child td { border-bottom: none; }
+  .empty-row {
+    text-align: center;
+    color: var(--muted);
+    padding: 16px;
+  }
+  .btn-del {
+    padding: 2px 7px;
+    font-size: 0.72rem;
+    border-radius: 5px;
+    background: transparent;
+    border-color: rgba(255,92,92,0.35);
+    color: #fca5a5;
+  }
+  .btn-del:hover {
+    background: rgba(255,92,92,0.16);
+    border-color: var(--danger);
+  }
+
+  .theory, .tasks {
+    max-width: 1600px;
+    margin: 0 auto 16px;
+    padding: 0 24px;
+  }
+  @media (max-width: 780px) {
+    .theory, .tasks { padding: 0 12px; }
+  }
+  .theory .panel, .tasks .panel { padding: 22px 26px; }
+  .theory h3 {
+    margin: 18px 0 8px;
+    font-size: 1rem;
+    color: var(--accent);
+  }
+  .theory h3:first-child { margin-top: 0; }
+  .theory p { margin: 8px 0; color: #c9d4df; font-size: 0.92rem; }
+  .theory ul { color: #c9d4df; font-size: 0.92rem; padding-left: 22px; }
+  .theory li { margin: 4px 0; }
+  .eq {
+    background: var(--panel-2);
+    border-left: 3px solid var(--accent);
+    padding: 10px 16px;
+    border-radius: 6px;
+    margin: 12px 0;
+    overflow-x: auto;
+    font-size: 1.05rem;
+  }
+
+  .tasks ol { color: #c9d4df; font-size: 0.92rem; padding-left: 22px; }
+  .tasks li { margin: 10px 0; }
+
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--panel-2);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 100;
+    max-width: 90vw;
+    text-align: center;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .flash { animation: flash 0.5s ease; }
+  @keyframes flash {
+    0% { background: rgba(255,77,77,0.55); }
+    100% { background: transparent; }
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Interferômetro de Michelson</h1>
+  <p>Determinação do comprimento de onda da luz de um laser He-Ne e observação de franjas de interferência — simulação didática</p>
+</header>
+
+<main class="app">
+
+  <aside class="panel controls">
+    <h2>Controles</h2>
+
+    <div class="control-group">
+      <label for="turnsSlider">Voltas da Engrenagem Redutora ($N$)</label>
+      <span class="value" id="turnsLabel" aria-live="polite">0,00 voltas</span>
+      <input type="range" id="turnsSlider" min="0" max="3" step="0.01" value="0" aria-label="Voltas da engrenagem redutora">
+    </div>
+
+    <div class="control-group amb">
+      <label for="tiltSlider">Desalinhamento do Espelho Plano / Feixe ($\theta$)</label>
+      <span class="value" id="tiltLabel" aria-live="polite">0,000° (Alinhado / Franjas Circulares)</span>
+      <input type="range" id="tiltSlider" class="cool" min="0" max="0.05" step="0.001" value="0" aria-label="Desalinhamento do espelho plano">
+    </div>
+
+    <div class="control-group">
+      <label for="noiseSelect">Nível de Ruído / Vibração Mecânica</label>
+      <select id="noiseSelect">
+        <option value="none">Nenhum (Bancada ideal com almofada de ar)</option>
+        <option value="low" selected>Baixo (Vibração típica de laboratório)</option>
+        <option value="high">Alto (Corrente de ar / sem almofada de ar)</option>
+      </select>
+    </div>
+
+    <div class="btn-row">
+      <button id="btnTurn1" class="primary" title="Girar 1 volta completa (+5 µm)">+1 Volta ($5\,\mu\text{m}$)</button>
+      <button id="btnTurnHalf" class="cool" title="Girar meia volta (+2.5 µm)">+0,5 Volta ($2.5\,\mu\text{m}$)</button>
+    </div>
+    <div class="btn-row">
+      <button id="btnMeasure" title="Registrar medição atual na tabela">📌 Medir agora</button>
+      <button id="btnCountFringe" title="Simular contagem de 1 franja no ponto fixo">➕ Contar Franja ($Z+1$)</button>
+    </div>
+
+    <div class="control-group" style="margin-top:16px;">
+      <label for="xAxisSelect">Eixo X do Gráfico</label>
+      <select id="xAxisSelect">
+        <option value="ds" selected>Deslocamento do Espelho $\Delta s$ ($\mu\text{m}$)</option>
+        <option value="N">Número de Voltas $N$</option>
+      </select>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="showLensCheck" checked>
+      Lente Divergente/Esférica instalada
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="showTheoryCheck" checked>
+      Mostrar modelo teórico ideal ($\lambda = 632{,}8\text{ nm}$)
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="showFitCheck" checked>
+      Mostrar ajuste linear nos dados coletados
+    </label>
+
+    <div class="btn-row full" style="margin-top:14px;">
+      <button id="btnExport" title="Exportar dados simulados em formato CSV">⬇ Exportar dados (CSV)</button>
+    </div>
+    <div class="btn-row full">
+      <button id="btnReset" class="danger" title="Restaurar valores iniciais da simulação">⟲ Resetar</button>
+    </div>
+  </aside>
+
+  <section class="panel visual-panel">
+    <h2>Esquema Experimental e Tela de Observação</h2>
+    <canvas id="scene" role="img" aria-label="Bancada óptica animada do interferômetro de Michelson em vista superior"></canvas>
+
+    <div class="screen-container">
+      <div class="screen-box">
+        <h3>Tela Translucida (Visão da Franja)</h3>
+        <canvas id="fringeCanvas" width="200" height="200" role="img" aria-label="Padrão de franjas de interferência projetado na tela"></canvas>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; justify-content: center;">
+        <div class="readout">
+          <span class="label">Comprimento de Onda Calculado ($\lambda$)</span>
+          <span class="value accent" id="valLambda">— nm</span>
+        </div>
+        <div class="readout">
+          <span class="label">Erro Relativo ao Valor de Referência</span>
+          <span class="value accent-2" id="valError">— %</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="readouts">
+      <div class="readout">
+        <span class="label">Deslocamento do Espelho ($\Delta s$)</span>
+        <span class="value accent" id="valDs">0,00 µm</span>
+      </div>
+      <div class="readout">
+        <span class="label">Franjas Contadas no Ponto Fix ($Z$)</span>
+        <span class="value accent-2" id="valZ">0 máximos</span>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span class="dot laser" id="statusDot"></span>
+      <span id="valStatus">Laser He-Ne ativo (632,8 nm) — Almofada de ar operando</span>
+    </div>
+  </section>
+
+  <section class="panel graph-panel">
+    <h2 id="plotTitle">Contagem de Franjas ($Z$) vs Deslocamento ($\Delta s$)</h2>
+    <div class="graph-meta">
+      <span>Medições: <strong id="metaCount">0</strong></span>
+      <span>Inclinação ($Z/\Delta s$): <strong id="metaSlope">—</strong></span>
+      <span>$\lambda_{\text{médio}}$ calculado: <strong id="metaLambdaAvg">—</strong></span>
+      <span>$R^2$ do ajuste: <strong id="metaR2">—</strong></span>
+    </div>
+    <div id="plot"></div>
+
+    <div class="table-box">
+      <div class="table-header">
+        <h3>Valores Coletados</h3>
+        <span style="font-size:0.75rem; color:var(--muted);" id="tableHint">0 registros</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Voltas ($N$)</th>
+              <th>$\Delta s$ ($\mu\text{m}$)</th>
+              <th>Franjas ($Z$)</th>
+              <th>$\lambda$ calculado (nm)</th>
+              <th>Erro (%)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody">
+            <tr><td colspan="7" class="empty-row">Nenhum valor coletado ainda. Altere as voltas do micrômetro ou clique em “Medir agora”.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<section class="theory">
+  <div class="panel">
+    <h2>Explicação Física</h2>
+
+    <h3>Princípio do Interferômetro de Michelson</h3>
+    <p>
+      O interferômetro de Michelson é um dispositivo óptico de divisão de amplitude que opera com luz coerente (proporcionada por um laser He-Ne de comprimento de onda $\lambda = 632{,}8\text{ nm}$). O feixe emitido pelo laser incide em um <strong>divisor de feixe</strong> ($b$), posicionado a $45^\circ$, que divide a onda luminosa em duas partes de intensidades similares: um feixe transmitido em direção ao espelho plano $M_1$ ($c$) e outro refletido em direção ao espelho plano $M_2$ ($d$).
+    </p>
+
+    <h3>Diferença de Caminho Óptico e Franjas de Interferência</h3>
+    <p>
+      Ambos os feixes parciais são refletidos pelos espelhos planos e retornam ao divisor de feixe, onde se recombinam e seguem em direção à tela translúcida ($h$). A diferença de caminho geométrico percorrida pelos dois feixes resulta em uma diferença de fase $\Delta \phi$:
+    </p>
+    <div class="eq">$$\Delta \phi = \frac{2\pi}{\lambda} \cdot (2\,\Delta s)$$</div>
+    <p>
+      Quando o espelho plano móvel é deslocado por uma distância $\Delta s$, o caminho óptico ida-e-volta altera-se em $2\,\Delta s$. Para cada deslocamento correspondente a meio comprimento de onda ($\Delta s = \lambda / 2$), a diferença total de caminho varia em $\lambda$, fazendo com que exatamente um máximo de intensidade (franja brilhante) passe pelo ponto fixo de referência marcado na tela:
+    </p>
+    <div class="eq">$$Z \cdot \lambda = 2 \cdot \Delta s \qquad \Longrightarrow \qquad \lambda = 2 \cdot \frac{\Delta s}{Z}$$</div>
+
+    <h3>Relação com a Engrenagem Redutora e Micrômetro</h3>
+    <p>
+      No arranjo experimental fornecido, o espelho plano móvel é acoplado a um mecanismo de ajuste fino com engrenagem redutora ($g$). Para cada volta completa da manivela do redutor ($N = 1$), o parafuso micrométrico avança precisamente $\Delta s = 5{,}0\,\mu\text{m}$ ($5000\text{ nm}$). Assim:
+    </p>
+    <div class="eq">$$\Delta s = 5\,\mu\text{m} \cdot N$$</div>
+  </div>
+</section>
+
+<section class="tasks">
+  <div class="panel">
+    <h2>Tarefas e Questões para o Aluno</h2>
+    <ol>
+      <li>Gire a engrenagem redutora por $N = 1$, $N = 2$ e $N = 3$ voltas completas. Observe a passagem das franjas de interferência no ponto fixo da tela e anote o número de máximos contados ($Z$).</li>
+      <li>Utilizando a fórmula $\lambda = \frac{2\,\Delta s}{Z}$, calcule o comprimento de onda do laser He-Ne para cada deslocamento $\Delta s$. Compare os valores obtidos com o valor de referência da literatura ($\lambda = 632{,}8\text{ nm}$). O erro percentual diminui à medida que $\Delta s$ aumenta? Justifique.</li>
+      <li>Altere a inclinação do espelho ($\theta$) usando o slider de desalinhamento. Descreva a transição geométrica no padrão de interferência visualizado na tela (transição de anéis de preferência/circulares para franjas lineares paralelas).</li>
+      <li>Desative a "Lente Divergente/Esférica" no painel de controles. O que acontece com a projeção do feixe sobre a tela? Por que a lente esférica é indispensável para a contagem visual de franjas no laboratório?</li>
+      <li>Varie o nível de ruído e vibração no seletor. Como choques mecânicos na bancada ou correntes de ar na sala de aula influenciam a estabilidade do padrão de interferência? Por que a bancada com almofada de ar é necessária no experimento real?</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  Simulação didática baseada nos roteiros "Interferômetro de Michelson: Montagem e Determinação do Comprimento de Onda de um Laser He-Ne" — Laboratório de Estrutura da Matéria (FCT / Unesp).
+</footer>
+
+<div id="toast"></div>
+
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  // Constantes Físicas do Experimento (Roteiros Michelson 1 & 2)
+  const LAMBDA_REF = 632.8; // nm (Laser He-Ne vermelho)
+  const DS_PER_TURN = 5.0;  // µm por volta completa do redutor N=1 (5000 nm)
+
+  const state = {
+    N: 0.0,              // Número de voltas da engrenagem redutora
+    tilt: 0.0,           // Desalinhamento angular dos espelhos (rad/graus)
+    noise: 'low',        // Nível de ruído mecânico/ambiental
+    showLens: true,      // Presença da lente divergente no caminho
+    showTheory: true,    // Linha teórica no gráfico
+    showFit: true,       // Ajuste linear no gráfico
+    xAxis: 'ds',         // 'ds' ou 'N'
+    measures: []         // Registros salvos: { id, N, ds, Z, lambda, error, timestamp }
+  };
+
+  let nextId = 1;
+
+  function fmt(v, d) {
+    return v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  function calcDs(N) {
+    return N * DS_PER_TURN; // em µm
+  }
+
+  function calcTheoreticalZ(ds_um) {
+    const ds_nm = ds_um * 1000.0;
+    return (2.0 * ds_nm) / LAMBDA_REF;
+  }
+
+  function calcMeasuredZ(ds_um) {
+    const z_theo = calcTheoreticalZ(ds_um);
+    let noiseAmp = 0.0;
+    if (state.noise === 'low') noiseAmp = 0.15;
+    else if (state.noise === 'high') noiseAmp = 0.6;
+    
+    // Pequeno ruído sistemático e aleatório de leitura
+    const noise = (Math.random() - 0.5) * noiseAmp;
+    return Math.max(0, Math.round(z_theo + noise));
+  }
+
+  function calcLambda(ds_um, Z) {
+    if (!Z || Z <= 0) return null;
+    const ds_nm = ds_um * 1000.0;
+    return (2.0 * ds_nm) / Z;
+  }
+
+  const el = {
+    turnsSlider: document.getElementById('turnsSlider'),
+    turnsLabel: document.getElementById('turnsLabel'),
+    tiltSlider: document.getElementById('tiltSlider'),
+    tiltLabel: document.getElementById('tiltLabel'),
+    noiseSelect: document.getElementById('noiseSelect'),
+    xAxisSelect: document.getElementById('xAxisSelect'),
+    showLensCheck: document.getElementById('showLensCheck'),
+    showTheoryCheck: document.getElementById('showTheoryCheck'),
+    showFitCheck: document.getElementById('showFitCheck'),
+    btnTurn1: document.getElementById('btnTurn1'),
+    btnTurnHalf: document.getElementById('btnTurnHalf'),
+    btnMeasure: document.getElementById('btnMeasure'),
+    btnCountFringe: document.getElementById('btnCountFringe'),
+    btnExport: document.getElementById('btnExport'),
+    btnReset: document.getElementById('btnReset'),
+    valDs: document.getElementById('valDs'),
+    valZ: document.getElementById('valZ'),
+    valLambda: document.getElementById('valLambda'),
+    valError: document.getElementById('valError'),
+    valStatus: document.getElementById('valStatus'),
+    statusDot: document.getElementById('statusDot'),
+    plotTitle: document.getElementById('plotTitle'),
+    metaCount: document.getElementById('metaCount'),
+    metaSlope: document.getElementById('metaSlope'),
+    metaLambdaAvg: document.getElementById('metaLambdaAvg'),
+    metaR2: document.getElementById('metaR2'),
+    dataTableBody: document.getElementById('dataTableBody'),
+    tableHint: document.getElementById('tableHint'),
+    plot: document.getElementById('plot'),
+    canvas: document.getElementById('scene'),
+    fringeCanvas: document.getElementById('fringeCanvas'),
+    toast: document.getElementById('toast')
+  };
+
+  let toastTimer = null;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2800);
+  }
+
+  function renderTable() {
+    const n = state.measures.length;
+    el.tableHint.textContent = n === 1 ? '1 registro' : n + ' registros';
+    if (n === 0) {
+      el.dataTableBody.innerHTML =
+        '<tr><td colspan="7" class="empty-row">Nenhum valor coletado ainda. Altere as voltas do micrômetro ou clique em “Medir agora”.</td></tr>';
+      return;
+    }
+
+    el.dataTableBody.innerHTML = state.measures.map((m, idx) => {
+      const lamStr = m.lambda ? fmt(m.lambda, 1) : '—';
+      const errStr = m.error !== null ? fmt(m.error, 2) + ' %' : '—';
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${fmt(m.N, 2)}</td>
+          <td>${fmt(m.ds, 2)}</td>
+          <td><strong>${m.Z}</strong></td>
+          <td><strong>${lamStr}</strong></td>
+          <td>${errStr}</td>
+          <td><button class="btn-del" data-del-id="${m.id}" title="Remover linha">✕</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function recordMeasurement(customZ) {
+    const ds = calcDs(state.N);
+    const Z = (customZ !== undefined) ? customZ : calcMeasuredZ(ds);
+    const lam = calcLambda(ds, Z);
+    const err = lam ? Math.abs((lam - LAMBDA_REF) / LAMBDA_REF) * 100.0 : null;
+
+    state.measures.push({
+      id: nextId++,
+      N: state.N,
+      ds: ds,
+      Z: Z,
+      lambda: lam,
+      error: err,
+      timestamp: Date.now()
+    });
+
+    renderTable();
+    updatePlot();
+    toast(`📌 Registrado: N=${fmt(state.N,2)} voltas | Z=${Z} franjas`);
+  }
+
+  function updateReadouts() {
+    const ds = calcDs(state.N);
+    const Z = calcMeasuredZ(ds);
+    const lam = calcLambda(ds, Z);
+    const err = lam ? Math.abs((lam - LAMBDA_REF) / LAMBDA_REF) * 100.0 : null;
+
+    el.valDs.textContent = fmt(ds, 2) + ' µm';
+    el.valZ.textContent = Z + ' máximos';
+    el.turnsLabel.textContent = fmt(state.N, 2) + ' voltas';
+
+    if (state.tilt === 0) {
+      el.tiltLabel.textContent = '0,000° (Alinhado / Circular)';
+    } else {
+      el.tiltLabel.textContent = fmt(state.tilt, 3) + '° (Linear / Inclinado)';
+    }
+
+    if (lam !== null && ds > 0.1) {
+      el.valLambda.textContent = fmt(lam, 1) + ' nm';
+      el.valError.textContent = fmt(err, 2) + ' %';
+    } else {
+      el.valLambda.textContent = '— nm';
+      el.valError.textContent = '— %';
+    }
+
+    let statusMsg = 'Laser He-Ne ativo (632,8 nm) — Sistema em operação';
+    let dotCls = 'laser';
+    if (state.noise === 'high') {
+      statusMsg = '⚠ Alerta de Ruído: Alta vibração/corrente de ar detectada';
+      dotCls = 'warning';
+    }
+    el.valStatus.textContent = statusMsg;
+    el.statusDot.className = 'dot ' + dotCls;
+  }
+
+  let plotInitialized = false;
+
+  function linearFit(points) {
+    const n = points.length;
+    if (n < 2) return null;
+    let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+    points.forEach(p => {
+      const x = state.xAxis === 'ds' ? p.ds : p.N;
+      const y = p.Z;
+      sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y;
+    });
+    const denom = n * sxx - sx * sx;
+    if (Math.abs(denom) < 1e-12) return null;
+    const m = (n * sxy - sx * sy) / denom;
+    const b = (sy - m * sx) / n;
+    const rDenom = Math.sqrt((n * sxx - sx * sx) * (n * syy - sy * sy));
+    const r = rDenom > 0 ? (n * sxy - sx * sy) / rDenom : 0;
+    return { m, b, r2: r * r };
+  }
+
+  function updatePlot() {
+    if (typeof Plotly === 'undefined') return;
+
+    const isDs = state.xAxis === 'ds';
+    el.plotTitle.textContent = isDs
+      ? 'Contagem de Franjas (Z) vs Deslocamento do Espelho Δs (µm)'
+      : 'Contagem de Franjas (Z) vs Número de Voltas (N)';
+
+    el.metaCount.textContent = String(state.measures.length);
+
+    const validLams = state.measures.map(m => m.lambda).filter(l => l !== null);
+    if (validLams.length > 0) {
+      const avgLam = validLams.reduce((a, b) => a + b, 0) / validLams.length;
+      el.metaLambdaAvg.textContent = fmt(avgLam, 1) + ' nm';
+    } else {
+      el.metaLambdaAvg.textContent = '—';
+    }
+
+    const fit = linearFit(state.measures);
+    if (fit) {
+      el.metaSlope.textContent = fmt(fit.m, 3) + (isDs ? ' franjas/µm' : ' franjas/volta');
+      el.metaR2.textContent = fmt(fit.r2, 4);
+    } else {
+      el.metaSlope.textContent = '—';
+      el.metaR2.textContent = '—';
+    }
+
+    const traces = [];
+
+    // Pontos medidos
+    traces.push({
+      x: state.measures.map(p => isDs ? p.ds : p.N),
+      y: state.measures.map(p => p.Z),
+      text: state.measures.map(p => `Δs=${p.ds.toFixed(2)} µm | Z=${p.Z}<br>λ=${p.lambda ? p.lambda.toFixed(1) : '—'} nm`),
+      mode: 'markers',
+      type: 'scatter',
+      name: 'Medições',
+      marker: { color: '#ff4d4d', size: 9, symbol: 'circle', line: { color: '#fff', width: 0.8 } },
+      hovertemplate: `<b>Medição</b><br>%{text}<extra></extra>`
+    });
+
+    // Curva Teórica Ideal
+    if (el.showTheoryCheck.checked) {
+      const xs = [], ys = [];
+      const maxX = isDs ? 15.0 : 3.0;
+      for (let x = 0; x <= maxX; x += maxX / 40.0) {
+        xs.push(x);
+        const ds_um = isDs ? x : x * DS_PER_TURN;
+        ys.push((2.0 * ds_um * 1000.0) / LAMBDA_REF);
+      }
+      traces.push({
+        x: xs,
+        y: ys,
+        mode: 'lines',
+        name: 'Modelo Teórico (632,8 nm)',
+        line: { color: '#4fc3f7', width: 1.8, dash: 'dash' },
+        hoverinfo: 'skip'
+      });
+    }
+
+    // Ajuste Linear nos Dados
+    if (el.showFitCheck.checked && fit) {
+      const xs = state.measures.map(p => isDs ? p.ds : p.N);
+      const minX = Math.min(...xs, 0);
+      const maxX = Math.max(...xs, 1);
+      traces.push({
+        x: [minX, maxX],
+        y: [fit.m * minX + fit.b, fit.m * maxX + fit.b],
+        mode: 'lines',
+        name: 'Ajuste Linear',
+        line: { color: '#4ade80', width: 2 },
+        hoverinfo: 'skip'
+      });
+    }
+
+    // Ponto Atual do Slider
+    const curDs = calcDs(state.N);
+    const curX = isDs ? curDs : state.N;
+    const curZ = calcMeasuredZ(curDs);
+    traces.push({
+      x: [curX],
+      y: [curZ],
+      mode: 'markers',
+      name: 'Estado Atual',
+      marker: { color: '#ffd166', size: 12, symbol: 'x-thin', line: { color: '#fff', width: 1.5 } },
+      hoverinfo: 'skip'
+    });
+
+    const layout = {
+      uirevision: 'keep',
+      paper_bgcolor: 'transparent',
+      plot_bgcolor: 'rgba(0,0,0,0.18)',
+      font: { color: '#e6edf3', size: 12, family: 'Segoe UI, system-ui, sans-serif' },
+      margin: { l: 58, r: 20, t: 40, b: 50 },
+      xaxis: {
+        title: isDs ? 'Deslocamento do Espelho Δs (µm)' : 'Número de Voltas do Redutor (N)',
+        gridcolor: 'rgba(255,255,255,0.08)',
+        zerolinecolor: 'rgba(255,255,255,0.2)',
+        color: '#8b98a8'
+      },
+      yaxis: {
+        title: 'Número de Franjas Contadas (Z)',
+        gridcolor: 'rgba(255,255,255,0.08)',
+        zerolinecolor: 'rgba(255,255,255,0.2)',
+        color: '#8b98a8'
+      },
+      legend: {
+        orientation: 'h',
+        y: 1.15,
+        x: 0.5,
+        xanchor: 'center',
+        font: { size: 11 }
+      },
+      hovermode: 'closest'
+    };
+
+    const config = { responsive: true, displayModeBar: 'hover', displaylogo: false };
+
+    if (!plotInitialized) {
+      Plotly.newPlot(el.plot, traces, layout, config);
+      plotInitialized = true;
+    } else {
+      Plotly.react(el.plot, traces, layout, config);
+    }
+  }
+
+  // --- DESENHO CANVAS 2D: Bancada Óptica em Vista Superior ---
+  const canvas = el.canvas;
+  const ctx = canvas.getContext('2d');
+
+  function drawScene(now) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+
+    const W = rect.width, H = rect.height;
+    const sx = W / 800, sy = H / 400;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.scale(sx, sy);
+
+    // Fundo da bancada
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, 400);
+    bgGrad.addColorStop(0, '#0a0e13');
+    bgGrad.addColorStop(1, '#151c25');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 800, 400);
+
+    // Título no canvas
+    ctx.fillStyle = '#8b98a8';
+    ctx.font = '600 12px "Segoe UI", sans-serif';
+    ctx.fillText('BANCADA ÓPTICA - INTERFERÔMETRO DE MICHELSON (VISTA SUPERIOR)', 20, 24);
+
+    // Placa base óptica (almofada de ar)
+    ctx.fillStyle = '#1e2836';
+    ctx.strokeStyle = '#3a4a5e';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(50, 50, 700, 320);
+    ctx.strokeRect(50, 50, 700, 320);
+
+    // Posições dos componentes
+    const laserX = 80, laserY = 200;
+    const bsX = 350, bsY = 200;       // Divisor de Feixe (Beam Splitter)
+    const m1X = 550 + (calcDs(state.N) * 2.0), m1Y = 200; // Espelho M1 móvel (direção X)
+    const m2X = 350, m2Y = 70;         // Espelho M2 fixo (direção Y)
+    const lensX = 350, lensY = 290;    // Lente esférica
+    const screenX = 350, screenY = 350;// Tela translúcida
+
+    // Ruído/Vibração visual no feixe
+    let nX = 0, nY = 0;
+    if (state.noise === 'low') {
+      nX = (Math.random() - 0.5) * 0.8;
+      nY = (Math.random() - 0.5) * 0.8;
+    } else if (state.noise === 'high') {
+      nX = (Math.random() - 0.5) * 3.0;
+      nY = (Math.random() - 0.5) * 3.0;
+    }
+
+    // --- TRAJETÓRIA DOS FEIXES DE LASER (VERMELHO 632.8 nm) ---
+    ctx.save();
+    ctx.strokeStyle = '#ff3333';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = '#ff0000';
+    ctx.shadowBlur = 8;
+
+    // 1. Feixe Principal (Laser -> Divisor de Feixe)
+    ctx.beginPath();
+    ctx.moveTo(laserX + 70, laserY);
+    ctx.lineTo(bsX + nX, bsY + nY);
+    ctx.stroke();
+
+    // 2. Feixe Transmitido (Divisor -> Espelho M1 móvel e retorno)
+    ctx.beginPath();
+    ctx.moveTo(bsX, bsY);
+    ctx.lineTo(m1X + nX, m1Y + nY);
+    ctx.stroke();
+
+    // 3. Feixe Refletido (Divisor -> Espelho M2 fixo e retorno)
+    ctx.beginPath();
+    ctx.moveTo(bsX, bsY);
+    ctx.lineTo(m2X + nX, m2Y + nY);
+    ctx.stroke();
+
+    // 4. Feixes Recombinados (Divisor -> Lente -> Tela)
+    ctx.beginPath();
+    ctx.moveTo(bsX, bsY);
+    ctx.lineTo(screenX + nX, screenY);
+    ctx.stroke();
+
+    if (state.showLens) {
+      // Alargamento do feixe após a lente divergente
+      ctx.fillStyle = 'rgba(255, 51, 51, 0.15)';
+      ctx.beginPath();
+      ctx.moveTo(lensX, lensY);
+      ctx.lineTo(screenX - 45, screenY);
+      ctx.lineTo(screenX + 45, screenY);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // --- DESENHO DOS COMPONENTES ÓPTICOS ---
+
+    // Laser He-Ne (a)
+    ctx.fillStyle = '#2c3746';
+    ctx.fillRect(laserX - 30, laserY - 20, 100, 40);
+    ctx.strokeStyle = '#4fc3f7';
+    ctx.strokeRect(laserX - 30, laserY - 20, 100, 40);
+    ctx.fillStyle = '#e6edf3';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText('LASER He-Ne', laserX - 20, laserY + 4);
+
+    // Divisor de Feixe (b) a 45°
+    ctx.save();
+    ctx.translate(bsX, bsY);
+    ctx.rotate(-Math.PI / 4);
+    ctx.fillStyle = 'rgba(120, 200, 255, 0.4)';
+    ctx.fillRect(-25, -3, 50, 6);
+    ctx.strokeStyle = '#ffffff';
+    ctx.strokeRect(-25, -3, 50, 6);
+    ctx.restore();
+    ctx.fillStyle = '#8b98a8';
+    ctx.font = '10px sans-serif';
+    ctx.fillText('Divisor (b)', bsX - 25, bsY - 15);
+
+    // Espelho M1 Móvel + Micrômetro/Redutor (c, f, g)
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(m1X - 3, m1Y - 20, 6, 40); // Espelho plano
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(m1X + 3, m1Y - 15, 40, 30); // Suporte/Micrômetro
+    // Haste/Engrenagem Redutora (g)
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(m1X + 43, m1Y - 5, 50, 10);
+    ctx.beginPath();
+    ctx.arc(m1X + 93, m1Y, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8b98a8';
+    ctx.fillText('Espelho M1 (c)', m1X - 20, m1Y - 26);
+    ctx.fillText('Redutor (g)', m1X + 50, m1Y + 28);
+
+    // Espelho M2 Fixo (d)
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(m2X - 20, m2Y - 3, 40, 6);
+    ctx.fillStyle = '#8b98a8';
+    ctx.fillText('Espelho M2 (d)', m2X - 30, m2Y - 12);
+
+    // Lente Esférica Divergente (e)
+    if (state.showLens) {
+      ctx.fillStyle = 'rgba(160, 220, 255, 0.6)';
+      ctx.beginPath();
+      ctx.arc(lensX, lensY, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#4fc3f7';
+      ctx.stroke();
+      ctx.fillStyle = '#8b98a8';
+      ctx.fillText('Lente (e)', lensX + 18, lensY + 4);
+    }
+
+    // Tela Translúcida (h)
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(screenX - 50, screenY - 4, 100, 8);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.strokeRect(screenX - 50, screenY - 4, 100, 8);
+    ctx.fillStyle = '#e6edf3';
+    ctx.fillText('Tela Translúcida (h)', screenX - 45, screenY + 18);
+
+    ctx.restore();
+  }
+
+  // --- DESENHO CANVAS 2D: Padrão de Franjas de Interferência ---
+  const fringeCanvas = el.fringeCanvas;
+  const fCtx = fringeCanvas.getContext('2d');
+
+  function drawFringes(now) {
+    const W = fringeCanvas.width;
+    const H = fringeCanvas.height;
+    const cx = W / 2, cy = H / 2;
+
+    fCtx.clearRect(0, 0, W, H);
+    fCtx.fillStyle = '#000000';
+    fCtx.fillRect(0, 0, W, H);
+
+    const ds_um = calcDs(state.N);
+    const ds_nm = ds_um * 1000.0;
+    const phase = (2.0 * Math.PI * (2.0 * ds_nm)) / LAMBDA_REF;
+
+    // Adiciona instabilidade visual de acordo com o nível de ruído selecionado
+    let noiseVal = 0;
+    if (state.noise === 'low') noiseVal = Math.sin(now * 0.005) * 0.15;
+    else if (state.noise === 'high') noiseVal = (Math.random() - 0.5) * 1.2;
+
+    const totalPhase = phase + noiseVal;
+
+    if (!state.showLens) {
+      // Sem a lente esférica, visualiza-se apenas um ponto/spot central de laser
+      const intensity = 0.5 + 0.5 * Math.cos(totalPhase);
+      fCtx.fillStyle = `rgba(255, ${Math.round(40 * intensity)}, ${Math.round(40 * intensity)}, ${intensity})`;
+      fCtx.beginPath();
+      fCtx.arc(cx, cy, 18, 0, Math.PI * 2);
+      fCtx.fill();
+      return;
+    }
+
+    const imgData = fCtx.createImageData(W, H);
+    const data = imgData.data;
+
+    const tiltRad = (state.tilt * Math.PI) / 180.0;
+
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const dx = x - cx;
+        const dy = y - cy;
+        const r2 = dx * dx + dy * dy;
+
+        let I = 0;
+        if (state.tilt < 0.002) {
+          // Franjas Circulares (Anéis de Preferência/Igual Inclinação)
+          // I = I0 * cos^2( phase + k * r^2 )
+          const ringFactor = r2 * 0.0018;
+          I = 0.5 + 0.5 * Math.cos(totalPhase - ringFactor);
+        } else {
+          // Franjas Lineares/Paralelas (devido à inclinação do espelho)
+          const lineFactor = dx * tiltRad * 120.0;
+          I = 0.5 + 0.5 * Math.cos(totalPhase + lineFactor);
+        }
+
+        const idx = (y * W + x) * 4;
+        data[idx] = Math.round(255 * I);     // Red
+        data[idx + 1] = Math.round(20 * I);  // Green
+        data[idx + 2] = Math.round(20 * I);  // Blue
+        data[idx + 3] = 255;                 // Alpha
+      }
+    }
+
+    fCtx.putImageData(imgData, 0, 0);
+
+    // Marcação de referência do Ponto Fixo (Max) para contagem no roteiro
+    fCtx.strokeStyle = '#4ade80';
+    fCtx.lineWidth = 1.5;
+    fCtx.beginPath();
+    // Cruz no centro da tela
+    fCtx.moveTo(cx - 10, cy); fCtx.lineTo(cx + 10, cy);
+    fCtx.moveTo(cx, cy - 10); fCtx.lineTo(cx, cy + 10);
+    fCtx.stroke();
+    fCtx.fillStyle = '#4ade80';
+    fCtx.font = 'bold 9px sans-serif';
+    fCtx.fillText('Max (Ref)', cx + 12, cy - 6);
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    updateReadouts();
+    drawScene(now);
+    drawFringes(now);
+    requestAnimationFrame(loop);
+  }
+
+  // --- LISTENERS E EVENTOS ---
+
+  el.turnsSlider.addEventListener('input', () => {
+    state.N = parseFloat(el.turnsSlider.value);
+    updateReadouts();
+    updatePlot();
+  });
+
+  el.tiltSlider.addEventListener('input', () => {
+    state.tilt = parseFloat(el.tiltSlider.value);
+    updateReadouts();
+  });
+
+  el.noiseSelect.addEventListener('change', () => {
+    state.noise = el.noiseSelect.value;
+    updateReadouts();
+    updatePlot();
+  });
+
+  el.xAxisSelect.addEventListener('change', () => {
+    state.xAxis = el.xAxisSelect.value;
+    updatePlot();
+  });
+
+  el.showLensCheck.addEventListener('change', () => {
+    state.showLens = el.showLensCheck.checked;
+    updateReadouts();
+  });
+
+  el.showTheoryCheck.addEventListener('change', updatePlot);
+  el.showFitCheck.addEventListener('change', updatePlot);
+
+  el.btnTurn1.addEventListener('click', () => {
+    state.N = Math.min(3.0, state.N + 1.0);
+    el.turnsSlider.value = state.N;
+    recordMeasurement();
+  });
+
+  el.btnTurnHalf.addEventListener('click', () => {
+    state.N = Math.min(3.0, state.N + 0.5);
+    el.turnsSlider.value = state.N;
+    recordMeasurement();
+  });
+
+  el.btnMeasure.addEventListener('click', () => {
+    recordMeasurement();
+  });
+
+  el.btnCountFringe.addEventListener('click', () => {
+    const ds = calcDs(state.N);
+    const curZ = calcMeasuredZ(ds);
+    recordMeasurement(curZ + 1);
+  });
+
+  el.dataTableBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-del-id]');
+    if (!btn) return;
+    const id = parseInt(btn.dataset.delId, 10);
+    state.measures = state.measures.filter(m => m.id !== id);
+    renderTable();
+    updatePlot();
+  });
+
+  el.btnReset.addEventListener('click', () => {
+    state.N = 0.0;
+    state.tilt = 0.0;
+    state.noise = 'low';
+    state.showLens = true;
+    state.showTheory = true;
+    state.showFit = true;
+    state.xAxis = 'ds';
+    state.measures = [];
+
+    el.turnsSlider.value = 0;
+    el.tiltSlider.value = 0;
+    el.noiseSelect.value = 'low';
+    el.xAxisSelect.value = 'ds';
+    el.showLensCheck.checked = true;
+    el.showTheoryCheck.checked = true;
+    el.showFitCheck.checked = true;
+
+    renderTable();
+    updateReadouts();
+    updatePlot();
+    toast('Simulação resetada para o estado inicial.');
+  });
+
+  el.btnExport.addEventListener('click', () => {
+    if (state.measures.length === 0) {
+      toast('Nenhum dado coletado para exportar. Realize medições primeiro.');
+      return;
+    }
+
+    let csv = 'registro,voltas_N,deslocamento_ds_um,franjas_Z,lambda_nm,erro_percentual,timestamp_iso\n';
+    state.measures.forEach((m, idx) => {
+      csv += [
+        idx + 1,
+        m.N.toFixed(2),
+        m.ds.toFixed(2),
+        m.Z,
+        m.lambda ? m.lambda.toFixed(2) : '',
+        m.error ? m.error.toFixed(2) : '',
+        new Date(m.timestamp).toISOString()
+      ].join(',') + '\n';
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'interferometro_michelson_dados.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    toast('⬇ Dados exportados com sucesso (CSV).');
+  });
+
+  window.addEventListener('resize', () => {
+    if (plotInitialized) Plotly.Plots.resize(el.plot);
+  });
+
+  function init() {
+    renderTable();
+    updateReadouts();
+    updatePlot();
+    requestAnimationFrame(loop);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
