@@ -872,113 +872,8 @@ canvas#canvas {
 .mapa-objetivo strong { color: var(--txt); }
 
 .missoes-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-.missao-grupo {
-  background: var(--bg-item);
-  border: 1px solid var(--borda);
-  border-radius: 12px;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.missao-grupo__cab {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.missao-grupo__kicker {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.67rem;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--ouro);
-  font-weight: 600;
-}
-.missao-grupo__kicker.mag { color: var(--mag); }
-.missao-grupo__titulo {
-  margin: 2px 0 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--txt);
-}
-.missao-grupo__sub {
-  margin: 0;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.etapa-item {
+  display: block;
   width: 100%;
-  text-align: left;
-  background: var(--bg-card);
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  padding: 10px 12px;
-  cursor: pointer;
-  color: var(--txt);
-  font-family: inherit;
-  transition: border-color 0.16s, background-color 0.16s, transform 0.12s;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.etapa-item:hover {
-  border-color: var(--accent);
-  background: var(--bg-card-hover);
-}
-.etapa-item.ativa {
-  border-color: var(--ouro);
-  box-shadow: 0 0 0 2px var(--ouro-soft);
-}
-.etapa-item.concluida {
-  border-color: var(--ok-borda);
-  background: var(--ok-bg);
-}
-.etapa-item__topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.etapa-item__nome {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--txt);
-}
-.etapa-item__status {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.65rem;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--bg-item);
-  border: 1px solid var(--borda);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.etapa-item.ativa .etapa-item__status {
-  background: var(--ouro-soft);
-  border-color: var(--ouro-borda);
-  color: var(--ouro);
-}
-.etapa-item.concluida .etapa-item__status {
-  background: var(--bg-card);
-  border-color: var(--ok-borda);
-  color: var(--ok-txt);
-}
-.etapa-item__nota {
-  font-size: 0.77rem;
-  color: var(--txt-2);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-style: italic;
 }
 
 .roteiro-rodape {
@@ -1245,7 +1140,6 @@ canvas#canvas {
 }
 @media (max-width: 1020px) {
   main.sim-layout { grid-template-columns: 1fr; }
-  .missoes-grid { grid-template-columns: 1fr; }
   .topbar__inner, .exp-header, .container { padding-left: 16px; padding-right: 16px; }
 }
 @media (max-width: 720px) {
@@ -1630,6 +1524,7 @@ canvas#canvas {
 
 <!-- Componente oficial do Prof. Fóton -->
 <script src="../../prof-foton.js"></script>
+<script src="../../mapa-expedicao.js"></script>
 
 <div class="toast-sim" id="toastSim">Configuração aplicada.</div>
 
@@ -2734,51 +2629,30 @@ function fecharRegistro() {
 }
 
 function renderizarMapaMissoes() {
-  const grid = $('missoesGrid');
-  grid.innerHTML = '';
-
   let concluidas = 0;
   ETAPAS.forEach(et => { if (progresso.feitas[et.id]) concluidas++; });
   $('progTexto').textContent = `${concluidas} / ${ETAPAS.length} etapas`;
   $('progFill').style.width = `${Math.round((concluidas / ETAPAS.length) * 100)}%`;
 
-  MISSOES_META.forEach(m => {
-    const etapasMissao = ETAPAS.filter(e => e.missao === m.id);
-    const bloco = document.createElement('div');
-    bloco.className = 'missao-grupo';
-    bloco.innerHTML = `
-      <div class="missao-grupo__cab">
-        <div>
-          <span class="missao-grupo__kicker ${m.mag ? 'mag' : ''}">${m.kicker}</span>
-          <h3 class="missao-grupo__titulo">Missão ${m.id} — ${m.titulo}</h3>
-          <p class="missao-grupo__sub">${m.sub}</p>
-        </div>
-      </div>
-    `;
-
-    etapasMissao.forEach(et => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      const feita = !!progresso.feitas[et.id];
-      const ativa = et.id === etapaAtualId;
-      btn.className = 'etapa-item' + (feita ? ' concluida' : '') + (ativa ? ' ativa' : '');
-      const nota = (progresso.notas[et.id] || '').trim();
-      btn.innerHTML = `
-        <div class="etapa-item__topo">
-          <span class="etapa-item__nome">${et.titulo}</span>
-          <span class="etapa-item__status">${feita ? 'Concluída' : (ativa ? 'Ativa' : 'Abrir')}</span>
-        </div>
-        ${nota ? `<div class="etapa-item__nota">“${nota.replace(/</g, '&lt;')}”</div>` : ''}
-      `;
-      btn.addEventListener('click', () => {
+  if (window.MapaExpedicao && typeof MapaExpedicao.renderizar === 'function') {
+    MapaExpedicao.renderizar('#missoesGrid', {
+      estiloTrilha: 'feixe',
+      missoes: MISSOES_META,
+      etapas: ETAPAS,
+      progresso: progresso,
+      etapaAtivaId: etapaAtualId,
+      aoClicarEtapa: (id) => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        abrirExplicacao(et.id);
-      });
-      bloco.appendChild(btn);
+        abrirExplicacao(id);
+      },
+      aoEditarNota: (id) => {
+        etapaAtualId = id;
+        atualizarHUD();
+        renderizarMapaMissoes();
+        abrirRegistro();
+      }
     });
-
-    grid.appendChild(bloco);
-  });
+  }
 }
 
 function exportarDiario() {
