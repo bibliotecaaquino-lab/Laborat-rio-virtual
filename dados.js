@@ -16,7 +16,7 @@ const EXPERIMENTOS = [
     cor: "#38bdf8",
     data: "2025",
     autor: "Lab. Estrutura da Matéria",
-    simulacao: "simulacoes/planck/index.html",
+    simulacao: "simulações e jogos/planck/index.html",
     jogo:      "",
     teoria: `
       <h3>O efeito fotoelétrico</h3>
@@ -64,8 +64,8 @@ const EXPERIMENTOS = [
     cor: "#a78bfa",
     data: "2025",
     autor: "Lab. Estrutura da Matéria",
-    simulacao: "simulacoes/thomson/thomson.html",
-    jogo:      "",
+    simulacao: "simulações e jogos/thomson/thomson.html",
+    jogo:      "simulações e jogos/thomson/jogo.html",
     teoria: String.raw`
       <h3>Explicação física</h3>
       <p>
@@ -173,7 +173,7 @@ const EXPERIMENTOS = [
     cor: "#ff4d4d",
     data: "2025",
     autor: "Lab. Estrutura da Matéria",
-    simulacao: "simulacoes/michelson/index.html",
+    simulacao: "simulações e jogos/michelson/index.html",
     jogo:      "",
     teoria: `
       <h3>Princípio do Interferômetro de Michelson</h3>
@@ -217,7 +217,7 @@ const EXPERIMENTOS = [
     cor: "#4ec9f0",
     data: "2025",
     autor: "Lab. Estrutura da Matéria",
-    simulacao: "simulacoes/carga especifica do eletron/index.html",
+    simulacao: "simulações e jogos/carga especifica do eletron/index.html",
     jogo:      "",
     teoria: String.raw`
       <h3>Explicação física</h3>
@@ -301,7 +301,7 @@ const EXPERIMENTOS = [
     cor: "#0ea5e9",
     data: "2026",
     autor: "Lab. Estrutura da Matéria",
-    simulacao: "simulacoes/filtro-wien/index.html",
+    simulacao: "simulações e jogos/filtro-wien/index.html",
     jogo:      "",
     teoria: String.raw`
       <h3>Objetivos do experimento</h3>
@@ -386,7 +386,7 @@ const EXPERIMENTOS = [
     cor: "#ff9d3c",
     data: "2026",
     autor: "Lab. Estrutura da Matéria",
-    simulacao: "simulacoes/stefan-boltzmann/index.html",
+    simulacao: "simulações e jogos/stefan-boltzmann/index.html",
     jogo:      "",
     teoria: String.raw`
       <h3>Radiação do corpo negro</h3>

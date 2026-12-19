@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio do Tubo de Thomson · Minigame | Lab. Virtual FCT Unesp</title>
+
+<!-- Aplica o tema salvo antes da primeira pintura para evitar flash de cor -->
+<script>
+  (function () {
+    try {
+      const salvo = localStorage.getItem("lab-tema");
+      if (salvo === "claro" || salvo === "escuro") {
+        document.documentElement.dataset.tema = salvo;
+      }
+    } catch (_) {}
+  })();
+</script>
+
+<style>
+/* ============================================================
+   TOKENS DE COR — SINCRONIZADOS COM EXPERIMENTOS.HTML & THOMSON
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+:root, [data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-item: rgba(12, 16, 23, 0.58);
+  --bg-eq: rgba(10, 14, 21, 0.86);
+
+  --grade-cor: rgba(255, 255, 255, 0.022);
+  --grade-tam: 64px;
+  --luz-1: rgba(108, 180, 238, 0.06);
+  --luz-2: rgba(229, 169, 60, 0.045);
+
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+
+  --accent: #6cb4ee;
+  --accent-soft: rgba(108, 180, 238, 0.12);
+  --accent-borda: rgba(108, 180, 238, 0.34);
+
+  --ouro: #e5a93c;
+  --ouro-soft: rgba(229, 169, 60, 0.12);
+  --ouro-borda: rgba(229, 169, 60, 0.34);
+
+  --mag: #c084fc;
+  --mag-soft: rgba(192, 132, 252, 0.11);
+  --mag-borda: rgba(192, 132, 252, 0.34);
+
+  --ok-bg: rgba(34, 197, 94, 0.11);
+  --ok-borda: rgba(74, 222, 128, 0.36);
+  --ok-txt: #86efac;
+
+  --err-bg: rgba(239, 68, 68, 0.11);
+  --err-borda: rgba(248, 113, 113, 0.38);
+  --err-txt: #fca5a5;
+
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+  --btn-pri-hover: #ffffff;
+  --btn-sec-hover-bg: rgba(255, 255, 255, 0.04);
+
+  --sombra-card: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --sombra-hover: 0 14px 32px -18px rgba(0, 0, 0, 0.65);
+
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  --raio: 10px;
+  --raio-g: 14px;
+  --cor: #a78bfa;
+}
+
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-item: #f6f4ee;
+  --bg-eq: #f3f0e8;
+
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+  --luz-1: rgba(20, 83, 154, 0.055);
+  --luz-2: rgba(180, 105, 24, 0.05);
+
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+
+  --accent: #14539a;
+  --accent-soft: rgba(20, 83, 154, 0.09);
+  --accent-borda: rgba(20, 83, 154, 0.28);
+
+  --ouro: #b46918;
+  --ouro-soft: rgba(180, 105, 24, 0.09);
+  --ouro-borda: rgba(180, 105, 24, 0.30);
+
+  --mag: #7e22ce;
+  --mag-soft: rgba(126, 34, 206, 0.08);
+  --mag-borda: rgba(126, 34, 206, 0.28);
+
+  --ok-bg: rgba(21, 128, 61, 0.09);
+  --ok-borda: rgba(21, 128, 61, 0.30);
+  --ok-txt: #166534;
+
+  --err-bg: rgba(185, 28, 28, 0.07);
+  --err-borda: rgba(185, 28, 28, 0.30);
+  --err-txt: #991b1b;
+
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
+  --btn-pri-hover: #14539a;
+  --btn-sec-hover-bg: rgba(24, 32, 44, 0.05);
+
+  --sombra-card: 0 2px 8px rgba(24, 38, 58, 0.05), 0 1px 2px rgba(24, 38, 58, 0.03);
+  --sombra-hover: 0 12px 28px -12px rgba(24, 38, 58, 0.14);
+}
+
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  color: var(--txt);
+  background-color: var(--bg);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+  pointer-events: none;
+  z-index: -2;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 80% 10%, var(--luz-1), transparent 45%),
+    radial-gradient(circle at 12% 88%, var(--luz-2), transparent 45%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Fórmulas inline limpas */
+.math {
+  font-family: var(--font-serif);
+  font-style: italic;
+  white-space: nowrap;
+  padding: 0 1px;
+}
+.math sub, .math sup { font-style: normal; font-size: 0.75em; }
+.math .rm { font-style: normal; }
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  font-size: 0.88em;
+  line-height: 1.05;
+  margin: 0 2px;
+}
+.frac > span:first-child {
+  border-bottom: 1px solid currentColor;
+  padding: 0 3px 1px;
+}
+.frac > span:last-child { padding: 1px 3px 0; }
+
+/* ===================== TOPBAR ===================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 13px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.topbar__marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--txt);
+  flex-shrink: 0;
+}
+.topbar__icone {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--ouro);
+}
+[data-tema="claro"] .topbar__icone { color: var(--accent); }
+.topbar__nome {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.topbar__acoes {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--txt-2);
+  text-decoration: none;
+  font-size: 0.83rem;
+  font-weight: 500;
+  transition: color 0.16s, background 0.16s;
+  white-space: nowrap;
+}
+.topbar__link:hover {
+  color: var(--txt);
+  background: var(--btn-sec-hover-bg);
+}
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.18s, border-color 0.18s, background 0.18s;
+}
+.btn-tema:hover { color: var(--txt); border-color: var(--txt-2); }
+.btn-tema svg { width: 15px; height: 15px; color: var(--ouro); }
+[data-tema="claro"] .btn-tema svg { color: var(--accent); }
+.btn-tema .ico-lua { display: none; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+[data-tema="claro"] .btn-tema .ico-lua { display: block; }
+
+/* ===================== MAIN LAYOUT ===================== */
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* HUD BAR: Vidas, Pontuação, Sequência, Etapa */
+.hud {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-g);
+  box-shadow: var(--sombra-card);
+}
+.hud-vidas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hud-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.coracoes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.coracao {
+  width: 22px;
+  height: 22px;
+  color: #f87171;
+  transition: transform 0.25s ease, opacity 0.25s ease, color 0.25s ease;
+}
+.coracao.perdido {
+  color: var(--muted);
+  opacity: 0.28;
+  transform: scale(0.84);
+}
+.hud-vidas.dano {
+  animation: sacudir 0.42s ease;
+}
+@keyframes sacudir {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(6px); }
+  70% { transform: translateX(-3px); }
+}
+
+.hud-stats {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--txt);
+}
+.stat-chip span.k { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; }
+.stat-chip.ouro { border-color: var(--ouro-borda); color: var(--ouro); background: var(--ouro-soft); }
+.stat-chip.accent { border-color: var(--accent-borda); color: var(--accent); background: var(--accent-soft); }
+
+/* Stepper das Etapas */
+.etapas-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.etapa-pill {
+  padding: 10px 12px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.etapa-pill__num {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.etapa-pill__nome {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--txt-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.etapa-pill.ativa {
+  border-color: var(--accent-borda);
+  background: var(--accent-soft);
+}
+.etapa-pill.ativa .etapa-pill__num { color: var(--accent); }
+.etapa-pill.ativa .etapa-pill__nome { color: var(--txt); }
+.etapa-pill.concluida {
+  border-color: var(--ok-borda);
+  background: var(--ok-bg);
+}
+.etapa-pill.concluida .etapa-pill__num { color: var(--ok-txt); }
+.etapa-pill.concluida .etapa-pill__nome { color: var(--txt); }
+
+/* Barra de progresso fina */
+.prog-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.prog-trilha {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--borda);
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--ouro));
+  transition: width 0.35s ease;
+}
+.prog-txt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Slot do Prof. Fóton */
+#prof-foton-slot { min-height: 98px; }
+
+/* ===================== CARDS DE TELA (INTRO / QUIZ / LAB / FIM) ===================== */
+.painel {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-g);
+  padding: 28px 30px;
+  box-shadow: var(--sombra-card);
+  animation: entrar 0.28s ease;
+}
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  background: var(--ouro-soft);
+  border: 1px solid var(--ouro-borda);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+.eyebrow.mag {
+  color: var(--mag);
+  background: var(--mag-soft);
+  border-color: var(--mag-borda);
+}
+.eyebrow.accent {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-borda);
+}
+
+.painel h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3.6vw, 2.35rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--txt);
+}
+.painel h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+  font-weight: 400;
+  line-height: 1.38;
+  color: var(--txt);
+}
+.painel p.sub {
+  margin: 0 0 22px;
+  color: var(--txt-2);
+  font-size: 0.96rem;
+  line-height: 1.7;
+  max-width: 720px;
+}
+
+.regras-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.regra-box {
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 14px 16px;
+}
+.regra-box .r-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+  margin-bottom: 4px;
+  display: block;
+}
+.regra-box strong {
+  display: block;
+  font-size: 0.93rem;
+  margin-bottom: 4px;
+  color: var(--txt);
+}
+.regra-box p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Alternativas de Quiz */
+.opcoes-lista {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+  margin: 18px 0 6px;
+}
+.opcao-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-item);
+  color: var(--txt);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s, transform 0.14s;
+}
+.opcao-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+.opcao-btn:disabled { cursor: default; }
+.opcao-letra {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.opcao-btn.correta {
+  border-color: var(--ok-borda);
+  background: var(--ok-bg);
+  color: var(--ok-txt);
+}
+.opcao-btn.correta .opcao-letra {
+  border-color: var(--ok-borda);
+  background: var(--ok-bg);
+  color: var(--ok-txt);
+}
+.opcao-btn.errada {
+  border-color: var(--err-borda);
+  background: var(--err-bg);
+  color: var(--err-txt);
+}
+.opcao-btn.errada .opcao-letra {
+  border-color: var(--err-borda);
+  background: var(--err-bg);
+  color: var(--err-txt);
+}
+.opcao-btn.apagada { opacity: 0.5; }
+
+/* Feedback box */
+.feedback-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  font-size: 0.89rem;
+  line-height: 1.6;
+  display: none;
+}
+.feedback-box.visivel { display: block; }
+.feedback-box.ok {
+  background: var(--ok-bg);
+  border-color: var(--ok-borda);
+  color: var(--ok-txt);
+}
+.feedback-box.err {
+  background: var(--err-bg);
+  border-color: var(--err-borda);
+  color: var(--err-txt);
+}
+.feedback-box strong { color: inherit; }
+
+/* ===================== DESAFIO PRÁTICO (CANVAS DO TUBO) ===================== */
+.lab-canvas-wrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--borda-forte);
+  background: #070b12;
+  margin: 14px 0 18px;
+}
+#canvas-thomson {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lab-controles {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: var(--raio);
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+}
+.slider-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.slider-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.84rem;
+}
+.slider-topo label {
+  font-weight: 600;
+  color: var(--txt);
+}
+.slider-val {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ouro);
+  background: var(--ouro-soft);
+  border: 1px solid var(--ouro-borda);
+  padding: 2px 9px;
+  border-radius: 6px;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.lab-readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.readout-chip {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--bg-eq);
+  border: 1px solid var(--borda);
+  color: var(--txt-2);
+}
+.readout-chip b { color: var(--txt); }
+
+/* ===================== BOTÕES & RODAPÉ DE AÇÕES ===================== */
+.acoes-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 9px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-decoration: none;
+  transition: transform 0.14s, opacity 0.16s, background 0.16s, border-color 0.16s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primario {
+  background: var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
+}
+.btn-primario:hover:not(:disabled) { background: var(--btn-pri-hover); }
+.btn-secundario {
+  background: var(--bg-item);
+  border-color: var(--borda-forte);
+  color: var(--txt-2);
+}
+.btn-secundario:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--txt);
+}
+.btn-dourado {
+  background: var(--ouro-soft);
+  border-color: var(--ouro-borda);
+  color: var(--ouro);
+}
+.btn-dourado:hover:not(:disabled) {
+  background: var(--ouro);
+  color: #0c1017;
+}
+
+/* Tela Final */
+.resumo-final {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0 24px;
+}
+.resumo-card {
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 14px;
+  text-align: center;
+}
+.resumo-card .num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--txt);
+}
+.resumo-card .lbl {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+.medalha-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: var(--ouro-soft);
+  border: 1px solid var(--ouro-borda);
+  color: var(--ouro);
+  margin-bottom: 12px;
+}
+
+/* Rodapé do site */
+.rodape {
+  border-top: 1px solid var(--borda);
+  background: var(--bg-elevado);
+  padding: 20px 24px;
+}
+.rodape__inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.rodape__inner strong { color: var(--txt); }
+.rodape__inner a { color: var(--txt-2); text-decoration: none; font-weight: 500; }
+.rodape__inner a:hover { color: var(--accent); }
+
+/* ===================== RESPONSIVO ===================== */
+@media (max-width: 780px) {
+  main { padding: 20px 14px 60px; }
+  .topbar__nome { display: none; }
+  .hud { grid-template-columns: 1fr; gap: 10px; }
+  .hud-stats { justify-content: flex-start; }
+  .etapas-nav { grid-template-columns: repeat(2, 1fr); }
+  .regras-grid { grid-template-columns: 1fr; }
+  .opcoes-lista { grid-template-columns: 1fr; }
+  .lab-controles { grid-template-columns: 1fr; }
+  .resumo-final { grid-template-columns: repeat(2, 1fr); }
+  .painel { padding: 20px 18px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html">
+      <span class="topbar__icone" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"/>
+        </svg>
+      </span>
+      <span class="topbar__nome">Lab. Virtual · Estrutura da Matéria</span>
+    </a>
+
+    <div class="topbar__acoes">
+      <a class="topbar__link" href="thomson.html">Simulador</a>
+      <a class="topbar__link" href="../../experimentos.html?id=deflexao-eletrons-campos">← Teoria</a>
+      <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro e escuro">
+        <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/>
+          <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+          <path d="M2 12h2"/><path d="M20 12h2"/>
+          <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+        <svg class="ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+        <span id="btn-tema-texto">Claro</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HUD Fixa -->
+  <section class="hud" aria-label="Painel de status do jogo">
+    <div class="hud-vidas" id="hud-vidas">
+      <span class="hud-label">Vidas</span>
+      <div class="coracoes" id="coracoes-lista" aria-label="3 de 3 vidas restantes"></div>
+    </div>
+
+    <div class="prog-wrap">
+      <div class="prog-trilha"><div class="prog-fill" id="prog-fill"></div></div>
+      <span class="prog-txt" id="prog-txt">0 / 10</span>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-chip ouro"><span class="k">XP</span> <span id="stat-pontos">0</span></div>
+      <div class="stat-chip accent"><span class="k">Combo</span> <span id="stat-combo">0x</span></div>
+      <div class="stat-chip"><span class="k">Recorde</span> <span id="stat-recorde">0</span></div>
+    </div>
+  </section>
+
+  <!-- Navegação das 4 Etapas -->
+  <nav class="etapas-nav" id="etapas-nav" aria-label="Etapas do desafio">
+    <div class="etapa-pill" data-etapa="1">
+      <span class="etapa-pill__num">Etapa 1 <span class="etapa-ico"></span></span>
+      <span class="etapa-pill__nome">Campo Elétrico</span>
+    </div>
+    <div class="etapa-pill" data-etapa="2">
+      <span class="etapa-pill__num">Etapa 2 <span class="etapa-ico"></span></span>
+      <span class="etapa-pill__nome">Campo Magnético</span>
+    </div>
+    <div class="etapa-pill" data-etapa="3">
+      <span class="etapa-pill__num">Etapa 3 <span class="etapa-ico"></span></span>
+      <span class="etapa-pill__nome">Tubo Prático</span>
+    </div>
+    <div class="etapa-pill" data-etapa="4">
+      <span class="etapa-pill__num">Etapa 4 <span class="etapa-ico"></span></span>
+      <span class="etapa-pill__nome">Carga e/m &amp; Síntese</span>
+    </div>
+  </nav>
+
+  <!-- Card oficial do Prof. Fóton (componente prof-foton.js) -->
+  <div id="prof-foton-slot"></div>
+
+  <!-- Área dinâmica do jogo -->
+  <section id="palco"></section>
+</main>
+
+<footer class="rodape">
+  <div class="rodape__inner">
+    <span><strong>Laboratório Virtual de Estrutura da Matéria</strong> · FCT Unesp</span>
+    <a href="../../experimentos.html?id=deflexao-eletrons-campos">← Voltar ao experimento de Thomson</a>
+  </div>
+</footer>
+
+<!-- Componente oficial do Prof. Fóton -->
+<script src="../../prof-foton.js"></script>
+
+<script>
+/* ==================== ALTERNADOR DE TEMA (SINCRONIZADO) ==================== */
+(function () {
+  const $btn = document.getElementById("btn-tema");
+  const $txt = document.getElementById("btn-tema-texto");
+  const root = document.documentElement;
+
+  function atualizarRotulo() {
+    const claro = root.dataset.tema === "claro";
+    $txt.textContent = claro ? "Escuro" : "Claro";
+    $btn.setAttribute("aria-label", claro ? "Mudar para tema escuro" : "Mudar para tema claro");
+  }
+  atualizarRotulo();
+
+  $btn.addEventListener("click", () => {
+    const proximo = root.dataset.tema === "claro" ? "escuro" : "claro";
+    root.dataset.tema = proximo;
+    try { localStorage.setItem("lab-tema", proximo); } catch (_) {}
+    atualizarRotulo();
+  });
+
+  window.addEventListener("storage", (ev) => {
+    if (ev.key === "lab-tema" && (ev.newValue === "claro" || ev.newValue === "escuro")) {
+      root.dataset.tema = ev.newValue;
+      atualizarRotulo();
+    }
+  });
+})();
+
+/* ==================== CONSTANTES FÍSICAS REAIS (IGUAIS À SIMULAÇÃO) ==================== */
+const FIS = {
+  e: 1.602176634e-19,
+  m: 9.1093837015e-31,
+  mu0: 4 * Math.PI * 1e-7,
+  N: 320,
+  R: 0.067,        // 6,7 cm
+  d: 0.055,        // 5,5 cm
+  fatorE: 0.75,    // correção experimental do roteiro
+  UA_PADRAO: 4000, // 4,0 kV
+  X_MAX: 0.10      // 10 cm de tela fluorescente
+};
+FIS.kHelmholtz = FIS.mu0 * Math.pow(4 / 5, 1.5) * FIS.N / FIS.R; // ~4,286 mT/A
+
+function calcularDeflexaoEletricaCm(xCm, UpkV, UAkV = 4.0) {
+  const x = xCm / 100;
+  const Up = UpkV * 1000;
+  const UA = UAkV * 1000;
+  const y = FIS.fatorE * (Up / (4 * UA * FIS.d)) * x * x;
+  return y * 100;
+}
+
+function calcularCampoB(ImA) {
+  return FIS.kHelmholtz * (ImA / 1000);
+}
+
+function calcularRaioMagneticoCm(ImA, UAkV = 4.0) {
+  const B = calcularCampoB(ImA);
+  if (B <= 1e-9) return Infinity;
+  const UA = UAkV * 1000;
+  const r = (1 / B) * Math.sqrt((2 * FIS.m * UA) / FIS.e);
+  return r * 100;
+}
+
+function calcularDeflexaoMagneticaCm(xCm, ImA, UAkV = 4.0) {
+  const r = calcularRaioMagneticoCm(ImA, UAkV);
+  if (!isFinite(r)) return 0;
+  if (xCm >= r) return FIS.d * 100;
+  return r - Math.sqrt(r * r - xCm * xCm);
+}
+
+/* ==================== ROTEIRO DE MISSÕES (4 ETAPAS · 10 DESAFIOS) ==================== */
+const ALVO_LAB_E = {
+  xCm: 8.0,
+  UpAlvo: 3.0,
+  UAkV: 4.0,
+  toleranciaCm: 0.18
+};
+ALVO_LAB_E.yCm = calcularDeflexaoEletricaCm(ALVO_LAB_E.xCm, ALVO_LAB_E.UpAlvo, ALVO_LAB_E.UAkV);
+
+const ALVO_LAB_B = {
+  xCm: 8.0,
+  IAlvo: 180,
+  UAkV: 4.0,
+  toleranciaCm: 0.18
+};
+ALVO_LAB_B.yCm = calcularDeflexaoMagneticaCm(ALVO_LAB_B.xCm, ALVO_LAB_B.IAlvo, ALVO_LAB_B.UAkV);
+
+const MISSOES = [
+  /* ETAPA 1 — Campo Elétrico */
+  {
+    etapa: 1,
+    tipo: "quiz",
+    tag: "Etapa 1 · Campo Elétrico",
+    titulo: "Na ampola de Thomson, com apenas o campo elétrico uniforme entre as placas atuando perpendicularmente à velocidade inicial, qual é a forma da trajetória do feixe de elétrons?",
+    opcoes: [
+      "Uma reta inclinada, porque a força elétrica é constante.",
+      "Uma parábola, obedecendo a <span class=\"math\">y = <span class=\"frac\"><span>E</span><span>4U<sub>A</sub></span></span> x<sup>2</sup></span>.",
+      "Um arco de circunferência, pois a força é perpendicular a <span class=\"math\">v&#8407;</span>.",
+      "Uma senóide amortecida devido à colisão com a tela."
+    ],
+    correta: 1,
+    falaAcerto: "Excelente! Como a velocidade horizontal é constante (<span class=\"math\">x &prop; t</span>) e a aceleração vertical é constante (<span class=\"math\">y &prop; t<sup>2</sup></span>), o feixe desenha exatamente uma <strong>parábola</strong>.",
+    falaErro: "Cuidado! Apenas no campo magnético a força permanece perpendicular à velocidade em todo o trajeto. No campo elétrico constante, <span class=\"math\">x &prop; t</span> e <span class=\"math\">y &prop; t<sup>2</sup></span>, gerando uma <strong>parábola</strong>.",
+    explicacao: "Combinando a cinemática com o balanço de energia <span class=\"math\">&frac12;mv<sup>2</sup> = eU<sub>A</sub></span>, obtemos <span class=\"math\">y = (E / 4U<sub>A</sub>) x<sup>2</sup></span>. Com o fator de correção experimental do tubo (0,75), temos <span class=\"math\">y = 0,75 · (U<sub>P</sub> / 4U<sub>A</sub>d) · x<sup>2</sup></span>."
+  },
+  {
+    etapa: 1,
+    tipo: "quiz",
+    tag: "Etapa 1 · Campo Elétrico",
+    titulo: "Mantendo <span class=\"math\">U<sub>A</sub></span>, <span class=\"math\">U<sub>P</sub></span> e <span class=\"math\">d</span> fixos, se você medir a deflexão elétrica em <span class=\"math\">x = 8,0 cm</span> em vez de <span class=\"math\">x = 4,0 cm</span> (dobrando <span class=\"math\">x</span>), o que acontece com <span class=\"math\">y</span>?",
+    opcoes: [
+      "Dobra (2&times;), pois <span class=\"math\">y &prop; x</span>.",
+      "Permanece constante.",
+      "Quadruplica (4&times;), pois <span class=\"math\">y &prop; x<sup>2</sup></span>.",
+      "Cai pela metade (0,5&times;)."
+    ],
+    correta: 2,
+    falaAcerto: "Na mosca! Essa é justamente a assinatura da dependência quadrática <span class=\"math\">y = Ax<sup>2</sup></span>: dobrar a posição horizontal multiplica a deflexão por 2<sup>2</sup> = 4.",
+    falaErro: "Quase! Lembre-se de que a trajetória é parabólica (<span class=\"math\">y &prop; x<sup>2</sup></span>). Ao dobrar <span class=\"math\">x</span>, o desvio <span class=\"math\">y</span> cresce por um fator de 2<sup>2</sup> = 4.",
+    explicacao: "Como <span class=\"math\">y = 0,75 · (U<sub>P</sub> / 4U<sub>A</sub>d) · x<sup>2</sup></span>, para parâmetros fixos temos <span class=\"math\">y &prop; x<sup>2</sup></span>. Assim, <span class=\"math\">y(8)/y(4) = (8/4)<sup>2</sup> = 4</span>."
+  },
+  {
+    etapa: 1,
+    tipo: "quiz",
+    tag: "Etapa 1 · Campo Elétrico",
+    titulo: "O que acontece com a deflexão elétrica <span class=\"math\">y</span> se você <strong>dobrar</strong> a tensão de aceleração <span class=\"math\">U<sub>A</sub></span> e, ao mesmo tempo, <strong>dobrar</strong> a tensão das placas <span class=\"math\">U<sub>P</sub></span>?",
+    opcoes: [
+      "A deflexão quadruplica.",
+      "A deflexão permanece a mesma.",
+      "A deflexão cai pela metade.",
+      "O feixe sempre colide com a placa superior."
+    ],
+    correta: 1,
+    falaAcerto: "Raciocínio físico afiado! Como <span class=\"math\">y &prop; U<sub>P</sub> / U<sub>A</sub></span>, dobrar numerador e denominador cancela os efeitos.",
+    falaErro: "Dica de laboratório: observe a razão <span class=\"math\">U<sub>P</sub> / U<sub>A</sub></span> na equação da parábola. Dobrar <span class=\"math\">U<sub>A</sub></span> torna o elétron mais rápido (menos tempo entre as placas), compensando o dobro da força elétrica de <span class=\"math\">U<sub>P</sub></span>!",
+    explicacao: "Na expressão <span class=\"math\">y = 0,75 · (U<sub>P</sub> / 4U<sub>A</sub>d) · x<sup>2</sup></span>, <span class=\"math\">y</span> é proporcional a <span class=\"math\">U<sub>P</sub></span> e inversamente proporcional a <span class=\"math\">U<sub>A</sub></span>. Logo, <span class=\"math\">2U<sub>P</sub> / (2U<sub>A</sub>) = U<sub>P</sub> / U<sub>A</sub></span>."
+  },
+
+  /* ETAPA 2 — Campo Magnético & Helmholtz */
+  {
+    etapa: 2,
+    tipo: "quiz",
+    tag: "Etapa 2 · Campo Magnético",
+    titulo: "Quando apenas as bobinas de Helmholtz estão energizadas, a força magnética <span class=\"math\">F&#8407; = &minus;e (v&#8407; &times; B&#8407;)</span> atua perpendicularmente à velocidade. O que isso implica para o módulo <span class=\"math\">v</span>?",
+    opcoes: [
+      "O módulo <span class=\"math\">v</span> aumenta continuamente ao longo do tubo.",
+      "O módulo <span class=\"math\">v</span> diminui até o elétron parar.",
+      "O módulo <span class=\"math\">v</span> permanece constante e a trajetória é um arco circular.",
+      "O elétron acelera apenas na direção do campo <span class=\"math\">B&#8407;</span>."
+    ],
+    correta: 2,
+    falaAcerto: "Perfeito! A força magnética não realiza trabalho sobre a carga (<span class=\"math\">F&#8407; &perp; v&#8407;</span>), mudando apenas a direção da velocidade e gerando um arco de circunferência.",
+    falaErro: "Atenção ao clássico conceito de Lorentz: como <span class=\"math\">F&#8407; = &minus;e (v&#8407; &times; B&#8407;)</span> é sempre perpendicular a <span class=\"math\">v&#8407;</span>, ela não realiza trabalho. O módulo de <span class=\"math\">v</span> <strong>não muda</strong>!",
+    explicacao: "Sem trabalho realizado pelo campo magnético, a energia cinética <span class=\"math\">&frac12;mv<sup>2</sup> = eU<sub>A</sub></span> conserva-se e o elétron descreve um arco circular de raio <span class=\"math\">r = mv / (eB)</span>."
+  },
+  {
+    etapa: 2,
+    tipo: "quiz",
+    tag: "Etapa 2 · Campo Magnético",
+    titulo: "No roteiro experimental, alerta-se sobre uma equação dimensionalmente incorreta para o raio circular. Qual expressão abaixo é a <strong>dimensionalmente correta</strong>?",
+    opcoes: [
+      "<span class=\"math\">r = &radic;(2mU<sub>A</sub> / eB)</span>",
+      "<span class=\"math\">r = <span class=\"frac\"><span>1</span><span>B</span></span> &radic;(2mU<sub>A</sub> / e) = &radic;(2mU<sub>A</sub> / eB<sup>2</sup>)</span>",
+      "<span class=\"math\">r = B &radic;(2mU<sub>A</sub> / e)</span>",
+      "<span class=\"math\">r = 2eU<sub>A</sub> / (mB<sup>2</sup>)</span>"
+    ],
+    correta: 1,
+    falaAcerto: "Olho clínico para análise dimensional! O termo <span class=\"math\">B</span> precisa estar ao quadrado dentro da raiz (ou <span class=\"math\">1/B</span> fora dela) para fornecer metros.",
+    falaErro: "Pegadinha clássica do roteiro! Quando substituímos <span class=\"math\">v = &radic;(2eU<sub>A</sub>/m)</span> em <span class=\"math\">r = mv/(eB)</span>, o campo <span class=\"math\">B</span> fica fora da raiz — ou seja, entra como <span class=\"math\">B<sup>2</sup></span> dentro dela!",
+    explicacao: "Da igualdade <span class=\"math\">&frac12;mv<sup>2</sup> = eU<sub>A</sub></span> e <span class=\"math\">r = mv/(eB)</span>, obtemos <span class=\"math\">r = (1/B)&radic;(2mU<sub>A</sub>/e) = &radic;(2mU<sub>A</sub>/eB<sup>2</sup>)</span>. Note que <span class=\"math\">r &prop; 1/B</span>."
+  },
+  {
+    etapa: 2,
+    tipo: "quiz",
+    tag: "Etapa 2 · Campo Magnético",
+    titulo: "Ao construir o gráfico do raio <span class=\"math\">r</span> em função de <span class=\"math\">1/B</span> (mantendo <span class=\"math\">U<sub>A</sub></span> constante), qual é o comportamento esperado da curva?",
+    opcoes: [
+      "Uma reta passando pela origem, pois <span class=\"math\">r &prop; 1/B</span>.",
+      "Uma parábola côncava para cima.",
+      "Uma reta horizontal independente de <span class=\"math\">I</span>.",
+      "Um decaimento exponencial."
+    ],
+    correta: 0,
+    falaAcerto: "Exato! E mais: o coeficiente angular dessa reta vale <span class=\"math\">&radic;(2mU<sub>A</sub>/e)</span>, o que permite estimar <span class=\"math\">e/m</span> graficamente.",
+    falaErro: "Relembre a relação <span class=\"math\">r = &radic;(2mU<sub>A</sub>/e) · (1/B)</span>. Se o eixo horizontal é <span class=\"math\">1/B</span>, o comportamento é linear: uma <strong>reta pela origem</strong>.",
+    explicacao: "Como <span class=\"math\">B = &mu;<sub>0</sub>(4/5)<sup>3/2</sup>(NI/R)</span> é proporcional à corrente <span class=\"math\">I</span>, aumentar <span class=\"math\">I</span> aumenta <span class=\"math\">B</span> e reduz <span class=\"math\">r</span> inversamente."
+  },
+
+  /* ETAPA 3 — Desafios Práticos Interativos no Canvas */
+  {
+    etapa: 3,
+    tipo: "lab",
+    modo: "eletrico",
+    tag: "Etapa 3 · Tubo Prático (Elétrico)",
+    titulo: `Calibre a tensão das placas <span class="math">U<sub>P</sub></span> para que o feixe passe pelo alvo em <span class="math">x = ${ALVO_LAB_E.xCm.toFixed(1).replace('.', ',')} cm</span>, <span class="math">y = ${ALVO_LAB_E.yCm.toFixed(2).replace('.', ',')} cm</span> (com <span class="math">U<sub>A</sub> = 4,0 kV</span> e <span class="math">d = 5,5 cm</span>).`,
+    sliderLabel: "Tensão das placas Uₚ",
+    sliderUnit: "kV",
+    min: 0.0,
+    max: 6.0,
+    step: 0.1,
+    inicial: 1.0,
+    alvo: ALVO_LAB_E,
+    dicaProf: "Lembre-se do fator de correção experimental: <span class=\"math\">y = 0,75 · (U<sub>P</sub> / 4U<sub>A</sub>d) · x<sup>2</sup></span>. Ajuste <span class=\"math\">U<sub>P</sub></span> e clique em <strong>Disparar Feixe</strong>!",
+    falaAcerto: "Tiro certeiro na tela fluorescente! Você aplicou corretamente a deflexão parabólica com o fator de correção de borda (0,75).",
+    falaErroAlto: "O feixe passou <strong>acima</strong> do alvo (e pode colidir com a placa superior se subir demais!). Reduza <span class=\"math\">U<sub>P</sub></span> e tente novamente.",
+    falaErroBaixo: "O feixe passou <strong>abaixo</strong> do alvo. Aumente <span class=\"math\">U<sub>P</sub></span> para intensificar o campo elétrico <span class=\"math\">E<sub>exp</sub></span> e tente novamente."
+  },
+  {
+    etapa: 3,
+    tipo: "lab",
+    modo: "magnetico",
+    tag: "Etapa 3 · Tubo Prático (Magnético)",
+    titulo: `Agora desligamos as placas! Ajuste a corrente <span class="math">I</span> nas bobinas de Helmholtz para atingir o alvo em <span class="math">x = ${ALVO_LAB_B.xCm.toFixed(1).replace('.', ',')} cm</span>, <span class="math">y = ${ALVO_LAB_B.yCm.toFixed(2).replace('.', ',')} cm</span> (com <span class="math">U<sub>A</sub> = 4,0 kV</span>).`,
+    sliderLabel: "Corrente nas bobinas I",
+    sliderUnit: "mA",
+    min: 0,
+    max: 400,
+    step: 10,
+    inicial: 60,
+    alvo: ALVO_LAB_B,
+    dicaProf: "Use <span class=\"math\">B = &mu;<sub>0</sub>(4/5)<sup>3/2</sup>(NI/R)</span> (<span class=\"math\">N = 320</span>, <span class=\"math\">R = 6,7 cm</span>) e observe o arco circular <span class=\"math\">y = r &minus; &radic;(r<sup>2</sup> &minus; x<sup>2</sup>)</span> na tela!",
+    falaAcerto: "Excelente sintonia magnética! O arco circular acertou o centro da mira fluorescente com precisão de laboratório.",
+    falaErroAlto: "Curvatura muito fechada (raio <span class=\"math\">r</span> pequeno demais)! Reduza a corrente <span class=\"math\">I</span> para diminuir o campo <span class=\"math\">B</span> e aumentar o raio.",
+    falaErroBaixo: "O feixe ainda está reto demais (raio <span class=\"math\">r</span> grande)! Aumente a corrente <span class=\"math\">I</span> nas bobinas de Helmholtz para curvar mais o feixe."
+  },
+
+  /* ETAPA 4 — Carga Específica & Síntese */
+  {
+    etapa: 4,
+    tipo: "quiz",
+    tag: "Etapa 4 · Carga Específica e/m",
+    titulo: "Em um ensaio magnético na tela fluorescente, você lê o ponto <span class=\"math\">(x, y) = (6,0 cm; 2,0 cm)</span>. Usando <span class=\"math\">r = <span class=\"frac\"><span>x<sup>2</sup> + y<sup>2</sup></span><span>2y</span></span></span>, qual é o raio da trajetória circular?",
+    opcoes: [
+      "<span class=\"math\">r = 8,0 cm</span>",
+      "<span class=\"math\">r = 10,0 cm</span>",
+      "<span class=\"math\">r = 12,0 cm</span>",
+      "<span class=\"math\">r = 18,0 cm</span>"
+    ],
+    correta: 1,
+    falaAcerto: "Cálculo limpo e exato! Com <span class=\"math\">r = 10,0 cm</span> em metros, basta aplicar <span class=\"math\">e/m = 2U<sub>A</sub> / (Br)<sup>2</sup></span> para comparar com <span class=\"math\">1,7588&times;10<sup>11</sup> C/kg</span>.",
+    falaErro: "Faça as contas com calma: <span class=\"math\">x<sup>2</sup> + y<sup>2</sup> = 6<sup>2</sup> + 2<sup>2</sup> = 36 + 4 = 40</span>. Dividindo por <span class=\"math\">2y = 4</span>, temos <span class=\"math\">r = 10,0 cm</span>.",
+    explicacao: "A circunferência passa pela origem e tem centro em <span class=\"math\">(0, r)</span>, o que leva à relação geométrica <span class=\"math\">r = (x<sup>2</sup> + y<sup>2</sup>) / (2y) = (36 + 4) / 4 = 10,0 cm</span>."
+  },
+  {
+    etapa: 4,
+    tipo: "quiz",
+    tag: "Etapa 4 · Síntese (Filtro de Thomson)",
+    titulo: "Se ligarmos simultaneamente os campos <span class=\"math\">E&#8407;</span> e <span class=\"math\">B&#8407;</span> cruzados e ajustarmos suas intensidades para que o feixe siga em linha reta (deflexão nula), qual condição física é satisfeita?",
+    opcoes: [
+      "<span class=\"math\">F<sub>E</sub> = F<sub>B</sub> &rArr; v = <span class=\"frac\"><span>E</span><span>B</span></span></span>",
+      "<span class=\"math\">F<sub>E</sub> = F<sub>B</sub> &rArr; v = E &middot; B</span>",
+      "As placas e as bobinas estão desligadas.",
+      "Apenas elétrons com carga positiva atravessam o tubo."
+    ],
+    correta: 0,
+    falaAcerto: "Sensacional! Essa foi a sacada genial de J. J. Thomson (1897) para medir a velocidade do feixe e, combinando com a aceleração <span class=\"math\">U<sub>A</sub></span>, determinar a razão <span class=\"math\">e/m</span>!",
+    falaErro: "Lembre-se do equilíbrio de forças: <span class=\"math\">eE = evB</span>. Simplificando a carga <span class=\"math\">e</span>, resta <span class=\"math\">v = E / B</span> (o princípio do filtro de velocidades / Filtro de Wien).",
+    explicacao: "Quando as forças elétrica e magnética têm mesmo módulo e sentidos opostos, a força resultante se anula e apenas portadores com <span class=\"math\">v = E / B</span> atravessam sem desvio."
+  }
+];
+
+/* ==================== ESTADO DO JOGO ==================== */
+const CHAVE_RECORDE = "lab-thomson-jogo-recorde";
+
+const estado = {
+  tela: "intro", // intro | jogando | fim
+  indice: 0,
+  vidas: 3,
+  maxVidas: 3,
+  pontos: 0,
+  combo: 0,
+  maxCombo: 0,
+  acertos: 0,
+  erros: 0,
+  recorde: lerRecorde(),
+  respondido: false,
+  labSliderVal: 0,
+  labUltimoDisparo: null
+};
+
+function lerRecorde() {
+  try { return parseInt(localStorage.getItem(CHAVE_RECORDE) || "0", 10) || 0; }
+  catch (_) { return 0; }
+}
+function salvarRecorde(valor) {
+  if (valor > estado.recorde) {
+    estado.recorde = valor;
+    try { localStorage.setItem(CHAVE_RECORDE, String(valor)); } catch (_) {}
+  }
+}
+
+/* ==================== RENDERIZAÇÃO HUD ==================== */
+const $palco = document.getElementById("palco");
+const $coracoes = document.getElementById("coracoes-lista");
+const $hudVidas = document.getElementById("hud-vidas");
+const $progFill = document.getElementById("prog-fill");
+const $progTxt = document.getElementById("prog-txt");
+const $statPontos = document.getElementById("stat-pontos");
+const $statCombo = document.getElementById("stat-combo");
+const $statRecorde = document.getElementById("stat-recorde");
+
+const SVG_CORACAO = `<svg class="coracao" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+</svg>`;
+
+function atualizarHUD() {
+  $coracoes.innerHTML = "";
+  for (let i = 0; i < estado.maxVidas; i++) {
+    const wrap = document.createElement("span");
+    wrap.innerHTML = SVG_CORACAO;
+    const svg = wrap.firstElementChild;
+    if (i >= estado.vidas) svg.classList.add("perdido");
+    $coracoes.appendChild(svg);
+  }
+  $coracoes.setAttribute("aria-label", `${estado.vidas} de ${estado.maxVidas} vidas restantes`);
+
+  const concluidas = estado.tela === "intro" ? 0 : (estado.tela === "fim" ? (estado.vidas > 0 ? MISSOES.length : estado.indice) : estado.indice);
+  const pct = Math.round((concluidas / MISSOES.length) * 100);
+  $progFill.style.width = `${pct}%`;
+  $progTxt.textContent = `${concluidas} / ${MISSOES.length}`;
+
+  $statPontos.textContent = estado.pontos;
+  $statCombo.textContent = `${estado.combo}x`;
+  $statRecorde.textContent = estado.recorde;
+
+  const etapaAtual = estado.tela === "jogando" ? MISSOES[estado.indice].etapa : (estado.tela === "fim" && estado.vidas > 0 ? 5 : 0);
+  document.querySelectorAll(".etapa-pill").forEach((pill) => {
+    const num = parseInt(pill.dataset.etapa, 10);
+    pill.classList.remove("ativa", "concluida");
+    const ico = pill.querySelector(".etapa-ico");
+    if (estado.tela === "fim" && estado.vidas > 0) {
+      pill.classList.add("concluida");
+      if (ico) ico.textContent = "✓";
+    } else if (num < etapaAtual) {
+      pill.classList.add("concluida");
+      if (ico) ico.textContent = "✓";
+    } else if (num === etapaAtual) {
+      pill.classList.add("ativa");
+      if (ico) ico.textContent = "●";
+    } else {
+      if (ico) ico.textContent = "";
+    }
+  });
+}
+
+function perderVida() {
+  estado.vidas = Math.max(0, estado.vidas - 1);
+  estado.combo = 0;
+  estado.erros += 1;
+  $hudVidas.classList.remove("dano");
+  void $hudVidas.offsetWidth;
+  $hudVidas.classList.add("dano");
+  atualizarHUD();
+}
+
+function ganharPontos(base = 100) {
+  estado.acertos += 1;
+  estado.combo += 1;
+  if (estado.combo > estado.maxCombo) estado.maxCombo = estado.combo;
+  const bonus = Math.min(estado.combo - 1, 4) * 25;
+  estado.pontos += base + bonus;
+  salvarRecorde(estado.pontos);
+  atualizarHUD();
+  return base + bonus;
+}
+
+/* ==================== TELAS ==================== */
+function mostrarIntro() {
+  estado.tela = "intro";
+  estado.indice = 0;
+  estado.vidas = 3;
+  estado.pontos = 0;
+  estado.combo = 0;
+  estado.maxCombo = 0;
+  estado.acertos = 0;
+  estado.erros = 0;
+  atualizarHUD();
+
+  ProfFoton.montarCard("prof-foton-slot", {
+    expressao: "neutro",
+    humor: "Boas-vindas",
+    titulo: "Pronto para dominar o Tubo de Thomson?",
+    fala: "Preparei uma jornada em <strong>4 etapas</strong> misturando desafios rápidos de conceito e dois tiros práticos na ampola real! Você começa com <strong>3 vidas</strong> — cada erro custa 1 vida. Vamos lá?"
+  });
+
+  $palco.innerHTML = `
+    <div class="painel">
+      <span class="eyebrow">Minigame Oficial · Experimento de Thomson</span>
+      <h1>Desafio da Deflexão de Elétrons</h1>
+      <p class="sub">
+        Teste seus conhecimentos sobre trajetória parabólica, arco circular nas bobinas de Helmholtz,
+        análise dimensional e determinação da carga específica <span class="math">e/m</span> do elétron.
+      </p>
+
+      <div class="regras-grid">
+        <div class="regra-box">
+          <span class="r-tag">4 Etapas</span>
+          <strong>Progressão guiada</strong>
+          <p>Do campo elétrico ao cálculo de <span class="math">e/m</span> e compensação entre campos cruzados.</p>
+        </div>
+        <div class="regra-box">
+          <span class="r-tag">3 Vidas</span>
+          <strong>1 erro = −1 vida</strong>
+          <p>Acertos seguidos ativam bônus de combo (+25 XP por sequência). Se zerar as vidas, é fim de jogo.</p>
+        </div>
+        <div class="regra-box">
+          <span class="r-tag">Quiz + Prática</span>
+          <strong>Tubo interativo</strong>
+          <p>Na Etapa 3 você ajusta <span class="math">U<sub>P</sub></span> e <span class="math">I</span> diretamente em um tubo de Thomson para acertar o alvo fluorescente.</p>
+        </div>
+      </div>
+
+      <div class="acoes-rodape">
+        <a class="btn btn-secundario" href="thomson.html">Revisar simulador</a>
+        <button type="button" class="btn btn-primario" id="btn-comecar">Iniciar missão →</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-comecar").addEventListener("click", () => {
+    estado.tela = "jogando";
+    carregarMissao(0);
+  });
+}
+
+function carregarMissao(idx) {
+  estado.indice = idx;
+  estado.respondido = false;
+  estado.labUltimoDisparo = null;
+  atualizarHUD();
+
+  const m = MISSOES[idx];
+  if (m.tipo === "quiz") renderizarQuiz(m, idx);
+  else renderizarLab(m, idx);
+}
+
+function renderizarQuiz(m, idx) {
+  const letras = ["A", "B", "C", "D"];
+  const classeTag = m.etapa === 2 ? "mag" : (m.etapa === 4 ? "accent" : "");
+
+  ProfFoton.falar({
+    expressao: "pensativo",
+    humor: `Etapa ${m.etapa} · Desafio ${idx + 1}`,
+    titulo: "",
+    fala: "Leia o enunciado com atenção e escolha a alternativa correta. Cada acerto rende <strong>100 XP</strong> + bônus de combo!"
+  });
+
+  $palco.innerHTML = `
+    <div class="painel">
+      <span class="eyebrow ${classeTag}">${m.tag} · Missão ${idx + 1} de ${MISSOES.length}</span>
+      <h2>${m.titulo}</h2>
+
+      <div class="opcoes-lista" id="opcoes-lista">
+        ${m.opcoes.map((op, i) => `
+          <button type="button" class="opcao-btn" data-idx="${i}">
+            <span class="opcao-letra">${letras[i]}</span>
+            <span>${op}</span>
+          </button>
+        `).join("")}
+      </div>
+
+      <div class="feedback-box" id="feedback-box"></div>
+
+      <div class="acoes-rodape">
+        <button type="button" class="btn btn-secundario" id="btn-reiniciar-topo">Reiniciar</button>
+        <button type="button" class="btn btn-primario" id="btn-proximo" disabled>
+          ${idx === MISSOES.length - 1 ? "Ver resultado final →" : "Próxima missão →"}
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-reiniciar-topo").addEventListener("click", mostrarIntro);
+  document.getElementById("btn-proximo").addEventListener("click", avancarOuFinalizar);
+
+  document.querySelectorAll(".opcao-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (estado.respondido) return;
+      estado.respondido = true;
+
+      const escolhida = parseInt(btn.dataset.idx, 10);
+      const acertou = escolhida === m.correta;
+      const $fb = document.getElementById("feedback-box");
+      const $btnProx = document.getElementById("btn-proximo");
+
+      document.querySelectorAll(".opcao-btn").forEach((b, i) => {
+        b.disabled = true;
+        if (i === m.correta) b.classList.add("correta");
+        else if (i === escolhida && !acertou) b.classList.add("errada");
+        else b.classList.add("apagada");
+      });
+
+      if (acertou) {
+        const ganho = ganharPontos(100);
+        $fb.className = "feedback-box visivel ok";
+        $fb.innerHTML = `<strong>✓ Correto! (+${ganho} XP)</strong> — ${m.explicacao}`;
+        ProfFoton.falar({
+          expressao: estado.combo >= 2 ? "empolgado" : "eureka",
+          humor: estado.combo >= 2 ? `Combo ${estado.combo}x!` : "Excelente!",
+          titulo: "",
+          fala: m.falaAcerto
+        });
+      } else {
+        perderVida();
+        $fb.className = "feedback-box visivel err";
+        $fb.innerHTML = `<strong>✕ Ops! (−1 vida)</strong> — ${m.explicacao}`;
+        ProfFoton.falar({
+          expressao: "preocupado",
+          humor: estado.vidas > 0 ? "Quase lá!" : "Sem vidas",
+          titulo: "",
+          fala: m.falaErro
+        });
+        if (estado.vidas === 0) {
+          $btnProx.textContent = "Ver resumo →";
+        }
+      }
+      $btnProx.disabled = false;
+    });
+  });
+}
+
+/* ==================== DESAFIO PRÁTICO NO CANVAS ==================== */
+function renderizarLab(m, idx) {
+  estado.labSliderVal = m.inicial;
+  const ehEletrico = m.modo === "eletrico";
+
+  ProfFoton.falar({
+    expressao: "pensativo",
+    humor: "Modo Prático",
+    titulo: "",
+    fala: m.dicaProf
+  });
+
+  $palco.innerHTML = `
+    <div class="painel">
+      <span class="eyebrow ${ehEletrico ? "" : "mag"}">${m.tag} · Missão ${idx + 1} de ${MISSOES.length}</span>
+      <h2>${m.titulo}</h2>
+
+      <div class="lab-canvas-wrap">
+        <canvas id="canvas-thomson" width="840" height="320" aria-label="Representação interativa do Tubo de Thomson"></canvas>
+      </div>
+
+      <div class="lab-controles">
+        <div class="slider-grupo">
+          <div class="slider-topo">
+            <label for="lab-slider">${m.sliderLabel}</label>
+            <span class="slider-val" id="lab-slider-val">${formatarValor(m.inicial, m)} ${m.sliderUnit}</span>
+          </div>
+          <input type="range" id="lab-slider" min="${m.min}" max="${m.max}" step="${m.step}" value="${m.inicial}">
+          <div class="lab-readouts" id="lab-readouts"></div>
+        </div>
+
+        <button type="button" class="btn btn-dourado" id="btn-disparar">⚡ Disparar Feixe</button>
+      </div>
+
+      <div class="feedback-box" id="feedback-box"></div>
+
+      <div class="acoes-rodape">
+        <button type="button" class="btn btn-secundario" id="btn-reiniciar-topo">Reiniciar</button>
+        <button type="button" class="btn btn-primario" id="btn-proximo" disabled>
+          ${idx === MISSOES.length - 1 ? "Ver resultado final →" : "Próxima missão →"}
+        </button>
+      </div>
+    </div>
+  `;
+
+  const $slider = document.getElementById("lab-slider");
+  const $val = document.getElementById("lab-slider-val");
+  const $disparar = document.getElementById("btn-disparar");
+  const $fb = document.getElementById("feedback-box");
+  const $prox = document.getElementById("btn-proximo");
+
+  document.getElementById("btn-reiniciar-topo").addEventListener("click", mostrarIntro);
+  $prox.addEventListener("click", avancarOuFinalizar);
+
+  function atualizarReadouts() {
+    const val = parseFloat($slider.value);
+    estado.labSliderVal = val;
+    $val.textContent = `${formatarValor(val, m)} ${m.sliderUnit}`;
+    const $ro = document.getElementById("lab-readouts");
+    if (ehEletrico) {
+      const yPrev = calcularDeflexaoEletricaCm(m.alvo.xCm, val, m.alvo.UAkV);
+      const colidiu = yPrev > (FIS.d * 100) / 2;
+      $ro.innerHTML = `
+        <span class="readout-chip">U<sub>A</sub> = <b>4,0 kV</b></span>
+        <span class="readout-chip">d = <b>5,5 cm</b></span>
+        <span class="readout-chip">y(${m.alvo.xCm.toFixed(1).replace('.', ',')} cm) ≈ <b>${colidiu ? "Colisão!" : yPrev.toFixed(2).replace('.', ',') + " cm"}</b></span>
+      `;
+    } else {
+      const B_mT = calcularCampoB(val) * 1000;
+      const rCm = calcularRaioMagneticoCm(val, m.alvo.UAkV);
+      const rTxt = isFinite(rCm) ? rCm.toFixed(1).replace('.', ',') + " cm" : "∞";
+      $ro.innerHTML = `
+        <span class="readout-chip">U<sub>A</sub> = <b>4,0 kV</b></span>
+        <span class="readout-chip">B = <b>${B_mT.toFixed(2).replace('.', ',')} mT</b></span>
+        <span class="readout-chip">r = <b>${rTxt}</b></span>
+      `;
+    }
+    desenharTubo(m, val, estado.labUltimoDisparo);
+  }
+
+  $slider.addEventListener("input", () => {
+    estado.labUltimoDisparo = null;
+    atualizarReadouts();
+  });
+
+  $disparar.addEventListener("click", () => {
+    if (estado.respondido) return;
+    const val = parseFloat($slider.value);
+    const yMed = ehEletrico
+      ? calcularDeflexaoEletricaCm(m.alvo.xCm, val, m.alvo.UAkV)
+      : calcularDeflexaoMagneticaCm(m.alvo.xCm, val, m.alvo.UAkV);
+
+    const erro = Math.abs(yMed - m.alvo.yCm);
+    const acertou = erro <= m.alvo.toleranciaCm;
+    estado.labUltimoDisparo = { acertou, yMed };
+
+    desenharTubo(m, val, estado.labUltimoDisparo);
+
+    if (acertou) {
+      estado.respondido = true;
+      $slider.disabled = true;
+      $disparar.disabled = true;
+      const ganho = ganharPontos(150);
+      $fb.className = "feedback-box visivel ok";
+      $fb.innerHTML = `<strong>✓ Alvo atingido! (+${ganho} XP)</strong> — Você obteve <span class="math">y = ${yMed.toFixed(2).replace('.', ',')} cm</span> (alvo: <span class="math">${m.alvo.yCm.toFixed(2).replace('.', ',')} cm</span>).`;
+      ProfFoton.falar({ expressao: "eureka", humor: "Certeiro!", titulo: "", fala: m.falaAcerto });
+      $prox.disabled = false;
+    } else {
+      perderVida();
+      const acima = yMed > m.alvo.yCm;
+      $fb.className = "feedback-box visivel err";
+      $fb.innerHTML = `<strong>✕ Errou o alvo (−1 vida)</strong> — Seu feixe marcou <span class="math">y = ${yMed.toFixed(2).replace('.', ',')} cm</span> (alvo: <span class="math">${m.alvo.yCm.toFixed(2).replace('.', ',')} cm</span>). ${estado.vidas > 0 ? "Ajuste e tente novamente!" : ""}`;
+      ProfFoton.falar({
+        expressao: "preocupado",
+        humor: estado.vidas > 0 ? "Ajuste fino" : "Sem vidas",
+        titulo: "",
+        fala: acima ? m.falaErroAlto : m.falaErroBaixo
+      });
+      if (estado.vidas === 0) {
+        estado.respondido = true;
+        $slider.disabled = true;
+        $disparar.disabled = true;
+        $prox.textContent = "Ver resumo →";
+        $prox.disabled = false;
+      }
+    }
+  });
+
+  atualizarReadouts();
+}
+
+function formatarValor(v, m) {
+  return m.step < 1 ? v.toFixed(1).replace('.', ',') : String(Math.round(v));
+}
+
+function desenharTubo(m, sliderVal, disparo) {
+  const canvas = document.getElementById("canvas-thomson");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, "#080d16");
+  bgGrad.addColorStop(1, "#0d1421");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  const margemEsq = 115;
+  const margemDir = 65;
+  const areaW = W - margemEsq - margemDir;
+  const eixoY = H / 2 + 28;
+  const escalaX = areaW / 10.0;
+  const escalaY = 48;
+  const dMeioCm = (FIS.d * 100) / 2;
+
+  const toX = (xCm) => margemEsq + xCm * escalaX;
+  const toY = (yCm) => eixoY - yCm * escalaY;
+
+  // Bobinas de Helmholtz
+  const bobinaCor = m.modo === "magnetico" ? "rgba(192, 132, 252, 0.22)" : "rgba(148, 163, 184, 0.08)";
+  const bobinaBorda = m.modo === "magnetico" ? "rgba(192, 132, 252, 0.65)" : "rgba(148, 163, 184, 0.24)";
+  ctx.save();
+  ctx.strokeStyle = bobinaBorda;
+  ctx.fillStyle = bobinaCor;
+  ctx.lineWidth = m.modo === "magnetico" ? 2.5 : 1.5;
+  ctx.beginPath();
+  ctx.ellipse(toX(5.0), eixoY, 128, 118, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // Grade milimetrada da tela fluorescente
+  ctx.strokeStyle = "rgba(108, 180, 238, 0.13)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= 10; x++) {
+    ctx.beginPath();
+    ctx.moveTo(toX(x), toY(dMeioCm + 0.3));
+    ctx.lineTo(toX(x), eixoY + 36);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(182, 192, 207, 0.55)";
+    ctx.font = "11px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`${x}`, toX(x), eixoY + 18);
+  }
+  for (let y = -1; y <= 3; y++) {
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(y));
+    ctx.lineTo(toX(10), toY(y));
+    ctx.stroke();
+    ctx.fillStyle = "rgba(182, 192, 207, 0.55)";
+    ctx.font = "11px monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(`${y} cm`, toX(0) - 8, toY(y) + 4);
+  }
+
+  // Eixo y = 0
+  ctx.strokeStyle = "rgba(226, 232, 240, 0.25)";
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(toX(0), eixoY);
+  ctx.lineTo(toX(10), eixoY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Canhão de elétrons
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#475569";
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(28, eixoY - 22, 68, 44);
+  ctx.strokeRect(28, eixoY - 22, 68, 44);
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillRect(36, eixoY - 12, 8, 24);
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "11px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("Cátodo", 62, eixoY + 38);
+
+  // Placas paralelas
+  const placaAtiva = m.modo === "eletrico";
+  ctx.fillStyle = placaAtiva ? "rgba(229, 169, 60, 0.85)" : "rgba(148, 163, 184, 0.35)";
+  ctx.fillRect(toX(0), toY(dMeioCm) - 6, toX(10) - toX(0), 6);
+  ctx.fillStyle = placaAtiva ? "rgba(108, 180, 238, 0.75)" : "rgba(148, 163, 184, 0.35)";
+  ctx.fillRect(toX(0), eixoY + 36, toX(10) - toX(0), 6);
+
+  ctx.fillStyle = placaAtiva ? "#f3c873" : "#94a3b8";
+  ctx.font = "11px monospace";
+  ctx.textAlign = "left";
+  ctx.fillText("+ Placa superior (d/2 = +2,75 cm)", toX(0.15), toY(dMeioCm) - 12);
+
+  // Alvo fluorescente
+  const ax = toX(m.alvo.xCm);
+  const ay = toY(m.alvo.yCm);
+  ctx.save();
+  ctx.strokeStyle = "#e5a93c";
+  ctx.fillStyle = "rgba(229, 169, 60, 0.16)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(ax, ay, 13, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(ax, ay, 4, 0, Math.PI * 2);
+  ctx.fillStyle = "#e5a93c";
+  ctx.fill();
+  ctx.fillStyle = "#f3c873";
+  ctx.font = "bold 11px monospace";
+  ctx.textAlign = "left";
+  ctx.fillText(`Alvo (${m.alvo.xCm.toFixed(1).replace('.', ',')}, ${m.alvo.yCm.toFixed(2).replace('.', ',')})`, ax + 16, ay + 4);
+  ctx.restore();
+
+  // Feixe do canhão até a fenda
+  ctx.strokeStyle = "#4ade80";
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(46, eixoY);
+  ctx.lineTo(toX(0), eixoY);
+  ctx.stroke();
+
+  // Trajetória calculada do feixe
+  const corFeixe = disparo ? (disparo.acertou ? "#4ade80" : "#f87171") : (m.modo === "eletrico" ? "#6cb4ee" : "#c084fc");
+  ctx.save();
+  ctx.strokeStyle = corFeixe;
+  ctx.shadowColor = corFeixe;
+  ctx.shadowBlur = 10;
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  let colidiu = false;
+  for (let xCm = 0; xCm <= 10.0; xCm += 0.1) {
+    const yCm = m.modo === "eletrico"
+      ? calcularDeflexaoEletricaCm(xCm, sliderVal, m.alvo.UAkV)
+      : calcularDeflexaoMagneticaCm(xCm, sliderVal, m.alvo.UAkV);
+
+    if (yCm >= dMeioCm) {
+      const px = toX(xCm);
+      const py = toY(dMeioCm);
+      if (xCm === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+      ctx.stroke();
+      ctx.fillStyle = "#f87171";
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fill();
+      colidiu = true;
+      break;
+    }
+    const px = toX(xCm);
+    const py = toY(yCm);
+    if (xCm === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  if (!colidiu) ctx.stroke();
+  ctx.restore();
+
+  // Rótulo do eixo X
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "11px monospace";
+  ctx.textAlign = "right";
+  ctx.fillText("x (cm)", toX(10) + 46, eixoY + 18);
+}
+
+/* ==================== TRANSIÇÃO & TELA FINAL ==================== */
+function avancarOuFinalizar() {
+  if (estado.vidas === 0 || estado.indice >= MISSOES.length - 1) {
+    mostrarFim();
+  } else {
+    carregarMissao(estado.indice + 1);
+  }
+}
+
+function mostrarFim() {
+  estado.tela = "fim";
+  atualizarHUD();
+
+  const venceu = estado.vidas > 0;
+  let medalha = "Estagiário do Laboratório";
+  if (venceu && estado.vidas === 3) medalha = "Medalha de Ouro · Precisão de Thomson";
+  else if (venceu && estado.vidas === 2) medalha = "Medalha de Prata · Pesquisador Experimental";
+  else if (venceu) medalha = "Medalha de Bronze · Missão Concluída";
+
+  ProfFoton.falar({
+    expressao: venceu ? "comemorando" : "preocupado",
+    humor: venceu ? "Parabéns!" : "Não desanime!",
+    titulo: venceu ? "Experimento concluído com sucesso!" : "As vidas acabaram desta vez...",
+    fala: venceu
+      ? `Você completou todas as 4 etapas com <strong>${estado.pontos} XP</strong> e ${estado.vidas} vida(s) restante(s)! Quer explorar o simulador completo para medir <span class="math">e/m</span> com dados experimentais?`
+      : `Você avançou até a etapa ${MISSOES[estado.indice].etapa} e somou <strong>${estado.pontos} XP</strong>. Revise as equações na aba Teoria ou tente novamente agora mesmo!`
+  });
+
+  $palco.innerHTML = `
+    <div class="painel">
+      <div class="medalha-badge">${venceu ? "🏆" : "🔄"} ${medalha}</div>
+      <h1>${venceu ? "Missão de Thomson concluída!" : "Fim da tentativa"}</h1>
+      <p class="sub">
+        ${venceu
+          ? "Você demonstrou domínio dos campos elétrico e magnético, da análise dimensional e da carga específica <span class=\"math\">e/m</span> do elétron."
+          : "Cada tentativa fortalece sua intuição sobre deflexão de cargas em campos elétricos e magnéticos. Vamos para mais uma rodada?"}
+      </p>
+
+      <div class="resumo-final">
+        <div class="resumo-card">
+          <span class="num">${estado.pontos}</span>
+          <span class="lbl">XP Total</span>
+        </div>
+        <div class="resumo-card">
+          <span class="num">${estado.acertos} / ${MISSOES.length}</span>
+          <span class="lbl">Acertos</span>
+        </div>
+        <div class="resumo-card">
+          <span class="num">${estado.maxCombo}x</span>
+          <span class="lbl">Maior Combo</span>
+        </div>
+        <div class="resumo-card">
+          <span class="num">${estado.vidas} / ${estado.maxVidas}</span>
+          <span class="lbl">Vidas</span>
+        </div>
+      </div>
+
+      <div class="acoes-rodape">
+        <a class="btn btn-secundario" href="thomson.html">Abrir simulador completo</a>
+        <button type="button" class="btn btn-primario" id="btn-jogar-novamente">↻ Jogar novamente</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-jogar-novamente").addEventListener("click", mostrarIntro);
+}
+
+/* Inicializa */
+mostrarIntro();
+</script>
+</body>
+</html>

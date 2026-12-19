@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga Específica do Elétron — Simulação Interativa</title>
+
+<!-- ===================== BIBLIOTECAS (CDN) ===================== -->
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$','$'], ['\\(','\\)']],
+           displayMath: [['$$','$$'], ['\\[','\\]']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+/* =========================== TEMA =========================== */
+:root{
+  --bg:#0a0f18; --panel:#121b2a; --panel2:#182437; --line:#25374e;
+  --txt:#e7eefb; --dim:#93a7c1; --accent:#4ec9f0; --accent2:#ffd166;
+  --good:#5ee6a8; --warn:#ff8a8a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--txt); line-height:1.55;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+header{
+  padding:16px 24px;
+  background:linear-gradient(90deg,#0e1724,#16273d 60%,#0e1724);
+  border-bottom:1px solid var(--line);
+}
+header h1{margin:0;font-size:1.3rem;letter-spacing:.3px}
+header p{margin:4px 0 0;color:var(--dim);font-size:.9rem}
+
+.wrap{max-width:1320px;margin:0 auto;padding:18px}
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){ .grid{grid-template-columns:1fr} }
+
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:16px;margin-bottom:16px;
+}
+.panel h2{
+  margin:0 0 12px;font-size:.86rem;color:var(--accent);
+  letter-spacing:1px;text-transform:uppercase;
+}
+
+/* --------------------- Controles --------------------- */
+.ctrl{display:block;margin-bottom:14px;font-size:.88rem}
+.ctrl > span{display:flex;justify-content:space-between;color:var(--dim);margin-bottom:6px}
+.ctrl > span b{color:var(--accent2);font-variant-numeric:tabular-nums}
+input[type=range]{
+  width:100%;height:6px;border-radius:3px;appearance:none;
+  background:linear-gradient(90deg,#2a4a68,#3d6b93);outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--accent);border:2px solid #07111d;cursor:pointer;
+  box-shadow:0 0 8px rgba(78,201,240,.7);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;background:var(--accent);
+  border:2px solid #07111d;cursor:pointer;
+}
+select{
+  width:100%;padding:8px;border-radius:8px;background:var(--panel2);
+  color:var(--txt);border:1px solid var(--line);font-size:.85rem;
+}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;color:var(--dim);margin-bottom:14px}
+.check input{margin-top:3px;accent-color:var(--accent)}
+
+.btns{display:grid;gap:8px}
+button{
+  padding:10px 12px;border-radius:9px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--txt);font-size:.85rem;cursor:pointer;
+  transition:.15s;font-family:inherit;text-align:left;
+}
+button:hover{background:#20314a;border-color:#3a5a80}
+button.primary{
+  background:linear-gradient(90deg,#12507a,#1b7ba8);
+  border-color:#2a8ec0;font-weight:600;
+}
+button.primary:hover{background:linear-gradient(90deg,#15618f,#2196cb)}
+button:active{transform:scale(.985)}
+
+/* --------------------- Leituras --------------------- */
+.readout{
+  display:flex;justify-content:space-between;gap:8px;align-items:baseline;
+  padding:7px 0;border-bottom:1px dashed #1e2d42;font-size:.85rem;
+}
+.readout:last-of-type{border-bottom:none}
+.readout span{color:var(--dim)}
+.readout b{color:var(--good);font-variant-numeric:tabular-nums;text-align:right}
+.aviso{
+  margin-top:10px;font-size:.8rem;padding:8px 10px;border-radius:8px;
+  background:#1a2637;color:var(--dim);border-left:3px solid #33465f;
+}
+.aviso.ok{border-left-color:var(--good);color:#bff3dc}
+.aviso.erro{border-left-color:var(--warn);color:#ffd2d2}
+.aviso.atencao{border-left-color:var(--accent2);color:#ffe9b8}
+
+/* --------------------- Canvas --------------------- */
+canvas{width:100%;height:auto;display:block;border-radius:12px;background:#04070c}
+
+/* --------------------- Gráficos --------------------- */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:820px){ .charts{grid-template-columns:1fr} }
+.chart{min-height:300px}
+
+/* --------------------- Tabela --------------------- */
+.tabela-wrap{max-height:280px;overflow:auto;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
+thead th{
+  position:sticky;top:0;background:var(--panel2);color:var(--accent);
+  padding:8px 10px;text-align:right;font-weight:600;border-bottom:1px solid var(--line);
+}
+thead th:first-child{text-align:center}
+tbody td{padding:6px 10px;text-align:right;border-bottom:1px solid #1a2637}
+tbody td:first-child{text-align:center;color:var(--dim)}
+tbody tr:hover{background:#16223a}
+
+/* --------------------- Texto --------------------- */
+.teoria p, .tarefas p{font-size:.92rem;color:#cbd8ea}
+.teoria ul, .tarefas ol{font-size:.92rem;color:#cbd8ea;padding-left:22px}
+.teoria li, .tarefas li{margin-bottom:6px}
+.destaque{color:var(--accent2);font-weight:600}
+code{background:#0e1726;padding:2px 6px;border-radius:5px;font-size:.85em;color:#9fe0ff}
+footer{color:var(--dim);font-size:.8rem;text-align:center;padding:24px}
+.eq{margin:10px 0;overflow-x:auto}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>⚛️ Determinação da Carga Específica do Elétron (e/m)</h1>
+  <p>Simulação didática — tubo de feixe fino + bobinas de Helmholtz · Física Atômica e Nuclear</p>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+
+    <!-- ================= COLUNA DE CONTROLES ================= -->
+    <aside>
+      <div class="panel">
+        <h2>Controles do experimento</h2>
+
+        <label class="ctrl">
+          <span>Tensão de aceleração <b id="valU">300 V</b></span>
+          <input id="sliderU" type="range" min="150" max="350" step="5" value="300">
+        </label>
+
+        <label class="ctrl">
+          <span>Corrente nas bobinas <b id="valI">1,87 A</b></span>
+          <input id="sliderI" type="range" min="0" max="3" step="0.01" value="1.87">
+        </label>
+
+        <label class="ctrl">
+          <span>Raio medido (cursor) <b id="valR">4,0 cm</b></span>
+          <input id="sliderR" type="range" min="2" max="6" step="0.1" value="4">
+        </label>
+
+        <label class="ctrl">
+          <span>Fator de proporcionalidade k</span>
+          <select id="selK">
+            <option value="teorico">Teórico — k = 0,78 mT/A</option>
+            <option value="calibrado">Calibrado — k = 0,67 mT/A</option>
+            <option value="custom">Personalizado…</option>
+          </select>
+        </label>
+
+        <label class="ctrl" id="boxKcustom" style="display:none">
+          <span>k personalizado <b id="valK">0,78 mT/A</b></span>
+          <input id="sliderK" type="range" min="0.50" max="1.00" step="0.01" value="0.78">
+        </label>
+
+        <label class="check">
+          <input id="chkRuido" type="checkbox">
+          <span>Adicionar incerteza experimental na corrente (±0,02 A)</span>
+        </label>
+
+        <div class="btns">
+          <button id="btnAjustar" class="primary">🎯 Ajustar I para o raio do cursor</button>
+          <button id="btnRegistrar">➕ Registrar ponto (U, I)</button>
+          <button id="btnLimpar">🧹 Limpar tabela</button>
+          <button id="btnReset">🔄 Resetar simulação</button>
+          <button id="btnCSV">💾 Exportar dados (CSV)</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Leituras em tempo real</h2>
+        <div class="readout"><span>Campo magnético B</span><b id="outB">—</b></div>
+        <div class="readout"><span>Raio real da órbita</span><b id="outRaio">—</b></div>
+        <div class="readout"><span>(e/m) instantâneo</span><b id="outEm">—</b></div>
+        <div class="readout"><span>(e/m) pelo ajuste linear</span><b id="outEmFit">—</b></div>
+        <div class="readout"><span>Valor documentado</span><b>1,76 ×10¹¹ C/kg</b></div>
+        <div class="readout"><span>Erro relativo</span><b id="outErro">—</b></div>
+        <div id="aviso" class="aviso">Ajuste a corrente até que o feixe descreva uma órbita circular de raio igual ao do cursor.</div>
+      </div>
+    </aside>
+
+    <!-- ================= COLUNA PRINCIPAL ================= -->
+    <main>
+      <div class="panel">
+        <h2>Tubo de feixe fino — vista frontal</h2>
+        <canvas id="lienzo" width="640" height="480"></canvas>
+      </div>
+
+      <div class="panel">
+        <h2>Gráficos dinâmicos</h2>
+        <div class="charts">
+          <div id="grafico1" class="chart"></div>
+          <div id="grafico2" class="chart"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Dados registrados</h2>
+        <div class="tabela-wrap">
+          <table id="tabela">
+            <thead>
+              <tr>
+                <th>#</th><th>U (V)</th><th>I (A)</th><th>I² (A²)</th>
+                <th>B (mT)</th><th>r (cm)</th><th>e/m (C/kg)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= TEORIA ================= -->
+  <section class="panel teoria">
+    <h2>Explicação física</h2>
+
+    <p>Os elétrons são emitidos por <b>efeito termiônico</b> pelo cátodo do tubo de feixe fino e
+    acelerados por uma diferença de potencial $U$. A energia cinética adquirida é:</p>
+
+    <div class="eq">$$e\,U=\frac{1}{2}m_e v^{2} \qquad (V)$$</div>
+
+    <p>Ao penetrar perpendicularmente em um campo magnético homogêneo $\vec B$ (gerado pelas
+    bobinas de Helmholtz), o elétron sofre a <b>força de Lorentz</b>:</p>
+
+    <div class="eq">$$F=e\,v\,B \qquad (II)$$</div>
+
+    <p>Como essa força é perpendicular à velocidade, ela atua como força centrípeta e faz o
+    elétron descrever uma órbita circular de raio $r$:</p>
+
+    <div class="eq">$$F=m_e\frac{v^{2}}{r} \qquad (III)\;\;\Longrightarrow\;\;
+    \frac{e}{m_e}=\frac{v}{r\,B} \qquad (IV)$$</div>
+
+    <p>Eliminando a velocidade $v$ entre (IV) e (V) obtém-se a equação central do experimento:</p>
+
+    <div class="eq">$$\boxed{\;\frac{e}{m_e}=\frac{2\,U}{\left(r\,B\right)^{2}}\;}\qquad (VI)$$</div>
+
+    <p>O campo magnético das bobinas de Helmholtz é proporcional à corrente $I$ que as percorre:</p>
+
+    <div class="eq">$$B=k\,I \qquad (VII),\qquad
+    k=\mu_0\left(\frac{4}{5}\right)^{3/2}\frac{n}{R} \qquad (IX)$$</div>
+
+    <p>com $\mu_0=4\pi\times10^{-7}\ \mathrm{Vs/(Am)}$, $n=130$ espiras por bobina e
+    $R=150\ \mathrm{mm}$. Substituindo (VII) em (VI), com $r$ constante, obtém-se uma
+    <b>reta que passa pela origem</b> quando se traça $U$ em função de $I^{2}$:</p>
+
+    <div class="eq">$$U=\frac{e}{m_e}\cdot\frac{1}{2}\,r^{2}k^{2}\,I^{2}
+    =\alpha\,I^{2}\qquad (VIII)$$</div>
+
+    <p>Portanto, medindo o coeficiente angular $\alpha$ do gráfico $U \times I^{2}$:</p>
+
+    <div class="eq">$$\frac{e}{m_e}=\frac{2\,\alpha}{r^{2}\,k^{2}}$$</div>
+
+    <p>O tubo contém hidrogênio a baixa pressão: os elétrons excitam as moléculas de gás, que
+    emitem luz. Assim a trajetória fica <b>visível indiretamente</b> e o raio pode ser medido
+    com o dispositivo de cursor (Figura 4 do roteiro).</p>
+  </section>
+
+  <!-- ================= TAREFAS ================= -->
+  <section class="panel tarefas">
+    <h2>Tarefas e questões para o aluno</h2>
+    <ol>
+      <li>Mantenha o raio fixo em $r=4{,}0$ cm. Varie $U$ de 300 V até 200 V em passos de 10 V e,
+          para cada valor, ajuste a corrente $I$ até o feixe coincidir com o cursor.
+          Registre todos os pontos e esboce o gráfico $U \times I^{2}$.</li>
+      <li>O gráfico obtido é uma reta? Ela passa pela origem? O que isso significa fisicamente?</li>
+      <li>Determine o coeficiente angular $\alpha$ e calcule $e/m$ usando
+          $\dfrac{e}{m_e}=\dfrac{2\alpha}{r^{2}k^{2}}$. Compare com o valor documentado
+          $1{,}76\times10^{11}\ \mathrm{C/kg}$ e calcule o erro relativo.</li>
+      <li>Repita a análise usando o valor <b>calibrado</b> $k=0{,}67$ mT/A e o valor
+          <b>teórico</b> $k=0{,}78$ mT/A. Qual deles fornece o resultado mais próximo do
+          valor documentado? Por quê?</li>
+      <li>O que acontece com o raio da órbita se você <b>aumentar</b> a corrente nas bobinas
+          mantendo $U$ constante? E se aumentar $U$ mantendo $I$ constante? Explique usando
+          $r=\dfrac{1}{B}\sqrt{\dfrac{2U}{e/m_e}}$.</li>
+      <li>Por que é mais fácil medir a carga específica $e/m_e$ do que a massa do elétron
+          separadamente?</li>
+      <li>Se a órbita observada fosse <b>helicoidal</b> em vez de circular, qual seria a causa
+          experimental provável e como corrigi-la (ver roteiro)?</li>
+      <li>Estime a incerteza de sua medida: refaça uma das medições três vezes e discuta a
+          dispersão dos valores de $e/m$ obtidos.</li>
+    </ol>
+  </section>
+
+  <footer>Simulação didática — uso livre para fins educacionais.</footer>
+</div>
+
+<script>
+/* =====================================================================
+   1. CONSTANTES FÍSICAS E PARÂMETROS DO APARATO
+   ===================================================================== */
+const E_M_REAL  = 1.758820e11;      // C/kg — valor "verdadeiro" usado como motor da simulação
+const MU0       = 4 * Math.PI * 1e-7;// T·m/A
+const N_ESPIRAS = 130;              // espiras por bobina (roteiro)
+const R_BOBINA  = 0.150;            // m — raio das bobinas de Helmholtz (roteiro)
+
+// k teórico = μ0·(4/5)^(3/2)·n/R  ≈ 7,79e-4 T/A = 0,779 mT/A
+const K_TEORICO = MU0 * Math.pow(4/5, 1.5) * N_ESPIRAS / R_BOBINA;
+
+const K_CALIBRADO = 0.67e-3;        // T/A — valor obtido pela curva de calibração (Tabela 2)
+
+const TUBO_R = 0.068;               // m — raio interno (aproximado) do bulbo de vidro
+const E_M_DOC = 1.76e11;            // C/kg — valor documentado para comparação
+
+/* =====================================================================
+   2. ESTADO DA SIMULAÇÃO
+   ===================================================================== */
+const estado = {
+  U: 300,          // V   — tensão de aceleração
+  I: 0,            // A   — corrente nas bobinas
+  r: 0.040,        // m   — raio marcado pelo cursor (o que o aluno "mede")
+  kMode: 'teorico',// 'teorico' | 'calibrado' | 'custom'
+  kCustom: 0.78,   // mT/A
+  ruido: false     // adiciona incerteza na corrente
+};
+
+let pontos = [];   // {U, I, r} registrados pelo aluno
+let fase = 0;      // ângulo do elétron animado
+
+/* =====================================================================
+   3. ATALHOS E REFERÊNCIAS DE DOM
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const canvas = $('lienzo');
+const ctx = canvas.getContext('2d');
+
+/* =====================================================================
+   4. FUNÇÕES FÍSICAS
+   ===================================================================== */
+
+/** Fator k efetivo (T/A) segundo o modo escolhido. */
+function kAtual(){
+  if (estado.kMode === 'teorico')   return K_TEORICO;
+  if (estado.kMode === 'calibrado') return K_CALIBRADO;
+  return estado.kCustom * 1e-3;
+}
+
+/** Campo magnético atual (T). */
+function BAtual(){ return kAtual() * estado.I; }
+
+/**
+ * Corrente necessária para que a órbita tenha exatamente o raio r desejado.
+ * De  r = sqrt(2U/(e/m)) / B  e  B = k·I  →  I = sqrt(2U/((e/m)·r²·k²))
+ */
+function correnteIdeal(U, r, k){
+  return Math.sqrt(2 * U / (E_M_REAL * r * r * k * k));
+}
+
+/**
+ * Raio real da órbita do feixe (m) para os valores atuais de U e I.
+ * r = sqrt(2U/(e/m)) / (k·I)
+ */
+function raioFisico(){
+  if (estado.I < 0.02) return Infinity;
+  const B = BAtual();
+  if (B <= 0) return Infinity;
+  return Math.sqrt(2 * estado.U / E_M_REAL) / B;
+}
+
+/** Coeficiente angular α do ajuste linear U = α·I² (passando pela origem). */
+function ajusteAlpha(){
+  if (pontos.length < 2) return null;
+  let sxy = 0, sxx = 0;
+  for (const p of pontos){
+    const x = p.I * p.I;
+    sxy += x * p.U;
+    sxx += x * x;
+  }
+  return sxx > 0 ? sxy / sxx : null;
+}
+
+/** (e/m) calculado a partir do ajuste linear: 2α/(r²k²). */
+function emDoAjuste(){
+  const a = ajusteAlpha();
+  if (a === null) return null;
+  const rMed = pontos.reduce((s,p)=>s+p.r, 0) / pontos.length;
+  const k = kAtual();
+  return 2 * a / (rMed * rMed * k * k);
+}
+
+/* =====================================================================
+   5. DESENHO DO EXPERIMENTO (CANVAS)
+   ===================================================================== */
+function desenhar(){
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2;
+  const PXM = 118 / TUBO_R;     // pixels por metro (o tubo tem 118 px de raio)
+
+  // ---- fundo (câmara escura) ----
+  ctx.clearRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, W * 0.75);
+  g.addColorStop(0, '#0c1523');
+  g.addColorStop(1, '#04070c');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // ---- símbolos × representando o campo B entrando na tela ----
+  ctx.strokeStyle = 'rgba(90,130,180,0.22)';
+  ctx.lineWidth = 1.4;
+  for (let x = 30; x < W - 20; x += 42){
+    for (let y = 26; y < H - 16; y += 42){
+      const d = Math.hypot(x - cx, y - cy);
+      if (d > 200 || d < 126) continue;   // só entre o tubo e as bobinas
+      ctx.beginPath();
+      ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4);
+      ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4);
+      ctx.stroke();
+    }
+  }
+
+  // ---- bobinas de Helmholtz (vista frontal) ----
+  ctx.beginPath(); ctx.arc(cx, cy, 172, 0, 2*Math.PI);
+  ctx.lineWidth = 16; ctx.strokeStyle = '#22344b'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 172, 0, 2*Math.PI);
+  ctx.lineWidth = 4; ctx.strokeStyle = '#3d5a7c'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 190, 0, 2*Math.PI);
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(78,201,240,0.25)'; ctx.stroke();
+
+  // ---- bulbo de vidro ----
+  ctx.beginPath(); ctx.arc(cx, cy, 118, 0, 2*Math.PI);
+  ctx.fillStyle = 'rgba(30,62,96,0.35)'; ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(140,200,255,0.40)'; ctx.stroke();
+  // brilho especular
+  ctx.beginPath(); ctx.arc(cx - 40, cy - 45, 52, 0, 2*Math.PI);
+  ctx.fillStyle = 'rgba(160,220,255,0.045)'; ctx.fill();
+
+  // ---- canhão de elétrons (cátodo / ânodo) ----
+  ctx.fillStyle = '#46586f';
+  ctx.fillRect(cx - 18, cy + 94, 36, 22);
+  ctx.fillStyle = '#7d8ea6';
+  ctx.fillRect(cx - 7, cy + 85, 14, 11);
+
+  // ---- cursor de medição (linhas tracejadas) ----
+  const rpAlvo = estado.r * PXM;
+  ctx.save();
+  ctx.setLineDash([7, 5]);
+  ctx.strokeStyle = 'rgba(255,209,102,0.85)';
+  ctx.lineWidth = 1.6;
+  [cx - rpAlvo, cx + rpAlvo].forEach(x => {
+    ctx.beginPath(); ctx.moveTo(x, cy - 118); ctx.lineTo(x, cy + 118); ctx.stroke();
+  });
+  ctx.restore();
+
+  // barra do dispositivo de medição
+  ctx.fillStyle = 'rgba(120,140,165,0.55)';
+  ctx.fillRect(cx - rpAlvo - 16, cy - 112, 2*rpAlvo + 32, 6);
+
+  // cota do diâmetro
+  ctx.strokeStyle = 'rgba(255,209,102,0.9)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(cx - rpAlvo, cy + 132); ctx.lineTo(cx + rpAlvo, cy + 132);
+  ctx.moveTo(cx - rpAlvo, cy + 127); ctx.lineTo(cx - rpAlvo, cy + 137);
+  ctx.moveTo(cx + rpAlvo, cy + 127); ctx.lineTo(cx + rpAlvo, cy + 137);
+  ctx.stroke();
+  ctx.fillStyle = '#ffd166';
+  ctx.font = '600 14px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('2r = ' + (2 * estado.r * 100).toFixed(1).replace('.', ',') + ' cm',
+               cx, cy + 154);
+
+  // ---- feixe de elétrons (órbita circular) ----
+  const rF = raioFisico();
+  const visivel = isFinite(rF) && rF < 3;
+
+  if (visivel){
+    const rp = rF * PXM;
+    ctx.save();
+    // recorta no interior do tubo (se a órbita for maior, o feixe "bate" no vidro)
+    ctx.beginPath(); ctx.arc(cx, cy, 116, 0, 2*Math.PI); ctx.clip();
+
+    ctx.beginPath(); ctx.arc(cx, cy, rp, 0, 2*Math.PI);
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = 'rgba(120,245,205,0.95)';
+    ctx.shadowColor = '#5effd0';
+    ctx.shadowBlur = 16;
+    ctx.stroke();
+    ctx.restore();
+
+    // elétron animado
+    const ex = cx + rp * Math.cos(fase);
+    const ey = cy + rp * Math.sin(fase);
+    ctx.beginPath(); ctx.arc(ex, ey, 4.2, 0, 2*Math.PI);
+    ctx.fillStyle = '#eafff8';
+    ctx.shadowColor = '#7cffd8'; ctx.shadowBlur = 18;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  } else {
+    ctx.fillStyle = 'rgba(255,138,138,0.85)';
+    ctx.font = '600 15px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Aumente a corrente para curvar o feixe', cx, cy - 140);
+  }
+
+  // ---- rótulos ----
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(147,167,193,0.85)';
+  ctx.font = '12px Segoe UI, sans-serif';
+  ctx.fillText('Bobinas de Helmholtz', 12, 20);
+  ctx.fillText('B ⊗ (entrando na tela)', 12, 38);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(94,230,168,0.9)';
+  ctx.font = '600 13px Segoe UI, sans-serif';
+  if (visivel){
+    ctx.fillText('r = ' + (rF * 100).toFixed(2).replace('.', ',') + ' cm', W - 12, 20);
+  }
+  ctx.fillStyle = 'rgba(147,167,193,0.85)';
+  ctx.font = '12px Segoe UI, sans-serif';
+  ctx.fillText('U = ' + estado.U.toFixed(0) + ' V', W - 12, 38);
+  ctx.fillText('I = ' + estado.I.toFixed(2).replace('.', ',') + ' A', W - 12, 56);
+}
+
+/* =====================================================================
+   6. ANIMAÇÃO
+   ===================================================================== */
+function loop(){
+  fase += 0.045;
+  if (fase > 2 * Math.PI) fase -= 2 * Math.PI;
+  desenhar();
+  requestAnimationFrame(loop);
+}
+
+/* =====================================================================
+   7. GRÁFICOS (PLOTLY)
+   ===================================================================== */
+const layoutBase = {
+  paper_bgcolor: 'rgba(0,0,0,0)',
+  plot_bgcolor : 'rgba(0,0,0,0)',
+  font  : { color:'#c9d7ea', size:11 },
+  margin: { l:58, r:16, t:44, b:50 },     // volta ao normal (legenda agora é interna)
+  showlegend: true,
+  legend: {                                // ← legenda DENTRO do gráfico, canto superior direito
+    orientation: 'v',
+    x: 0.98, y: 0.98,
+    xanchor: 'right', yanchor: 'top',
+    font: { size: 10 },
+    bgcolor: 'rgba(18,27,42,0.82)',
+    bordercolor: '#25374e',
+    borderwidth: 1
+  },
+  xaxis: { gridcolor:'#22314a', zerolinecolor:'#33465f', zerolinewidth:1.5 },
+  yaxis: { gridcolor:'#22314a', zerolinecolor:'#33465f', zerolinewidth:1.5 }
+};
+const plotConfig = { responsive:true, displayModeBar:false };
+
+function atualizarGraficos(){
+  if (typeof Plotly === 'undefined') return;
+
+  const k = kAtual();
+
+  /* ---------- Gráfico 1: U × I² ---------- */
+  const xs = pontos.map(p => p.I * p.I);
+  const ys = pontos.map(p => p.U);
+  const alpha = ajusteAlpha();
+
+  const traces1 = [{
+    x: xs, y: ys, type:'scatter', mode:'markers', name:'Medições',
+    marker:{ color:'#4ec9f0', size:10, line:{ color:'#0a0f18', width:1.2 } }
+  }];
+
+  if (alpha !== null){
+    const maxX = Math.max(5, ...xs) * 1.05;
+    traces1.push({
+      x:[0, maxX], y:[0, alpha * maxX], type:'scatter', mode:'lines',
+      name:'Ajuste: α = ' + alpha.toFixed(1).replace('.', ',') + ' V/A²',
+      line:{ color:'#ffd166', width:2.5 }
+    });
+  }
+
+  Plotly.react('grafico1', traces1, {
+    ...layoutBase,
+    title:{ text:'U × I²   (r constante)', font:{ size:12.5, color:'#9fe0ff' } },
+    xaxis:{ ...layoutBase.xaxis, title:{ text:'I² (A²)', font:{size:11} } },
+    yaxis:{ ...layoutBase.yaxis, title:{ text:'U (V)', font:{size:11} } }
+  }, plotConfig);
+
+  /* ---------- Gráfico 2: B × I (calibração) ---------- */
+  const Imax = 3.2;
+  Plotly.react('grafico2', [
+    {
+      x:[0, Imax], y:[0, k * Imax * 1e3], type:'scatter', mode:'lines',
+      name:'B = k·I   (k = ' + (k*1e3).toFixed(3).replace('.', ',') + ' mT/A)',
+      line:{ color:'#5ee6a8', width:2.5 }
+    },
+    {
+      x:[estado.I], y:[BAtual() * 1e3], type:'scatter', mode:'markers',
+      name:'Ponto atual',
+      marker:{ color:'#ffd166', size:13, symbol:'x', line:{width:2} }
+    }
+  ], {
+    ...layoutBase,
+    title:{ text:'Calibração do campo magnético', font:{ size:12.5, color:'#9fe0ff' } },
+    xaxis:{ ...layoutBase.xaxis, title:{ text:'I (A)', font:{size:11} } },
+    yaxis:{ ...layoutBase.yaxis, title:{ text:'B (mT)', font:{size:11} } }
+  }, plotConfig);
+}
+
+/* =====================================================================
+   8. TABELA DE DADOS
+   ===================================================================== */
+function atualizarTabela(){
+  const k = kAtual();
+  const tb = $('tabela').querySelector('tbody');
+  tb.innerHTML = '';
+
+  pontos.forEach((p, i) => {
+    const B = k * p.I;
+    const em = 2 * p.U / (p.r * p.r * B * B);
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>' + (i + 1) + '</td>' +
+      '<td>' + p.U.toFixed(0) + '</td>' +
+      '<td>' + p.I.toFixed(2).replace('.', ',') + '</td>' +
+      '<td>' + (p.I * p.I).toFixed(3).replace('.', ',') + '</td>' +
+      '<td>' + (B * 1e3).toFixed(3).replace('.', ',') + '</td>' +
+      '<td>' + (p.r * 100).toFixed(1).replace('.', ',') + '</td>' +
+      '<td>' + (em / 1e11).toFixed(3).replace('.', ',') + '×10¹¹</td>';
+    tb.appendChild(tr);
+  });
+}
+
+/* =====================================================================
+   9. PAINEL DE RESULTADOS
+   ===================================================================== */
+function atualizarResultados(){
+  const k = kAtual();
+  const B = BAtual();
+  const rF = raioFisico();
+
+  /* Leituras instantâneas */
+  $('outB').textContent = estado.I > 0.02
+      ? (B * 1e3).toFixed(3).replace('.', ',') + ' mT'
+      : '—';
+  $('outRaio').textContent = isFinite(rF) && rF < 5
+      ? (rF * 100).toFixed(2).replace('.', ',') + ' cm'
+      : '∞ (feixe retilíneo)';
+
+  /* (e/m) instantâneo, usando o raio MEDIDO pelo cursor */
+  let emInst = null;
+  if (estado.I > 0.05 && B > 0){
+    emInst = 2 * estado.U / (estado.r * estado.r * B * B);
+    $('outEm').textContent = (emInst / 1e11).toFixed(3).replace('.', ',') + ' ×10¹¹ C/kg';
+  } else {
+    $('outEm').textContent = '—';
+  }
+
+  /* (e/m) pelo ajuste linear */
+  const emFit = emDoAjuste();
+  $('outEmFit').textContent = emFit
+      ? (emFit / 1e11).toFixed(3).replace('.', ',') + ' ×10¹¹ C/kg'
+      : '— (registre ≥ 2 pontos)';
+
+  /* Erro relativo (usa o ajuste se existir, senão o instantâneo) */
+  const emRef = emFit || emInst;
+  $('outErro').textContent = emRef
+      ? (Math.abs(emRef - E_M_DOC) / E_M_DOC * 100).toFixed(1).replace('.', ',') + ' %'
+      : '—';
+
+  /* ---------- Avisos didáticos ---------- */
+  const aviso = $('aviso');
+  aviso.className = 'aviso';
+
+  if (estado.I < 0.05){
+    aviso.textContent = 'Corrente nula: o feixe de elétrons segue em linha reta. Aumente I nas bobinas.';
+    aviso.classList.add('atencao');
+  } else if (!isFinite(rF) || rF > TUBO_R){
+    aviso.textContent = 'A órbita é maior que o tubo — o feixe colide com o vidro. Aumente a corrente nas bobinas.';
+    aviso.classList.add('erro');
+  } else if (Math.abs(rF - estado.r) > 0.0015){
+    aviso.textContent = 'A órbita (r = ' + (rF*100).toFixed(2).replace('.', ',') +
+      ' cm) não coincide com o cursor (' + (estado.r*100).toFixed(1).replace('.', ',') +
+      ' cm). Ajuste a corrente antes de registrar.';
+    aviso.classList.add('atencao');
+  } else {
+    aviso.textContent = 'Órbita coincidindo com o cursor. Ponto válido — pode registrar!';
+    aviso.classList.add('ok');
+  }
+}
+
+/* =====================================================================
+   10. ATUALIZAÇÃO GERAL
+   ===================================================================== */
+function atualizarTudo(){
+  /* Rótulos dos sliders */
+  $('valU').textContent = estado.U.toFixed(0) + ' V';
+  $('valI').textContent = estado.I.toFixed(2).replace('.', ',') + ' A';
+  $('valR').textContent = (estado.r * 100).toFixed(1).replace('.', ',') + ' cm';
+  $('valK').textContent = estado.kCustom.toFixed(2).replace('.', ',') + ' mT/A';
+
+  /* Sincroniza os sliders (útil após auto-ajuste / reset) */
+  $('sliderU').value = estado.U;
+  $('sliderI').value = estado.I;
+  $('sliderR').value = (estado.r * 100).toFixed(1);
+
+  atualizarResultados();
+  atualizarGraficos();
+}
+
+/* =====================================================================
+   11. EVENTOS DA INTERFACE
+   ===================================================================== */
+
+/* --- sliders --- */
+$('sliderU').addEventListener('input', e => {
+  estado.U = parseFloat(e.target.value);
+  atualizarTudo();
+});
+
+$('sliderI').addEventListener('input', e => {
+  estado.I = parseFloat(e.target.value);
+  atualizarTudo();
+});
+
+$('sliderR').addEventListener('input', e => {
+  estado.r = parseFloat(e.target.value) / 100;   // cm → m
+  atualizarTudo();
+});
+
+$('selK').addEventListener('change', e => {
+  estado.kMode = e.target.value;
+  $('boxKcustom').style.display = (estado.kMode === 'custom') ? 'block' : 'none';
+  atualizarTudo();
+});
+
+$('sliderK').addEventListener('input', e => {
+  estado.kCustom = parseFloat(e.target.value);
+  estado.kMode = 'custom';
+  $('selK').value = 'custom';
+  $('boxKcustom').style.display = 'block';
+  atualizarTudo();
+});
+
+$('chkRuido').addEventListener('change', e => {
+  estado.ruido = e.target.checked;
+});
+
+/* --- botão: ajustar corrente para o raio do cursor --- */
+$('btnAjustar').addEventListener('click', () => {
+  const k = kAtual();
+  let I = correnteIdeal(estado.U, estado.r, k);
+
+  // incerteza experimental opcional
+  if (estado.ruido) I += (Math.random() - 0.5) * 0.04;
+
+  I = Math.min(3, Math.max(0, I));
+  estado.I = I;
+  $('sliderI').value = I.toFixed(2);
+  atualizarTudo();
+});
+
+/* --- botão: registrar ponto --- */
+$('btnRegistrar').addEventListener('click', () => {
+  if (estado.I < 0.05){
+    avisoRapido('Aumente a corrente nas bobinas antes de registrar.', 'erro');
+    return;
+  }
+  pontos.push({ U: estado.U, I: estado.I, r: estado.r });
+  atualizarTabela();
+  atualizarGraficos();
+  atualizarResultados();
+});
+
+/* --- botão: limpar tabela --- */
+$('btnLimpar').addEventListener('click', () => {
+  pontos = [];
+  atualizarTabela();
+  atualizarGraficos();
+  atualizarResultados();
+});
+
+/* --- botão: resetar tudo --- */
+$('btnReset').addEventListener('click', () => {
+  estado.U = 300;
+  estado.r = 0.040;
+  estado.kMode = 'teorico';
+  estado.kCustom = 0.78;
+  estado.ruido = false;
+
+  $('selK').value = 'teorico';
+  $('boxKcustom').style.display = 'none';
+  $('sliderK').value = 0.78;
+  $('chkRuido').checked = false;
+
+  estado.I = correnteIdeal(estado.U, estado.r, K_TEORICO);
+  $('sliderI').value = estado.I.toFixed(2);
+
+  pontos = [];
+  atualizarTabela();
+  atualizarTudo();
+});
+
+/* --- botão: exportar CSV --- */
+$('btnCSV').addEventListener('click', () => {
+  if (pontos.length === 0){
+    avisoRapido('Nenhum ponto registrado para exportar.', 'atencao');
+    return;
+  }
+  const k = kAtual();
+  const sep = ';';   // compatível com Excel em português
+
+  let csv = '# Experimento: Determinacao da carga especifica do eletron (e/m)\n';
+  csv += '# k = ' + (k * 1e3).toFixed(4) + ' mT/A\n';
+  csv += '# r (m) = ' + estado.r.toFixed(4) + '\n';
+  csv += 'n' + sep + 'U (V)' + sep + 'I (A)' + sep + 'I^2 (A^2)' + sep +
+         'B (mT)' + sep + 'r (m)' + sep + 'e/m (C/kg)\n';
+
+  pontos.forEach((p, i) => {
+    const B = k * p.I;
+    const em = 2 * p.U / (p.r * p.r * B * B);
+    csv += (i + 1) + sep +
+           p.U.toFixed(0) + sep +
+           p.I.toFixed(3) + sep +
+           (p.I * p.I).toFixed(4) + sep +
+           (B * 1e3).toFixed(4) + sep +
+           p.r.toFixed(4) + sep +
+           em.toExponential(5) + '\n';
+  });
+
+  const alpha = ajusteAlpha();
+  const emFit = emDoAjuste();
+  csv += '\n# Coeficiente angular alfa (V/A^2)' + sep + (alpha !== null ? alpha.toFixed(3) : 'N/A') + '\n';
+  csv += '# (e/m) pelo ajuste (C/kg)' + sep + (emFit !== null ? emFit.toExponential(5) : 'N/A') + '\n';
+  csv += '# Valor documentado (C/kg)' + sep + E_M_DOC.toExponential(3) + '\n';
+  if (emFit !== null){
+    csv += '# Erro relativo (%)' + sep +
+           (Math.abs(emFit - E_M_DOC) / E_M_DOC * 100).toFixed(2) + '\n';
+  }
+
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'carga_especifica_eletron.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+/* --- mensagem rápida no painel de avisos --- */
+function avisoRapido(msg, tipo){
+  const aviso = $('aviso');
+  aviso.textContent = msg;
+  aviso.className = 'aviso ' + (tipo || '');
+  clearTimeout(avisoRapido._t);
+  avisoRapido._t = setTimeout(atualizarResultados, 2500);
+}
+
+/* =====================================================================
+   12. INICIALIZAÇÃO
+   ===================================================================== */
+(function init(){
+  // corrente inicial que produz r = 4,0 cm com U = 300 V e k teórico
+  estado.I = correnteIdeal(estado.U, estado.r, K_TEORICO);
+  $('sliderI').value = estado.I.toFixed(2);
+
+  atualizarTabela();
+  atualizarTudo();
+
+  // redimensiona os gráficos ao mudar o tamanho da janela
+  window.addEventListener('resize', () => {
+    if (typeof Plotly !== 'undefined'){
+      Plotly.Plots.resize($('grafico1'));
+      Plotly.Plots.resize($('grafico2'));
+    }
+  });
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
