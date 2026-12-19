@@ -812,7 +812,7 @@ main {
 
     <section class="acessos">
       <a class="acesso-card ${temSim ? "" : "inativo"}"
-         ${temSim ? `href="${encodeURI(simUrl)}" target="_blank" rel="noopener"` : ""}>
+         ${temSim ? `href="${encodeURI(simUrl)}"` : ""}>
         <div class="acesso-card__icone">${ICO_SIM}</div>
         <div class="acesso-card__corpo">
           <span class="acesso-card__label">Simulação</span>
@@ -823,7 +823,7 @@ main {
       </a>
 
       <a class="acesso-card ${temJogo ? "" : "inativo"}"
-         ${temJogo ? `href="${encodeURI(exp.jogo)}" target="_blank" rel="noopener"` : ""}>
+         ${temJogo ? `href="${encodeURI(exp.jogo)}"` : ""}>
         <div class="acesso-card__icone">${ICO_JOGO}</div>
         <div class="acesso-card__corpo">
           <span class="acesso-card__label">Jogo</span>

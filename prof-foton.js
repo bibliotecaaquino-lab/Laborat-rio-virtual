@@ -403,6 +403,13 @@
       }
       .pf-fala strong { color: var(--txt, #f1efe9); }
 
+      /* Trava de scroll global enquanto o tour guiado está ativo */
+      html.pf-tour-travado,
+      body.pf-tour-travado {
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+      }
+
       /* Backdrop e Modal da Missão Guiada (Simulações) */
       .pf-tour-backdrop {
         position: fixed;
@@ -412,6 +419,8 @@
         display: none;
         backdrop-filter: blur(2px);
         -webkit-backdrop-filter: blur(2px);
+        touch-action: none;
+        overscroll-behavior: contain;
       }
       .pf-tour-backdrop.ativo { display: block; }
 
@@ -675,8 +684,48 @@
     passos: [],
     opcoes: {},
     elementoDestacado: null,
-    tecladoVinculado: false
+    tecladoVinculado: false,
+    scrollTravado: false,
+    paddingRightAnterior: '',
+    eventosScrollVinculados: false
   };
+
+  function bloquearRolagemManual(e) {
+    if (!tourEstado.ativo) return;
+    const popup = document.getElementById('pfTourPopup');
+    // Permite rolagem interna dentro do próprio pop-up em telas menores
+    if (popup && popup.contains(e.target) && popup.scrollHeight > popup.clientHeight) {
+      return;
+    }
+    e.preventDefault();
+  }
+
+  function travarScrollPagina() {
+    if (!tourEstado.eventosScrollVinculados) {
+      tourEstado.eventosScrollVinculados = true;
+      window.addEventListener('wheel', bloquearRolagemManual, { passive: false });
+      window.addEventListener('touchmove', bloquearRolagemManual, { passive: false });
+    }
+    if (!tourEstado.scrollTravado) {
+      const larguraBarra = window.innerWidth - document.documentElement.clientWidth;
+      tourEstado.paddingRightAnterior = document.body.style.paddingRight;
+      if (larguraBarra > 0) {
+        const paddingAtual = parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+        document.body.style.paddingRight = `${paddingAtual + larguraBarra}px`;
+      }
+      document.documentElement.classList.add('pf-tour-travado');
+      document.body.classList.add('pf-tour-travado');
+      tourEstado.scrollTravado = true;
+    }
+  }
+
+  function destravarScrollPagina() {
+    if (!tourEstado.scrollTravado) return;
+    document.documentElement.classList.remove('pf-tour-travado');
+    document.body.classList.remove('pf-tour-travado');
+    document.body.style.paddingRight = tourEstado.paddingRightAnterior;
+    tourEstado.scrollTravado = false;
+  }
 
   function garantirEstruturaTour() {
     injetarEstilos();
@@ -755,6 +804,8 @@
         } else if (e.key === 'Escape') {
           e.preventDefault();
           encerrarTour(true);
+        } else if ([' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) {
+          e.preventDefault();
         }
       });
     }
@@ -797,7 +848,10 @@
       if (el) {
         el.classList.add('pf-tour-destaque');
         tourEstado.elementoDestacado = el;
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // Centraliza o elemento programaticamente e mantém o scroll travado em seguida
+        destravarScrollPagina();
+        el.scrollIntoView({ behavior: 'auto', block: 'center' });
+        travarScrollPagina();
       }
     }
 
@@ -815,13 +869,19 @@
     tourEstado.indice = 0;
     document.getElementById('pfTourBackdrop').classList.add('ativo');
     document.getElementById('pfTourPopup').classList.add('ativo');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const primeiroPasso = tourEstado.passos[0];
+    if (!primeiroPasso || !primeiroPasso.dom) {
+      destravarScrollPagina();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    travarScrollPagina();
     renderizarPassoTour();
   }
 
   function encerrarTour(pulou = false) {
     tourEstado.ativo = false;
     limparDestaqueTour();
+    destravarScrollPagina();
     const backdrop = document.getElementById('pfTourBackdrop');
     const popup = document.getElementById('pfTourPopup');
     if (backdrop) backdrop.classList.remove('ativo');
