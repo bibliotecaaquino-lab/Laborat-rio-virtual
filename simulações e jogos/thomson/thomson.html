@@ -138,7 +138,6 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Grade milimetrada sutil */
 body::before {
   content: "";
   position: fixed;
@@ -151,7 +150,6 @@ body::before {
   background-size: var(--grade-tam) var(--grade-tam);
 }
 
-/* Luz ambiente discreta */
 body::after {
   content: "";
   position: fixed;
@@ -195,7 +193,6 @@ body::after {
   gap: 16px;
   flex-wrap: wrap;
 }
-
 .topbar__marca {
   display: flex;
   align-items: center;
@@ -232,14 +229,12 @@ body::after {
   color: var(--muted);
   letter-spacing: 0.02em;
 }
-
 .topbar__acoes {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
-
 .btn-top {
   display: inline-flex;
   align-items: center;
@@ -269,11 +264,8 @@ body::after {
 }
 .btn-top--destaque:hover {
   border-color: var(--ouro);
-  background: var(--ouro-soft);
   color: var(--txt);
 }
-
-/* Ícones do botão de tema */
 .btn-tema .ico-lua { display: none; }
 .btn-tema .ico-sol { display: inline-block; }
 [data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
@@ -285,7 +277,7 @@ body::after {
 .exp-header {
   max-width: 1380px;
   margin: 0 auto;
-  padding: 26px 28px 16px;
+  padding: 24px 28px 14px;
 }
 .exp-header__kicker {
   display: inline-flex;
@@ -319,15 +311,158 @@ body::after {
 }
 
 /* ============================================================
-   LAYOUT PRINCIPAL DA BANCADA
+   CONTAINER E HUD DA MISSÃO GUIADA
    ============================================================ */
 .container {
   max-width: 1380px;
   margin: 0 auto;
-  padding: 0 28px 42px;
+  padding: 0 28px 46px;
 }
 
-main.bancada {
+.foton-hud {
+  background: var(--bg-card);
+  border: 1px solid var(--borda-forte);
+  border-radius: 14px;
+  padding: 13px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--sombra-card);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.foton-hud.ajuste-ok {
+  border-color: var(--ok-borda);
+  box-shadow: 0 0 0 2px var(--ok-bg);
+}
+.foton-hud__topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.foton-hud__avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  background: #0c1017;
+  border: 1px solid var(--borda-forte);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.foton-hud__info {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.foton-hud__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+.foton-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-borda);
+  color: var(--accent);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.foton-humor {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  color: var(--ouro);
+  background: var(--ouro-soft);
+  border: 1px solid var(--ouro-borda);
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+.foton-status-pill {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  color: var(--muted);
+}
+.foton-hud.ajuste-ok .foton-status-pill {
+  background: var(--ok-bg);
+  border-color: var(--ok-borda);
+  color: var(--ok-txt);
+}
+.foton-hud__titulo {
+  margin: 0 0 2px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--txt);
+  line-height: 1.25;
+}
+.foton-hud__fala {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--txt-2);
+  line-height: 1.45;
+}
+.foton-hud.ajuste-ok .foton-hud__fala {
+  color: var(--ok-txt);
+}
+.foton-hud__acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Faixa amarela fixa com [O_QUE_INVESTIGAR] */
+.hud-investigate {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-borda);
+  border-left: 4px solid var(--ouro);
+  border-radius: 10px;
+  padding: 10px 13px;
+  color: var(--warn-txt);
+  font-size: 0.87rem;
+  line-height: 1.45;
+}
+.hud-investigate__tag {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--ouro);
+  color: #0c1017;
+  padding: 2px 7px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.hud-investigate__texto {
+  font-weight: 600;
+  color: var(--txt);
+}
+[data-tema="escuro"] .hud-investigate__texto { color: #fef3c7; }
+
+/* ============================================================
+   LAYOUT PRINCIPAL DA SIMULAÇÃO
+   ============================================================ */
+main.sim-layout {
   display: grid;
   grid-template-columns: 348px 1fr;
   gap: 20px;
@@ -366,6 +501,10 @@ main.bancada {
   border-radius: 10px;
   transition: box-shadow 0.2s, background-color 0.2s;
 }
+.grupo.destaque-missao {
+  box-shadow: 0 0 0 2px var(--ouro), 0 0 0 5px var(--ouro-soft);
+  background: var(--ouro-soft);
+}
 .grupo label {
   display: flex;
   justify-content: space-between;
@@ -386,6 +525,7 @@ main.bancada {
   border-radius: 6px;
   border: 1px solid var(--borda);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 input[type=range] {
   width: 100%;
@@ -395,7 +535,6 @@ input[type=range] {
 }
 .oculto { display: none !important; }
 
-/* Botões segmentados */
 .segmented {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -423,7 +562,6 @@ input[type=range] {
   color: var(--btn-pri-txt);
 }
 
-/* Botões de ação */
 .botoes {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -435,7 +573,7 @@ input[type=range] {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 9px 10px;
+  padding: 9px 11px;
   border-radius: 9px;
   border: 1px solid var(--borda-forte);
   background: var(--bg-elevado);
@@ -443,8 +581,9 @@ input[type=range] {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s, box-shadow 0.16s;
   font-family: inherit;
+  white-space: nowrap;
 }
 .btn:hover {
   background: var(--bg-card-hover);
@@ -455,28 +594,36 @@ input[type=range] {
   color: var(--btn-pri-txt);
   border-color: var(--btn-pri-bg);
 }
-.btn.primario:hover {
-  opacity: 0.9;
+.btn.primario:hover { opacity: 0.9; }
+.btn.ouro {
+  background: var(--ouro);
+  color: #0c1017;
+  border-color: var(--ouro);
+}
+.btn.ouro:hover { opacity: 0.92; }
+.btn.ok-pulso {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #052e16;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28);
 }
 .btn.perigo {
   border-color: var(--err-borda);
   background: var(--err-bg);
   color: var(--err-txt);
 }
-.btn.perigo:hover {
-  border-color: var(--err-txt);
-}
+.btn.perigo:hover { border-color: var(--err-txt); }
 .btn.full { grid-column: 1 / -1; }
 
-/* ---------- Área visual (Visor óptico em câmara escura) ---------- */
-.visual {
+/* ---------- Coluna visual do Tubo (.tube-col) ---------- */
+.tube-col {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
-.visor-moldura {
+.tube-card {
   background: var(--bg-card);
   border: 1px solid var(--borda);
   border-radius: 14px;
@@ -487,7 +634,8 @@ input[type=range] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
   padding: 2px 6px 10px;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 0.7rem;
@@ -495,9 +643,29 @@ input[type=range] {
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
+.visor-barra__direita {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .visor-barra__modo {
   color: var(--ouro);
   font-weight: 600;
+}
+.bfield-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--mag-soft);
+  border: 1px solid var(--mag-borda);
+  color: var(--mag);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 
 canvas#canvas {
@@ -505,38 +673,59 @@ canvas#canvas {
   height: auto;
   display: block;
   border-radius: 10px;
-  background: #070c14; /* Câmara escura preservada nos dois temas */
+  background: #070c14;
   border: 1px solid rgba(226, 232, 240, 0.14);
-  transition: box-shadow 0.2s;
 }
 
-.stats {
+/* ---------- Barra inferior de leituras (#readoutsGrid) ---------- */
+.readouts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-}
-.stat {
-  background: var(--bg-card);
-  border: 1px solid var(--borda);
   border-radius: 12px;
-  padding: 11px 14px;
+}
+.ro-card {
+  background: #0f1724;
+  border: 1px solid rgba(226, 232, 240, 0.11);
+  border-radius: 11px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
   box-shadow: var(--sombra-card);
 }
-.stat .rot {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--muted);
+[data-tema="claro"] .ro-card {
+  background: #141c2b;
+  border-color: rgba(24, 38, 58, 0.22);
 }
-.stat .v {
+.ro-lbl {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 1rem;
-  color: var(--txt);
+  font-size: 0.65rem;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ro-lbl.amber { color: #f59e0b; }
+.ro-lbl.lilac { color: #c084fc; }
+.ro-val {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.ro-val.cyan { color: #38bdf8; }
+.ro-sub {
+  font-size: 0.69rem;
+  color: #64748b;
+  line-height: 1.2;
 }
 
 .aviso {
@@ -562,7 +751,7 @@ canvas#canvas {
 .aviso.ok .aviso__ico-ok   { display: inline-block; }
 
 /* ============================================================
-   SEÇÕES (GRÁFICO & ROTEIRO)
+   SEÇÕES (GRÁFICO & MAPA DA EXPEDIÇÃO)
    ============================================================ */
 .secao {
   background: var(--bg-card);
@@ -597,21 +786,16 @@ canvas#canvas {
   font-size: 0.72rem;
   color: var(--muted);
 }
-
 #plot { width: 100%; }
 
-/* ============================================================
-   ROTEIRO DE INVESTIGAÇÃO INTERATIVO
-   ============================================================ */
+/* Mapa da Expedição */
 .roteiro-topo {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
+  align-items: center;
+  gap: 18px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--borda);
+  margin-bottom: 14px;
 }
 .roteiro-tag {
   display: inline-flex;
@@ -627,31 +811,22 @@ canvas#canvas {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .roteiro-titulo {
-  margin: 0 0 6px !important;
+  margin: 0 !important;
   font-family: 'Newsreader', Georgia, serif !important;
   font-weight: 400 !important;
   font-size: 1.6rem !important;
   color: var(--txt) !important;
 }
-.roteiro-objetivo {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--txt-2);
-  max-width: 68ch;
-}
-.roteiro-objetivo strong { color: var(--txt); }
-
-/* Barra de progresso */
 .progresso-box {
   min-width: 240px;
-  flex: 0 1 310px;
+  flex: 0 1 300px;
   background: var(--bg-item);
   border: 1px solid var(--borda);
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: 11px 14px;
 }
 .progresso-cab {
   display: flex;
@@ -659,7 +834,7 @@ canvas#canvas {
   align-items: center;
   font-size: 0.78rem;
   color: var(--txt-2);
-  margin-bottom: 8px;
+  margin-bottom: 7px;
   font-weight: 600;
 }
 .progresso-cab strong {
@@ -681,294 +856,130 @@ canvas#canvas {
   transition: width 0.35s ease;
 }
 
-/* Banner de conquista */
-.conquista-banner {
-  display: none;
-  align-items: center;
-  gap: 14px;
-  background: var(--ok-bg);
-  border: 1px solid var(--ok-borda);
-  border-radius: 12px;
-  padding: 14px 18px;
-  margin-bottom: 18px;
-  color: var(--ok-txt);
-}
-.conquista-banner.visivel { display: flex; }
-.conquista-icone {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background: var(--bg-card);
-  border: 1px solid var(--ok-borda);
-  color: var(--ok-txt);
-  flex-shrink: 0;
-}
-.conquista-banner h3 {
-  margin: 0 0 2px;
-  font-family: 'Newsreader', Georgia, serif;
-  font-weight: 500;
-  font-size: 1.1rem;
-  color: var(--ok-txt);
-}
-.conquista-banner p { margin: 0; font-size: 0.85rem; color: var(--txt-2); }
-
-/* Abas das etapas */
-.roteiro-abas {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 20px;
-}
-.aba-btn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--borda);
-  background: var(--bg-item);
-  color: var(--txt-2);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.16s, background-color 0.16s, color 0.16s;
-  font-family: inherit;
-}
-.aba-btn:hover {
-  border-color: var(--borda-forte);
-  background: var(--bg-card-hover);
-  color: var(--txt);
-}
-.aba-btn.ativa {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--txt);
-}
-.aba-icone {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  background: var(--bg-card);
-  border: 1px solid var(--borda);
-  color: var(--muted);
-  flex-shrink: 0;
-}
-.aba-btn.ativa .aba-icone {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fffdf9;
-}
-[data-tema="escuro"] .aba-btn.ativa .aba-icone {
-  color: #0c1017;
-}
-.aba-info small {
-  display: block;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.67rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  font-weight: 600;
-}
-.aba-info span {
-  display: block;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--txt);
-}
-
-.aba-painel { display: none; }
-.aba-painel.ativa { display: block; }
-
-.intro-bloco {
+/* Objetivo único em largura total (.mapa-objetivo) */
+.mapa-objetivo {
+  width: 100%;
+  margin: 0 0 20px;
+  padding: 13px 16px;
+  border-radius: 11px;
   background: var(--bg-item);
   border: 1px solid var(--borda);
   border-left: 3px solid var(--ouro);
-  border-radius: 0 10px 10px 0;
-  padding: 13px 16px;
-  margin-bottom: 18px;
-  font-size: 0.89rem;
   color: var(--txt-2);
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
-.intro-bloco strong { color: var(--txt); }
+.mapa-objetivo strong { color: var(--txt); }
 
-.setup-barra {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  background: var(--accent-soft);
-  border: 1px dashed var(--accent-borda);
-  border-radius: 10px;
-  padding: 11px 15px;
-  margin: 14px 0 16px;
-  font-size: 0.86rem;
-  color: var(--txt);
+.missoes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
-.setup-barra.mag {
-  background: var(--mag-soft);
-  border-color: var(--mag-borda);
-}
-.setup-barra__txt {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-acao-sim {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--accent);
-  background: var(--btn-pri-bg);
-  color: var(--btn-pri-txt);
-  font-weight: 600;
-  font-size: 0.78rem;
-  cursor: pointer;
-  transition: opacity 0.16s, border-color 0.16s, background-color 0.16s;
-  font-family: inherit;
-}
-.btn-acao-sim:hover { opacity: 0.88; }
-.btn-acao-sim.mag {
-  background: var(--mag);
-  border-color: var(--mag);
-  color: #fffdf9;
-}
-[data-tema="escuro"] .btn-acao-sim.mag { color: #0c1017; }
-.btn-acao-sim.suave {
-  background: var(--bg-card);
-  border-color: var(--borda-forte);
-  color: var(--accent);
-  font-size: 0.76rem;
-  padding: 6px 10px;
-}
-.btn-acao-sim.suave:hover {
-  opacity: 1;
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.subbloco-titulo {
-  margin: 22px 0 10px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.76rem;
-  color: var(--ouro);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.missao-card {
+.missao-grupo {
   background: var(--bg-item);
   border: 1px solid var(--borda);
   border-radius: 12px;
   padding: 14px 16px;
-  margin-bottom: 12px;
-  transition: border-color 0.18s, background-color 0.18s;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.missao-card.concluida {
+.missao-grupo__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.missao-grupo__kicker {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.67rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ouro);
+  font-weight: 600;
+}
+.missao-grupo__kicker.mag { color: var(--mag); }
+.missao-grupo__titulo {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--txt);
+}
+.missao-grupo__sub {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.etapa-item {
+  width: 100%;
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--txt);
+  font-family: inherit;
+  transition: border-color 0.16s, background-color 0.16s, transform 0.12s;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.etapa-item:hover {
+  border-color: var(--accent);
+  background: var(--bg-card-hover);
+}
+.etapa-item.ativa {
+  border-color: var(--ouro);
+  box-shadow: 0 0 0 2px var(--ouro-soft);
+}
+.etapa-item.concluida {
   border-color: var(--ok-borda);
   background: var(--ok-bg);
 }
-.missao-cab {
+.etapa-item__topo {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
+  gap: 8px;
 }
-.missao-check-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  cursor: pointer;
-  flex: 1;
-  font-size: 0.9rem;
+.etapa-item__nome {
+  font-size: 0.85rem;
+  font-weight: 600;
   color: var(--txt);
 }
-.missao-check-label input[type=checkbox] {
-  width: 17px;
-  height: 17px;
-  margin-top: 3px;
-  accent-color: var(--accent);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.missao-badge {
-  display: inline-block;
+.etapa-item__status {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-borda);
-  color: var(--accent);
-  margin-right: 6px;
+  border-radius: 999px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  color: var(--muted);
+  white-space: nowrap;
 }
-.missao-card.concluida .missao-badge {
+.etapa-item.ativa .etapa-item__status {
+  background: var(--ouro-soft);
+  border-color: var(--ouro-borda);
+  color: var(--ouro);
+}
+.etapa-item.concluida .etapa-item__status {
   background: var(--bg-card);
   border-color: var(--ok-borda);
   color: var(--ok-txt);
 }
-
-.dica-box {
-  margin: 8px 0 10px 27px;
-  background: var(--bg-card);
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 0.83rem;
+.etapa-item__nota {
+  font-size: 0.77rem;
   color: var(--txt-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-style: italic;
 }
-.dica-box summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--ouro);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  list-style: none;
-}
-.dica-box summary::-webkit-details-marker { display: none; }
-.dica-box p { margin: 8px 0 2px; color: var(--txt-2); }
-
-.nota-area {
-  margin-left: 27px;
-  margin-top: 8px;
-}
-.nota-area textarea {
-  width: 100%;
-  min-height: 60px;
-  resize: vertical;
-  border-radius: 9px;
-  border: 1px solid var(--borda-forte);
-  background: var(--bg-card);
-  color: var(--txt);
-  padding: 9px 12px;
-  font-family: inherit;
-  font-size: 0.84rem;
-  line-height: 1.5;
-  transition: border-color 0.16s, box-shadow 0.16s;
-}
-.nota-area textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
-}
-.nota-area textarea::placeholder { color: var(--muted); }
 
 .roteiro-rodape {
   display: flex;
@@ -988,12 +999,143 @@ canvas#canvas {
   color: var(--muted);
 }
 
-/* Toast */
+/* ============================================================
+   MODAIS (EXPLICAÇÃO, REGISTRO E CONCLUSÃO)
+   ============================================================ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(7, 11, 18, 0.76);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.modal-backdrop.aberto { display: flex; }
+
+.modal-card {
+  width: min(580px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--borda-forte);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: var(--sombra-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.modal-foton {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 13px;
+  align-items: start;
+}
+.modal-foton__avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  background: #0c1017;
+  border: 1px solid var(--borda-forte);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-titulo {
+  margin: 4px 0 6px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.32rem;
+  font-weight: 500;
+  color: var(--txt);
+  line-height: 1.2;
+}
+.modal-fala {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--txt-2);
+  line-height: 1.55;
+}
+.modal-bloco {
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  padding: 11px 14px;
+  font-size: 0.87rem;
+  color: var(--txt-2);
+  line-height: 1.5;
+}
+.modal-bloco__tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.modal-bloco.warn {
+  border-left-color: var(--ouro);
+  background: var(--warn-bg);
+  border-color: var(--warn-borda);
+}
+.modal-bloco.warn .modal-bloco__tag { color: var(--ouro); }
+.modal-dica {
+  display: none;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-borda);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 0.85rem;
+  color: var(--txt);
+  line-height: 1.45;
+}
+.modal-dica.visivel { display: block; }
+.modal-textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  border-radius: 10px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-elevado);
+  color: var(--txt);
+  padding: 11px 13px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.modal-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.modal-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.modal-acoes__dir {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+/* Toast simples */
 .toast-sim {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  z-index: 999;
+  z-index: 1200;
   background: var(--bg-card);
   border: 1px solid var(--accent);
   color: var(--txt);
@@ -1012,19 +1154,106 @@ canvas#canvas {
   transform: translateY(0);
 }
 
+/* Botão alternador Modo Livre / Missões na barra superior */
+.btn-top--modo {
+  border-color: var(--accent-borda);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.btn-top--modo:hover {
+  border-color: var(--accent);
+  color: var(--txt);
+}
+.btn-top--modo.ativo-livre {
+  border-color: var(--ok-borda);
+  background: var(--ok-bg);
+  color: var(--ok-txt);
+}
+
+/* Balão flutuante do Prof. Fóton ao trocar de modo */
+.foton-toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 1250;
+  width: min(390px, calc(100vw - 28px));
+  background: var(--bg-card);
+  border: 1px solid var(--ouro-borda);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: var(--sombra-modal);
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 11px;
+  align-items: start;
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+.foton-toast.mostrar {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.foton-toast__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: #0c1017;
+  border: 1px solid var(--borda-forte);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.foton-toast__nome {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ouro);
+  margin-bottom: 2px;
+}
+.foton-toast__texto {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--txt);
+}
+.foton-toast__fechar {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 6px;
+}
+.foton-toast__fechar:hover {
+  color: var(--txt);
+  background: var(--bg-item);
+}
+
 /* ============================================================
    RESPONSIVIDADE
    ============================================================ */
+@media (max-width: 1180px) {
+  .readouts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 1020px) {
-  main.bancada { grid-template-columns: 1fr; }
+  main.sim-layout { grid-template-columns: 1fr; }
+  .missoes-grid { grid-template-columns: 1fr; }
   .topbar__inner, .exp-header, .container { padding-left: 16px; padding-right: 16px; }
 }
-
 @media (max-width: 720px) {
-  .roteiro-abas { grid-template-columns: 1fr; }
   .secao { padding: 18px 16px; }
   .btn-top__txt-hide { display: none; }
-  .nota-area, .dica-box { margin-left: 0; }
+}
+@media (max-width: 520px) {
+  .readouts-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -1049,6 +1278,14 @@ canvas#canvas {
     </a>
 
     <div class="topbar__acoes">
+      <button class="btn-top btn-top--modo" id="btnToggleModoGuia" type="button" title="Alternar entre exploração livre e missões guiadas">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+        </svg>
+        <span id="txtToggleModoGuia">Modo livre</span>
+      </button>
+
       <button class="btn-top btn-top--destaque" id="btnExplicarExperimento" type="button">
         <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/>
@@ -1089,13 +1326,41 @@ canvas#canvas {
   </div>
   <h1>Investigando a deflexão de elétrons em campos <em>elétricos e magnéticos</em></h1>
   <p class="exp-header__sub">
-    Simulação didática de bancada para análise qualitativa e quantitativa da trajetória de feixes eletrônicos sob campos cruzados e determinação da razão carga-massa $e/m$.
+    Simulação interativa guiada pelo Prof. Fóton para análise qualitativa e quantitativa da trajetória de feixes eletrônicos sob campos elétricos e magnéticos.
   </p>
 </section>
 
 <div class="container">
-  <main class="bancada">
-    <!-- ============================ CONTROLES ============================ -->
+  <!-- ============================ HUD DA MISSÃO ATIVA ============================ -->
+  <section class="foton-hud" id="fotonHud" aria-live="polite">
+    <div class="foton-hud__topo">
+      <div class="foton-hud__avatar" id="hudAvatar"></div>
+      <div class="foton-hud__info">
+        <div class="foton-hud__meta">
+          <span class="foton-badge" id="hudBadge">Missão 1 · Etapa 1 de 3</span>
+          <span class="foton-humor" id="hudHumor">Curioso!</span>
+          <span class="foton-status-pill" id="hudStatusPill">Ajuste pendente</span>
+        </div>
+        <h3 class="foton-hud__titulo" id="hudTitulo">O feixe livre, sem campo elétrico</h3>
+        <p class="foton-hud__fala" id="hudFala">Ajuste o controle destacado no painel para cumprir esta etapa e registrar sua descoberta.</p>
+      </div>
+      <div class="foton-hud__acoes">
+        <button class="btn" id="btnReverExplicacao" type="button">Rever explicação</button>
+        <button class="btn" id="btnAjustarPreset" type="button">Ajustar para mim</button>
+        <button class="btn ouro" id="btnAbrirRegistro" type="button">Registrar descoberta</button>
+        <button class="btn" id="btnIrMapa" type="button">Mapa das missões</button>
+      </div>
+    </div>
+
+    <div class="hud-investigate" id="hudInvestigate">
+      <span class="hud-investigate__tag">Investigar</span>
+      <span class="hud-investigate__texto" id="hudInvestigateText"></span>
+    </div>
+  </section>
+
+  <!-- ============================ SIMULADOR ============================ -->
+  <main class="sim-layout">
+    <!-- CONTROLES -->
     <section class="painel" id="painelControle">
       <h2 class="painel__titulo">
         <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1116,7 +1381,7 @@ canvas#canvas {
       </div>
 
       <div class="grupo" id="ctrlSentido">
-        <label>Sentido da deflexão (polaridade)</label>
+        <label>Sentido da deflexão</label>
         <div class="segmented">
           <button class="seg ativo" data-sentido="1" type="button">Padrão (+y)</button>
           <button class="seg" data-sentido="-1" type="button">Invertido (−y)</button>
@@ -1124,23 +1389,23 @@ canvas#canvas {
       </div>
 
       <div class="grupo" id="ctrlUA">
-        <label for="ua"><span>Tensão de aceleração U<sub>A</sub></span> <span class="val" id="uaVal">4,0 kV</span></label>
-        <input type="range" id="ua" min="1" max="5" step="0.1" value="4">
+        <label for="ua"><span>Tensão de aceleração U<sub>a</sub></span> <span class="val" id="uaVal">3,0 kV</span></label>
+        <input type="range" id="ua" min="1" max="5" step="0.1" value="3">
       </div>
 
       <div class="grupo" id="ctrlD">
-        <label for="d"><span>Distância entre placas d</span> <span class="val" id="dVal">5,5 cm</span></label>
-        <input type="range" id="d" min="3" max="8" step="0.1" value="5.5">
+        <label for="d"><span>Distância entre placas d</span> <span class="val" id="dVal">8,0 cm</span></label>
+        <input type="range" id="d" min="3" max="8" step="0.1" value="8">
       </div>
 
       <div class="grupo" id="grupoUP">
-        <label for="up"><span>Tensão nas placas U<sub>P</sub></span> <span class="val" id="upVal">2,0 kV</span></label>
-        <input type="range" id="up" min="0" max="5" step="0.1" value="2">
+        <label for="up"><span>Tensão nas placas U<sub>p</sub></span> <span class="val" id="upVal">0,0 kV</span></label>
+        <input type="range" id="up" min="0" max="5" step="0.1" value="0">
       </div>
 
       <div class="grupo oculto" id="grupoI">
-        <label for="i"><span>Corrente nas bobinas I</span> <span class="val" id="iVal">100 mA</span></label>
-        <input type="range" id="i" min="0" max="300" step="5" value="100">
+        <label for="i"><span>Corrente nas bobinas i</span> <span class="val" id="iVal">0 mA</span></label>
+        <input type="range" id="i" min="0" max="300" step="5" value="0">
       </div>
 
       <div class="grupo" id="ctrlX">
@@ -1148,7 +1413,7 @@ canvas#canvas {
         <input type="range" id="xleitura" min="1" max="9" step="0.1" value="9">
       </div>
 
-      <div class="botoes">
+      <div class="botoes" id="ctrlColeta">
         <button class="btn primario" id="btnRegistrar" type="button">Registrar ponto</button>
         <button class="btn" id="btnSerie" type="button">Série x = 1…9</button>
         <button class="btn" id="btnLimpar" type="button">Limpar dados</button>
@@ -1157,21 +1422,44 @@ canvas#canvas {
       </div>
     </section>
 
-    <!-- ============================ VISUAL ============================ -->
-    <section class="visual">
-      <div class="visor-moldura">
+    <!-- TUBO + LEITURAS INFERIORES -->
+    <section class="tube-col">
+      <main class="tube-card">
         <div class="visor-barra">
           <span>Câmara do tubo de raios catódicos · vista lateral</span>
-          <span class="visor-barra__modo" id="visorModoLabel">Modo: Campo Elétrico</span>
+          <div class="visor-barra__direita">
+            <span class="bfield-chip oculto" id="bfieldChip">○ B⃗ = 0 (i = 0 mA)</span>
+            <span class="visor-barra__modo" id="visorModoLabel">Modo: Campo Elétrico</span>
+          </div>
         </div>
         <canvas id="canvas" width="960" height="520"></canvas>
-      </div>
+      </main>
 
-      <div class="stats">
-        <div class="stat"><span class="rot">Campo magnético B</span><span class="v" id="stB">—</span></div>
-        <div class="stat"><span class="rot">Raio da trajetória r</span><span class="v" id="stR">—</span></div>
-        <div class="stat"><span class="rot">Deflexão y em x</span><span class="v" id="stY">—</span></div>
-        <div class="stat"><span class="rot">e/m estimado</span><span class="v" id="stEM">—</span></div>
+      <!-- Barra inferior de 4 cartões soltos (#readoutsGrid) -->
+      <div class="readouts-grid" id="readoutsGrid">
+        <div class="ro-card" id="roSpeedBox">
+          <span class="ro-lbl">Velocidade v</span>
+          <span class="ro-val cyan" id="roSpeedVal">3,25 × 10⁷ m/s</span>
+          <span class="ro-sub">Fixo · depende só de U<sub>a</sub></span>
+        </div>
+
+        <div class="ro-card" id="roCursorBox">
+          <span class="ro-lbl">Posição no cursor (x, y)</span>
+          <span class="ro-val" id="roCursorVal">(9,0; 0,00) cm</span>
+          <span class="ro-sub">Fixo · lido na régua x</span>
+        </div>
+
+        <div class="ro-card" id="roFieldBox">
+          <span class="ro-lbl amber" id="roFieldLbl">Campo elétrico efetivo E</span>
+          <span class="ro-val" id="roFieldVal">0,0 kV/m</span>
+          <span class="ro-sub" id="roFieldSub">Modo elétrico · fator 0,75</span>
+        </div>
+
+        <div class="ro-card" id="roExtraBox">
+          <span class="ro-lbl" id="roExtraLbl">Trajetória</span>
+          <span class="ro-val" id="roExtraVal">Retilínea</span>
+          <span class="ro-sub" id="roExtraSub">Retilínea se U<sub>p</sub> = 0</span>
+        </div>
       </div>
 
       <div class="aviso ok" id="aviso">
@@ -1183,7 +1471,7 @@ canvas#canvas {
           <line x1="12" y1="9" x2="12" y2="13"/>
           <line x1="12" y1="17" x2="12.01" y2="17"/>
         </svg>
-        <span id="avisoTexto">Feixe atingindo a tela luminosa.</span>
+        <span id="avisoTexto">Feixe atingindo a tela luminosa em x = 9,0 cm.</span>
       </div>
     </section>
   </main>
@@ -1197,8 +1485,8 @@ canvas#canvas {
     <div id="plot"></div>
   </section>
 
-  <!-- ============================ ROTEIRO DE INVESTIGAÇÃO ============================ -->
-  <section class="secao roteiro-secao" id="roteiro-investigacao">
+  <!-- ============================ MAPA DA EXPEDIÇÃO · DIÁRIO DE BORDO ============================ -->
+  <section class="secao" id="roteiro-investigacao">
     <div class="roteiro-topo">
       <div>
         <span class="roteiro-tag">
@@ -1206,13 +1494,9 @@ canvas#canvas {
             <circle cx="12" cy="12" r="10"/>
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
           </svg>
-          Missão Científica · Diário Interativo
+          4 Missões · 9 Etapas Guiadas
         </span>
-        <h2 class="roteiro-titulo">Roteiro de Investigação: <em>O Tubo de Thomson Virtual</em></h2>
-        <p class="roteiro-objetivo">
-          <strong>Objetivo da missão:</strong> investigar como os campos elétricos e os campos magnéticos
-          afetam a trajetória dos elétrons, testando hipóteses diretamente na bancada acima.
-        </p>
+        <h2 class="roteiro-titulo">Mapa da Expedição · <em>Diário de Bordo</em></h2>
       </div>
 
       <div class="progresso-box">
@@ -1226,250 +1510,11 @@ canvas#canvas {
       </div>
     </div>
 
-    <div class="conquista-banner" id="bannerConquista">
-      <div class="conquista-icone" aria-hidden="true">
-        <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
-          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
-          <path d="M4 22h16"/>
-          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
-          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
-          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
-        </svg>
-      </div>
-      <div>
-        <h3>Expedição Concluída — Cientista de Bancada</h3>
-        <p>Você completou todas as etapas do Roteiro de Investigação do Tubo de Thomson Virtual. Se quiser, exporte seu diário de anotações logo abaixo.</p>
-      </div>
-    </div>
+    <p class="mapa-objetivo">
+      <strong>Objetivo:</strong> investigar como os campos elétricos e os campos magnéticos afetam a trajetória dos elétrons, compreender a influência da polaridade e dos parâmetros do tubo e usar a regra da mão esquerda para determinar a orientação da força magnética. Clique em qualquer missão abaixo para ouvir o Prof. Fóton e iniciar ou retomar aquela etapa!
+    </p>
 
-    <!-- Abas das Etapas -->
-    <div class="roteiro-abas" role="tablist">
-      <button class="aba-btn ativa" data-aba="etapa2p1" role="tab" type="button">
-        <div class="aba-icone" aria-hidden="true">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-          </svg>
-        </div>
-        <div class="aba-info">
-          <small>Parte 1</small>
-          <span>Campo Elétrico em Ação</span>
-        </div>
-      </button>
-
-      <button class="aba-btn" data-aba="etapa2p2" role="tab" type="button">
-        <div class="aba-icone" aria-hidden="true">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/>
-            <path d="m5 8 4 4"/>
-            <path d="m12 15 4 4"/>
-          </svg>
-        </div>
-        <div class="aba-info">
-          <small>Parte 2</small>
-          <span>Campo Magnético em Ação</span>
-        </div>
-      </button>
-    </div>
-
-    <!-- ==================== ABA 1: CAMPO ELÉTRICO ==================== -->
-    <div class="aba-painel ativa" id="aba-etapa2p1">
-      <div class="intro-bloco">
-        <strong>Hora de colocar a mão na massa.</strong> Agora você vai mexer nos controles deslizantes
-        e observar como o feixe de elétrons reage ao <strong>campo elétrico</strong>. Anote suas conclusões
-        nos campos abaixo — elas são fundamentais para sua aprendizagem.
-      </div>
-
-      <div class="setup-barra">
-        <span class="setup-barra__txt">
-          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-          </svg>
-          <span>Verifique se o modo de operação <strong>“Campo Elétrico”</strong> está selecionado no painel acima.</span>
-        </span>
-        <button class="btn-acao-sim" data-preset="eletrico_polaridade" type="button">Selecionar Modo Elétrico</button>
-      </div>
-
-      <div class="subbloco-titulo">
-        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        Desafio A — Investigando a polaridade das placas
-      </div>
-
-      <div class="missao-card" data-missao="e1">
-        <div class="missao-cab">
-          <label class="missao-check-label">
-            <input type="checkbox" data-check="e1">
-            <span><span class="missao-badge">Questão 1</span> Selecione o sentido da deflexão como <strong>padrão (+y)</strong>. O feixe é desviado em direção a qual placa? Por quê?</span>
-          </label>
-          <button class="btn-acao-sim suave" data-preset="eletrico_pos" type="button">Testar Padrão (+y)</button>
-        </div>
-        <div class="nota-area">
-          <textarea data-nota="e1" placeholder="Anote para qual placa o feixe se desvia e o motivo físico..."></textarea>
-        </div>
-      </div>
-
-      <div class="missao-card" data-missao="e2">
-        <div class="missao-cab">
-          <label class="missao-check-label">
-            <input type="checkbox" data-check="e2">
-            <span><span class="missao-badge">Questão 2</span> Selecione o sentido da deflexão como <strong>invertido (−y)</strong>. O feixe é desviado em direção a qual placa? Por quê?</span>
-          </label>
-          <button class="btn-acao-sim suave" data-preset="eletrico_neg" type="button">Testar Invertido (−y)</button>
-        </div>
-        <div class="nota-area">
-          <textarea data-nota="e2" placeholder="Anote o que aconteceu ao inverter a polaridade e por quê..."></textarea>
-        </div>
-      </div>
-
-      <div class="subbloco-titulo">
-        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
-          <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
-          <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
-          <line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>
-        </svg>
-        Desafio B — Variando as tensões $U_P$ e $U_A$
-      </div>
-
-      <div class="setup-barra">
-        <span class="setup-barra__txt">
-          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
-          </svg>
-          <span>Mantenha o sentido como <strong>padrão (+y)</strong>. Para facilitar a análise, ajuste <strong>$U_A = 3{,}0\text{ kV}$</strong> e <strong>$d = 8{,}0\text{ cm}$</strong>.</span>
-        </span>
-        <button class="btn-acao-sim" data-preset="eletrico_base" type="button">Aplicar $U_A = 3{,}0$ kV, $d = 8{,}0$ cm, $U_P = 0$ kV</button>
-      </div>
-
-      <div class="missao-card" data-missao="e3">
-        <div class="missao-cab">
-          <label class="missao-check-label">
-            <input type="checkbox" data-check="e3">
-            <span><span class="missao-badge">Questão 1</span> Ajuste <strong>$U_P = 0\text{ kV}$</strong>. Qual é a trajetória observada para o feixe de elétrons? Por que isso ocorre?</span>
-          </label>
-          <button class="btn-acao-sim suave" data-preset="eletrico_base" type="button">Ajustar $U_P = 0$ kV</button>
-        </div>
-        <div class="nota-area">
-          <textarea data-nota="e3" placeholder="Descreva a forma da trajetória quando U_P = 0 kV e explique fisicamente..."></textarea>
-        </div>
-      </div>
-
-      <div class="missao-card" data-missao="e4">
-        <div class="missao-cab">
-          <label class="missao-check-label">
-            <input type="checkbox" data-check="e4">
-            <span><span class="missao-badge">Questão 2</span> Aumente <strong>$U_P$ de $1{,}0$ em $1{,}0\text{ kV}$</strong>. O que acontece com a trajetória dos elétrons? O desvio vertical aumenta ou diminui? Justifique fisicamente.</span>
-          </label>
-        </div>
-        <div class="nota-area">
-          <textarea data-nota="e4" placeholder="Registre o efeito de aumentar U_P e sua justificativa física..."></textarea>
-        </div>
-      </div>
-
-      <div class="missao-card" data-missao="e5">
-        <div class="missao-cab">
-          <label class="missao-check-label">
-            <input type="checkbox" data-check="e5">
-            <span><span class="missao-badge">Questão 3</span> Escolha um valor fixo e não nulo para <strong>$U_P$</strong> e varie <strong>$U_A$ de $1{,}0$ a $5{,}0\text{ kV}$</strong>. O que acontece com a trajetória do feixe? O desvio aumenta ou diminui? Por quê?</span>
-          </label>
-          <button class="btn-acao-sim suave" data-preset="eletrico_up2" type="button">Fixar $U_P = 2{,}0$ kV</button>
-        </div>
-        <details class="dica-box">
-          <summary>
-            <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 18h6"/><path d="M10 22h4"/>
-              <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>
-            </svg>
-            Dica do Laboratório
-          </summary>
-          <p>Pense na relação entre $U_A$, a velocidade com que o elétron entra entre as placas e o tempo que ele passa sob ação do campo elétrico.</p>
-        </details>
-        <div class="nota-area">
-          <textarea data-nota="e5" placeholder="O que mudou ao variar U_A de 1,0 a 5,0 kV? Explique o porquê..."></textarea>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== ABA 2: CAMPO MAGNÉTICO ==================== -->
-    <div class="aba-painel" id="aba-etapa2p2">
-      <div class="intro-bloco">
-        <strong>Agora é a vez das bobinas de Helmholtz.</strong> Vamos acionar o <strong>campo magnético</strong>
-        e descobrir como a corrente elétrica nas bobinas curva o caminho dos elétrons. Anote cada descoberta.
-      </div>
-
-      <div class="setup-barra mag">
-        <span class="setup-barra__txt">
-          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/>
-            <path d="m5 8 4 4"/><path d="m12 15 4 4"/>
-          </svg>
-          <span>Verifique se o modo <strong>“Campo Magnético”</strong> está selecionado. Ajuste <strong>$U_A = 3{,}0\text{ kV}$</strong>, <strong>$d = 8{,}0\text{ cm}$</strong> e sentido <strong>padrão (+y)</strong>.</span>
-        </span>
-        <button class="btn-acao-sim mag" data-preset="magnetico_base" type="button">Aplicar $U_A = 3{,}0$ kV, $d = 8{,}0$ cm, $i = 0$ mA</button>
-      </div>
-
-      <div class="missao-card" data-missao="m1">
-        <div class="missao-cab">
-          <label class="missao-check-label">
-            <input type="checkbox" data-check="m1">
-            <span><span class="missao-badge">Questão 1</span> Ajuste a corrente nas bobinas para <strong>$i = 0\text{ mA}$</strong>. Qual é a trajetória observada para o feixe de elétrons? Por que isso ocorre?</span>
-          </label>
-          <button class="btn-acao-sim suave" data-preset="magnetico_base" type="button">Ajustar $i = 0$ mA</button>
-        </div>
-        <div class="nota-area">
-          <textarea data-nota="m1" placeholder="Descreva a trajetória com i = 0 mA e explique o motivo..."></textarea>
-        </div>
-      </div>
-
-      <div class="missao-card" data-missao="m2">
-        <div class="missao-cab">
-          <label class="missao-check-label">
-            <input type="checkbox" data-check="m2">
-            <span><span class="missao-badge">Questão 2</span> Aumente gradualmente a corrente <strong>$i$</strong>. O que acontece com a trajetória do feixe? O desvio vertical aumenta ou diminui?</span>
-          </label>
-          <button class="btn-acao-sim suave" data-preset="magnetico_100" type="button">Testar $i = 100$ mA</button>
-        </div>
-        <div class="nota-area">
-          <textarea data-nota="m2" placeholder="Descreva o que acontece com o feixe conforme você aumenta a corrente i..."></textarea>
-        </div>
-      </div>
-
-      <div class="missao-card" data-missao="m3">
-        <div class="missao-cab">
-          <label class="missao-check-label">
-            <input type="checkbox" data-check="m3">
-            <span><span class="missao-badge">Questão 3</span> Com base no comportamento observado, o que é possível concluir sobre a intensidade da <strong>força magnética</strong> e do <strong>campo magnético</strong>? Lembre-se de que $U_A$ é mantida fixa.</span>
-          </label>
-        </div>
-        <div class="nota-area">
-          <textarea data-nota="m3" placeholder="Escreva sua conclusão sobre a força magnética e o campo magnético..."></textarea>
-        </div>
-      </div>
-
-      <div class="missao-card" data-missao="m4">
-        <div class="missao-cab">
-          <label class="missao-check-label">
-            <input type="checkbox" data-check="m4">
-            <span><span class="missao-badge">Questão 4</span> Com base no sentido de propagação dos elétrons e no desvio observado, utilize a <strong>regra da mão direita</strong> para determinar a direção e o sentido do campo magnético na região entre as placas.</span>
-          </label>
-        </div>
-        <details class="dica-box">
-          <summary>
-            <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 18h6"/><path d="M10 22h4"/>
-              <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>
-            </svg>
-            Dica da Regra da Mão Direita
-          </summary>
-          <p>Atenção ao sinal da carga: na força de Lorentz $\vec{F} = q\,\vec{v}\times\vec{B}$, o elétron tem carga <strong>negativa</strong> ($q = -e$), então o sentido da força magnética é <em>oposto</em> ao vetor $\vec{v}\times\vec{B}$.</p>
-        </details>
-        <div class="nota-area">
-          <textarea data-nota="m4" placeholder="Indique a direção e o sentido do campo magnético (entrando ou saindo da tela?) e explique..."></textarea>
-        </div>
-      </div>
-    </div>
+    <div class="missoes-grid" id="missoesGrid"></div>
 
     <div class="roteiro-rodape">
       <span class="roteiro-rodape__info">
@@ -1478,7 +1523,7 @@ canvas#canvas {
           <polyline points="17 21 17 13 7 13 7 21"/>
           <polyline points="7 3 7 8 15 8"/>
         </svg>
-        Suas marcas e anotações ficam salvas automaticamente neste navegador.
+        Suas anotações ficam salvas automaticamente neste navegador.
       </span>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn primario" id="btnExportarDiario" type="button">
@@ -1487,7 +1532,7 @@ canvas#canvas {
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          Exportar anotações (.txt)
+          Exportar Diário (.txt)
         </button>
         <button class="btn perigo" id="btnLimparRoteiro" type="button">Limpar progresso</button>
       </div>
@@ -1495,10 +1540,107 @@ canvas#canvas {
   </section>
 </div>
 
-<!-- Componente oficial do Prof. Fóton (v4 com expressões) -->
+<!-- ============================ MODAL EXPLICAÇÃO INICIAL ============================ -->
+<div class="modal-backdrop" id="explicacaoModal" role="dialog" aria-modal="true" aria-labelledby="expModalTitulo">
+  <div class="modal-card">
+    <div class="modal-foton">
+      <div class="modal-foton__avatar" id="expModalAvatar"></div>
+      <div>
+        <div class="foton-hud__meta">
+          <span class="foton-badge" id="expModalBadge">Missão 1 · Etapa 1 de 3</span>
+          <span class="foton-humor" id="expModalHumor">Curioso!</span>
+        </div>
+        <h3 class="modal-titulo" id="expModalTitulo"></h3>
+        <p class="modal-fala" id="expModalFala"></p>
+      </div>
+    </div>
+
+    <div class="modal-bloco">
+      <span class="modal-bloco__tag">O que experimentar</span>
+      <div id="expModalExperimentar"></div>
+    </div>
+
+    <div class="modal-acoes">
+      <button class="btn" id="btnFecharExplicacao" type="button">Fechar</button>
+      <div class="modal-acoes__dir">
+        <button class="btn ouro" id="btnComecarEtapa" type="button">Começar a testar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ MODAL REGISTRO DO DIÁRIO ============================ -->
+<div class="modal-backdrop" id="registroModal" role="dialog" aria-modal="true" aria-labelledby="regModalTitulo">
+  <div class="modal-card">
+    <div class="modal-foton">
+      <div class="modal-foton__avatar" id="regModalAvatar"></div>
+      <div>
+        <div class="foton-hud__meta">
+          <span class="foton-badge" id="regModalBadge">Diário de Bordo</span>
+          <span class="foton-humor" id="regModalHumor">Registro</span>
+        </div>
+        <h3 class="modal-titulo" id="regModalTitulo"></h3>
+      </div>
+    </div>
+
+    <div class="modal-bloco warn">
+      <span class="modal-bloco__tag">Pergunta investigativa</span>
+      <div id="regModalInvestigar"></div>
+    </div>
+
+    <textarea class="modal-textarea" id="regModalTextarea" placeholder="Escreva aqui o que você observou e sua explicação física..."></textarea>
+
+    <div class="modal-dica" id="regModalDica"></div>
+
+    <div class="modal-acoes">
+      <button class="btn" id="btnPedirDica" type="button">Pedir dica ao Prof. Fóton</button>
+      <div class="modal-acoes__dir">
+        <button class="btn" id="btnCancelarRegistro" type="button">Voltar ao tubo</button>
+        <button class="btn ouro" id="btnSalvarRegistro" type="button">Salvar e avançar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ MODAL CONCLUSÃO ============================ -->
+<div class="modal-backdrop" id="conclusaoModal" role="dialog" aria-modal="true" aria-labelledby="concModalTitulo">
+  <div class="modal-card">
+    <div class="modal-foton">
+      <div class="modal-foton__avatar" id="concModalAvatar"></div>
+      <div>
+        <div class="foton-hud__meta">
+          <span class="foton-badge">Expedição Concluída</span>
+          <span class="foton-humor">Parabéns!</span>
+        </div>
+        <h3 class="modal-titulo" id="concModalTitulo">Todas as 4 missões concluídas!</h3>
+        <p class="modal-fala" id="concModalFala">
+          Parabéns, cientista! Você concluiu todas as 4 missões do Tubo de Thomson Virtual. Com suas próprias observações, você comprovou a carga negativa do elétron e investigou a influência de campos elétricos e magnéticos na trajetória dos elétrons. Agora basta baixar seu Diário de Anotações e continuar explorando o simulador à vontade!
+        </p>
+      </div>
+    </div>
+
+    <div class="modal-acoes">
+      <button class="btn" id="btnFecharConclusao" type="button">Continuar explorando</button>
+      <div class="modal-acoes__dir">
+        <button class="btn ouro" id="btnBaixarDiarioFinal" type="button">Baixar Diário (.txt)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Componente oficial do Prof. Fóton -->
 <script src="../../prof-foton.js"></script>
 
-<div class="toast-sim" id="toastSim">Configuração aplicada na bancada.</div>
+<div class="toast-sim" id="toastSim">Configuração aplicada.</div>
+
+<div class="foton-toast" id="fotonToast" role="status" aria-live="polite">
+  <div class="foton-toast__avatar" id="fotonToastAvatar"></div>
+  <div>
+    <div class="foton-toast__nome">Prof. Fóton</div>
+    <p class="foton-toast__texto" id="fotonToastTexto"></p>
+  </div>
+  <button class="foton-toast__fechar" id="btnFecharFotonToast" type="button" aria-label="Fechar mensagem">×</button>
+</div>
 
 <script>
 /* ==================================================================
@@ -1507,13 +1649,11 @@ canvas#canvas {
 function obterTemaAtual() {
   return document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro';
 }
-
 function atualizarRotuloTema() {
   const txt = document.getElementById('txtTema');
   if (!txt) return;
   txt.textContent = obterTemaAtual() === 'claro' ? 'Escuro' : 'Claro';
 }
-
 function aplicarTema(tema, salvar = true) {
   const valido = (tema === 'claro' || tema === 'escuro') ? tema : 'escuro';
   document.documentElement.dataset.tema = valido;
@@ -1521,75 +1661,69 @@ function aplicarTema(tema, salvar = true) {
     try { localStorage.setItem('lab-tema', valido); } catch (e) {}
   }
   atualizarRotuloTema();
-  if (typeof atualizarGrafico === 'function') {
-    atualizarGrafico();
-  }
+  if (typeof atualizarGrafico === 'function') atualizarGrafico();
 }
-
 document.getElementById('btnTema').addEventListener('click', () => {
   aplicarTema(obterTemaAtual() === 'claro' ? 'escuro' : 'claro', true);
 });
-
 window.addEventListener('storage', (e) => {
   if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
     aplicarTema(e.newValue, false);
   }
 });
-
 atualizarRotuloTema();
 
 /* ==================================================================
    1. CONSTANTES FÍSICAS
    ================================================================== */
-const E_CARGA   = 1.602176634e-19;       // C  — carga elementar
-const M_ELETRON = 9.1093837015e-31;      // kg — massa do elétron
-const EM_LIT    = E_CARGA / M_ELETRON;   // C/kg ≈ 1.7588e11 (valor de literatura)
-const MU0       = 4 * Math.PI * 1e-7;    // T·m/A
-const N_ESPIRAS = 320;                   // número de espiras de cada bobina
-const R_BOBINA  = 0.067;                 // m — raio médio da bobina (6,7 cm)
-const F_HELM    = Math.pow(4/5, 1.5);    // (4/5)^(3/2) ≈ 0,7155
-const F_CORRECAO= 0.75;                  // fator de correção experimental — eq. (2)
+const E_CARGA   = 1.602176634e-19;
+const M_ELETRON = 9.1093837015e-31;
+const EM_LIT    = E_CARGA / M_ELETRON;
+const MU0       = 4 * Math.PI * 1e-7;
+const N_ESPIRAS = 320;
+const R_BOBINA  = 0.067;
+const F_HELM    = Math.pow(4/5, 1.5);
+const E_FACTOR  = 0.75;
 
 /* ==================================================================
    2. ESTADO DA SIMULAÇÃO
    ================================================================== */
-const PADRAO = { modo:'eletrico', sentido:1, UA:4.0, d:5.5, UP:2.0, I:100, xLeitura:9.0 };
+const PADRAO = { modo: 'eletrico', sentido: 1, UA: 3.0, d: 8.0, UP: 0.0, I: 0, xLeitura: 9.0 };
 let estado = { ...PADRAO };
-
-// Destaque ativo dentro do canvas durante a missão do Prof. Fóton
 let tourCanvasAlvo = null;
-
-// Séries de dados registrados: Map<chave, {modo, UA, d, UP, I, rotulo, pontos[]}>
 const series = new Map();
 
 /* ==================================================================
    3. FUNÇÕES FÍSICAS
    ================================================================== */
-function campoB(I_A){
+function campoB(I_A) {
   return MU0 * F_HELM * N_ESPIRAS * I_A / R_BOBINA;
 }
-
-function yEletrico(x_cm, UA_kV, UP_kV, d_cm){
-  return F_CORRECAO * UP_kV / (4 * UA_kV * d_cm) * x_cm * x_cm;
+function velocidadeEletron(UA_kV) {
+  return Math.sqrt(2 * E_CARGA * (UA_kV * 1000) / M_ELETRON);
 }
-
-function raioMagnetico(UA_kV, I_mA){
+function campoEletricoEfetivo(UP_kV, d_cm) {
+  const d_m = d_cm / 100;
+  return E_FACTOR * (UP_kV / d_m); // kV/m
+}
+function yEletrico(x_cm, UA_kV, UP_kV, d_cm) {
+  return E_FACTOR * UP_kV / (4 * UA_kV * d_cm) * x_cm * x_cm;
+}
+function raioMagnetico(UA_kV, I_mA) {
   const B = campoB(I_mA / 1000);
   if (B <= 0) return Infinity;
-  return Math.sqrt(2 * UA_kV * 1000 / EM_LIT) / B * 100;
+  return velocidadeEletron(UA_kV) * M_ELETRON / (E_CARGA * B) * 100;
 }
-
-function yMagnetico(x_cm, r_cm){
+function yMagnetico(x_cm, r_cm) {
   if (!isFinite(r_cm)) return 0;
   if (x_cm >= r_cm) return null;
   return r_cm - Math.sqrt(r_cm * r_cm - x_cm * x_cm);
 }
-
-function yEm(x){
+function yEm(x) {
   const half = estado.d / 2;
   const dir = (estado.sentido === -1) ? -1 : 1;
   let y;
-  if (estado.modo === 'eletrico'){
+  if (estado.modo === 'eletrico') {
     y = yEletrico(x, estado.UA, estado.UP, estado.d);
   } else {
     const r = raioMagnetico(estado.UA, estado.I);
@@ -1600,8 +1734,7 @@ function yEm(x){
   if (Math.abs(y) > half) return null;
   return y;
 }
-
-function trajetoria(){
+function trajetoria() {
   const half  = estado.d / 2;
   const dir   = (estado.sentido === -1) ? -1 : 1;
   const xmax  = 9.0;
@@ -1609,49 +1742,46 @@ function trajetoria(){
   const pts   = [];
   let B = null, r = null;
 
-  if (estado.modo === 'magnetico'){
+  if (estado.modo === 'magnetico') {
     B = campoB(estado.I / 1000);
     r = raioMagnetico(estado.UA, estado.I);
   }
 
-  for (let x = 0; x <= xmax + 1e-9; x += passo){
+  for (let x = 0; x <= xmax + 1e-9; x += passo) {
     let y;
-    if (estado.modo === 'eletrico'){
+    if (estado.modo === 'eletrico') {
       y = yEletrico(x, estado.UA, estado.UP, estado.d);
     } else {
-      if (!isFinite(r)) { y = 0; }
-      else if (x >= r)  { break; }
-      else              { y = r - Math.sqrt(r*r - x*x); }
+      if (!isFinite(r)) y = 0;
+      else if (x >= r) break;
+      else y = r - Math.sqrt(r * r - x * x);
     }
     y = y * dir;
 
-    if (Math.abs(y) > half){
+    if (Math.abs(y) > half) {
       pts.push({ x: x, y: Math.sign(y) * half });
-      return { pts, half, B, r, colisao:true };
+      return { pts, half, B, r, colisao: true };
     }
     pts.push({ x: x, y: y });
   }
-  return { pts, half, B, r, colisao:false };
+  return { pts, half, B, r, colisao: false };
 }
 
 /* ==================================================================
-   4. CANVAS — DESENHO ESQUEMÁTICO 3D + DESTAQUE DA MISSÃO
+   4. CANVAS — DESENHO DO TUBO + SÍMBOLOS B⃗ (○ / ⊙ / ⊗)
    ================================================================== */
 const cv  = document.getElementById('canvas');
 const ctx = cv.getContext('2d');
-
 const W = 960, H = 520;
 const X0PX = 140;
 const SX   = 76;
 const SY   = 30;
 const Y0PX = 225;
-
 const px = x => X0PX + x * SX;
 const py = y => Y0PX - y * SY;
-
 let fase = 0;
 
-function retanguloArredondado(c, x, y, w, h, r){
+function retanguloArredondado(c, x, y, w, h, r) {
   c.beginPath();
   c.moveTo(x + r, y);
   c.arcTo(x + w, y,     x + w, y + h, r);
@@ -1661,67 +1791,89 @@ function retanguloArredondado(c, x, y, w, h, r){
   c.closePath();
 }
 
-function desenharBobinaTraseira(){
+function desenharBobinaTraseira() {
   const cx = px(4.5) - 25;
   const cy = Y0PX - 12;
   const R  = 135;
   const isMag = estado.modo === 'magnetico';
-
   ctx.save();
   ctx.lineWidth = 10;
   ctx.strokeStyle = isMag ? '#a855f7' : '#334155';
   ctx.globalAlpha = isMag ? 0.6 : 0.35;
-
-  if (isMag){
+  if (isMag) {
     ctx.shadowColor = '#c084fc';
     ctx.shadowBlur = 10;
   }
-
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.stroke();
-
   ctx.lineWidth = 4;
   ctx.strokeStyle = isMag ? '#d8b4fe' : '#475569';
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.stroke();
-
   ctx.restore();
 }
 
-function desenharBobinaFrontal(){
+function desenharBobinaFrontal() {
   const cx = px(4.5) + 25;
   const cy = Y0PX + 12;
   const R  = 160;
   const isMag = estado.modo === 'magnetico';
-
   ctx.save();
-
-  if (isMag){
+  if (isMag) {
     ctx.shadowColor = '#c084fc';
     ctx.shadowBlur = 22;
   }
-
   ctx.lineWidth = 14;
   ctx.strokeStyle = isMag ? 'rgba(168, 85, 247, 0.85)' : 'rgba(51, 65, 85, 0.7)';
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.stroke();
-
   ctx.lineWidth = 5;
   ctx.strokeStyle = isMag ? '#f0abfc' : '#64748b';
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.stroke();
-
   ctx.restore();
 }
 
-function desenharReguaX(){
+function desenharSimbolosCampoMagnetico() {
+  if (estado.modo !== 'magnetico') return;
+  const xs = [2.2, 4.5, 6.8];
+  const ys = [-2.0, 2.0];
+  ctx.save();
+  ctx.font = '600 18px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  if (estado.I === 0) {
+    ctx.fillStyle = 'rgba(192, 132, 252, 0.55)';
+    ctx.fillText('○  B⃗ = 0 (i = 0 mA)', px(4.5), py(0) - 96);
+  } else {
+    const saindo = estado.sentido === 1;
+    const simbolo = saindo ? '⊙' : '⊗';
+    const cor = saindo ? 'rgba(216, 180, 254, 0.65)' : 'rgba(192, 132, 252, 0.65)';
+    ctx.fillStyle = cor;
+    xs.forEach(xVal => {
+      ys.forEach(yVal => {
+        ctx.fillText(simbolo, px(xVal), py(yVal));
+      });
+    });
+    ctx.font = '600 11px "JetBrains Mono", monospace';
+    ctx.fillStyle = 'rgba(233, 213, 255, 0.85)';
+    ctx.fillText(
+      saindo ? '⊙ B⃗ saindo da tela (Padrão)' : '⊗ B⃗ entrando na tela (Invertido)',
+      px(4.5),
+      py(0) - 96
+    );
+  }
+  ctx.restore();
+}
+
+function desenharReguaX() {
   const yLine = 448;
   const x0 = px(0), x9 = px(9);
-
   ctx.save();
   ctx.strokeStyle = '#475569';
   ctx.lineWidth = 2;
@@ -1735,19 +1887,15 @@ function desenharReguaX(){
   ctx.font = '11px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
 
-  for (let x = 0; x <= 9.001; x += 0.5){
+  for (let x = 0; x <= 9.001; x += 0.5) {
     const xp = px(x);
     const isMajor = Math.abs(x - Math.round(x)) < 1e-6;
     const tickLen = isMajor ? 8 : 4;
-
     ctx.beginPath();
     ctx.moveTo(xp, yLine);
     ctx.lineTo(xp, yLine + tickLen);
     ctx.stroke();
-
-    if (isMajor){
-      ctx.fillText(x.toFixed(0), xp, yLine + tickLen + 13);
-    }
+    if (isMajor) ctx.fillText(x.toFixed(0), xp, yLine + tickLen + 13);
   }
 
   ctx.fillStyle = '#cbd5e1';
@@ -1757,10 +1905,8 @@ function desenharReguaX(){
   ctx.restore();
 }
 
-/* Destaque sobre a região do canvas sendo explicada na missão */
-function desenharDestaqueCanvas(th){
+function desenharDestaqueCanvas(th) {
   if (!tourCanvasAlvo) return;
-
   const pulso = 0.5 + 0.5 * Math.sin(Date.now() / 260);
   const corBorda = '#e5a93c';
   const xPl1  = px(0.45);
@@ -1773,41 +1919,33 @@ function desenharDestaqueCanvas(th){
   let tag = '';
   let tagX = 480, tagY = 74;
 
-  if (tourCanvasAlvo === 'catodo'){
+  if (tourCanvasAlvo === 'catodo') {
     regioes = [{ x:44, y:Y0PX - 54, w:84, h:136, r:16 }];
-    tag = 'Cátodo aquecido';
-    tagX = 86; tagY = Y0PX - 68;
-  } else if (tourCanvasAlvo === 'anodo'){
+    tag = 'Cátodo aquecido'; tagX = 86; tagY = Y0PX - 68;
+  } else if (tourCanvasAlvo === 'anodo') {
     regioes = [{ x:112, y:Y0PX - 88, w:54, h:184, r:14 }];
-    tag = 'Ânodo';
-    tagX = 139; tagY = Y0PX - 102;
-  } else if (tourCanvasAlvo === 'fenda'){
+    tag = 'Ânodo'; tagX = 139; tagY = Y0PX - 102;
+  } else if (tourCanvasAlvo === 'fenda') {
     regioes = [{ x:118, y:Y0PX - 26, w:42, h:52, r:16 }];
-    tag = 'Fenda colimadora';
-    tagX = 139; tagY = Y0PX - 40;
-  } else if (tourCanvasAlvo === 'placas'){
+    tag = 'Fenda colimadora'; tagX = 139; tagY = Y0PX - 40;
+  } else if (tourCanvasAlvo === 'placas') {
     regioes = [{ x:xPl1 - 12, y:yTopo - 34, w:(xPl2 - xPl1) + 24, h:(yBase - yTopo) + 68, r:16 }];
-    tag = 'Placa (+) e Placa (−)';
-    tagX = (xPl1 + xPl2) / 2; tagY = yTopo - 48;
-  } else if (tourCanvasAlvo === 'tela'){
+    tag = 'Placa + e Placa −'; tagX = (xPl1 + xPl2) / 2; tagY = yTopo - 48;
+  } else if (tourCanvasAlvo === 'tela') {
     regioes = [{ x:xTela - 34, y:24, w:110, h:345, r:16 }];
-    tag = 'Tela luminosa';
-    tagX = xTela - 60; tagY = 60;
-  } else if (tourCanvasAlvo === 'eixos'){
+    tag = 'Tela luminosa'; tagX = xTela - 60; tagY = 60;
+  } else if (tourCanvasAlvo === 'eixos') {
     regioes = [
       { x:px(0) - 18, y:434, w:(px(9) - px(0)) + 98, h:46, r:12 },
       { x:xTela - 6, y:py(4.3) - 8, w:86, h:(py(-4.3) - py(4.3)) + 16, r:12 }
     ];
-    tag = 'Eixos de coordenadas (x, y)';
-    tagX = px(4.5); tagY = 418;
-  } else if (tourCanvasAlvo === 'bobinas'){
+    tag = 'Eixos de coordenadas x e y'; tagX = px(4.5); tagY = 418;
+  } else if (tourCanvasAlvo === 'bobinas') {
     regioes = [{ x:px(4.5) - 178, y:Y0PX - 166, w:384, h:354, r:175 }];
-    tag = 'Bobinas (Campo Magnético)';
-    tagX = px(4.5) + 12; tagY = 48;
+    tag = 'Bobinas de Helmholtz'; tagX = px(4.5) + 12; tagY = 48;
   }
 
   if (!regioes.length) return;
-
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, W, H);
@@ -1842,11 +1980,10 @@ function desenharDestaqueCanvas(th){
   ctx.fillStyle = '#0c1017';
   ctx.textAlign = 'center';
   ctx.fillText(tag, bx + tw / 2, by + 17);
-
   ctx.restore();
 }
 
-function desenhar(){
+function desenhar() {
   ctx.clearRect(0, 0, W, H);
   const th = trajetoria();
 
@@ -1859,6 +1996,9 @@ function desenhar(){
   ctx.lineWidth = 2.5;
   ctx.stroke();
 
+  desenharSimbolosCampoMagnetico();
+
+  // Cátodo aquecido
   ctx.fillStyle = '#334155';
   ctx.fillRect(62, Y0PX - 26, 44, 52);
   const grad = ctx.createRadialGradient(106, Y0PX, 2, 106, Y0PX, 46);
@@ -1873,8 +2013,9 @@ function desenhar(){
   ctx.font = '11px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('cátodo', 84, Y0PX + 52);
-  ctx.fillText('(aquecido)', 84, Y0PX + 67);
+  ctx.fillText('aquecido', 84, Y0PX + 67);
 
+  // Ânodo e fenda
   ctx.fillStyle = '#94a3b8';
   ctx.fillRect(134, Y0PX - 64, 10, 56);
   ctx.fillRect(134, Y0PX + 8,  10, 56);
@@ -1883,6 +2024,7 @@ function desenhar(){
   ctx.fillText('ânodo', 140, Y0PX - 72);
   ctx.fillText('fenda', 140, Y0PX + 80);
 
+  // Placas paralelas
   const yTopo = py(th.half);
   const yBase = py(-th.half);
   const xPl1  = px(0.45);
@@ -1894,7 +2036,7 @@ function desenhar(){
 
   ctx.strokeStyle = 'rgba(229, 169, 60, 0.35)';
   ctx.lineWidth = 1;
-  for (let xx = xPl1 + 12; xx < xPl2; xx += 22){
+  for (let xx = xPl1 + 12; xx < xPl2; xx += 22) {
     ctx.beginPath(); ctx.moveTo(xx, yTopo - 5); ctx.lineTo(xx, yTopo + 5); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(xx, yBase - 5); ctx.lineTo(xx, yBase + 5); ctx.stroke();
   }
@@ -1908,6 +2050,7 @@ function desenhar(){
   ctx.textAlign = 'right';
   ctx.fillText('d = ' + estado.d.toFixed(1).replace('.', ',') + ' cm', xPl2 - 4, yTopo - 12);
 
+  // Tela luminosa
   const xTela = px(9.0);
   ctx.strokeStyle = '#22c55e';
   ctx.lineWidth = 6;
@@ -1921,7 +2064,7 @@ function desenhar(){
 
   ctx.strokeStyle = 'rgba(134, 239, 172, 0.55)';
   ctx.lineWidth = 1;
-  for (let yy = -4; yy <= 4.001; yy += 0.5){
+  for (let yy = -4; yy <= 4.001; yy += 0.5) {
     const p = py(yy);
     const comp = (Math.abs(yy % 1) < 1e-6) ? 10 : 5;
     ctx.beginPath();
@@ -1932,7 +2075,7 @@ function desenhar(){
   ctx.fillStyle = 'rgba(134, 239, 172, 0.95)';
   ctx.font = '11px "JetBrains Mono", monospace';
   ctx.textAlign = 'left';
-  for (let yy = -4; yy <= 4.001; yy += 1){
+  for (let yy = -4; yy <= 4.001; yy += 1) {
     if (yy === 0) continue;
     ctx.fillText(yy.toFixed(0), xTela + 26, py(yy) + 4);
   }
@@ -1950,8 +2093,9 @@ function desenhar(){
   ctx.fillText('y (cm)', 0, 0);
   ctx.restore();
 
+  // Feixe
   const pts = th.pts;
-  if (pts.length > 1){
+  if (pts.length > 1) {
     ctx.save();
     ctx.strokeStyle = '#67e8f9';
     ctx.shadowColor = '#22d3ee';
@@ -1965,7 +2109,7 @@ function desenhar(){
     ctx.restore();
 
     const ultimo = pts[pts.length - 1];
-    if (ultimo.x >= 8.99 && !th.colisao){
+    if (ultimo.x >= 8.99 && !th.colisao) {
       const g2 = ctx.createRadialGradient(xTela, py(ultimo.y), 1, xTela, py(ultimo.y), 20);
       g2.addColorStop(0, 'rgba(165, 243, 252, 0.95)');
       g2.addColorStop(0.35, 'rgba(34, 211, 238, 0.55)');
@@ -1975,8 +2119,7 @@ function desenhar(){
       ctx.arc(xTela, py(ultimo.y), 20, 0, Math.PI * 2);
       ctx.fill();
     }
-
-    if (th.colisao){
+    if (th.colisao) {
       const pCol = pts[pts.length - 1];
       const g3 = ctx.createRadialGradient(px(pCol.x), py(pCol.y), 1, px(pCol.x), py(pCol.y), 26);
       g3.addColorStop(0, 'rgba(248, 113, 113, 0.95)');
@@ -1990,7 +2133,7 @@ function desenhar(){
     const N = 16;
     const n = pts.length;
     ctx.save();
-    for (let k = 0; k < N; k++){
+    for (let k = 0; k < N; k++) {
       const t = (fase + k / N) % 1;
       const idx = Math.min(n - 1, Math.floor(t * (n - 1)));
       const p = pts[idx];
@@ -2006,8 +2149,9 @@ function desenhar(){
 
   desenharBobinaFrontal();
 
+  // Cursor de leitura
   const yL = yEm(estado.xLeitura);
-  if (yL !== null){
+  if (yL !== null) {
     const mx = px(estado.xLeitura), my = py(yL);
     ctx.strokeStyle = 'rgba(108, 180, 238, 0.75)';
     ctx.lineWidth = 1.5;
@@ -2039,23 +2183,22 @@ function desenhar(){
   ctx.fillStyle = '#64748b';
   ctx.font = '11px "JetBrains Mono", monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('escala vertical ampliada (×' + (SX / SY).toFixed(1).replace('.', ',') + ')', 30, 498);
+  ctx.fillText('escala vertical ampliada ×' + (SX / SY).toFixed(1).replace('.', ','), 30, 498);
 
   ctx.fillStyle = estado.modo === 'eletrico' ? '#e5a93c' : '#c084fc';
   ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(
     estado.modo === 'eletrico'
-      ? 'Deflexão em campo ELÉTRICO (trajetória parabólica)'
-      : 'Deflexão em campo MAGNÉTICO (trajetória circular)',
+      ? 'Deflexão em campo ELÉTRICO — trajetória parabólica'
+      : 'Deflexão em campo MAGNÉTICO — trajetória circular',
     W / 2, 28
   );
 
-  // Sobrepõe o destaque da missão do Prof. Fóton quando ativo
   desenharDestaqueCanvas(th);
 }
 
-function animar(){
+function animar() {
   fase = (fase + 0.0022) % 1;
   desenhar();
   requestAnimationFrame(animar);
@@ -2066,12 +2209,10 @@ function animar(){
    ================================================================== */
 const CORES = ['#e05252', '#d99026', '#2da464', '#3b82f6', '#9b5de5', '#e05798', '#1f9d95', '#e67e22'];
 
-function atualizarGrafico(){
+function atualizarGrafico() {
   const th = trajetoria();
   const claro = obterTemaAtual() === 'claro';
-  const traces = [];
-
-  traces.push({
+  const traces = [{
     x: th.pts.map(p => p.x),
     y: th.pts.map(p => p.y),
     mode: 'lines',
@@ -2079,7 +2220,7 @@ function atualizarGrafico(){
     name: 'Curva atual',
     line: { color: claro ? '#14539a' : '#6cb4ee', width: 2.8 },
     hovertemplate: 'x = %{x:.2f} cm<br>y = %{y:.3f} cm<extra></extra>'
-  });
+  }];
 
   let ci = 0;
   series.forEach((s) => {
@@ -2124,7 +2265,7 @@ function atualizarGrafico(){
     },
     margin: { t: 20, r: 22, b: 56, l: 62 },
     legend: { orientation: 'h', y: -0.22, font: { size: 11, family: '"JetBrains Mono", monospace' } },
-    height: 420,
+    height: 400,
     hovermode: 'closest'
   };
 
@@ -2132,13 +2273,12 @@ function atualizarGrafico(){
 }
 
 /* ==================================================================
-   6. ATUALIZAÇÃO DA INTERFACE
+   6. ATUALIZAÇÃO DA INTERFACE E DOS 4 CARTÕES INFERIORES
    ================================================================== */
 const $ = id => document.getElementById(id);
+function fmt(v, dec = 1) { return v.toFixed(dec).replace('.', ','); }
 
-function fmt(v, dec = 1){ return v.toFixed(dec).replace('.', ','); }
-
-function sincronizarControles(){
+function sincronizarControles() {
   $('ua').value = estado.UA;
   $('d').value  = estado.d;
   $('up').value = estado.UP;
@@ -2153,7 +2293,48 @@ function sincronizarControles(){
   });
 }
 
-function atualizarTudo(){
+function atualizarReadoutsInferiores() {
+  const v = velocidadeEletron(estado.UA);
+  $('roSpeedVal').textContent = fmt(v / 1e7, 2) + ' × 10⁷ m/s';
+
+  const yL = yEm(estado.xLeitura);
+  $('roCursorVal').textContent = yL === null
+    ? `(${fmt(estado.xLeitura, 1)}; —) cm`
+    : `(${fmt(estado.xLeitura, 1)}; ${fmt(yL, 2)}) cm`;
+
+  const eletrico = estado.modo === 'eletrico';
+  const lblField = $('roFieldLbl');
+  const valField = $('roFieldVal');
+  const subField = $('roFieldSub');
+  const lblExtra = $('roExtraLbl');
+  const valExtra = $('roExtraVal');
+  const subExtra = $('roExtraSub');
+
+  if (eletrico) {
+    const Eef = campoEletricoEfetivo(estado.UP, estado.d);
+    lblField.textContent = 'Campo elétrico efetivo E';
+    lblField.className = 'ro-lbl amber';
+    valField.textContent = fmt(Eef, 1) + ' kV/m';
+    subField.textContent = 'Modo elétrico · fator 0,75';
+
+    lblExtra.textContent = 'Trajetória';
+    valExtra.textContent = Math.abs(estado.UP) < 0.001 ? 'Retilínea' : 'Parabólica';
+    subExtra.innerHTML = 'Retilínea se U<sub>p</sub> = 0';
+  } else {
+    const B_mT = campoB(estado.I / 1000) * 1000;
+    const r = raioMagnetico(estado.UA, estado.I);
+    lblField.textContent = 'Campo magnético B';
+    lblField.className = 'ro-lbl lilac';
+    valField.textContent = fmt(B_mT, 2) + ' mT';
+    subField.textContent = 'Módulo escalar (≥ 0)';
+
+    lblExtra.textContent = 'Raio da órbita r';
+    valExtra.textContent = isFinite(r) ? fmt(r, 2) + ' cm' : '∞ (reta)';
+    subExtra.textContent = '∞ (reta) se i = 0 mA';
+  }
+}
+
+function atualizarTudo() {
   $('uaVal').textContent = fmt(estado.UA, 1) + ' kV';
   $('dVal').textContent  = fmt(estado.d, 1) + ' cm';
   $('upVal').textContent = fmt(estado.UP, 1) + ' kV';
@@ -2165,48 +2346,30 @@ function atualizarTudo(){
   $('grupoI').classList.toggle('oculto', eletrico);
   $('visorModoLabel').textContent = eletrico ? 'Modo: Campo Elétrico' : 'Modo: Campo Magnético';
 
-  const th = trajetoria();
-
-  if (estado.modo === 'magnetico'){
-    const B = campoB(estado.I / 1000);
-    $('stB').textContent = (B * 1000).toFixed(3).replace('.', ',') + ' mT';
+  const bChip = $('bfieldChip');
+  if (eletrico) {
+    bChip.classList.add('oculto');
   } else {
-    $('stB').textContent = '0,000 mT';
-  }
-
-  if (estado.modo === 'magnetico'){
-    const r = raioMagnetico(estado.UA, estado.I);
-    $('stR').textContent = isFinite(r) ? fmt(r, 1) + ' cm' : '∞';
-  } else {
-    $('stR').textContent = '—';
-  }
-
-  const yL = yEm(estado.xLeitura);
-  $('stY').textContent = (yL === null) ? '—' : fmt(yL, 2) + ' cm';
-
-  if (estado.modo === 'magnetico' && yL !== null && Math.abs(yL) > 1e-4){
-    const x = estado.xLeitura;
-    const r_cm = (x * x + yL * yL) / (2 * Math.abs(yL));
-    const r_m  = r_cm / 100;
-    const B    = campoB(estado.I / 1000);
-    if (B > 0){
-      const em = 2 * estado.UA * 1000 / Math.pow(B * r_m, 2);
-      $('stEM').textContent = (em / 1e11).toFixed(2).replace('.', ',') + ' ×10¹¹ C/kg';
+    bChip.classList.remove('oculto');
+    if (estado.I === 0) {
+      bChip.textContent = '○ B⃗ = 0 (i = 0 mA)';
+    } else if (estado.sentido === 1) {
+      bChip.textContent = '⊙ B⃗ saindo da tela (Padrão)';
     } else {
-      $('stEM').textContent = '—';
+      bChip.textContent = '⊗ B⃗ entrando na tela (Invertido)';
     }
-  } else {
-    $('stEM').textContent = '—';
   }
 
+  atualizarReadoutsInferiores();
+
+  const th = trajetoria();
   const aviso = $('aviso');
   const avisoTexto = $('avisoTexto');
-  if (th.colisao){
+  if (th.colisao) {
     const p = th.pts[th.pts.length - 1];
     aviso.className = 'aviso';
-    avisoTexto.textContent = 'O feixe atinge a placa do capacitor em x ≈ '
-      + fmt(p.x, 2) + ' cm. Aumente U_A, diminua U_P ou aumente d.';
-  } else if (estado.modo === 'magnetico' && !isFinite(raioMagnetico(estado.UA, estado.I))){
+    avisoTexto.textContent = 'O feixe atinge a placa do capacitor em x ≈ ' + fmt(p.x, 2) + ' cm. Aumente Ua, diminua Up ou aumente d.';
+  } else if (estado.modo === 'magnetico' && !isFinite(raioMagnetico(estado.UA, estado.I))) {
     aviso.className = 'aviso';
     avisoTexto.textContent = 'Corrente nula: não há campo magnético, o feixe segue retilíneo.';
   } else {
@@ -2215,42 +2378,34 @@ function atualizarTudo(){
   }
 
   atualizarGrafico();
+  avaliarDetectorMissao();
 }
 
 /* ==================================================================
    7. REGISTRO DE DADOS & CSV
    ================================================================== */
-function chaveSerieAtual(){
-  if (estado.modo === 'eletrico'){
+function chaveSerieAtual() {
+  if (estado.modo === 'eletrico') {
     return `E|${estado.UA.toFixed(1)}|${estado.UP.toFixed(1)}|${estado.d.toFixed(1)}`;
   }
   return `M|${estado.UA.toFixed(1)}|${estado.I.toFixed(0)}|${estado.d.toFixed(1)}`;
 }
-
-function rotuloSerieAtual(){
-  if (estado.modo === 'eletrico'){
-    return `U_P = ${fmt(estado.UP,1)} kV`;
-  }
-  return `I = ${estado.I.toFixed(0)} mA`;
+function rotuloSerieAtual() {
+  return estado.modo === 'eletrico' ? `Up = ${fmt(estado.UP, 1)} kV` : `i = ${estado.I.toFixed(0)} mA`;
 }
-
-function obterOuCriarSerie(){
+function obterOuCriarSerie() {
   const k = chaveSerieAtual();
-  if (!series.has(k)){
+  if (!series.has(k)) {
     series.set(k, {
-      modo: estado.modo,
-      UA: estado.UA,
-      d: estado.d,
+      modo: estado.modo, UA: estado.UA, d: estado.d,
       UP: estado.modo === 'eletrico' ? estado.UP : null,
       I:  estado.modo === 'magnetico' ? estado.I : null,
-      rotulo: rotuloSerieAtual(),
-      pontos: []
+      rotulo: rotuloSerieAtual(), pontos: []
     });
   }
   return series.get(k);
 }
-
-function registrarPonto(x){
+function registrarPonto(x) {
   const y = yEm(x);
   if (y === null) return false;
   const s = obterOuCriarSerie();
@@ -2260,18 +2415,14 @@ function registrarPonto(x){
   s.pontos.sort((a, b) => a.x - b.x);
   return true;
 }
-
-function registrarSerie(){
+function registrarSerie() {
   let n = 0;
-  for (let x = 1; x <= 9; x++){
-    if (registrarPonto(x)) n++;
-  }
+  for (let x = 1; x <= 9; x++) if (registrarPonto(x)) n++;
   atualizarTudo();
   return n;
 }
-
-function exportarCSV(){
-  const linhas = ['modo;UA_kV;d_cm;UP_kV;I_mA;x_cm;y_cm'];
+function exportarCSV() {
+  const linhas = ['modo;Ua_kV;d_cm;Up_kV;i_mA;x_cm;y_cm'];
   series.forEach((s) => {
     s.pontos.forEach((p) => {
       linhas.push([
@@ -2285,18 +2436,15 @@ function exportarCSV(){
       ].join(';'));
     });
   });
-
-  if (linhas.length === 1){
+  if (linhas.length === 1) {
     alert('Nenhum dado registrado ainda. Use "Registrar ponto" ou "Série x = 1…9".');
     return;
   }
-
-  const csv = '\ufeff' + linhas.join('\r\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
+  const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
   a.href = url;
-  a.download = 'tubo_thomson_dados.csv';
+  a.download = 'tubo_de_thomson_dados.csv';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -2304,357 +2452,350 @@ function exportarCSV(){
 }
 
 /* ==================================================================
-   8. MISSÃO GUIADA: RECONHECIMENTO DO AMBIENTE (VIA prof-foton.js)
+   8. AS 4 MISSÕES GUIADAS — 9 ETAPAS OFICIAIS (ROTEIRO V4)
    ================================================================== */
-const PASSOS_MISSAO = [
+const STORAGE_KEY = 'thomson_foton_guiado_v2';
+
+const MISSOES_META = [
+  { id: 1, kicker: 'Missão 1 · 3 etapas', titulo: 'Polaridade do Capacitor', sub: 'Feixe livre e comprovação da carga negativa do elétron', mag: false },
+  { id: 2, kicker: 'Missão 2 · 2 etapas', titulo: 'Controlando a Trajetória', sub: 'Influência de Up e Ua na curvatura e no desvio elétrico', mag: false },
+  { id: 3, kicker: 'Missão 3 · 2 etapas', titulo: 'Campo Magnético nas Bobinas', sub: 'Corrente i, módulo do campo magnético B e raio da órbita circular r', mag: true },
+  { id: 4, kicker: 'Missão 4 · 2 etapas', titulo: 'Orientação da Força Magnética', sub: 'Campo B⃗ sinalizado, módulo × sentido e regra da mão esquerda', mag: true }
+];
+
+const ETAPAS = [
   {
-    secao: 'Missão · Boas-vindas',
-    humor: 'Guia',
-    expressao: 'neutro',
-    titulo: 'Olá, eu sou o Prof. Fóton',
-    texto: 'Bem-vindo(a) à bancada do <strong>Tubo de Thomson Virtual</strong>. Antes de começar os testes, vou guiar você em uma missão rápida de <strong>reconhecimento do ambiente</strong>, destacando cada peça da tela e cada comando do painel. Vamos lá?',
-    pos: 'pos-centro'
-  },
-  // --- NA TELA DA SIMULAÇÃO ---
-  {
-    secao: 'Na Tela da Simulação (1/7)',
-    humor: 'Observe',
-    expressao: 'neutro',
-    titulo: 'Cátodo aquecido',
-    texto: 'Veja o destaque à direita: o <strong>cátodo aquecido</strong> é o ponto de partida — é daqui que os elétrons são ejetados por emissão termiônica.',
-    dom: 'canvas',
-    canvasAlvo: 'catodo',
-    modoSim: 'eletrico',
-    pos: 'pos-esquerda'
-  },
-  {
-    secao: 'Na Tela da Simulação (2/7)',
-    humor: 'Atenção',
-    expressao: 'pensativo',
-    titulo: 'Ânodo',
-    texto: 'Logo à frente está o <strong>ânodo</strong>: ele cria uma diferença de potencial que acelera os elétrons ejetados pela agitação térmica em direção ao tubo.',
-    dom: 'canvas',
-    canvasAlvo: 'anodo',
-    modoSim: 'eletrico',
-    pos: 'pos-esquerda'
+    id: 'm1_1', missao: 1, tag: 'Missão 1 · Etapa 1 de 3',
+    titulo: 'O feixe livre, sem campo elétrico',
+    humor: 'Curioso!', expressao: 'pensativo', destaque: 'grupoUP',
+    fala: 'Vamos começar do jeito mais simples! Antes de colocar o campo elétrico em ação, quero que você descubra o caminho natural dos elétrons dentro do tubo. O que será que acontece com o feixe completamente livre?',
+    experimentar: 'Selecione o modo Campo Elétrico e ajuste a tensão nas placas para Up = 0 kV. Observe nos cartões inferiores os valores de CAMPO ELÉTRICO EFETIVO E e TRAJETÓRIA.',
+    investigar: '1. Ajuste Up = 0 kV. Qual é a trajetória observada para o feixe de elétrons? Por que isso ocorre?',
+    reacaoOk: 'Perfeito! O campo elétrico está desligado. Observe bem a linha do feixe e clique para registrar o que você descobriu!',
+    dica: 'Pense assim: se não há tensão aplicada entre as placas, existe algum campo elétrico ali dentro? Então existe força elétrica?',
+    preset: { modo: 'eletrico', sentido: 1, UP: 0.0 },
+    detector: s => s.modo === 'eletrico' && Math.abs(s.UP) < 0.05
   },
   {
-    secao: 'Na Tela da Simulação (3/7)',
-    humor: 'Foco',
-    expressao: 'pensativo',
-    titulo: 'Fenda colimadora',
-    texto: 'Essa pequena abertura no ânodo é a <strong>fenda</strong>. Ela direciona e alinha o feixe de elétrons para que entrem na região entre as placas em linha reta.',
-    dom: 'canvas',
-    canvasAlvo: 'fenda',
-    modoSim: 'eletrico',
-    pos: 'pos-esquerda'
+    id: 'm1_2', missao: 1, tag: 'Missão 1 · Etapa 2 de 3',
+    titulo: 'Ligando o capacitor no sentido padrão',
+    humor: 'Olho no feixe!', expressao: 'empolgado', destaque: 'grupoUP',
+    fala: 'Muito bem! Agora chegou a hora de usar o capacitor. Repare bem em qual placa está positiva e qual está negativa lá no tubo enquanto você aumenta a tensão. Para qual lado os elétrons vão escolher ir?',
+    experimentar: 'Mantenha o modo Campo Elétrico, selecione o sentido de deflexão Padrão (+y) e aumente Up gradualmente até qualquer valor desejado. Veja como o cartão TRAJETÓRIA muda de Retilínea para Parabólica.',
+    investigar: '2. Selecione o sentido da deflexão como padrão (+y) e aumente Up gradualmente até qualquer valor desejado. O feixe é desviado em direção a qual placa? Por quê?',
+    reacaoOk: 'Olha o feixe curvando! Repare para qual placa ele está sendo atraído e registre sua explicação!',
+    dica: 'Lembre-se do sinal da carga elétrica do elétron. Na natureza, cargas de sinais opostos se atraem ou se repelem?',
+    preset: { modo: 'eletrico', sentido: 1, UP: 2.5 },
+    detector: s => s.modo === 'eletrico' && s.sentido === 1 && s.UP > 0.05
   },
   {
-    secao: 'Na Tela da Simulação (4/7)',
-    humor: 'Elétrico',
-    expressao: 'empolgado',
-    titulo: 'Placa (+) e placa (−)',
-    texto: 'As barras douradas destacam a <strong>placa (+)</strong> e a <strong>placa (−)</strong>. Elas formam o capacitor de placas paralelas, responsável por gerar o campo elétrico.',
-    dom: 'canvas',
-    canvasAlvo: 'placas',
-    modoSim: 'eletrico',
-    pos: 'pos-esquerda'
+    id: 'm1_3', missao: 1, tag: 'Missão 1 · Etapa 3 de 3',
+    titulo: 'Invertendo a polaridade das placas',
+    humor: 'Contraprova!', expressao: 'eureka', destaque: 'ctrlSentido',
+    fala: 'Agora, vamos trocar a polaridade das placas de lugar e ver se o feixe continua fiel ao mesmo tipo de carga. Observe os sinais das placas trocando no tubo!',
+    experimentar: 'Mude o sentido da deflexão para Invertido (−y), mantendo o modo Campo Elétrico com Up > 0 kV. Compare o sinal de y no cartão POSIÇÃO NO CURSOR (X, Y) com o teste anterior.',
+    investigar: '3. Mude o sentido da deflexão para invertido (−y). O feixe é desviado em direção a qual placa? Por quê?',
+    reacaoOk: 'Boa! Polaridade invertida! Compare com o teste anterior e anote sua conclusão para fechar a Missão 1.',
+    dica: '',
+    preset: { modo: 'eletrico', sentido: -1, UP: 2.5 },
+    detector: s => s.modo === 'eletrico' && s.sentido === -1 && s.UP > 0.05
   },
   {
-    secao: 'Na Tela da Simulação (5/7)',
-    humor: 'Detecção',
-    expressao: 'eureka',
-    titulo: 'Tela luminosa',
-    texto: 'Na extremidade direita fica a <strong>tela luminosa</strong> (em verde). Ela emite luz exatamente no ponto em que é atingida pelo feixe de elétrons.',
-    dom: 'canvas',
-    canvasAlvo: 'tela',
-    modoSim: 'eletrico',
-    pos: 'pos-esquerda'
+    id: 'm2_1', missao: 2, tag: 'Missão 2 · Etapa 1 de 2',
+    titulo: 'Aumentando a força elétrica degrau por degrau',
+    humor: 'Mão na massa!', expressao: 'empolgado', destaque: 'grupoUP',
+    fala: 'Agora que já sabemos para qual lado o feixe desvia, vamos descobrir o quanto conseguimos curvar essa trajetória! Nesta etapa, vamos manter a velocidade dos elétrons e a distância das placas fixas, variando apenas a tensão nas placas aos poucos.',
+    experimentar: 'Modo Campo Elétrico, sentido Padrão (+y), ajuste Ua = 3,0 kV e d = 8,0 cm. Em seguida, aumente Up de 1,0 em 1,0 kV partindo de 1,0 kV. Acompanhe nos cartões inferiores o aumento de CAMPO ELÉTRICO EFETIVO E e de y em POSIÇÃO NO CURSOR (X, Y), enquanto VELOCIDADE V permanece constante.',
+    investigar: '1. Aumente Up de 1,0 em 1,0 kV. O que acontece com a trajetória dos elétrons? O desvio vertical dos elétrons aumenta ou diminui?',
+    reacaoOk: 'Excelente! Continue subindo a tensão nas placas de 1 em 1 kV para ver a curva crescendo e depois registre sua justificativa.',
+    dica: 'Pense na intensidade da força elétrica entre as placas e sua ação sobre os elétrons.',
+    preset: { modo: 'eletrico', sentido: 1, UA: 3.0, d: 8.0, UP: 1.0 },
+    detector: s => s.modo === 'eletrico' && s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && s.UP >= 0.99
   },
   {
-    secao: 'Na Tela da Simulação (6/7)',
-    humor: 'Precisão',
-    expressao: 'pensativo',
-    titulo: 'Eixo de coordenadas (x, y)',
-    texto: 'A régua horizontal <strong>x (cm)</strong> e a escala vertical <strong>y (cm)</strong> permitem medir e registrar com precisão os pontos da trajetória percorrida pelos elétrons.',
-    dom: 'canvas',
-    canvasAlvo: 'eixos',
-    modoSim: 'eletrico',
-    pos: 'pos-esquerda'
+    id: 'm2_2', missao: 2, tag: 'Missão 2 · Etapa 2 de 2',
+    titulo: 'E se os elétrons entrarem mais rápido?',
+    humor: 'Desafio!', expressao: 'pensativo', destaque: 'ctrlUA',
+    fala: 'Essa próxima descoberta é uma das minhas favoritas! E se deixarmos o campo elétrico constante, mas mudarmos a velocidade com que os elétrons são disparados? Deslize o controle de tensão de aceleração e veja o efeito imediato na curva!',
+    experimentar: 'Mantenha o modo Campo Elétrico, sentido Padrão (+y), d = 8,0 cm e escolha um valor fixo e não nulo para Up. Varie Ua de 1,0 a 5,0 kV. Observe o cartão VELOCIDADE V subir enquanto CAMPO ELÉTRICO EFETIVO E fica fixo.',
+    investigar: '2. Escolha um valor fixo e não nulo para Up e varie Ua de 1,0 a 5,0 kV. O que acontece com a trajetória do feixe? O desvio aumenta ou diminui? Por quê?',
+    reacaoOk: 'Perfeito! Deslize Ua de 1,0 até 5,0 kV observando a curva se abrir ou fechar, e então registre o porquê físico!',
+    dica: 'Pense no tempo de travessia, pois isso influencia diretamente no tempo de ação da força elétrica!',
+    preset: { modo: 'eletrico', sentido: 1, UA: 1.5, d: 8.0, UP: 2.0 },
+    detector: s => s.modo === 'eletrico' && s.sentido === 1 && Math.abs(s.d - 8.0) < 0.06 && s.UP > 0.05
   },
   {
-    secao: 'Na Tela da Simulação (7/7)',
-    humor: 'Magnético',
-    expressao: 'empolgado',
-    titulo: 'Aros circulares (Bobinas)',
-    texto: 'Os <strong>aros circulares</strong> em roxo representam as bobinas de Helmholtz, responsáveis pela geração do <strong>campo magnético</strong> na região do tubo.',
-    dom: 'canvas',
-    canvasAlvo: 'bobinas',
-    modoSim: 'magnetico',
-    pos: 'pos-esquerda'
-  },
-  // --- NO PAINEL DE CONTROLE ---
-  {
-    secao: 'No Painel de Controle (1/9)',
-    humor: 'Controle',
-    expressao: 'neutro',
-    titulo: 'Modo de operação',
-    texto: 'Agora vamos ao painel. O <strong>Modo de operação</strong> permite estudar separadamente a influência do <strong>campo elétrico</strong> ou do <strong>campo magnético</strong> na trajetória do feixe.',
-    dom: 'ctrlModo',
-    modoSim: 'eletrico',
-    pos: 'pos-direita'
+    id: 'm3_1', missao: 3, tag: 'Missão 3 · Etapa 1 de 2',
+    titulo: 'Acordando as bobinas de Helmholtz',
+    humor: 'Magnético!', expressao: 'empolgado', destaque: 'grupoI',
+    fala: 'Chegou a hora de trocar o campo elétrico pelo campo magnético! Ao ativar o modo magnético, você vai ver os aros roxos das bobinas ganharem destaque. Como sempre, vamos começar do zero para entender a base do fenômeno.',
+    experimentar: 'Selecione o modo Campo Magnético, sentido Padrão (+y), ajuste Ua = 3,0 kV, d = 8,0 cm e coloque a corrente nas bobinas em i = 0 mA. Confira abaixo do tubo: CAMPO MAGNÉTICO B = 0,00 mT e RAIO DA ÓRBITA R = ∞ (reta).',
+    investigar: '1. Ajuste a corrente nas bobinas para i = 0 mA. Qual é a trajetória observada para o feixe de elétrons? Por que isso ocorre?',
+    reacaoOk: 'Show! Corrente zerada e campo magnético nulo. Observe o feixe e explique usando a ideia da força magnética!',
+    dica: 'Qual o módulo da força magnética?',
+    preset: { modo: 'magnetico', sentido: 1, UA: 3.0, d: 8.0, I: 0 },
+    detector: s => s.modo === 'magnetico' && s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && s.I === 0
   },
   {
-    secao: 'No Painel de Controle (2/9)',
-    humor: 'Polaridade',
-    expressao: 'pensativo',
-    titulo: 'Sentido da deflexão',
-    texto: 'Este controle define se o feixe será defletido para cima (<strong>padrão +y</strong>) ou para baixo (<strong>invertido −y</strong>), invertendo a polaridade.',
-    dom: 'ctrlSentido',
-    modoSim: 'eletrico',
-    pos: 'pos-direita'
+    id: 'm3_2', missao: 3, tag: 'Missão 3 · Etapa 2 de 2',
+    titulo: 'Aumentando a corrente nas bobinas',
+    humor: 'Fascinante!', expressao: 'eureka', destaque: 'grupoI',
+    fala: 'Agora vamos dar energia às bobinas! Aumente a corrente aos poucos e fique de olho em duas coisas ao mesmo tempo: na curva desenhada pelo feixe e nos indicadores de campo magnético e raio da trajetória logo abaixo do tubo.',
+    experimentar: 'No modo Campo Magnético, mantendo sentido Padrão (+y), Ua = 3,0 kV e d = 8,0 cm, aumente gradualmente a corrente i nas bobinas. Compare o crescimento de CAMPO MAGNÉTICO B (mT) com a redução de RAIO DA ÓRBITA R (cm) na barra inferior.',
+    investigar: '2. Aumente gradualmente a corrente i. O que acontece com o raio da trajetória do feixe? O desvio vertical aumenta ou diminui? Por quê?',
+    reacaoOk: 'Fantástico! Observe a relação entre o módulo do campo magnético e o raio da trajetória circular. Pode registrar sua análise!',
+    dica: 'Quanto menor o desvio vertical, maior o raio da trajetória.',
+    preset: { modo: 'magnetico', sentido: 1, UA: 3.0, d: 8.0, I: 150 },
+    detector: s => s.modo === 'magnetico' && s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && s.I > 0
   },
   {
-    secao: 'No Painel de Controle (3/9)',
-    humor: 'Velocidade',
-    expressao: 'empolgado',
-    titulo: 'Tensão de aceleração ($U_A$)',
-    texto: 'A <strong>tensão de aceleração ($U_A$)</strong> altera a velocidade com que o elétron entra na região entre as placas.',
-    dom: 'ctrlUA',
-    modoSim: 'eletrico',
-    pos: 'pos-direita'
+    id: 'm4_1', missao: 4, tag: 'Missão 4 · Etapa 1 de 2',
+    titulo: 'Revelando o sentido da força magnética',
+    humor: 'Detetive 3D!', expressao: 'pensativo', destaque: 'grupoI',
+    fala: 'Agora você já conhece o caminho que os elétrons fazem pelo tubo e eu vou te dar a pista que faltava: o sentido do campo magnético criado pelas bobinas. Com essas duas informações em mãos, use a regra da mão esquerda para descobrir para onde a força magnética vai empurrar o feixe e compare com os desvios observados anteriormente!',
+    experimentar: 'No modo Campo Magnético, mantenha Ua = 3,0 kV, d = 8,0 cm, sentido Padrão (+y) e ajuste a corrente para i = 255 mA. Considere que, nessa configuração, o campo magnético na região entre as placas é perpendicular à tela e aponta saindo da tela (⊙). Na barra inferior, B marca 1,10 mT e r marca 16,87 cm.',
+    investigar: '1. Sabendo que os elétrons viajam da esquerda para a direita e que o campo magnético aponta saindo da tela (⊙), use a regra da mão esquerda para determinar a direção e o sentido da força magnética sobre os elétrons. O resultado obtido bate com o desvio observado no feixe?',
+    reacaoOk: 'Tudo pronto por aqui! Faça o teste com a regra da mão esquerda, compare sua previsão com a curva do feixe e registre sua explicação!',
+    dica: 'Cuidado com um detalhe clássico: o elétron tem carga negativa! Ao aplicar a regra da mão esquerda, lembre-se de inverter seu polegar para obter a orientação correta.',
+    preset: { modo: 'magnetico', sentido: 1, UA: 3.0, d: 8.0, I: 255 },
+    detector: s => s.modo === 'magnetico' && s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.I - 255) <= 2
   },
   {
-    secao: 'No Painel de Controle (4/9)',
-    humor: 'Geometria',
-    expressao: 'pensativo',
-    titulo: 'Distância entre placas ($d$)',
-    texto: 'O controle <strong>$d$</strong> modifica a distância entre as placas superior e inferior do capacitor.',
-    dom: 'ctrlD',
-    modoSim: 'eletrico',
-    pos: 'pos-direita'
-  },
-  {
-    secao: 'No Painel de Controle (5/9)',
-    humor: 'Campo E',
-    expressao: 'empolgado',
-    titulo: 'Tensão nas placas ($U_P$)',
-    texto: 'No modo elétrico, a <strong>tensão nas placas ($U_P$)</strong> altera a intensidade (módulo) do campo elétrico gerado entre elas.',
-    dom: 'grupoUP',
-    modoSim: 'eletrico',
-    pos: 'pos-direita'
-  },
-  {
-    secao: 'No Painel de Controle (6/9)',
-    humor: 'Campo B',
-    expressao: 'empolgado',
-    titulo: 'Corrente nas bobinas ($i$)',
-    texto: 'Quando o modo <strong>Campo Magnético</strong> está ativo, este controle aparece para você variar a <strong>corrente ($i$)</strong> que percorre as bobinas.',
-    dom: 'grupoI',
-    modoSim: 'magnetico',
-    pos: 'pos-direita'
-  },
-  {
-    secao: 'No Painel de Controle (7/9)',
-    humor: 'Medição',
-    expressao: 'pensativo',
-    titulo: 'Posição de leitura ($x$)',
-    texto: 'Permite escolher qualquer posição horizontal $x$ de $1$ a $9\\text{ cm}$ para ler diretamente as coordenadas $(x, y)$ dos elétrons na trajetória.',
-    dom: 'ctrlX',
-    modoSim: 'eletrico',
-    pos: 'pos-direita'
-  },
-  {
-    secao: 'No Painel de Controle (8/9)',
-    humor: 'Coleta',
-    expressao: 'eureka',
-    titulo: 'Registrar ponto',
-    texto: 'Salva as coordenadas $(x, y)$ do ponto selecionado na “posição de leitura” e plota esse dado no gráfico logo abaixo.',
-    dom: 'btnRegistrar',
-    modoSim: 'eletrico',
-    pos: 'pos-direita'
-  },
-  {
-    secao: 'No Painel de Controle (9/9)',
-    humor: 'Conclusão',
-    expressao: 'comemorando',
-    titulo: 'Exportar CSV — Missão pronta',
-    texto: 'O botão <strong>Exportar CSV</strong> gera uma planilha com todos os dados registrados. Nem todas as funções serão usadas no roteiro, mas você pode explorá-las livremente. <strong>Bom experimento!</strong>',
-    dom: 'btnCSV',
-    modoSim: 'eletrico',
-    pos: 'pos-direita'
+    id: 'm4_2', missao: 4, tag: 'Missão 4 · Etapa 2 de 2',
+    titulo: 'Invertendo o desvio magnético',
+    humor: 'Virada de chave!', expressao: 'comemorando', destaque: 'ctrlSentido',
+    fala: 'Muito bem! Agora vamos virar o jogo! Vamos inverter o sentido de deflexão. Aplique novamente a regra da mão esquerda para prever para onde a força magnética vai apontar agora e depois compare com o novo desvio do feixe!',
+    experimentar: 'Altere o sentido da deflexão para Invertido (−y), mantendo o modo Campo Magnético com Ua = 3,0 kV, d = 8,0 cm e i = 255 mA. Considere que agora o campo magnético aponta entrando na tela (⊗). Repare que CAMPO MAGNÉTICO B continua em 1,10 mT (apenas o módulo!), enquanto o sentido muda no tubo e no selo superior.',
+    investigar: '2. Com o campo magnético agora apontando entrando na tela (⊗), utilize a regra da mão esquerda para determinar a nova orientação da força magnética sobre os elétrons. Isso confirma o desvio observado no simulador? O que precisou acontecer com a corrente elétrica nas bobinas para inverter esse campo, já que seu valor é o mesmo?',
+    reacaoOk: 'Campo invertido com sucesso! Aplique novamente a regra da mão esquerda e registre o novo sentido da força e o que mudou na corrente das bobinas.',
+    dica: 'Os elétrons continuam entrando pela esquerda, mas o seu dedo indicador agora deve apontar entrando na tela.',
+    preset: { modo: 'magnetico', sentido: -1, UA: 3.0, d: 8.0, I: 255 },
+    detector: s => s.modo === 'magnetico' && s.sentido === -1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.I - 255) <= 2
   }
 ];
 
-ProfFoton.iniciarTour(PASSOS_MISSAO, {
-  botaoAbrir: 'btnExplicarExperimento',
-  aoEntrar: (passo) => {
-    if (passo.modoSim && estado.modo !== passo.modoSim){
-      estado.modo = passo.modoSim;
-      sincronizarControles();
-      atualizarTudo();
-    }
-    tourCanvasAlvo = passo.canvasAlvo || null;
-  },
-  aoEncerrar: (pulou) => {
-    tourCanvasAlvo = null;
-    estado = { ...PADRAO };
-    sincronizarControles();
-    atualizarTudo();
-    mostrarToast(
-      pulou
-        ? 'Reconhecimento pulado. Clique em "Explicando o experimento" quando quiser rever.'
-        : 'Reconhecimento concluído. Agora explore a bancada e o roteiro abaixo.'
-    );
-  }
-});
-
-function iniciarMissaoAmbiente(){
-  ProfFoton.abrirTour();
-}
-
-/* ==================================================================
-   9. INTERATIVIDADE DO ROTEIRO
-   ================================================================== */
-const STORAGE_KEY = 'roteiro_thomson_agda_v1';
+let etapaAtualId = 'm1_1';
+let modoGuia = 'missoes';
+let progresso = { feitas: {}, notas: {} };
 let toastTimer = null;
+let fotonToastTimer = null;
 
-function mostrarToast(msg){
+function etapaPorId(id) {
+  return ETAPAS.find(e => e.id === id) || ETAPAS[0];
+}
+function mostrarToast(msg) {
   const t = $('toastSim');
   t.textContent = msg;
   t.classList.add('mostrar');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('mostrar'), 3000);
 }
-
-function abrirAba(idAba){
-  document.querySelectorAll('.aba-btn').forEach(b => {
-    b.classList.toggle('ativa', b.dataset.aba === idAba);
-  });
-  document.querySelectorAll('.aba-painel').forEach(p => {
-    p.classList.toggle('ativa', p.id === 'aba-' + idAba);
-  });
+function mostrarFalaFoton(msg, expressao = 'empolgado') {
+  const box = $('fotonToast');
+  if (!box) return;
+  $('fotonToastAvatar').innerHTML = ProfFoton.avatarSVG(expressao, 46);
+  $('fotonToastTexto').textContent = msg;
+  box.classList.add('mostrar');
+  clearTimeout(fotonToastTimer);
+  fotonToastTimer = setTimeout(() => box.classList.remove('mostrar'), 6000);
 }
+function aplicarModoGuia(novoModo, avisar = false) {
+  modoGuia = novoModo === 'livre' ? 'livre' : 'missoes';
+  const livre = modoGuia === 'livre';
+  const hud = $('fotonHud');
+  const btn = $('btnToggleModoGuia');
+  const txt = $('txtToggleModoGuia');
 
-document.querySelectorAll('.aba-btn').forEach(btn => {
-  btn.addEventListener('click', () => abrirAba(btn.dataset.aba));
+  if (hud) hud.classList.toggle('oculto', livre);
+  if (btn) btn.classList.toggle('ativo-livre', livre);
+  if (txt) txt.textContent = livre ? 'Seguir missões' : 'Modo livre';
+
+  if (livre) {
+    destacarControle(null);
+    if (avisar) {
+      mostrarFalaFoton(
+        'Ok, você está trocando de modo, mas se precisar de mim estou aqui! Se divirta e busque conhecimento sempre!',
+        'empolgado'
+      );
+    }
+  } else {
+    atualizarHUD();
+    if (avisar) {
+      mostrarFalaFoton(
+        'Ok, você está trocando de modo, mas se precisar de mim estou aqui! Se divirta e busque conhecimento sempre!',
+        'eureka'
+      );
+    }
+  }
+}
+$('btnToggleModoGuia').addEventListener('click', () => {
+  aplicarModoGuia(modoGuia === 'livre' ? 'missoes' : 'livre', true);
 });
-
-const PRESETS = {
-  eletrico_polaridade: { modo:'eletrico', msg:'Modo Campo Elétrico ativado.' },
-  eletrico_pos:        { modo:'eletrico', sentido:1, UP:2.0, msg:'Campo Elétrico em sentido padrão (+y).' },
-  eletrico_neg:        { modo:'eletrico', sentido:-1, UP:2.0, msg:'Campo Elétrico em sentido invertido (−y).' },
-  eletrico_base:       { modo:'eletrico', sentido:1, UA:3.0, d:8.0, UP:0.0, msg:'Ajustado: Elétrico (+y), U_A = 3,0 kV, d = 8,0 cm, U_P = 0 kV.' },
-  eletrico_up2:        { modo:'eletrico', sentido:1, UA:3.0, d:8.0, UP:2.0, msg:'U_P fixado em 2,0 kV — agora varie U_A de 1,0 a 5,0 kV.' },
-  magnetico_base:      { modo:'magnetico', sentido:1, UA:3.0, d:8.0, I:0, msg:'Ajustado: Magnético (+y), U_A = 3,0 kV, d = 8,0 cm, i = 0 mA.' },
-  magnetico_100:       { modo:'magnetico', sentido:1, UA:3.0, d:8.0, I:100, msg:'Corrente ajustada para i = 100 mA.' }
-};
-
-document.querySelectorAll('[data-preset]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const p = PRESETS[btn.dataset.preset];
-    if (!p) return;
-    if (p.modo !== undefined)    estado.modo = p.modo;
-    if (p.sentido !== undefined) estado.sentido = p.sentido;
-    if (p.UA !== undefined)      estado.UA = p.UA;
-    if (p.d !== undefined)       estado.d = p.d;
-    if (p.UP !== undefined)      estado.UP = p.UP;
-    if (p.I !== undefined)       estado.I = p.I;
-    sincronizarControles();
-    atualizarTudo();
-    mostrarToast(p.msg);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+$('btnFecharFotonToast').addEventListener('click', () => {
+  $('fotonToast').classList.remove('mostrar');
+  clearTimeout(fotonToastTimer);
 });
-
-function atualizarProgressoRoteiro(){
-  const checks = [...document.querySelectorAll('input[data-check]')];
-  let feitos = 0;
-  checks.forEach(c => {
-    const card = c.closest('.missao-card');
-    if (card) card.classList.toggle('concluida', c.checked);
-    if (c.checked) feitos++;
-  });
-  const total = checks.length;
-  const pct = total ? Math.round((feitos / total) * 100) : 0;
-  $('progTexto').textContent = `${feitos} / ${total} etapas`;
-  $('progFill').style.width = pct + '%';
-  $('bannerConquista').classList.toggle('visivel', feitos === total && total > 0);
+function salvarProgresso() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progresso)); } catch (e) {}
 }
-
-function salvarRoteiro(){
-  const dados = { checks:{}, notas:{} };
-  document.querySelectorAll('input[data-check]').forEach(c => {
-    dados.checks[c.dataset.check] = c.checked;
-  });
-  document.querySelectorAll('textarea[data-nota]').forEach(t => {
-    dados.notas[t.dataset.nota] = t.value;
-  });
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dados)); } catch (e) {}
-}
-
-function carregarRoteiro(){
+function carregarProgresso() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
-    const dados = JSON.parse(raw);
-    if (dados.checks){
-      Object.entries(dados.checks).forEach(([k, v]) => {
-        const el = document.querySelector(`input[data-check="${k}"]`);
-        if (el) el.checked = !!v;
-      });
-    }
-    if (dados.notas){
-      Object.entries(dados.notas).forEach(([k, v]) => {
-        const el = document.querySelector(`textarea[data-nota="${k}"]`);
-        if (el) el.value = v || '';
-      });
+    const d = JSON.parse(raw);
+    if (d && typeof d === 'object') {
+      progresso.feitas = d.feitas || {};
+      progresso.notas = d.notas || {};
     }
   } catch (e) {}
 }
 
-document.querySelectorAll('input[data-check]').forEach(c => {
-  c.addEventListener('change', () => {
-    atualizarProgressoRoteiro();
-    salvarRoteiro();
+function destacarControle(idGrupo) {
+  document.querySelectorAll('.grupo.destaque-missao').forEach(el => el.classList.remove('destaque-missao'));
+  if (!idGrupo) return;
+  const el = $(idGrupo);
+  if (el) el.classList.add('destaque-missao');
+}
+
+function atualizarHUD() {
+  const et = etapaPorId(etapaAtualId);
+  $('hudAvatar').innerHTML = ProfFoton.avatarSVG(et.expressao, 56);
+  $('hudBadge').textContent = et.tag;
+  $('hudHumor').textContent = et.humor;
+  $('hudTitulo').textContent = et.titulo;
+  $('hudInvestigateText').textContent = et.investigar;
+  destacarControle(et.destaque);
+  avaliarDetectorMissao();
+}
+
+function avaliarDetectorMissao() {
+  const et = etapaPorId(etapaAtualId);
+  const hud = $('fotonHud');
+  const pill = $('hudStatusPill');
+  const fala = $('hudFala');
+  const btnReg = $('btnAbrirRegistro');
+  if (!et || !hud) return;
+
+  const ok = !!et.detector(estado);
+  hud.classList.toggle('ajuste-ok', ok);
+  if (ok) {
+    pill.textContent = 'Ajuste verificado!';
+    fala.textContent = et.reacaoOk;
+    btnReg.classList.remove('ouro');
+    btnReg.classList.add('ok-pulso');
+  } else {
+    pill.textContent = progresso.feitas[et.id] ? 'Etapa concluída' : 'Ajuste pendente';
+    fala.textContent = 'Ajuste o controle destacado no painel para cumprir esta etapa e registrar sua descoberta.';
+    btnReg.classList.remove('ok-pulso');
+    btnReg.classList.add('ouro');
+  }
+}
+
+function abrirExplicacao(idEtapa) {
+  etapaAtualId = idEtapa;
+  if (modoGuia === 'livre') {
+    aplicarModoGuia('missoes', false);
+  }
+  const et = etapaPorId(idEtapa);
+  $('expModalAvatar').innerHTML = ProfFoton.avatarSVG(et.expressao, 62);
+  $('expModalBadge').textContent = et.tag;
+  $('expModalHumor').textContent = et.humor;
+  $('expModalTitulo').textContent = et.titulo;
+  $('expModalFala').textContent = et.fala;
+  $('expModalExperimentar').textContent = et.experimentar;
+  $('explicacaoModal').classList.add('aberto');
+  atualizarHUD();
+  renderizarMapaMissoes();
+}
+
+function fecharExplicacao() {
+  $('explicacaoModal').classList.remove('aberto');
+}
+
+function abrirRegistro() {
+  const et = etapaPorId(etapaAtualId);
+  $('regModalAvatar').innerHTML = ProfFoton.avatarSVG('pensativo', 62);
+  $('regModalBadge').textContent = et.tag;
+  $('regModalHumor').textContent = 'Diário de Bordo';
+  $('regModalTitulo').textContent = et.titulo;
+  $('regModalInvestigar').textContent = et.investigar;
+  $('regModalTextarea').value = progresso.notas[et.id] || '';
+  const dicaBox = $('regModalDica');
+  dicaBox.classList.remove('visivel');
+  dicaBox.textContent = '';
+
+  const btnDica = $('btnPedirDica');
+  btnDica.classList.toggle('oculto', !et.dica);
+  $('registroModal').classList.add('aberto');
+}
+
+function fecharRegistro() {
+  $('registroModal').classList.remove('aberto');
+}
+
+function renderizarMapaMissoes() {
+  const grid = $('missoesGrid');
+  grid.innerHTML = '';
+
+  let concluidas = 0;
+  ETAPAS.forEach(et => { if (progresso.feitas[et.id]) concluidas++; });
+  $('progTexto').textContent = `${concluidas} / ${ETAPAS.length} etapas`;
+  $('progFill').style.width = `${Math.round((concluidas / ETAPAS.length) * 100)}%`;
+
+  MISSOES_META.forEach(m => {
+    const etapasMissao = ETAPAS.filter(e => e.missao === m.id);
+    const bloco = document.createElement('div');
+    bloco.className = 'missao-grupo';
+    bloco.innerHTML = `
+      <div class="missao-grupo__cab">
+        <div>
+          <span class="missao-grupo__kicker ${m.mag ? 'mag' : ''}">${m.kicker}</span>
+          <h3 class="missao-grupo__titulo">Missão ${m.id} — ${m.titulo}</h3>
+          <p class="missao-grupo__sub">${m.sub}</p>
+        </div>
+      </div>
+    `;
+
+    etapasMissao.forEach(et => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const feita = !!progresso.feitas[et.id];
+      const ativa = et.id === etapaAtualId;
+      btn.className = 'etapa-item' + (feita ? ' concluida' : '') + (ativa ? ' ativa' : '');
+      const nota = (progresso.notas[et.id] || '').trim();
+      btn.innerHTML = `
+        <div class="etapa-item__topo">
+          <span class="etapa-item__nome">${et.titulo}</span>
+          <span class="etapa-item__status">${feita ? 'Concluída' : (ativa ? 'Ativa' : 'Abrir')}</span>
+        </div>
+        ${nota ? `<div class="etapa-item__nota">“${nota.replace(/</g, '&lt;')}”</div>` : ''}
+      `;
+      btn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        abrirExplicacao(et.id);
+      });
+      bloco.appendChild(btn);
+    });
+
+    grid.appendChild(bloco);
   });
-});
+}
 
-document.querySelectorAll('textarea[data-nota]').forEach(t => {
-  t.addEventListener('input', salvarRoteiro);
-});
-
-$('btnExportarDiario').addEventListener('click', () => {
-  const itens = [
-    ['PARTE 1: CAMPO ELÉTRICO', [
-      ['e1', '1. Sentido padrão (+y): para qual placa o feixe é desviado e por quê?'],
-      ['e2', '2. Sentido invertido (-y): para qual placa o feixe é desviado e por quê?'],
-      ['e3', '1 (U_A=3,0 kV, d=8,0 cm). Com U_P = 0 kV: qual a trajetória e por quê?'],
-      ['e4', '2. Aumentando U_P de 1,0 em 1,0 kV: o que ocorre com a trajetória e o desvio?'],
-      ['e5', '3. Com U_P fixo e variando U_A de 1,0 a 5,0 kV: o que ocorre e por quê?']
-    ]],
-    ['PARTE 2: CAMPO MAGNÉTICO', [
-      ['m1', '1 (U_A=3,0 kV, d=8,0 cm, +y). Com i = 0 mA: qual a trajetória e por quê?'],
-      ['m2', '2. Aumentando gradualmente a corrente i: o que acontece com o desvio?'],
-      ['m3', '3. O que concluir sobre a intensidade da força magnética e do campo magnético?'],
-      ['m4', '4. Regra da mão direita: direção e sentido do campo magnético entre as placas.']
-    ]]
-  ];
-
+function exportarDiario() {
   const linhas = [
-    'ROTEIRO DE INVESTIGAÇÃO — O TUBO DE THOMSON VIRTUAL',
-    'Diário de Conclusões do(a) Estudante',
-    '====================================================',
+    'DIÁRIO DE ANOTAÇÕES — TUBO DE THOMSON VIRTUAL (PROF. FÓTON)',
+    '===========================================================',
     ''
   ];
 
-  itens.forEach(([sec, qs]) => {
-    linhas.push(sec);
-    linhas.push('-'.repeat(sec.length));
-    qs.forEach(([k, enunciado]) => {
-      const val = (document.querySelector(`textarea[data-nota="${k}"]`)?.value || '').trim();
-      linhas.push(enunciado);
-      linhas.push('Resposta: ' + (val || '(não preenchida)'));
+  MISSOES_META.forEach(m => {
+    linhas.push(`MISSÃO ${m.id} — ${m.titulo.toUpperCase()}`);
+    linhas.push('-'.repeat(56));
+    ETAPAS.filter(e => e.missao === m.id).forEach(et => {
+      const nota = (progresso.notas[et.id] || '').trim();
+      linhas.push(`${et.tag} · ${et.titulo}`);
+      linhas.push(`Pergunta: ${et.investigar}`);
+      linhas.push(`Anotação: ${nota || '(não preenchida)'}`);
       linhas.push('');
     });
   });
@@ -2663,20 +2804,232 @@ $('btnExportarDiario').addEventListener('click', () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'diario_investigacao_thomson.txt';
+  a.download = 'diario_de_anotacoes_thomson.txt';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/* Eventos dos modais e HUD */
+$('btnReverExplicacao').addEventListener('click', () => abrirExplicacao(etapaAtualId));
+$('btnComecarEtapa').addEventListener('click', () => fecharExplicacao());
+$('btnFecharExplicacao').addEventListener('click', () => fecharExplicacao());
+$('btnAbrirRegistro').addEventListener('click', abrirRegistro);
+$('btnCancelarRegistro').addEventListener('click', fecharRegistro);
+$('btnIrMapa').addEventListener('click', () => {
+  $('roteiro-investigacao').scrollIntoView({ behavior: 'smooth' });
+});
+$('btnAjustarPreset').addEventListener('click', () => {
+  const et = etapaPorId(etapaAtualId);
+  if (!et || !et.preset) return;
+  Object.assign(estado, et.preset);
+  sincronizarControles();
+  atualizarTudo();
+  mostrarToast('Ajuste da etapa aplicado no simulador.');
+});
+$('btnPedirDica').addEventListener('click', () => {
+  const et = etapaPorId(etapaAtualId);
+  if (!et.dica) return;
+  const dicaBox = $('regModalDica');
+  dicaBox.textContent = et.dica;
+  dicaBox.classList.add('visivel');
+});
+$('btnSalvarRegistro').addEventListener('click', () => {
+  const et = etapaPorId(etapaAtualId);
+  progresso.notas[et.id] = $('regModalTextarea').value.trim();
+  progresso.feitas[et.id] = true;
+  salvarProgresso();
+  fecharRegistro();
+  renderizarMapaMissoes();
+
+  const idx = ETAPAS.findIndex(e => e.id === et.id);
+  if (idx >= 0 && idx < ETAPAS.length - 1) {
+    mostrarToast('Descoberta salva! Avançando para a próxima etapa.');
+    abrirExplicacao(ETAPAS[idx + 1].id);
+  } else {
+    $('concModalAvatar').innerHTML = ProfFoton.avatarSVG('comemorando', 62);
+    $('conclusaoModal').classList.add('aberto');
+  }
+});
+$('btnFecharConclusao').addEventListener('click', () => $('conclusaoModal').classList.remove('aberto'));
+$('btnBaixarDiarioFinal').addEventListener('click', exportarDiario);
+$('btnExportarDiario').addEventListener('click', exportarDiario);
+$('btnLimparRoteiro').addEventListener('click', () => {
+  if (!confirm('Limpar todas as marcações e anotações do Diário de Bordo?')) return;
+  progresso = { feitas: {}, notas: {} };
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  etapaAtualId = 'm1_1';
+  renderizarMapaMissoes();
+  atualizarHUD();
+  mostrarToast('Progresso limpo.');
 });
 
-$('btnLimparRoteiro').addEventListener('click', () => {
-  if (!confirm('Limpar todas as marcações e anotações do roteiro?')) return;
-  document.querySelectorAll('input[data-check]').forEach(c => c.checked = false);
-  document.querySelectorAll('textarea[data-nota]').forEach(t => t.value = '');
-  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-  atualizarProgressoRoteiro();
-  mostrarToast('Progresso do roteiro limpo.');
+/* ==================================================================
+   9. TOUR INICIAL DE 19 PASSOS (VIA prof-foton.js)
+   ================================================================== */
+const PASSOS_TOUR = [
+  {
+    secao: 'Boas-vindas', humor: 'Empolgado!', expressao: 'empolgado',
+    titulo: 'Olá! Eu sou o Prof. Fóton!',
+    texto: 'Seja muito bem-vindo ao Tubo de Thomson Virtual! Antes de começarmos nossas 4 missões investigativas, vou apresentar rapidamente cada peça da tela e cada comando do painel para você se sentir em casa. Vamos lá?',
+    pos: 'pos-centro'
+  },
+  // --- TELA 1/9 a 9/9 ---
+  {
+    secao: 'Tela 1/9', humor: 'Observe!', expressao: 'neutro',
+    titulo: 'Cátodo aquecido',
+    texto: 'Olhe o destaque à esquerda: esse é o cátodo aquecido. É exatamente daqui que os elétrons são liberados pelo aquecimento para iniciar a viagem pelo tubo.',
+    dom: 'canvas', canvasAlvo: 'catodo',
+    previewState: { modo: 'eletrico', sentido: 1, UA: 3.0, d: 8.0, UP: 0.0, I: 0, xLeitura: 9.0 },
+    pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 2/9', humor: 'Atenção!', expressao: 'pensativo',
+    titulo: 'Ânodo',
+    texto: 'Logo à frente fica o ânodo. Ele cria uma diferença de potencial que acelera os elétrons recém-liberados em direção ao interior do tubo.',
+    dom: 'canvas', canvasAlvo: 'anodo',
+    previewMode: 'eletrico', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 3/9', humor: 'Foco!', expressao: 'pensativo',
+    titulo: 'Fenda',
+    texto: 'Repare nessa pequena abertura no ânodo: é a fenda colimadora. Ela alinha o feixe para que os elétrons entrem em linha reta na região entre as placas.',
+    dom: 'canvas', canvasAlvo: 'fenda',
+    previewMode: 'eletrico', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 4/9', humor: 'Elétrico!', expressao: 'empolgado',
+    titulo: 'Placa positiva e placa negativa',
+    texto: 'Essas duas barras douradas são a placa positiva e a placa negativa. Juntas, elas formam um capacitor de placas paralelas responsável por criar o campo elétrico.',
+    dom: 'canvas', canvasAlvo: 'placas',
+    previewMode: 'eletrico', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 5/9', humor: 'Brilhante!', expressao: 'eureka',
+    titulo: 'Tela luminosa',
+    texto: 'Na extremidade direita está a tela luminosa em verde. Ela brilha exatamente no ponto onde o feixe de elétrons chega, permitindo enxergar o resultado do desvio.',
+    dom: 'canvas', canvasAlvo: 'tela',
+    previewMode: 'eletrico', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 6/9', humor: 'Precisão!', expressao: 'pensativo',
+    titulo: 'Eixos de coordenadas x e y',
+    texto: 'A régua horizontal x em centímetros e a escala vertical y em centímetros servem para medir com precisão cada ponto da trajetória do feixe.',
+    dom: 'canvas', canvasAlvo: 'eixos',
+    previewMode: 'eletrico', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 7/9', humor: 'Magnético!', expressao: 'empolgado',
+    titulo: 'Bobinas de Helmholtz',
+    texto: 'Esses aros circulares em roxo são as bobinas de Helmholtz. Quando ligadas no modo magnético, elas geram um campo magnético uniforme na região do tubo.',
+    dom: 'canvas', canvasAlvo: 'bobinas',
+    previewMode: 'magnetico', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 8/9', humor: 'Em tempo real!', expressao: 'eureka',
+    titulo: 'Leituras abaixo do tubo — Modo Elétrico',
+    texto: 'Logo abaixo do tubo aparecem quatro cartões de leitura que acompanham cada ajuste do feixe. No modo elétrico, eles mostram a velocidade com que os elétrons entram entre as placas, a posição exata do cursor, a intensidade do campo elétrico efetivo e o formato da trajetória.',
+    dom: 'readoutsGrid',
+    previewMode: 'eletrico',
+    previewState: { modo: 'eletrico', sentido: 1, UA: 3.0, d: 8.0, UP: 2.5, I: 0, xLeitura: 9.0 },
+    pos: 'pos-abaixo'
+  },
+  {
+    secao: 'Tela 9/9', humor: 'Modo roxo!', expressao: 'empolgado',
+    titulo: 'Leituras abaixo do tubo — Modo Magnético',
+    texto: 'Quando você muda para o modo magnético, os dois primeiros cartões continuam mostrando a velocidade e a posição do cursor. Já os dois últimos passam a exibir o módulo do campo magnético criado pelas bobinas e o raio da órbita circular. E lembre-se de olhar o selo e os símbolos sobre o tubo para ver o sentido do campo!',
+    dom: 'readoutsGrid',
+    previewMode: 'magnetico',
+    previewState: { modo: 'magnetico', sentido: 1, UA: 3.0, d: 8.0, UP: 0.0, I: 255, xLeitura: 9.0 },
+    pos: 'pos-abaixo'
+  },
+  // --- PAINEL 1/9 a 9/9 ---
+  {
+    secao: 'Painel 1/9', humor: 'Controle!', expressao: 'neutro',
+    titulo: 'Modo de operação',
+    texto: 'Agora vamos conhecer o painel de controle! Aqui no topo você escolhe se quer investigar o efeito do campo elétrico ou do campo magnético separadamente.',
+    dom: 'ctrlModo',
+    previewMode: 'eletrico',
+    previewState: { modo: 'eletrico', sentido: 1, UA: 3.0, d: 8.0, UP: 0.0, I: 0, xLeitura: 9.0 },
+    pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 2/9', humor: 'Polaridade!', expressao: 'pensativo',
+    titulo: 'Sentido da deflexão',
+    texto: 'Com este comando você inverte a polaridade do sistema, fazendo o feixe desviar para cima no sentido padrão ou para baixo no sentido invertido.',
+    dom: 'ctrlSentido', previewMode: 'eletrico', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 3/9', humor: 'Velocidade!', expressao: 'empolgado',
+    titulo: 'Tensão de aceleração Ua',
+    texto: 'A tensão de aceleração Ua controla a rapidez com que os elétrons entram na região entre as placas.',
+    dom: 'ctrlUA', previewMode: 'eletrico', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 4/9', humor: 'Geometria!', expressao: 'pensativo',
+    titulo: 'Distância entre placas d',
+    texto: 'O controle d permite aproximar ou afastar as placas superior e inferior do capacitor.',
+    dom: 'ctrlD', previewMode: 'eletrico', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 5/9', humor: 'Campo elétrico!', expressao: 'empolgado',
+    titulo: 'Tensão nas placas Up',
+    texto: 'No modo elétrico, a tensão nas placas Up ajusta a intensidade do campo elétrico gerado entre elas.',
+    dom: 'grupoUP', previewMode: 'eletrico', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 6/9', humor: 'Campo magnético!', expressao: 'empolgado',
+    titulo: 'Corrente nas bobinas i',
+    texto: 'Quando você muda para o modo magnético, aparece este controle para regular a corrente elétrica i que percorre as bobinas.',
+    dom: 'grupoI', previewMode: 'magnetico', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 7/9', humor: 'Medição!', expressao: 'pensativo',
+    titulo: 'Posição de leitura x',
+    texto: 'Use este controle para escolher qualquer posição horizontal x de 1 a 9 centímetros e ler diretamente as coordenadas do feixe.',
+    dom: 'ctrlX', previewMode: 'eletrico', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 8/9', humor: 'Coleta!', expressao: 'eureka',
+    titulo: 'Registrar ponto e Série',
+    texto: 'Ao clicar em Registrar ponto, você salva as coordenadas da posição escolhida no gráfico logo abaixo. Também existe o atalho para registrar toda a série de 1 a 9 centímetros.',
+    dom: 'btnRegistrar', previewMode: 'eletrico', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 9/9', humor: 'Pronto!', expressao: 'comemorando',
+    titulo: 'Exportar CSV — Vamos às 4 Missões!',
+    texto: 'Por fim, o botão Exportar CSV gera uma planilha com os dados coletados para análise matemática. Tudo pronto! Agora vamos iniciar a Missão 1.',
+    dom: 'btnCSV', previewMode: 'eletrico', pos: 'pos-direita'
+  }
+];
+
+ProfFoton.iniciarTour(PASSOS_TOUR, {
+  botaoAbrir: 'btnExplicarExperimento',
+  textoConcluir: 'Iniciar Missão 1 →',
+  aoEntrar: (passo) => {
+    let mudou = false;
+    if (passo.previewMode && estado.modo !== passo.previewMode) {
+      estado.modo = passo.previewMode;
+      mudou = true;
+    }
+    if (passo.previewState) {
+      Object.assign(estado, passo.previewState);
+      mudou = true;
+    }
+    if (mudou) {
+      sincronizarControles();
+      atualizarTudo();
+    }
+    tourCanvasAlvo = passo.canvasAlvo || null;
+  },
+  aoEncerrar: () => {
+    tourCanvasAlvo = null;
+    estado = { ...PADRAO };
+    sincronizarControles();
+    atualizarTudo();
+    abrirExplicacao('m1_1');
+  }
 });
 
 /* ==================================================================
@@ -2690,7 +3043,6 @@ document.querySelectorAll('.seg[data-modo]').forEach(btn => {
     atualizarTudo();
   });
 });
-
 document.querySelectorAll('.seg[data-sentido]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.seg[data-sentido]').forEach(b => b.classList.remove('ativo'));
@@ -2711,22 +3063,18 @@ $('btnRegistrar').addEventListener('click', () => {
   if (!ok) alert('Nesta posição o feixe não atinge a tela (colisão com a placa).');
   atualizarTudo();
 });
-
 $('btnSerie').addEventListener('click', () => {
   const n = registrarSerie();
   if (n === 0) alert('Não foi possível registrar nenhum ponto — o feixe colide com a placa.');
 });
-
 $('btnLimpar').addEventListener('click', () => {
   if (series.size === 0) return;
-  if (confirm('Remover todos os dados registrados?')){
+  if (confirm('Remover todos os dados registrados?')) {
     series.clear();
     atualizarTudo();
   }
 });
-
 $('btnCSV').addEventListener('click', exportarCSV);
-
 $('btnReset').addEventListener('click', () => {
   estado = { ...PADRAO };
   series.clear();
@@ -2737,17 +3085,18 @@ $('btnReset').addEventListener('click', () => {
 /* ==================================================================
    11. INICIALIZAÇÃO
    ================================================================== */
-carregarRoteiro();
-atualizarProgressoRoteiro();
+carregarProgresso();
+renderizarMapaMissoes();
+sincronizarControles();
+atualizarHUD();
 atualizarTudo();
 animar();
 
-// Inicia automaticamente a missão de reconhecimento ao entrar
 window.addEventListener('load', () => {
-  if (window.MathJax && window.MathJax.typesetPromise){
+  if (window.MathJax && window.MathJax.typesetPromise) {
     MathJax.typesetPromise().catch(() => {});
   }
-  iniciarMissaoAmbiente();
+  ProfFoton.abrirTour();
 });
 </script>
 </body>
