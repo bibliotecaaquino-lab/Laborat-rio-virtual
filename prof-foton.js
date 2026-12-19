@@ -468,6 +468,15 @@
         width: min(450px, calc(100vw - 420px));
         transform: none;
       }
+      .pf-tour-popup.pos-abaixo {
+        top: auto;
+        bottom: 18px;
+        left: 50%;
+        width: min(560px, calc(100vw - 28px));
+        max-height: calc(100vh - 28px);
+        overflow-y: auto;
+        transform: translateX(-50%);
+      }
 
       .pf-tour-cab {
         display: flex;
@@ -580,12 +589,13 @@
       @media (max-width: 1020px) {
         .pf-tour-popup.pos-esquerda,
         .pf-tour-popup.pos-direita,
+        .pf-tour-popup.pos-abaixo,
         .pf-tour-popup.pos-centro {
-          top: auto;
-          bottom: 14px;
-          left: 50%;
-          transform: translateX(-50%);
-          width: calc(100vw - 24px);
+          top: auto !important;
+          bottom: 14px !important;
+          left: 50% !important;
+          transform: translateX(-50%) !important;
+          width: calc(100vw - 24px) !important;
           max-height: 52vh;
           overflow-y: auto;
         }
@@ -818,8 +828,11 @@
     }
   }
 
+  let tourPosicaoToken = 0;
+
   function renderizarPassoTour() {
     limparDestaqueTour();
+    const meuToken = ++tourPosicaoToken;
     const passo = tourEstado.passos[tourEstado.indice];
     const total = tourEstado.passos.length;
     if (!passo) return;
@@ -837,26 +850,71 @@
     }
 
     document.getElementById('pfBtnVoltar').disabled = (tourEstado.indice === 0);
-    document.getElementById('pfBtnProx').textContent = (tourEstado.indice === total - 1) ? 'Concluir missão' : 'Próximo →';
+    const txtConcluir = (tourEstado.opcoes && tourEstado.opcoes.textoConcluir) || 'Concluir missão';
+    document.getElementById('pfBtnProx').textContent = (tourEstado.indice === total - 1) ? txtConcluir : 'Próximo →';
 
     const popup = document.getElementById('pfTourPopup');
-    popup.classList.remove('pos-centro', 'pos-esquerda', 'pos-direita');
+    popup.classList.remove('pos-centro', 'pos-esquerda', 'pos-direita', 'pos-abaixo');
+    popup.style.top = '';
+    popup.style.left = '';
+    popup.style.bottom = '';
+    popup.style.visibility = 'visible';
+    popup.style.opacity = '1';
     popup.classList.add(passo.pos || 'pos-centro');
+
+    if (typeof tourEstado.opcoes.aoEntrar === 'function') {
+      try {
+        tourEstado.opcoes.aoEntrar(passo, tourEstado.indice);
+      } catch (err) {
+        console.error('ProfFoton aoEntrar error:', err);
+      }
+    }
 
     if (passo.dom) {
       const el = resolverElemento(passo.dom);
       if (el) {
         el.classList.add('pf-tour-destaque');
         tourEstado.elementoDestacado = el;
-        // Centraliza o elemento programaticamente e mantém o scroll travado em seguida
         destravarScrollPagina();
         el.scrollIntoView({ behavior: 'auto', block: 'center' });
         travarScrollPagina();
-      }
-    }
 
-    if (typeof tourEstado.opcoes.aoEntrar === 'function') {
-      tourEstado.opcoes.aoEntrar(passo, tourEstado.indice);
+        if (passo.pos === 'pos-abaixo') {
+          popup.style.left = '50%';
+          popup.style.bottom = '18px';
+          popup.style.top = 'auto';
+
+          const ajustarPosicaoAbaixo = () => {
+            if (!tourEstado.ativo || meuToken !== tourPosicaoToken) return;
+            if (window.innerWidth <= 1020) return;
+            const rect = el.getBoundingClientRect();
+            const popRect = popup.getBoundingClientRect();
+            const gap = 14;
+            const margem = 14;
+            const popH = Math.min(popRect.height || 240, window.innerHeight - margem * 2);
+            const espacoAbaixo = window.innerHeight - rect.bottom - gap - margem;
+            const espacoAcima = rect.top - gap - margem;
+
+            let topPos;
+            if (espacoAbaixo >= popH) {
+              topPos = rect.bottom + gap;
+            } else if (espacoAcima >= popH) {
+              topPos = rect.top - popH - gap;
+            } else {
+              topPos = window.innerHeight - popH - margem;
+            }
+            topPos = Math.max(margem, Math.min(window.innerHeight - popH - margem, topPos));
+            popup.style.bottom = 'auto';
+            popup.style.top = `${Math.round(topPos)}px`;
+            popup.style.left = '50%';
+          };
+
+          requestAnimationFrame(() => {
+            ajustarPosicaoAbaixo();
+            setTimeout(ajustarPosicaoAbaixo, 80);
+          });
+        }
+      }
     }
 
     atualizarMathJax(popup);
