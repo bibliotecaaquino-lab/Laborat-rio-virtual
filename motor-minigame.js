@@ -24,13 +24,23 @@
   var CONQUISTAS_CATALOGO = {
     'combo-3':      { icone: '🔥', nome: 'Em Sintonia',       desc: '3 acertos seguidos (2,0x)' },
     'combo-5':      { icone: '⚡', nome: 'Feixe Colimado',    desc: '5 acertos seguidos (3,0x)' },
-    'ouro-perfeito':{ icone: '🏆', nome: 'Calibração Ouro',   desc: 'Concluiu com todas as vidas' },
+    'ouro-perfeito':{ icone: '🏆', nome: 'Calibração Ouro',   desc: 'Concluiu com todos os núcleos estáveis' },
     'explorador':   { icone: '🧭', nome: 'Mestre dos Mundos', desc: 'Concluiu os 3 Mundos' }
   };
 
-  var SVG_CORACAO =
-    '<svg class="mg-coracao" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>' +
+  var SVG_NUCLEO =
+    '<svg class="mg-nucleo" viewBox="0 0 28 28" aria-hidden="true">' +
+    '<circle class="mg-nuc-halo" cx="14" cy="14" r="11.8" fill="none" stroke="rgba(248,113,113,0.42)" stroke-width="1.2" stroke-dasharray="3 2.5"/>' +
+    '<circle cx="10.2" cy="10.8" r="3.7" fill="#ef4444"/>' +
+    '<circle cx="17.6" cy="11.2" r="3.5" fill="#60a5fa"/>' +
+    '<circle cx="10.5" cy="17.5" r="3.5" fill="#60a5fa"/>' +
+    '<circle cx="17.4" cy="17.2" r="3.7" fill="#f97316"/>' +
+    '<circle cx="14.0" cy="8.2" r="3.2" fill="#93c5fd"/>' +
+    '<circle cx="14.0" cy="19.6" r="3.2" fill="#ef4444"/>' +
+    '<circle cx="14.0" cy="14.0" r="3.9" fill="#dc2626"/>' +
+    '<circle cx="12.9" cy="12.7" r="1.1" fill="rgba(255,255,255,0.75)"/>' +
+    '<circle cx="16.6" cy="10.0" r="0.9" fill="rgba(255,255,255,0.7)"/>' +
+    '<circle cx="9.4" cy="9.6" r="0.9" fill="rgba(255,255,255,0.65)"/>' +
     '</svg>';
 
   /* =========================================================================
@@ -43,61 +53,109 @@
     style.textContent = [
       '.mg-root { display: flex; flex-direction: column; gap: 12px; }',
 
-      /* HUD superior compacto */
+      /* HUD superior padronizado de alta legibilidade */
       '.mg-hud {',
       '  display: grid;',
-      '  grid-template-columns: auto 1fr auto;',
-      '  align-items: center;',
-      '  gap: 12px;',
-      '  padding: 10px 14px;',
-      '  background: var(--bg-card, #141b26);',
-      '  border: 1px solid var(--borda, rgba(226,232,240,0.11));',
-      '  border-radius: 14px;',
-      '  box-shadow: var(--sombra-card, 0 1px 2px rgba(0,0,0,0.25));',
+      '  grid-template-columns: auto minmax(190px, 1fr) auto;',
+      '  align-items: stretch;',
+      '  gap: 14px;',
+      '  padding: 12px 15px;',
+      '  background: linear-gradient(180deg, var(--bg-card, #141b26), var(--bg-elevado, #101620));',
+      '  border: 1.5px solid var(--borda-forte, rgba(226,232,240,0.16));',
+      '  border-radius: 16px;',
+      '  box-shadow: 0 6px 22px rgba(0,0,0,0.2);',
       '  transition: border-color 0.25s ease, box-shadow 0.25s ease;',
       '}',
       '.mg-hud.sobrecarga {',
-      '  border-color: var(--ouro-borda, rgba(229,169,60,0.5));',
-      '  box-shadow: 0 0 0 1px var(--ouro-borda), 0 0 18px rgba(229,169,60,0.14);',
+      '  border-color: var(--ouro-borda, rgba(229,169,60,0.55));',
+      '  box-shadow: 0 0 0 1px var(--ouro-borda), 0 0 22px rgba(229,169,60,0.18);',
       '}',
-      '.mg-hud__esq { display: flex; align-items: center; gap: 10px; }',
-      '.mg-vidas { display: flex; align-items: center; gap: 5px; }',
+      '.mg-hud__esq { display: flex; align-items: stretch; }',
+      '.mg-vidas {',
+      '  display: flex; flex-direction: column; justify-content: center; gap: 6px;',
+      '  padding: 8px 13px; border-radius: 12px;',
+      '  background: rgba(239,68,68,0.08);',
+      '  border: 1px solid rgba(239,68,68,0.28);',
+      '  min-width: 112px;',
+      '}',
+      '.mg-vidas__topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }',
       '.mg-hud__lbl {',
       '  font-family: "JetBrains Mono", ui-monospace, monospace;',
-      '  font-size: 0.65rem;',
-      '  text-transform: uppercase;',
-      '  letter-spacing: 0.08em;',
-      '  color: var(--muted, #7c889b);',
+      '  font-size: 0.66rem; font-weight: 700;',
+      '  text-transform: uppercase; letter-spacing: 0.08em;',
+      '  color: var(--txt-2, #b6c0cf);',
       '}',
-      '.mg-coracoes { display: flex; gap: 3px; }',
-      '.mg-coracao { width: 17px; height: 17px; fill: #ef4444; transition: transform 0.2s ease, opacity 0.2s ease; }',
-      '.mg-coracao.perdido { fill: none; stroke: var(--muted, #7c889b); stroke-width: 1.8; opacity: 0.35; transform: scale(0.86); }',
-      '@keyframes mgShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }',
-      '.mg-vidas.dano { animation: mgShake 0.32s ease; }',
+      '.mg-vidas__num {',
+      '  font-family: "JetBrains Mono", ui-monospace, monospace;',
+      '  font-size: 0.72rem; font-weight: 700; color: #f87171;',
+      '}',
+      '.mg-coracoes { display: flex; align-items: center; gap: 6px; }',
+      '.mg-nucleo {',
+      '  width: 26px; height: 26px;',
+      '  filter: drop-shadow(0 0 6px rgba(239,68,68,0.48));',
+      '  transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;',
+      '}',
+      '.mg-nucleo.perdido { opacity: 0.24; transform: scale(0.8); filter: grayscale(1); }',
+      '.mg-nucleo.perdido .mg-nuc-halo { stroke: var(--muted, #7c889b); }',
+      '@keyframes mgShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }',
+      '.mg-vidas.dano { animation: mgShake 0.35s ease; }',
 
-      '.mg-hud__centro { display: flex; flex-direction: column; gap: 5px; min-width: 130px; }',
-      '.mg-prog-row { display: flex; align-items: center; gap: 8px; }',
-      '.mg-prog-trilha { flex: 1; height: 6px; border-radius: 999px; background: var(--bg-item, rgba(12,16,23,0.6)); border: 1px solid var(--borda); overflow: hidden; }',
-      '.mg-prog-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent, #6cb4ee), var(--ouro, #e5a93c)); transition: width 0.35s ease; }',
-      '.mg-prog-txt { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.68rem; color: var(--txt-2, #b6c0cf); white-space: nowrap; }',
+      '.mg-hud__centro {',
+      '  display: flex; flex-direction: column; justify-content: center; gap: 10px;',
+      '  padding: 8px 13px; border-radius: 12px;',
+      '  background: var(--bg-item, rgba(12,16,23,0.42));',
+      '  border: 1px solid var(--borda, rgba(226,232,240,0.1));',
+      '  min-width: 180px;',
+      '}',
+      '.mg-prog-bloco, .mg-carga-bloco { display: flex; flex-direction: column; gap: 4px; }',
+      '.mg-prog-head, .mg-carga-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }',
+      '.mg-prog-trilha {',
+      '  width: 100%; height: 9px; border-radius: 999px;',
+      '  background: rgba(12,16,23,0.55); border: 1px solid var(--borda-forte, rgba(226,232,240,0.15));',
+      '  overflow: hidden;',
+      '}',
+      '.mg-prog-fill {',
+      '  height: 100%; width: 0%; border-radius: 999px;',
+      '  background: linear-gradient(90deg, var(--accent, #6cb4ee), var(--ouro, #e5a93c));',
+      '  box-shadow: 0 0 10px rgba(108,180,238,0.45);',
+      '  transition: width 0.35s ease;',
+      '}',
+      '.mg-prog-txt { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.74rem; font-weight: 700; color: var(--txt, #f1efe9); white-space: nowrap; }',
 
-      '.mg-carga-row { display: flex; align-items: center; gap: 5px; }',
-      '.mg-carga-lbl { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.61rem; color: var(--muted, #7c889b); }',
-      '.mg-carga-seg { flex: 1; height: 4px; border-radius: 999px; background: var(--borda, rgba(226,232,240,0.12)); transition: background 0.25s ease, box-shadow 0.25s ease; }',
-      '.mg-carga-seg.cheio { background: var(--mag, #c084fc); box-shadow: 0 0 8px rgba(192,132,252,0.5); }',
+      '.mg-carga-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }',
+      '.mg-carga-lbl { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mag, #c084fc); }',
+      '.mg-carga-num { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.72rem; font-weight: 700; color: var(--txt-2, #b6c0cf); }',
+      '.mg-carga-seg {',
+      '  height: 8px; border-radius: 999px;',
+      '  background: rgba(192,132,252,0.12); border: 1px solid var(--mag-borda, rgba(192,132,252,0.3));',
+      '  transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;',
+      '}',
+      '.mg-carga-seg.cheio { background: var(--mag, #c084fc); border-color: var(--mag, #c084fc); box-shadow: 0 0 10px rgba(192,132,252,0.65); }',
 
-      '.mg-stats { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }',
+      '.mg-stats { display: grid; grid-template-columns: repeat(4, minmax(74px, 1fr)); gap: 9px; align-items: center; align-content: center; justify-items: center; align-self: center; }',
+      '.mg-stat-item { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }',
+      '.mg-stat-lbl {',
+      '  font-family: "JetBrains Mono", ui-monospace, monospace;',
+      '  font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;',
+      '  color: var(--txt-2, #b6c0cf); line-height: 1; white-space: nowrap; text-align: center;',
+      '}',
+      '.mg-stat-lbl.ouro { color: var(--ouro); }',
+      '.mg-stat-lbl.accent { color: var(--accent); }',
+      '.mg-stat-lbl.mag { color: var(--mag); }',
       '.mg-chip {',
-      '  display: inline-flex; align-items: center; gap: 4px;',
-      '  padding: 4px 8px; border-radius: 999px;',
-      '  border: 1px solid var(--borda); background: var(--bg-item, rgba(12,16,23,0.55));',
-      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.7rem; font-weight: 600; color: var(--txt, #f1efe9);',
+      '  width: 100%; min-height: 38px;',
+      '  display: flex; align-items: center; justify-content: center;',
+      '  padding: 5px 10px; border-radius: 10px;',
+      '  border: 1.5px solid var(--borda-forte, rgba(226,232,240,0.18));',
+      '  background: var(--bg-item, rgba(12,16,23,0.48));',
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--txt, #f1efe9);',
+      '  text-align: center;',
       '}',
-      '.mg-chip .k { color: var(--muted, #7c889b); font-weight: 500; }',
+      '.mg-chip .v { font-size: 1.18rem; font-weight: 800; line-height: 1.1; white-space: nowrap; }',
       '.mg-chip.ouro { border-color: var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); }',
       '.mg-chip.accent { border-color: var(--accent-borda); background: var(--accent-soft); color: var(--accent); }',
       '.mg-chip.mag { border-color: var(--mag-borda); background: var(--mag-soft); color: var(--mag); }',
-      '@keyframes mgPop { 0%{transform:scale(1)} 45%{transform:scale(1.13)} 100%{transform:scale(1)} }',
+      '@keyframes mgPop { 0%{transform:scale(1)} 45%{transform:scale(1.1)} 100%{transform:scale(1)} }',
       '.mg-pop { animation: mgPop 0.34s ease; }',
 
       /* Palco da Missão */
@@ -153,27 +211,43 @@
       '.mg-painel h2 { font-size: clamp(1.12rem, 2vw, 1.38rem); }',
       '.mg-sub { margin: 0 0 14px; font-size: 0.9rem; color: var(--txt-2); }',
 
-      /* Barra de Power-ups + Timer */
+      /* Barra de Power-ups, Dicas + Timer */
       '.mg-powerups {',
       '  display: flex; align-items: center; justify-content: space-between;',
-      '  gap: 8px; flex-wrap: wrap;',
-      '  padding: 7px 11px; margin-bottom: 12px; border-radius: 10px;',
-      '  background: var(--bg-elevado, #121822); border: 1px solid var(--borda);',
+      '  gap: 10px; flex-wrap: wrap;',
+      '  padding: 10px 14px; margin-bottom: 12px; border-radius: 12px;',
+      '  background: linear-gradient(135deg, var(--mag-soft), var(--bg-elevado, #121822));',
+      '  border: 1.5px solid var(--mag-borda);',
+      '  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);',
       '}',
-      '.mg-powerups__lista { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }',
+      '.mg-powerups__lista { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }',
+      '.mg-powerups__titulo {',
+      '  font-family: "JetBrains Mono", ui-monospace, monospace;',
+      '  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;',
+      '  color: var(--ouro); margin-right: 2px;',
+      '}',
       '.mg-pup-btn {',
-      '  display: inline-flex; align-items: center; gap: 5px;',
-      '  padding: 5px 9px; border-radius: 8px;',
-      '  border: 1px solid var(--mag-borda); background: var(--mag-soft);',
-      '  color: var(--txt); font-family: inherit; font-size: 0.75rem; font-weight: 600;',
-      '  cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease;',
+      '  display: inline-flex; align-items: center; gap: 6px;',
+      '  padding: 7px 12px; border-radius: 9px;',
+      '  border: 1.5px solid var(--mag-borda); background: var(--bg-card, #161d29);',
+      '  color: var(--txt); font-family: inherit; font-size: 0.82rem; font-weight: 700;',
+      '  cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);',
+      '  transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;',
       '}',
-      '.mg-pup-btn:hover:not(:disabled) { transform: translateY(-1px); }',
-      '.mg-pup-btn:disabled { opacity: 0.36; cursor: not-allowed; }',
+      '.mg-pup-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--ouro); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24); }',
+      '.mg-pup-btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }',
       '.mg-pup-custo {',
-      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.65rem;',
-      '  padding: 1px 5px; border-radius: 999px; background: rgba(0,0,0,0.22); color: var(--mag);',
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.72rem; font-weight: 700;',
+      '  padding: 2px 6px; border-radius: 999px; background: var(--mag-soft); border: 1px solid var(--mag-borda); color: var(--mag);',
       '}',
+      '.mg-dica-banner {',
+      '  display: none; margin: 0 0 12px; padding: 12px 15px; border-radius: 11px;',
+      '  background: var(--ouro-soft); border: 1.5px solid var(--ouro-borda); border-left: 4px solid var(--ouro);',
+      '  color: var(--txt); font-size: 0.93rem; line-height: 1.5;',
+      '  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);',
+      '}',
+      '.mg-dica-banner.visivel { display: block; }',
+      '.mg-dica-banner strong { display: block; margin-bottom: 3px; color: var(--ouro); font-size: 0.9rem; letter-spacing: 0.02em; }',
       '.mg-timer-wrap { display: flex; align-items: center; gap: 7px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.72rem; color: var(--ouro); }',
       '.mg-timer-bar { width: 76px; height: 5px; border-radius: 999px; background: var(--borda); overflow: hidden; }',
       '.mg-timer-fill { height: 100%; width: 100%; background: var(--ouro); transition: width 0.25s linear; }',
@@ -206,17 +280,17 @@
 
       /* Feedback imediato */
       '.mg-feedback {',
-      '  margin-top: 12px; padding: 12px 14px; border-radius: 11px;',
-      '  border: 1px solid var(--borda); font-size: 0.87rem; line-height: 1.5; display: none;',
+      '  margin-top: 12px; padding: 14px 16px; border-radius: 11px;',
+      '  border: 1.5px solid var(--borda); font-size: 0.92rem; line-height: 1.52; display: none;',
       '}',
       '.mg-feedback.visivel { display: block; }',
-      '.mg-feedback.ok { background: var(--ok-bg); border-color: var(--ok-borda); color: var(--txt); }',
-      '.mg-feedback.err { background: var(--err-bg); border-color: var(--err-borda); color: var(--txt); }',
-      '.mg-feedback.info { background: var(--accent-soft); border-color: var(--accent-borda); color: var(--txt); }',
-      '.mg-feedback strong { display: block; margin-bottom: 3px; }',
+      '.mg-feedback.ok { background: var(--ok-bg); border-color: var(--ok-borda); border-left: 4px solid var(--ok-txt); color: var(--txt); }',
+      '.mg-feedback.err { background: var(--err-bg); border-color: var(--err-borda); border-left: 4px solid var(--err-txt); color: var(--txt); }',
+      '.mg-feedback.info { background: var(--accent-soft); border-color: var(--accent-borda); border-left: 4px solid var(--accent); color: var(--txt); }',
+      '.mg-feedback strong { display: block; margin-bottom: 4px; font-size: 0.95rem; }',
       '.mg-feedback.ok strong { color: var(--ok-txt); }',
       '.mg-feedback.err strong { color: var(--err-txt); }',
-      '.mg-feedback__diag { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--borda-forte); font-size: 0.83rem; color: var(--txt-2); }',
+      '.mg-feedback__diag { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--borda-forte); font-size: 0.89rem; color: var(--txt); }',
       '.mg-feedback__bonus { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }',
       '.mg-tag-bonus {',
       '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.69rem; font-weight: 700;',
@@ -259,10 +333,131 @@
       '  background: var(--accent-soft); border: 1px solid var(--accent-borda); font-size: 0.76rem; font-weight: 600; color: var(--txt);',
       '}',
 
-      '@media (max-width: 820px) {',
+      '@media (max-width: 900px) {',
       '  .mg-hud { grid-template-columns: 1fr; }',
-      '  .mg-stats { justify-content: flex-start; }',
+      '  .mg-vidas { flex-direction: row; align-items: center; justify-content: space-between; }',
+      '  .mg-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }',
       '  .mg-resumo-grid { grid-template-columns: repeat(2, 1fr); }',
+      '}',
+      '@media (max-width: 520px) {',
+      '  .mg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }',
+      '}',
+
+      /* Efeitos Visuais: Fissão Nuclear & Fusão Estabilizadora */
+      '.mg-fx-layer {',
+      '  position: fixed; inset: 0; z-index: 9990; pointer-events: none;',
+      '  display: grid; place-items: center; overflow: hidden;',
+      '}',
+      '.mg-fissao-flash {',
+      '  position: absolute; inset: 0;',
+      '  background: radial-gradient(circle at center, rgba(249,115,22,0.38) 0%, rgba(239,68,68,0.22) 45%, rgba(239,68,68,0) 78%);',
+      '  animation: mgFxFlash 0.72s ease-out forwards;',
+      '}',
+      '.mg-fusao-flash {',
+      '  position: absolute; inset: 0;',
+      '  background: radial-gradient(circle at center, rgba(56,189,248,0.34) 0%, rgba(229,169,60,0.2) 48%, rgba(56,189,248,0) 78%);',
+      '  animation: mgFxFlash 0.85s ease-out forwards;',
+      '}',
+      '@keyframes mgFxFlash { 0%{opacity:0} 18%{opacity:1} 100%{opacity:0} }',
+      '.mg-fx-centro { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }',
+      '.mg-fx-svg { width: 220px; height: 220px; overflow: visible; }',
+      '.mg-fissao-onda { transform-origin: 110px 110px; animation: mgOndaExp 0.72s ease-out forwards; }',
+      '@keyframes mgOndaExp { 0%{transform:scale(0.2);opacity:0.95} 100%{transform:scale(2.15);opacity:0} }',
+      '.mg-fissao-frag-esq { animation: mgFragEsq 0.74s cubic-bezier(0.16,1,0.3,1) forwards; }',
+      '.mg-fissao-frag-dir { animation: mgFragDir 0.74s cubic-bezier(0.16,1,0.3,1) forwards; }',
+      '@keyframes mgFragEsq { 0%{transform:translate(0,0) scale(1);opacity:1} 100%{transform:translate(-66px,-18px) rotate(-38deg) scale(0.72);opacity:0} }',
+      '@keyframes mgFragDir { 0%{transform:translate(0,0) scale(1);opacity:1} 100%{transform:translate(66px,20px) rotate(38deg) scale(0.72);opacity:0} }',
+      '.mg-fissao-n1 { animation: mgNeutron1 0.68s ease-out forwards; }',
+      '.mg-fissao-n2 { animation: mgNeutron2 0.68s ease-out forwards; }',
+      '.mg-fissao-n3 { animation: mgNeutron3 0.68s ease-out forwards; }',
+      '@keyframes mgNeutron1 { 0%{transform:translate(0,0);opacity:1} 100%{transform:translate(88px,-58px);opacity:0} }',
+      '@keyframes mgNeutron2 { 0%{transform:translate(0,0);opacity:1} 100%{transform:translate(-84px,56px);opacity:0} }',
+      '@keyframes mgNeutron3 { 0%{transform:translate(0,0);opacity:1} 100%{transform:translate(8px,-94px);opacity:0} }',
+      '.mg-fusao-esq { animation: mgFusaoEsq 0.82s cubic-bezier(0.22,1,0.36,1) forwards; }',
+      '.mg-fusao-dir { animation: mgFusaoDir 0.82s cubic-bezier(0.22,1,0.36,1) forwards; }',
+      '.mg-fusao-centro { transform-origin: 110px 110px; animation: mgFusaoCentro 0.85s ease-out forwards; }',
+      '@keyframes mgFusaoEsq { 0%{transform:translate(-68px,0);opacity:0.95} 55%{transform:translate(0,0);opacity:1} 100%{transform:translate(0,0) scale(0.4);opacity:0} }',
+      '@keyframes mgFusaoDir { 0%{transform:translate(68px,0);opacity:0.95} 55%{transform:translate(0,0);opacity:1} 100%{transform:translate(0,0) scale(0.4);opacity:0} }',
+      '@keyframes mgFusaoCentro { 0%,35%{transform:scale(0.2);opacity:0} 62%{transform:scale(1.18);opacity:1} 100%{transform:scale(1.4);opacity:0} }',
+      '.mg-fx-pill {',
+      '  padding: 6px 14px; border-radius: 999px;',
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em;',
+      '  color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.38);',
+      '  animation: mgPillUp 0.78s ease-out forwards;',
+      '}',
+      '.mg-fx-pill.fissao { background: linear-gradient(135deg, #dc2626, #ea580c); border: 1.5px solid #fca5a5; }',
+      '.mg-fx-pill.fusao { background: linear-gradient(135deg, #0284c7, #d97706); border: 1.5px solid #fde68a; }',
+      '@keyframes mgPillUp { 0%{transform:translateY(10px) scale(0.9);opacity:0} 22%{transform:translateY(0) scale(1);opacity:1} 80%{opacity:1} 100%{transform:translateY(-14px);opacity:0} }',
+
+      /* Overlay de Contenção Rompida (0 núcleos): Vidro Rachado + Sirenes + Prof. Fóton em Pânico */
+      '.mg-contencao-overlay {',
+      '  position: fixed; inset: 0; z-index: 9995;',
+      '  display: grid; place-items: center; padding: 18px;',
+      '  background: rgba(8, 10, 16, 0.82); backdrop-filter: blur(4px);',
+      '  animation: mgFadeIn 0.28s ease-out forwards;',
+      '}',
+      '@keyframes mgFadeIn { from{opacity:0} to{opacity:1} }',
+      '.mg-contencao-alarme {',
+      '  position: absolute; inset: 0; pointer-events: none;',
+      '  box-shadow: inset 0 0 110px rgba(239,68,68,0.58), inset 0 0 28px rgba(239,68,68,0.45);',
+      '  animation: mgSirenePulso 1.8s ease-in-out infinite;',
+      '}',
+      '@keyframes mgSirenePulso { 0%,100%{opacity:0.42} 50%{opacity:1} }',
+      '.mg-contencao-vidro {',
+      '  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.88;',
+      '}',
+      '.mg-sirene {',
+      '  position: absolute; top: 18px; width: 58px; height: 58px; pointer-events: none;',
+      '  display: grid; place-items: center;',
+      '}',
+      '.mg-sirene.esq { left: 20px; }',
+      '.mg-sirene.dir { right: 20px; }',
+      '.mg-sirene__halo {',
+      '  position: absolute; inset: -16px; border-radius: 50%;',
+      '  background: radial-gradient(circle, rgba(239,68,68,0.68) 0%, rgba(239,68,68,0) 70%);',
+      '  animation: mgSirenePulso 1.4s ease-in-out infinite;',
+      '}',
+      '.mg-sirene.dir .mg-sirene__halo { animation-delay: 0.7s; }',
+      '.mg-contencao-card {',
+      '  position: relative; z-index: 2; width: min(540px, 100%);',
+      '  padding: 24px 24px 22px; border-radius: 20px; text-align: center;',
+      '  background: linear-gradient(180deg, #1a1218 0%, #111622 100%);',
+      '  border: 2px solid rgba(248,113,113,0.68);',
+      '  box-shadow: 0 22px 60px rgba(0,0,0,0.65), 0 0 36px rgba(239,68,68,0.28);',
+      '  color: #f8fafc;',
+      '}',
+      '.mg-contencao-badge {',
+      '  display: inline-flex; align-items: center; gap: 7px;',
+      '  padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;',
+      '  background: rgba(239,68,68,0.2); border: 1px solid rgba(248,113,113,0.6);',
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: #fca5a5;',
+      '}',
+      '.mg-contencao-avatar-wrap {',
+      '  position: relative; width: 104px; height: 104px; margin: 0 auto 14px;',
+      '  border-radius: 18px; padding: 3px;',
+      '  background: linear-gradient(180deg, rgba(239,68,68,0.28), rgba(15,23,42,0.92));',
+      '  border: 2.5px solid #f87171; box-shadow: 0 0 24px rgba(239,68,68,0.45);',
+      '  display: grid; place-items: center;',
+      '  animation: mgPanicoTremer 1.6s ease-in-out infinite;',
+      '}',
+      '.mg-contencao-avatar-wrap svg { width: 100%; height: 100%; border-radius: 14px; display: block; }',
+      '.mg-panico-marca {',
+      '  position: absolute; top: -10px; right: -10px; width: 28px; height: 28px; border-radius: 50%;',
+      '  background: #ef4444; color: #fff; border: 2px solid #1a1218;',
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 800; font-size: 0.95rem;',
+      '  display: grid; place-items: center; box-shadow: 0 2px 10px rgba(239,68,68,0.6);',
+      '}',
+      '@keyframes mgPanicoTremer { 0%,100%{transform:rotate(0deg)} 20%{transform:rotate(-3deg)} 40%{transform:rotate(3deg)} 60%{transform:rotate(-2deg)} 80%{transform:rotate(2deg)} }',
+      '.mg-contencao-card h2 {',
+      '  margin: 0 0 8px; font-family: "Newsreader", Georgia, serif; font-size: clamp(1.3rem, 3vw, 1.65rem);',
+      '  font-weight: 600; color: #fef2f2;',
+      '}',
+      '.mg-contencao-card p { margin: 0 0 18px; font-size: 0.94rem; line-height: 1.55; color: #dbe2ee; }',
+      '.mg-contencao-acoes { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }',
+      '.mg-contencao-card .mg-btn-sec { color: #e2e8f0; border-color: rgba(226,232,240,0.3); }',
+      '@media (prefers-reduced-motion: reduce) {',
+      '  .mg-fissao-onda, .mg-fissao-frag-esq, .mg-fissao-frag-dir, .mg-fissao-n1, .mg-fissao-n2, .mg-fissao-n3,',
+      '  .mg-fusao-esq, .mg-fusao-dir, .mg-fusao-centro, .mg-contencao-alarme, .mg-sirene__halo, .mg-contencao-avatar-wrap { animation: none !important; }',
       '}'
     ].join('\n');
     document.head.appendChild(style);
@@ -382,28 +577,39 @@
       '<div class="mg-root">',
       '  <section class="mg-hud" id="mg-hud" aria-label="Painel de status do jogo">',
       '    <div class="mg-hud__esq">',
-      '      <div class="mg-vidas" id="mg-vidas">',
-      '        <span class="mg-hud__lbl">Vidas</span>',
+      '      <div class="mg-vidas" id="mg-vidas" title="Núcleos estáveis: você recupera +1 núcleo por fusão ao concluir cada Mundo (limite de 3)">',
+      '        <div class="mg-vidas__topo">',
+      '          <span class="mg-hud__lbl">Núcleos</span>',
+      '          <span class="mg-vidas__num" id="mg-vidas-num">' + estado.vidas + '/' + estado.maxVidas + '</span>',
+      '        </div>',
       '        <div class="mg-coracoes" id="mg-coracoes"></div>',
       '      </div>',
       '    </div>',
       '    <div class="mg-hud__centro">',
-      '      <div class="mg-prog-row">',
+      '      <div class="mg-prog-bloco">',
+      '        <div class="mg-prog-head">',
+      '          <span class="mg-hud__lbl">Missões</span>',
+      '          <span class="mg-prog-txt" id="mg-prog-txt">0 / ' + todasMissoes.length + '</span>',
+      '        </div>',
       '        <div class="mg-prog-trilha"><div class="mg-prog-fill" id="mg-prog-fill"></div></div>',
-      '        <span class="mg-prog-txt" id="mg-prog-txt">0 / ' + todasMissoes.length + '</span>',
       '      </div>',
-      '      <div class="mg-carga-row" title="A cada 3 acertos seguidos você ganha +1 Fóton de Energia e recupera +1 vida (limite de 3)">',
-      '        <span class="mg-carga-lbl">Energia p/ Fóton:</span>',
-      '        <span class="mg-carga-seg" id="mg-cseg-0"></span>',
-      '        <span class="mg-carga-seg" id="mg-cseg-1"></span>',
-      '        <span class="mg-carga-seg" id="mg-cseg-2"></span>',
+      '      <div class="mg-carga-bloco" title="A cada 3 acertos seguidos você ganha +1 Fóton de Energia">',
+      '        <div class="mg-carga-head">',
+      '          <span class="mg-carga-lbl">⚡ Energia p/ Fóton</span>',
+      '          <span class="mg-carga-num" id="mg-carga-num">0/3</span>',
+      '        </div>',
+      '        <div class="mg-carga-row">',
+      '          <span class="mg-carga-seg" id="mg-cseg-0"></span>',
+      '          <span class="mg-carga-seg" id="mg-cseg-1"></span>',
+      '          <span class="mg-carga-seg" id="mg-cseg-2"></span>',
+      '        </div>',
       '      </div>',
       '    </div>',
       '    <div class="mg-stats">',
-      '      <div class="mg-chip ouro" id="mg-chip-xp"><span class="k">XP</span> <span id="mg-stat-xp">0</span></div>',
-      '      <div class="mg-chip accent" id="mg-chip-mult"><span class="k">Mult</span> <span id="mg-stat-mult">1,0x</span></div>',
-      '      <div class="mg-chip mag" id="mg-chip-fotons"><span class="k">⚡ Fótons</span> <span id="mg-stat-fotons">' + estado.fotons + '</span></div>',
-      '      <div class="mg-chip"><span class="k">Recorde</span> <span id="mg-stat-rec">' + estado.recorde + '</span></div>',
+      '      <div class="mg-stat-item"><span class="mg-stat-lbl ouro">XP</span><div class="mg-chip ouro" id="mg-chip-xp"><span class="v" id="mg-stat-xp">0</span></div></div>',
+      '      <div class="mg-stat-item"><span class="mg-stat-lbl accent">Mult</span><div class="mg-chip accent" id="mg-chip-mult"><span class="v" id="mg-stat-mult">1,0x</span></div></div>',
+      '      <div class="mg-stat-item"><span class="mg-stat-lbl mag">⚡ Fótons</span><div class="mg-chip mag" id="mg-chip-fotons"><span class="v" id="mg-stat-fotons">' + estado.fotons + '</span></div></div>',
+      '      <div class="mg-stat-item"><span class="mg-stat-lbl">🏆 Recorde</span><div class="mg-chip" id="mg-chip-rec"><span class="v" id="mg-stat-rec">' + estado.recorde + '</span></div></div>',
       '    </div>',
       '  </section>',
       '  <div id="mg-foton-slot"></div>',
@@ -413,9 +619,11 @@
 
     var $hud = host.querySelector('#mg-hud');
     var $vidasWrap = host.querySelector('#mg-vidas');
+    var $vidasNum = host.querySelector('#mg-vidas-num');
     var $coracoes = host.querySelector('#mg-coracoes');
     var $progFill = host.querySelector('#mg-prog-fill');
     var $progTxt = host.querySelector('#mg-prog-txt');
+    var $cargaNum = host.querySelector('#mg-carga-num');
     var $statXp = host.querySelector('#mg-stat-xp');
     var $statMult = host.querySelector('#mg-stat-mult');
     var $statFotons = host.querySelector('#mg-stat-fotons');
@@ -496,11 +704,12 @@
       $coracoes.innerHTML = '';
       for (var i = 0; i < estado.maxVidas; i++) {
         var span = document.createElement('span');
-        span.innerHTML = SVG_CORACAO;
+        span.innerHTML = SVG_NUCLEO;
         var svg = span.firstElementChild;
         if (i >= estado.vidas) svg.classList.add('perdido');
         $coracoes.appendChild(svg);
       }
+      if ($vidasNum) $vidasNum.textContent = estado.vidas + '/' + estado.maxVidas;
 
       var concluidas = Object.keys(estado.resultados).length;
       var pct = todasMissoes.length ? Math.round((concluidas / todasMissoes.length) * 100) : 0;
@@ -511,6 +720,7 @@
         var seg = host.querySelector('#mg-cseg-' + c);
         if (seg) seg.classList.toggle('cheio', c < estado.cargaFoton);
       }
+      if ($cargaNum) $cargaNum.textContent = estado.cargaFoton + '/3';
 
       var mult = multiplicadorPorCombo(estado.combo);
       $statXp.textContent = estado.pontos;
@@ -573,17 +783,12 @@
       estado.pontos += total;
 
       var ganhouFoton = false;
-      var recuperouVida = false;
       estado.cargaFoton += 1;
       if (estado.cargaFoton >= 3) {
         estado.cargaFoton = 0;
         estado.fotons += 1;
         ganhouFoton = true;
         pulsarChip($chipFotons);
-        if (estado.vidas < estado.maxVidas) {
-          estado.vidas = Math.min(estado.maxVidas, estado.vidas + 1);
-          recuperouVida = true;
-        }
       }
 
       if (estado.combo >= 3) desbloquearConquista('combo-3');
@@ -598,7 +803,140 @@
       if (estado.combo >= 2) pulsarChip($chipMult);
       atualizarHUD();
 
-      return { total: total, mult: mult, bonusAgilidade: bonusAgilidade, ganhouFoton: ganhouFoton, recuperouVida: recuperouVida };
+      return { total: total, mult: mult, bonusAgilidade: bonusAgilidade, ganhouFoton: ganhouFoton };
+    }
+
+    function dispararEfeitoFissao() {
+      var antigo = document.getElementById('mg-fx-fissao');
+      if (antigo) antigo.remove();
+      var el = document.createElement('div');
+      el.id = 'mg-fx-fissao';
+      el.className = 'mg-fx-layer';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML =
+        '<div class="mg-fissao-flash"></div>' +
+        '<div class="mg-fx-centro">' +
+        '  <svg class="mg-fx-svg" viewBox="0 0 220 220">' +
+        '    <circle class="mg-fissao-onda" cx="110" cy="110" r="36" fill="none" stroke="#fb923c" stroke-width="4"/>' +
+        '    <g class="mg-fissao-frag-esq">' +
+        '      <circle cx="100" cy="106" r="9" fill="#ef4444"/>' +
+        '      <circle cx="92" cy="114" r="8" fill="#60a5fa"/>' +
+        '      <circle cx="103" cy="118" r="8" fill="#f97316"/>' +
+        '    </g>' +
+        '    <g class="mg-fissao-frag-dir">' +
+        '      <circle cx="120" cy="106" r="9" fill="#f97316"/>' +
+        '      <circle cx="128" cy="115" r="8" fill="#60a5fa"/>' +
+        '      <circle cx="117" cy="118" r="8" fill="#ef4444"/>' +
+        '    </g>' +
+        '    <circle class="mg-fissao-n1" cx="110" cy="110" r="4.5" fill="#e0f2fe"/>' +
+        '    <circle class="mg-fissao-n2" cx="110" cy="110" r="4.5" fill="#7dd3fc"/>' +
+        '    <circle class="mg-fissao-n3" cx="110" cy="110" r="4.5" fill="#fde68a"/>' +
+        '  </svg>' +
+        '  <div class="mg-fx-pill fissao">💥 FISSÃO! −1 NÚCLEO</div>' +
+        '</div>';
+      document.body.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 820);
+    }
+
+    function dispararEfeitoFusao() {
+      var antigo = document.getElementById('mg-fx-fusao');
+      if (antigo) antigo.remove();
+      var el = document.createElement('div');
+      el.id = 'mg-fx-fusao';
+      el.className = 'mg-fx-layer';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML =
+        '<div class="mg-fusao-flash"></div>' +
+        '<div class="mg-fx-centro">' +
+        '  <svg class="mg-fx-svg" viewBox="0 0 220 220">' +
+        '    <g class="mg-fusao-esq">' +
+        '      <circle cx="102" cy="110" r="8" fill="#ef4444"/>' +
+        '      <circle cx="96" cy="118" r="7" fill="#60a5fa"/>' +
+        '    </g>' +
+        '    <g class="mg-fusao-dir">' +
+        '      <circle cx="118" cy="110" r="8" fill="#f97316"/>' +
+        '      <circle cx="124" cy="118" r="7" fill="#93c5fd"/>' +
+        '    </g>' +
+        '    <g class="mg-fusao-centro">' +
+        '      <circle cx="110" cy="110" r="28" fill="rgba(56,189,248,0.22)" stroke="#fde68a" stroke-width="3"/>' +
+        '      <circle cx="104" cy="106" r="7" fill="#ef4444"/>' +
+        '      <circle cx="116" cy="106" r="7" fill="#60a5fa"/>' +
+        '      <circle cx="110" cy="116" r="7" fill="#f97316"/>' +
+        '    </g>' +
+        '  </svg>' +
+        '  <div class="mg-fx-pill fusao">⚛️ FUSÃO! +1 NÚCLEO ESTÁVEL</div>' +
+        '</div>';
+      document.body.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 920);
+    }
+
+    function fecharAlertaContencao() {
+      var el = document.getElementById('mg-contencao-overlay');
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+
+    function mostrarAlertaContencao() {
+      fecharAlertaContencao();
+      var avatarHTML = (global.ProfFoton && typeof global.ProfFoton.avatarSVG === 'function')
+        ? global.ProfFoton.avatarSVG('preocupado')
+        : '<span style="font-size:3rem">😱</span>';
+      var sireneSVG =
+        '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">' +
+        '  <rect x="8" y="30" width="24" height="6" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>' +
+        '  <path d="M12 30 V18 A8 8 0 0 1 28 18 V30 Z" fill="#ef4444" stroke="#fecaca" stroke-width="1.4"/>' +
+        '  <path d="M16 17 A4 4 0 0 1 20 13" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.85"/>' +
+        '</svg>';
+      var vidroSVG =
+        '<svg class="mg-contencao-vidro" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">' +
+        '  <g fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '    <polyline points="0,0 130,95 215,175 185,260 250,330"/>' +
+        '    <polyline points="130,95 245,75 340,118"/>' +
+        '    <polyline points="215,175 315,200 375,185"/>' +
+        '    <polyline points="130,95 85,190 42,275"/>' +
+        '    <polyline points="1200,0 1070,108 985,160 1030,248 960,318"/>' +
+        '    <polyline points="1070,108 945,72 860,110"/>' +
+        '    <polyline points="985,160 885,198"/>' +
+        '    <polyline points="1200,800 1065,690 995,625 1045,540"/>' +
+        '    <polyline points="1065,690 935,725 845,695"/>' +
+        '    <polyline points="0,800 128,700 225,650 280,715"/>' +
+        '    <polyline points="128,700 90,595 145,530"/>' +
+        '  </g>' +
+        '  <g fill="none" stroke="rgba(248,113,113,0.32)" stroke-width="4" stroke-linecap="round">' +
+        '    <polyline points="0,0 130,95 215,175"/>' +
+        '    <polyline points="1200,0 1070,108 985,160"/>' +
+        '    <polyline points="1200,800 1065,690 995,625"/>' +
+        '  </g>' +
+        '</svg>';
+      var overlay = document.createElement('div');
+      overlay.id = 'mg-contencao-overlay';
+      overlay.className = 'mg-contencao-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', 'Alerta de contenção do experimento');
+      overlay.innerHTML =
+        '<div class="mg-contencao-alarme" aria-hidden="true"></div>' +
+        vidroSVG +
+        '<div class="mg-sirene esq" aria-hidden="true"><span class="mg-sirene__halo"></span>' + sireneSVG + '</div>' +
+        '<div class="mg-sirene dir" aria-hidden="true"><span class="mg-sirene__halo"></span>' + sireneSVG + '</div>' +
+        '<div class="mg-contencao-card">' +
+        '  <div class="mg-contencao-badge">🚨 ALERTA DE CONTENÇÃO · 0 / ' + estado.maxVidas + ' NÚCLEOS</div>' +
+        '  <div class="mg-contencao-avatar-wrap">' + avatarHTML + '<span class="mg-panico-marca" aria-hidden="true">!</span></div>' +
+        '  <h2>Ops! O experimento saiu de controle!</h2>' +
+        '  <p>Infelizmente os três núcleos sofreram fissão e o experimento deu errado desta vez! Respire fundo, porque na ciência errar faz parte da descoberta. Vamos recalibrar o laboratório e tentar de novo?</p>' +
+        '  <div class="mg-contencao-acoes">' +
+        '    <button type="button" class="mg-btn mg-btn-pri" id="mg-contencao-reiniciar">↺ Recalibrar e Tentar de Novo</button>' +
+        '    <button type="button" class="mg-btn mg-btn-sec" id="mg-contencao-resumo">📊 Ver Resumo da Tentativa</button>' +
+        '  </div>' +
+        '</div>';
+      document.body.appendChild(overlay);
+      overlay.querySelector('#mg-contencao-reiniciar').addEventListener('click', function () {
+        fecharAlertaContencao();
+        reiniciarTudo();
+      });
+      overlay.querySelector('#mg-contencao-resumo').addEventListener('click', function () {
+        fecharAlertaContencao();
+        mostrarFim();
+      });
     }
 
     function registrarErro() {
@@ -610,6 +948,10 @@
       void $vidasWrap.offsetWidth;
       $vidasWrap.classList.add('dano');
       atualizarHUD();
+      dispararEfeitoFissao();
+      if (estado.vidas === 0) {
+        setTimeout(mostrarAlertaContencao, 560);
+      }
     }
 
     /* ---------------- POWER-UPS ---------------- */
@@ -619,26 +961,28 @@
       return (
         '<div class="mg-powerups" id="mg-powerups">' +
         '  <div class="mg-powerups__lista">' +
+        '    <span class="mg-powerups__titulo">💡 Ajudas & Dicas</span>' +
         (ehEscolha ?
           '<button type="button" class="mg-pup-btn" id="mg-pup-5050" title="Elimina duas alternativas incorretas">' +
           '  <span>🎯 Filtro 50/50</span><span class="mg-pup-custo">⚡1</span>' +
           '</button>' : '') +
         (ehPratica ?
-          '<button type="button" class="mg-pup-btn" id="mg-pup-sonda" title="Ativa guia visual de calibração no tubo">' +
-          '  <span>🔬 Sonda de Calibração</span><span class="mg-pup-custo">⚡1</span>' +
+          '<button type="button" class="mg-pup-btn" id="mg-pup-sonda" title="Ativa guia visual de calibração no tubo e exibe dica">' +
+          '  <span>🔬 Dica + Sonda no Tubo</span><span class="mg-pup-custo">⚡1</span>' +
           '</button>' : '') +
         '    <button type="button" class="mg-pup-btn" id="mg-pup-tempo" title="Congela o bônus de agilidade">' +
-        '      <span>⏳ Dilatação Temporal</span><span class="mg-pup-custo">⚡1</span>' +
+        '      <span>⏳ Congelar Tempo</span><span class="mg-pup-custo">⚡1</span>' +
         '    </button>' +
         '    <button type="button" class="mg-pup-btn" id="mg-pup-pular" title="Pula esta missão sem perder vida e mantendo o combo">' +
-        '      <span>⏭ Salto Quântico</span><span class="mg-pup-custo">⚡2</span>' +
+        '      <span>⏭ Pular Missão</span><span class="mg-pup-custo">⚡2</span>' +
         '    </button>' +
         '  </div>' +
         '  <div class="mg-timer-wrap" title="Acerte antes da barra acabar para ganhar 50 XP extras de agilidade">' +
         '    <span id="mg-timer-txt">⏱ ' + cfg.tempoBonusSeg + 's</span>' +
         '    <div class="mg-timer-bar"><div class="mg-timer-fill" id="mg-timer-fill"></div></div>' +
         '  </div>' +
-        '</div>'
+        '</div>' +
+        '<div class="mg-dica-banner" id="mg-dica-banner" role="status" aria-live="polite"></div>'
       );
     }
 
@@ -659,6 +1003,14 @@
       var $pSonda = $palco.querySelector('#mg-pup-sonda');
       var $pTempo = $palco.querySelector('#mg-pup-tempo');
       var $pPular = $palco.querySelector('#mg-pup-pular');
+      var $dicaBanner = $palco.querySelector('#mg-dica-banner');
+
+      function mostrarBannerDica(titulo, texto) {
+        if (!$dicaBanner) return;
+        $dicaBanner.innerHTML = '<strong>💡 ' + titulo + '</strong><div>' + texto + '</div>';
+        $dicaBanner.classList.add('visivel');
+        typesetMath($dicaBanner);
+      }
 
       if ($p50) {
         $p50.addEventListener('click', function () {
@@ -674,6 +1026,8 @@
           });
           atualizarHUD();
           atualizarEstadoPowerups();
+          var msg5050 = 'Duas alternativas incorretas foram eliminadas! Compare as duas restantes com calma.';
+          mostrarBannerDica('Filtro 50/50 ativado', msg5050);
           fotonFalar({
             expressao: 'eureka', humor: 'Filtro 50/50!', titulo: '',
             fala: 'Eliminei duas alternativas incorretas! Agora ficou muito mais claro identificar a física certa.'
@@ -689,9 +1043,11 @@
           atualizarHUD();
           atualizarEstadoPowerups();
           if (typeof estado.onSondaCallback === 'function') estado.onSondaCallback();
+          var textoSonda = m.dicaSonda || 'Ativei a sonda de calibração no tubo! Observe a faixa-guia destacada para mirar com precisão.';
+          mostrarBannerDica('Dica da Sonda de Calibração', textoSonda);
           fotonFalar({
             expressao: 'eureka', humor: 'Sonda ativada!', titulo: '',
-            fala: m.dicaSonda || 'Ativei a sonda de calibração no tubo! Observe a faixa-guia destacada para mirar com precisão.'
+            fala: textoSonda
           });
         });
       }
@@ -705,9 +1061,11 @@
           atualizarHUD();
           atualizarUITimer();
           atualizarEstadoPowerups();
+          var msgTempo = 'Relógio congelado! Você pode pensar com calma que o bônus de agilidade está garantido ao acertar.';
+          mostrarBannerDica('Tempo congelado', msgTempo);
           fotonFalar({
-            expressao: 'empolgado', humor: 'Dilatação Temporal!', titulo: '',
-            fala: 'Relógio relativístico congelado! Analise com calma, pois o bônus de agilidade está garantido se você acertar.'
+            expressao: 'empolgado', humor: 'Tempo congelado!', titulo: '',
+            fala: msgTempo
           });
         });
       }
@@ -757,10 +1115,10 @@
         var falaBase = mConc.falaConclusao || (mProx
           ? 'Excelente trabalho! O portal do <strong>Mundo ' + (opts.mundoConcluidoIdx + 2) + ' · ' + mProx.titulo + '</strong> acabou de ser desbloqueado no Mapa Quântico. Clique nele para continuar sua expedição!'
           : 'Você completou todos os Mundos do ' + cfg.titulo + '!');
-        var avisoVida = opts.ganhouVidaMundo ? ' Como recompensa por concluir este mundo, você também recuperou <strong>+1 vida</strong>!' : '';
+        var avisoVida = opts.ganhouVidaMundo ? ' Por concluir este mundo, ocorreu uma fusão e você recuperou <strong>+1 núcleo estável</strong>!' : '';
         fotonMontar({
           expressao: 'comemorando',
-          humor: opts.ganhouVidaMundo ? 'Mundo concluído · +1 Vida!' : 'Mundo ' + (opts.mundoConcluidoIdx + 1) + ' concluído!',
+          humor: opts.ganhouVidaMundo ? 'Fusão! +1 Núcleo!' : 'Mundo ' + (opts.mundoConcluidoIdx + 1) + ' concluído!',
           titulo: 'Parabéns! Você dominou ' + mConc.titulo + '!',
           fala: falaBase + avisoVida
         });
@@ -969,13 +1327,12 @@
               '<span class="mg-tag-bonus">Multiplicador ' + formatarMult(res.mult) + '</span>' +
               (res.bonusAgilidade ? '<span class="mg-tag-bonus">⏱ Agilidade +' + res.bonusAgilidade + ' XP</span>' : '') +
               (res.ganhouFoton ? '<span class="mg-tag-bonus">⚡ +1 Fóton de Energia!</span>' : '') +
-              (res.recuperouVida ? '<span class="mg-tag-bonus">❤️ +1 Vida recuperada!</span>' : '') +
               '</div>';
             $fb.className = 'mg-feedback visivel ok';
             $fb.innerHTML = '<strong>✓ Correto!</strong><div>' + (m.explicacao || '') + '</div>' + badges;
             fotonFalar({
               expressao: estado.combo >= 3 ? 'eureka' : 'empolgado',
-              humor: (res.ganhouFoton && res.recuperouVida) ? '+1 Fóton e +1 Vida!' : (res.ganhouFoton ? '+1 Fóton ⚡!' : (estado.combo >= 2 ? 'Combo ' + estado.combo + 'x!' : 'Excelente!')),
+              humor: res.ganhouFoton ? '+1 Fóton ⚡!' : (estado.combo >= 2 ? 'Combo ' + estado.combo + 'x!' : 'Excelente!'),
               titulo: '',
               fala: m.falaAcerto || 'Excelente raciocínio físico!'
             });
@@ -985,12 +1342,12 @@
             var diagEspecifico = (m.motivosErro && m.motivosErro[escolhida]) ? m.motivosErro[escolhida] : '';
             $fb.className = 'mg-feedback visivel err';
             $fb.innerHTML =
-              '<strong>✕ Ops! (−1 vida · combo zerado)</strong>' +
+              '<strong>✕ Fissão! (−1 núcleo · combo zerado)</strong>' +
               (diagEspecifico ? '<div>' + diagEspecifico + '</div>' : '') +
               (m.explicacao ? '<div class="mg-feedback__diag">' + m.explicacao + '</div>' : '');
             fotonFalar({
               expressao: 'preocupado',
-              humor: estado.vidas > 0 ? 'Erro vira aprendizado!' : 'Sem vidas',
+              humor: estado.vidas > 0 ? 'Fissão! Erro vira aprendizado!' : 'Contenção rompida!',
               titulo: '',
               fala: m.falaErro || 'Veja a explicação logo abaixo, pois esse detalhe faz toda diferença no experimento!'
             });
@@ -1057,13 +1414,12 @@
               '<span class="mg-tag-bonus">Multiplicador ' + formatarMult(res.mult) + '</span>' +
               (res.bonusAgilidade ? '<span class="mg-tag-bonus">⏱ Agilidade +' + res.bonusAgilidade + ' XP</span>' : '') +
               (res.ganhouFoton ? '<span class="mg-tag-bonus">⚡ +1 Fóton de Energia!</span>' : '') +
-              (res.recuperouVida ? '<span class="mg-tag-bonus">❤️ +1 Vida recuperada!</span>' : '') +
               '</div>';
             $fb.className = 'mg-feedback visivel ok';
             $fb.innerHTML = '<strong>✓ ' + (info.titulo || 'Alvo atingido!') + '</strong><div>' + (info.detalhes || '') + '</div>' + badges;
             fotonFalar({
               expressao: 'eureka',
-              humor: (res.ganhouFoton && res.recuperouVida) ? '+1 Fóton e +1 Vida!' : (res.ganhouFoton ? '+1 Fóton ⚡!' : 'Certeiro!'),
+              humor: res.ganhouFoton ? '+1 Fóton ⚡!' : 'Certeiro!',
               titulo: '',
               fala: info.falaProf || m.falaAcerto || 'Calibração impecável!'
             });
@@ -1072,10 +1428,10 @@
           } else {
             registrarErro();
             $fb.className = 'mg-feedback visivel err';
-            $fb.innerHTML = '<strong>✕ ' + (info.titulo || 'Ajuste fora da tolerância (−1 vida)') + '</strong><div>' + (info.detalhes || '') + '</div>';
+            $fb.innerHTML = '<strong>✕ ' + (info.titulo || 'Fissão! Ajuste fora da tolerância (−1 núcleo)') + '</strong><div>' + (info.detalhes || '') + '</div>';
             fotonFalar({
               expressao: 'preocupado',
-              humor: estado.vidas > 0 ? 'Ajuste fino!' : 'Sem vidas',
+              humor: estado.vidas > 0 ? 'Ajuste fino!' : 'Contenção rompida!',
               titulo: '',
               fala: info.falaProf || 'Veja a direção do desvio na tela luminosa e calibre novamente.'
             });
@@ -1119,6 +1475,7 @@
       if (estado.vidas > 0 && estado.vidas < estado.maxVidas) {
         estado.vidas = Math.min(estado.maxVidas, estado.vidas + 1);
         ganhouVidaMundo = true;
+        dispararEfeitoFusao();
       }
 
       var proximoIdx = idxConcluido + 1;
@@ -1177,7 +1534,7 @@
       fotonMontar({
         expressao: venceu ? 'comemorando' : 'pensativo',
         humor: venceu ? 'Expedição concluída!' : 'Bora tentar de novo?',
-        titulo: venceu ? 'Parabéns! ' + tituloNivel + '!' : 'As vidas acabaram desta vez',
+        titulo: venceu ? 'Parabéns! ' + tituloNivel + '!' : 'Os núcleos sofreram fissão desta vez',
         fala: venceu
           ? 'Você atravessou os 3 Mundos do Mapa Quântico com ' + estado.pontos + ' XP e combo máximo de ' + estado.maxCombo + ' acertos seguidos! Sua insígnia já está salva no Passaporte do Laboratório.'
           : 'Cada erro revelou um detalhe importante da física do experimento. Volte ao Mapa Quântico e tente novamente!'
@@ -1203,7 +1560,7 @@
         '    <div class="mg-resumo-item"><b>' + estado.pontos + '</b><span>XP Total</span></div>',
         '    <div class="mg-resumo-item"><b>' + estado.acertos + ' / ' + todasMissoes.length + '</b><span>Acertos</span></div>',
         '    <div class="mg-resumo-item"><b>' + estado.maxCombo + 'x</b><span>Combo Máx.</span></div>',
-        '    <div class="mg-resumo-item"><b>' + estado.vidas + ' / ' + estado.maxVidas + '</b><span>Vidas</span></div>',
+        '    <div class="mg-resumo-item"><b>' + estado.vidas + ' / ' + estado.maxVidas + '</b><span>Núcleos</span></div>',
         '  </div>',
         (conquistasHTML ? '<div class="mg-conquistas-row">' + conquistasHTML + '</div>' : ''),
         '  <div class="mg-acoes">',
@@ -1234,7 +1591,7 @@
         'Pontuação: ' + estado.pontos + ' XP (Recorde: ' + estado.recorde + ' XP)',
         'Acertos: ' + estado.acertos + ' de ' + todasMissoes.length + ' | Erros: ' + estado.erros + ' | Puladas: ' + estado.puladas,
         'Combo Máximo: ' + estado.maxCombo + ' acertos seguidos',
-        'Vidas Restantes: ' + estado.vidas + ' / ' + estado.maxVidas,
+        'Núcleos Restantes: ' + estado.vidas + ' / ' + estado.maxVidas,
         ''
       ];
       var blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/plain;charset=utf-8;' });
@@ -1258,8 +1615,8 @@
       },
       {
         secao: 'Tour · 2/3', humor: 'Combos!', expressao: 'eureka',
-        titulo: 'Vidas, Multiplicador e Fótons',
-        texto: 'Acertos seguidos aumentam seu multiplicador de XP até 3,0x. A cada 3 acertos seguidos você ganha 1 Fóton de Energia e recupera 1 vida, e concluir um Mundo também devolve 1 vida, sempre até o limite de 3 vidas.',
+        titulo: 'Núcleos, Multiplicador e Fótons',
+        texto: 'Você começa com 3 núcleos estáveis: cada erro provoca uma fissão e perder todos aciona o alerta do laboratório. Acertos seguidos aumentam seu multiplicador de XP até 3,0x e a cada 3 acertos seguidos você ganha 1 Fóton de Energia para ativar ajudas e dicas. Concluir um Mundo realiza uma fusão e recupera 1 núcleo, sempre até o limite de 3.',
         dom: 'mg-hud', pos: 'pos-abaixo'
       },
       {
@@ -1293,6 +1650,16 @@
           }
         }
       }
+    }
+
+    // Vincula botão Reiniciar da barra superior (padronizado para todos os minigames)
+    var $btnReiniciarTopo = document.getElementById('mg-btn-reiniciar');
+    if ($btnReiniciarTopo && !$btnReiniciarTopo.dataset.mgBound) {
+      $btnReiniciarTopo.dataset.mgBound = '1';
+      $btnReiniciarTopo.addEventListener('click', function () {
+        fecharAlertaContencao();
+        reiniciarTudo();
+      });
     }
 
     // Inicia diretamente no Mapa Quântico (Overworld)!

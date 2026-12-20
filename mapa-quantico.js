@@ -503,6 +503,13 @@
       ].join('');
     }).join('');
 
+    var temTourNoTopo = !!document.getElementById('mg-btn-tour');
+    var temResetNoTopo = !!document.getElementById('mg-btn-reiniciar');
+    var acoesMapa = [];
+    if (!temTourNoTopo) acoesMapa.push('<button type="button" class="mq-btn-mini" id="mg-btn-tour">🎓 Explicando o jogo</button>');
+    if (opt.urlSimulador) acoesMapa.push('<a class="mq-btn-mini" href="' + opt.urlSimulador + '">🔬 Simulador</a>');
+    if (!temResetNoTopo) acoesMapa.push('<button type="button" class="mq-btn-mini" id="mq-btn-reset" title="Reiniciar progresso dos mundos">↻ Reiniciar</button>');
+
     host.innerHTML = [
       '<section class="mq-card" id="mg-mapa-quantico" aria-label="Mapa Quântico de Mundos">',
       '  <div class="mq-topo">',
@@ -510,11 +517,7 @@
       '      <span class="mq-kicker">🧭 Mapa Quântico · Progressão por Mundos</span>',
       '      <h2 class="mq-titulo">' + opt.titulo + '</h2>',
       '    </div>',
-      '    <div class="mq-topo__acoes">',
-      '      <button type="button" class="mq-btn-mini" id="mg-btn-tour">🎓 Tour do Prof. Fóton</button>',
-      (opt.urlSimulador ? '<a class="mq-btn-mini" href="' + opt.urlSimulador + '">🔬 Simulador</a>' : ''),
-      '      <button type="button" class="mq-btn-mini" id="mq-btn-reset" title="Reiniciar progresso dos mundos">↻ Reiniciar</button>',
-      '    </div>',
+      (acoesMapa.length ? '    <div class="mq-topo__acoes">' + acoesMapa.join('') + '</div>' : ''),
       '  </div>',
 
       '  <div class="mq-stage">',

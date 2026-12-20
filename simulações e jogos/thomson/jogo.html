@@ -140,9 +140,11 @@ body::after {
     radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
     radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
 }
-.ico { width: 15px; height: 15px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.ico-sm { width: 14px; height: 14px; }
+.ico-lg { width: 19px; height: 19px; }
 
-/* TOPBAR INSTITUCIONAL */
+/* TOPBAR INSTITUCIONAL (IDÊNTICA ÀS SIMULAÇÕES) */
 .topbar {
   position: sticky;
   top: 0;
@@ -153,54 +155,64 @@ body::after {
   border-bottom: 1px solid var(--borda);
 }
 .topbar__inner {
-  max-width: 1120px;
+  max-width: 1380px;
   margin: 0 auto;
-  padding: 10px 24px;
+  padding: 12px 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
   flex-wrap: wrap;
 }
 .topbar__marca {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   text-decoration: none;
   color: var(--txt);
+  min-width: 0;
 }
 .topbar__icone {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 9px;
   display: grid;
   place-items: center;
   border: 1px solid var(--borda-forte);
   background: var(--bg-card);
   color: var(--accent);
+  flex-shrink: 0;
 }
 .topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
-.topbar__nome { font-size: 0.86rem; font-weight: 600; color: var(--txt); }
-.topbar__inst { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--muted); }
-.topbar__acoes { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
+.topbar__inst { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.02em; }
+.topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .btn-top {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
+  gap: 7px;
+  padding: 7px 12px;
   border-radius: 8px;
   border: 1px solid var(--borda);
   background: var(--bg-card);
   color: var(--txt-2);
   text-decoration: none;
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  white-space: nowrap;
 }
-.btn-top:hover { border-color: var(--borda-forte); color: var(--txt); background: var(--bg-card-hover); }
-.btn-top--tema { padding: 6px 9px; }
+.btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+.btn-top--destaque { border-color: var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); }
+.btn-top--destaque:hover { border-color: var(--ouro); color: var(--txt); }
+.btn-tema svg { color: var(--ouro); }
+[data-tema="claro"] .btn-tema svg { color: var(--accent); }
+.btn-tema .ico-lua { display: none; }
+.btn-tema .ico-sol { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
 
 .wrap { max-width: 1120px; margin: 0 auto; padding: 14px 24px 48px; }
 
@@ -444,24 +456,55 @@ footer {
 <header class="topbar">
   <div class="topbar__inner">
     <a class="topbar__marca" href="../../index.html">
-      <div class="topbar__icone" aria-hidden="true">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <ellipse cx="12" cy="12" rx="9" ry="3.8"/>
-          <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/>
-          <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-60 12 12)"/>
-          <circle cx="12" cy="12" r="1.6" fill="currentColor"/>
+      <span class="topbar__icone" aria-hidden="true">
+        <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(90 12 12)"/>
         </svg>
-      </div>
-      <div class="topbar__texto">
+      </span>
+      <span class="topbar__texto">
         <span class="topbar__nome">Desafio do Tubo de Thomson</span>
         <span class="topbar__inst">Laboratório Virtual · FCT Unesp</span>
-      </div>
+      </span>
     </a>
 
-    <nav class="topbar__acoes" aria-label="Navegação do experimento">
-      <a class="btn-top" href="../../experimentos.html?id=deflexao-eletrons-campos">← Experimentos</a>
-      <button type="button" class="btn-top btn-top--tema" id="btnTema" aria-label="Alternar tema" title="Alternar tema">
-        <span id="icoTema" aria-hidden="true">☀️</span>
+    <nav class="topbar__acoes" aria-label="Navegação do minigame">
+      <button class="btn-top btn-top--destaque" id="mg-btn-tour" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v.01"/>
+          <path d="M11 12h1v4h1"/>
+        </svg>
+        <span>Explicando o jogo</span>
+      </button>
+
+      <button class="btn-top" id="mg-btn-reiniciar" type="button" title="Reiniciar progresso dos mundos">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span>Reiniciar</span>
+      </button>
+
+      <a class="btn-top" href="../../experimentos.html?id=deflexao-eletrons-campos">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Voltar à teoria</span>
+      </a>
+
+      <button class="btn-top btn-tema" id="btnTema" type="button" aria-label="Alternar tema claro ou escuro" title="Alternar tema claro ou escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Claro</span>
       </button>
     </nav>
   </div>
@@ -486,16 +529,18 @@ footer {
    ========================================================================= */
 (function () {
   var btn = document.getElementById('btnTema');
-  var ico = document.getElementById('icoTema');
+  var txt = document.getElementById('txtTema');
   function aplicar(t) {
     document.documentElement.dataset.tema = t;
     try { localStorage.setItem('lab-tema', t); } catch (e) {}
-    ico.textContent = t === 'claro' ? '🌙' : '☀️';
+    if (txt) txt.textContent = t === 'claro' ? 'Escuro' : 'Claro';
   }
   aplicar(document.documentElement.dataset.tema || 'escuro');
-  btn.addEventListener('click', function () {
-    aplicar(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro');
-  });
+  if (btn) {
+    btn.addEventListener('click', function () {
+      aplicar(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro');
+    });
+  }
 })();
 
 /* =========================================================================
@@ -916,20 +961,39 @@ function montarTuboSimulador(container, configInicial) {
     ctx.fillText('y (cm)', 0, 0);
     ctx.restore();
 
-    // Sonda de Calibração (faixa translúcida discreta na tela luminosa)
+    // Sonda de Calibração (faixa-guia destacada na tela luminosa)
     if (st.alvoY !== null && st.sondaAtiva) {
       var yTopTol = py(st.alvoY + st.toleranciaY);
       var yBotTol = py(st.alvoY - st.toleranciaY);
+      var yMid = py(st.alvoY);
       ctx.save();
-      ctx.fillStyle = 'rgba(108, 180, 238, 0.24)';
-      ctx.fillRect(xTela - 18, yTopTol, 36, yBotTol - yTopTol);
-      ctx.strokeStyle = 'rgba(108, 180, 238, 0.78)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 3]);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.36)';
+      ctx.fillRect(xTela - 22, yTopTol, 44, yBotTol - yTopTol);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(xTela - 22, yTopTol, 44, yBotTol - yTopTol);
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 10;
+      ctx.setLineDash([6, 4]);
       ctx.beginPath();
-      ctx.moveTo(xPl1, py(st.alvoY));
-      ctx.lineTo(xTela, py(st.alvoY));
+      ctx.moveTo(xPl1, yMid);
+      ctx.lineTo(xTela - 22, yMid);
       ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(12, 22, 36, 0.92)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.4;
+      var tagW = 114, tagH = 20, tagX = xTela - 144, tagY = yMid - 28;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(tagX, tagY, tagW, tagH, 5);
+      else ctx.rect(tagX, tagY, tagW, tagH);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('SONDA · ZONA ALVO', tagX + tagW / 2, tagY + 13);
       ctx.restore();
     }
 
@@ -1129,8 +1193,8 @@ MotorMinigame.iniciar('#minigame-root', {
     },
     {
       secao: 'Tour · 2/4', humor: 'Combos!', expressao: 'eureka',
-      titulo: 'Vidas, Multiplicador e Fótons',
-      texto: 'Acertos seguidos elevam seu multiplicador de XP até 3,0x. A cada 3 acertos seguidos você ganha 1 Fóton de Energia e recupera 1 vida, e concluir um Mundo também devolve 1 vida, sempre até o limite de 3 vidas.',
+      titulo: 'Núcleos, Multiplicador e Fótons',
+      texto: 'Você começa com 3 núcleos estáveis: cada erro provoca uma fissão e perder todos aciona o alerta do laboratório. Acertos seguidos elevam seu multiplicador de XP até 3,0x e a cada 3 acertos seguidos você ganha 1 Fóton de Energia para ativar ajudas e dicas. Concluir um Mundo realiza uma fusão e recupera 1 núcleo, sempre até o limite de 3.',
       dom: 'mg-hud', pos: 'pos-abaixo'
     },
     {
@@ -1354,7 +1418,7 @@ MotorMinigame.iniciar('#minigame-root', {
                   ? 'o feixe colidiu na placa superior — reduza $U_p$.'
                   : (yAtual < 1.90 ? 'o feixe ficou abaixo da mira — aumente $U_p$.' : 'o feixe passou acima da mira — diminua $U_p$.');
                 api.registrarResultado(false, {
-                  titulo: 'Fora da mira em ' + (yAtual === null ? 'colisão' : 'y = ' + fmtBR(yAtual, 2) + ' cm') + ' (−1 vida)',
+                  titulo: 'Fissão! Fora da mira em ' + (yAtual === null ? 'colisão' : 'y = ' + fmtBR(yAtual, 2) + ' cm') + ' (−1 núcleo)',
                   detalhes: 'Alvo em $y = +1{,}90\\text{ cm}$: ' + dicaDir,
                   falaProf: 'Olhe a posição do feixe na tela luminosa em relação à mira dourada e ajuste Up novamente.'
                 });
@@ -1427,7 +1491,7 @@ MotorMinigame.iniciar('#minigame-root', {
                   ? 'o feixe bateu na placa superior — aumente $U_a$ para acelerar os elétrons.'
                   : (yAtual < 1.52 ? 'o desvio ainda está pequeno — reduza $U_a$ para diminuir a velocidade.' : 'o desvio passou do alvo — aumente $U_a$ para acelerar o feixe.');
                 api.registrarResultado(false, {
-                  titulo: 'Ajuste fora da mira em ' + (yAtual === null ? 'colisão' : 'y = ' + fmtBR(yAtual, 2) + ' cm') + ' (−1 vida)',
+                  titulo: 'Fissão! Ajuste fora da mira em ' + (yAtual === null ? 'colisão' : 'y = ' + fmtBR(yAtual, 2) + ' cm') + ' (−1 núcleo)',
                   detalhes: 'Alvo em $y = +1{,}52\\text{ cm}$: ' + dicaDir,
                   falaProf: 'Lembre-se: menor Ua significa elétrons mais lentos e desvio maior; maior Ua encurta o desvio.'
                 });
@@ -1522,7 +1586,7 @@ MotorMinigame.iniciar('#minigame-root', {
                     ? 'o feixe colidiu na placa inferior — reduza a corrente $i$.'
                     : (yAtual > -2.60 ? 'o raio ainda está grande demais — aumente a corrente $i$ para fechar a curva.' : 'o feixe curvou demais para baixo — diminua a corrente $i$.'));
                 api.registrarResultado(false, {
-                  titulo: 'Órbita fora da mira (−1 vida)',
+                  titulo: 'Fissão! Órbita fora da mira (−1 núcleo)',
                   detalhes: 'Alvo em $(9{,}0;\\ -2{,}60)\\text{ cm}$: ' + motivo,
                   falaProf: 'Verifique primeiro se o campo está entrando na tela para desviar para baixo e depois ajuste a corrente i.'
                 });

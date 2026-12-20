@@ -245,19 +245,22 @@ code {
 .topbar__voltar {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 7px;
+  padding: 7px 12px;
   border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
   color: var(--txt-2);
   text-decoration: none;
-  font-size: 0.84rem;
-  font-weight: 500;
-  transition: color 0.16s, background 0.16s;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: color 0.16s, border-color 0.16s, background 0.16s;
   white-space: nowrap;
 }
 .topbar__voltar:hover {
   color: var(--txt);
-  background: var(--btn-sec-hover-bg);
+  border-color: var(--txt-2);
+  background: var(--bg-card-hover);
 }
 
 /* Botão de alternância de tema */
@@ -702,7 +705,13 @@ main {
     </a>
 
     <div class="topbar__acoes">
-      <a class="topbar__voltar" href="index.html#experimentos">← Experimentos</a>
+      <a class="topbar__voltar" href="index.html#experimentos">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Experimentos</span>
+      </a>
 
       <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro/escuro">
         <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
