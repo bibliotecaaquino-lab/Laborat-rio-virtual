@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio do Filtro de Wien — Laboratório Virtual (FCT Unesp)</title>
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<style>
+/* ============================================================
+   TOKENS DE COR — PADRONIZADOS COM OS SIMULADORES E MINIGAMES
+   ============================================================ */
+:root, [data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-item: rgba(12, 16, 23, 0.55);
+  --grade-cor: rgba(255, 255, 255, 0.022);
+  --grade-tam: 64px;
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --accent: #6cb4ee;
+  --ouro: #e5a93c;
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+  --accent-soft: rgba(108, 180, 238, 0.12);
+  --accent-borda: rgba(108, 180, 238, 0.34);
+  --ouro-soft: rgba(229, 169, 60, 0.12);
+  --ouro-borda: rgba(229, 169, 60, 0.34);
+  --mag: #c084fc;
+  --mag-soft: rgba(192, 132, 252, 0.11);
+  --mag-borda: rgba(192, 132, 252, 0.34);
+  --ok-bg: rgba(34, 197, 94, 0.09);
+  --ok-borda: rgba(74, 222, 128, 0.32);
+  --ok-txt: #86efac;
+  --err-bg: rgba(239, 68, 68, 0.10);
+  --err-borda: rgba(248, 113, 113, 0.34);
+  --err-txt: #fca5a5;
+  --luz-1: rgba(56, 189, 248, 0.06);
+  --luz-2: rgba(229, 169, 60, 0.04);
+  --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --sombra-modal: 0 24px 60px rgba(0, 0, 0, 0.62);
+}
+
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-item: #f6f4ee;
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --accent: #14539a;
+  --ouro: #b46918;
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
+  --accent-soft: rgba(20, 83, 154, 0.08);
+  --accent-borda: rgba(20, 83, 154, 0.28);
+  --ouro-soft: rgba(180, 105, 24, 0.09);
+  --ouro-borda: rgba(180, 105, 24, 0.30);
+  --mag: #7e22ce;
+  --mag-soft: rgba(126, 34, 206, 0.07);
+  --mag-borda: rgba(126, 34, 206, 0.28);
+  --ok-bg: rgba(21, 128, 61, 0.08);
+  --ok-borda: rgba(21, 128, 61, 0.28);
+  --ok-txt: #166534;
+  --err-bg: rgba(185, 28, 28, 0.06);
+  --err-borda: rgba(185, 28, 28, 0.28);
+  --err-txt: #991b1b;
+  --luz-1: rgba(20, 83, 154, 0.045);
+  --luz-2: rgba(180, 105, 24, 0.035);
+  --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  --sombra-modal: 0 24px 60px rgba(24, 38, 58, 0.22);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--txt);
+  line-height: 1.55;
+  min-height: 100vh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+    radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+}
+.ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.ico-sm { width: 14px; height: 14px; }
+.ico-lg { width: 19px; height: 19px; }
+
+/* TOPBAR INSTITUCIONAL (IDÊNTICA ÀS SIMULAÇÕES E MINIGAMES) */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.topbar__marca {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--txt);
+  min-width: 0;
+}
+.topbar__icone {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
+.topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
+.topbar__inst { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.02em; }
+.topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  white-space: nowrap;
+}
+.btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+.btn-top--destaque { border-color: var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); }
+.btn-top--destaque:hover { border-color: var(--ouro); color: var(--txt); }
+.btn-tema svg { color: var(--ouro); }
+[data-tema="claro"] .btn-tema svg { color: var(--accent); }
+.btn-tema .ico-lua { display: none; }
+.btn-tema .ico-sol { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 14px 24px 48px; }
+
+/* ============================================================
+   VISUALIZAÇÃO DO FILTRO DE WIEN (PORTADA 1:1 DE index.html)
+   ============================================================ */
+.th-sim-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.tube-card {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: var(--sombra-card);
+}
+.visor-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 2px 6px 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.visor-barra__direita {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.visor-barra__modo {
+  color: var(--accent);
+  font-weight: 600;
+}
+.visor-barra__modo.ok { color: #38bdf8; }
+.visor-barra__sentido {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--mag-borda);
+  background: var(--mag-soft);
+  color: var(--mag);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+.visor-barra__alvo {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ouro-borda);
+  background: var(--ouro-soft);
+  color: var(--ouro);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+canvas.th-tube-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  background: #070c14;
+  border: 1px solid rgba(226, 232, 240, 0.14);
+}
+
+/* Barra inferior de 5 leituras (fiel ao simulador do Filtro de Wien) */
+.readouts-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  border-radius: 12px;
+}
+.ro-card {
+  background: #0f1724;
+  border: 1px solid rgba(226, 232, 240, 0.11);
+  border-radius: 11px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  box-shadow: var(--sombra-card);
+}
+[data-tema="claro"] .ro-card {
+  background: #141c2b;
+  border-color: rgba(24, 38, 58, 0.22);
+}
+.ro-lbl {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ro-lbl.amber { color: #f59e0b; }
+.ro-lbl.lilac { color: #c084fc; }
+.ro-val {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ro-val.cyan { color: #38bdf8; }
+
+/* Painel de controles da missão prática */
+.th-ctrl-panel {
+  background: var(--bg-elevado);
+  border: 1px solid var(--borda-forte);
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.th-ctrl-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.th-ctrl-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.th-ctrl-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.th-ctrl-lbl {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--txt);
+}
+.th-ctrl-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ouro);
+}
+.th-ctrl-val.mag { color: var(--mag); }
+.th-ctrl-val.accent { color: var(--accent); }
+
+.th-range {
+  width: 100%;
+  accent-color: var(--ouro);
+  cursor: pointer;
+  height: 6px;
+}
+.th-range.mag { accent-color: var(--mag); }
+.th-range.accent { accent-color: var(--accent); }
+.th-range-limites {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.th-seg-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.th-seg-btn {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.th-seg-btn:hover:not(:disabled) { border-color: var(--mag-borda); color: var(--txt); }
+.th-seg-btn.ativo {
+  border-color: var(--mag);
+  background: var(--mag-soft);
+  color: var(--txt);
+}
+.th-ctrl-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--borda);
+}
+.th-ctrl-fixos {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+footer {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borda);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .readouts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .topbar__inner { padding: 10px 14px; }
+  .wrap { padding: 12px 14px 36px; }
+  .readouts-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html">
+      <span class="topbar__icone" aria-hidden="true">
+        <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(90 12 12)"/>
+        </svg>
+      </span>
+      <span class="topbar__texto">
+        <span class="topbar__nome">Desafio do Filtro de Wien</span>
+        <span class="topbar__inst">Laboratório Virtual · FCT Unesp</span>
+      </span>
+    </a>
+
+    <nav class="topbar__acoes" aria-label="Navegação do minigame">
+      <button class="btn-top btn-top--destaque" id="mg-btn-tour" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v.01"/>
+          <path d="M11 12h1v4h1"/>
+        </svg>
+        <span>Explicando o jogo</span>
+      </button>
+
+      <button class="btn-top" id="mg-btn-reiniciar" type="button" title="Reiniciar progresso dos mundos">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span>Reiniciar</span>
+      </button>
+
+      <a class="btn-top" href="../../experimentos.html?id=filtro-wien-carga-especifica">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Voltar à teoria</span>
+      </a>
+
+      <button class="btn-top btn-tema" id="btnTema" type="button" aria-label="Alternar tema claro ou escuro" title="Alternar tema claro ou escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Claro</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="minigame-root"></div>
+
+  <footer>
+    <span>Laboratório Virtual de Estrutura da Matéria · Departamento de Física · FCT Unesp</span>
+    <span>Minigame Oficial · Filtro de Wien</span>
+  </footer>
+</main>
+
+<script src="../../prof-foton.js"></script>
+<script src="../../mapa-quantico.js"></script>
+<script src="../../motor-minigame.js"></script>
+
+<script>
+/* =========================================================================
+   TEMA CLARO / ESCURO
+   ========================================================================= */
+(function () {
+  var btn = document.getElementById('btnTema');
+  var txt = document.getElementById('txtTema');
+  function aplicar(t) {
+    document.documentElement.dataset.tema = t;
+    try { localStorage.setItem('lab-tema', t); } catch (e) {}
+    if (txt) txt.textContent = t === 'claro' ? 'Escuro' : 'Claro';
+  }
+  aplicar(document.documentElement.dataset.tema || 'escuro');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      aplicar(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro');
+    });
+  }
+})();
+
+/* =========================================================================
+   FÍSICA EXATA DO FILTRO DE WIEN (PORTADA 1:1 DE filtro-wien/index.html)
+   Situação ideal: E = Up / d (sem fator 0,75) e integração RK4 de Lorentz.
+   ========================================================================= */
+var E_CARGA   = 1.602176634e-19;      // C
+var M_ELETRON = 9.1093837015e-31;     // kg
+var EM_LIT    = E_CARGA / M_ELETRON;  // C/kg ≈ 1.7588e11
+var MU0       = 4 * Math.PI * 1e-7;   // T·m/A
+var N_ESPIRAS = 320;
+var R_BOBINA  = 0.067;                // m (6,7 cm)
+var F_HELM    = Math.pow(4 / 5, 1.5); // (4/5)^(3/2)
+
+function campoB(I_A) {
+  return MU0 * F_HELM * N_ESPIRAS * I_A / R_BOBINA;
+}
+function campoE(UP_kV, d_cm) {
+  if (d_cm <= 0) return 0;
+  return (UP_kV * 1000) / (d_cm / 100);
+}
+function velocidadeEletron(UA_kV) {
+  return Math.sqrt(2 * E_CARGA * Math.max(0, UA_kV * 1000) / M_ELETRON);
+}
+function correnteCompensacao(UA_kV, UP_kV, d_cm) {
+  var E = campoE(UP_kV, d_cm);
+  var v = velocidadeEletron(UA_kV);
+  if (v <= 0) return 0;
+  var B_nec = E / v;
+  var I_A = (B_nec * R_BOBINA) / (MU0 * F_HELM * N_ESPIRAS);
+  return I_A * 1000; // mA
+}
+function estaCompensado(s) {
+  if (s.UP <= 0.05 || s.I <= 0) return false;
+  if (s.sentido !== -1) return false;
+  var iComp = correnteCompensacao(s.UA, s.UP, s.d);
+  return Math.abs(s.I - iComp) <= Math.max(2.0, 0.02 * iComp);
+}
+function calcularTrajetoriaRK4(s) {
+  var half_cm = s.d / 2;
+  var half_m  = half_cm / 100;
+  var xmax_cm = 9.0;
+  var xmax_m  = xmax_cm / 100;
+  var E       = campoE(s.UP, s.d);
+  var B       = campoB(s.I / 1000);
+  var v0      = velocidadeEletron(s.UA);
+
+  if (estaCompensado(s)) {
+    var ptsC = [];
+    for (var xc = 0; xc <= xmax_cm + 1e-9; xc += 0.1) {
+      ptsC.push({ x: Math.min(xmax_cm, xc), y: 0 });
+    }
+    return { pts: ptsC, half: half_cm, E: E, B: B, colisao: false, xCol: null, yCol: null, compensado: true };
+  }
+
+  if (Math.abs(E) < 1e-9 && Math.abs(B) < 1e-12) {
+    var pts0 = [];
+    for (var x0 = 0; x0 <= xmax_cm + 1e-9; x0 += 0.1) {
+      pts0.push({ x: Math.min(xmax_cm, x0), y: 0 });
+    }
+    return { pts: pts0, half: half_cm, E: E, B: B, colisao: false, xCol: null, yCol: null, compensado: false };
+  }
+
+  var sB = (s.sentido === -1) ? -1.0 : 1.0;
+  var passos = 450;
+  var dtBase = (xmax_m / Math.max(v0, 1)) / passos;
+
+  var x = 0, y = 0, vx = v0, vy = 0;
+  var pts = [{ x: 0, y: 0 }];
+  var colisao = false, xCol = null, yCol = null;
+
+  function deriv(lvx, lvy) {
+    return [
+      lvx,
+      lvy,
+      -sB * EM_LIT * lvy * B,
+      EM_LIT * (E + sB * lvx * B)
+    ];
+  }
+
+  for (var k = 0; k < 2500; k++) {
+    var dt = dtBase;
+    if (vx <= 0) {
+      colisao = true;
+      xCol = x * 100;
+      yCol = y * 100;
+      break;
+    }
+    if (x + vx * dt > xmax_m) dt = (xmax_m - x) / vx;
+
+    var k1 = deriv(vx, vy);
+    var k2 = deriv(vx + 0.5 * dt * k1[2], vy + 0.5 * dt * k1[3]);
+    var k3 = deriv(vx + 0.5 * dt * k2[2], vy + 0.5 * dt * k2[3]);
+    var k4 = deriv(vx + dt * k3[2], vy + dt * k3[3]);
+
+    var nx  = x  + (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+    var ny  = y  + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    var nvx = vx + (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+    var nvy = vy + (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+
+    if (Math.abs(ny) >= half_m) {
+      var alvo = Math.sign(ny) * half_m;
+      var frac = Math.abs(ny - y) > 1e-15 ? (alvo - y) / (ny - y) : 1;
+      var cx = x + frac * (nx - x);
+      xCol = cx * 100;
+      yCol = Math.sign(ny) * half_cm;
+      pts.push({ x: xCol, y: yCol });
+      colisao = true;
+      break;
+    }
+
+    x = nx; y = ny; vx = nvx; vy = nvy;
+    if (k % 2 === 0 || x >= xmax_m - 1e-9) {
+      pts.push({ x: x * 100, y: y * 100 });
+    }
+    if (x >= xmax_m - 1e-9) break;
+  }
+
+  return { pts: pts, half: half_cm, E: E, B: B, colisao: colisao, xCol: xCol, yCol: yCol, compensado: false };
+}
+function interpolarY(pts, xTarget) {
+  if (!pts || pts.length === 0) return null;
+  if (xTarget > pts[pts.length - 1].x + 1e-6) return null;
+  for (var i = 1; i < pts.length; i++) {
+    if (pts[i].x >= xTarget) {
+      var p0 = pts[i - 1], p1 = pts[i];
+      var dx = p1.x - p0.x;
+      if (Math.abs(dx) < 1e-9) return p1.y;
+      return p0.y + ((xTarget - p0.x) / dx) * (p1.y - p0.y);
+    }
+  }
+  return pts[pts.length - 1].y;
+}
+
+function fmtBR(num, casas) {
+  return num.toFixed(casas).replace('.', ',');
+}
+function fmtVel(v) {
+  return fmtBR(v / 1e7, 2) + ' × 10⁷ m/s';
+}
+
+/* =========================================================================
+   COMPONENTE EXATO DO FILTRO DE WIEN (PORTADO 1:1 DE filtro-wien/index.html)
+   Sem símbolos de orientação de B⃗ no canvas (conforme roteiro v3/v4).
+   ========================================================================= */
+function montarWienSimulador(container, configInicial) {
+  var st = Object.assign({
+    sentido: -1,
+    UA: 3.0,
+    d: 8.0,
+    UP: 1.0,
+    I: 0,
+    xLeitura: 9.0,
+    ocultarFeixe: false,
+    alvoY: null,
+    toleranciaY: 0.16,
+    sondaAtiva: false
+  }, configInicial || {});
+
+  var uid = 'wn_' + Math.random().toString(36).slice(2, 8);
+  container.innerHTML = [
+    '<div class="th-sim-wrap">',
+    '  <div class="tube-card">',
+    '    <div class="visor-barra">',
+    '      <span>FILTRO DE WIEN · TUBO DE THOMSON</span>',
+    '      <div class="visor-barra__direita">',
+    '        <span class="visor-barra__alvo" id="' + uid + '_alvo" style="display:none"></span>',
+    '        <span class="visor-barra__sentido" id="' + uid + '_sentido"></span>',
+    '        <span class="visor-barra__modo" id="' + uid + '_modo"></span>',
+    '      </div>',
+    '    </div>',
+    '    <canvas class="th-tube-canvas" id="' + uid + '_cv" width="960" height="520"></canvas>',
+    '  </div>',
+    '  <div class="readouts-grid" id="' + uid + '_ro">',
+    '    <div class="ro-card">',
+    '      <span class="ro-lbl">VELOCIDADE V</span>',
+    '      <span class="ro-val cyan" id="' + uid + '_v">—</span>',
+    '    </div>',
+    '    <div class="ro-card">',
+    '      <span class="ro-lbl">CURSOR (X, Y)</span>',
+    '      <span class="ro-val" id="' + uid + '_xy">—</span>',
+    '    </div>',
+    '    <div class="ro-card">',
+    '      <span class="ro-lbl amber">CAMPO ELÉTRICO E</span>',
+    '      <span class="ro-val" id="' + uid + '_e">—</span>',
+    '    </div>',
+    '    <div class="ro-card">',
+    '      <span class="ro-lbl lilac">CAMPO MAGNÉTICO B</span>',
+    '      <span class="ro-val" id="' + uid + '_b">—</span>',
+    '    </div>',
+    '    <div class="ro-card">',
+    '      <span class="ro-lbl">TRAJETÓRIA</span>',
+    '      <span class="ro-val" id="' + uid + '_tr">—</span>',
+    '    </div>',
+    '  </div>',
+    '</div>'
+  ].join('\n');
+
+  var cv  = container.querySelector('#' + uid + '_cv');
+  var ctx = cv.getContext('2d');
+  var $modo    = container.querySelector('#' + uid + '_modo');
+  var $sentido = container.querySelector('#' + uid + '_sentido');
+  var $alvo    = container.querySelector('#' + uid + '_alvo');
+  var $v       = container.querySelector('#' + uid + '_v');
+  var $xy      = container.querySelector('#' + uid + '_xy');
+  var $e       = container.querySelector('#' + uid + '_e');
+  var $b       = container.querySelector('#' + uid + '_b');
+  var $tr      = container.querySelector('#' + uid + '_tr');
+
+  var W = 960, H = 520;
+  var X0PX = 140, SX = 76, SY = 30, Y0PX = 225;
+  var px = function (x) { return X0PX + x * SX; };
+  var py = function (y) { return Y0PX - y * SY; };
+  var fase = 0;
+  var rafId = null;
+  var destruido = false;
+  var ultimoTh = null;
+
+  function retanguloArredondado(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y,     x + w, y + h, r);
+    c.arcTo(x + w, y + h, x,     y + h, r);
+    c.arcTo(x,     y + h, x,     y,     r);
+    c.arcTo(x,     y,     x + w, y,     r);
+    c.closePath();
+  }
+
+  function desenharBobinaTraseira() {
+    var cx = px(4.5) - 25, cy = Y0PX - 12, R = 135;
+    var ativa = st.I > 0;
+    ctx.save();
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = ativa ? '#a855f7' : '#334155';
+    ctx.globalAlpha = ativa ? 0.6 : 0.35;
+    if (ativa) { ctx.shadowColor = '#c084fc'; ctx.shadowBlur = 10; }
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = ativa ? '#d8b4fe' : '#475569';
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function desenharBobinaFrontal() {
+    var cx = px(4.5) + 25, cy = Y0PX + 12, R = 160;
+    var ativa = st.I > 0;
+    ctx.save();
+    if (ativa) { ctx.shadowColor = '#c084fc'; ctx.shadowBlur = 22; }
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = ativa ? 'rgba(168, 85, 247, 0.85)' : 'rgba(51, 65, 85, 0.7)';
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = ativa ? '#f0abfc' : '#64748b';
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function desenharReguaX() {
+    var yLine = 448;
+    var x0 = px(0), x9 = px(9);
+    ctx.save();
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, yLine); ctx.lineTo(x9, yLine); ctx.stroke();
+    ctx.strokeStyle = '#64748b';
+    ctx.fillStyle   = '#94a3b8';
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    for (var x = 0; x <= 9.001; x += 0.5) {
+      var xp = px(x);
+      var isMajor = Math.abs(x - Math.round(x)) < 1e-6;
+      var tickLen = isMajor ? 8 : 4;
+      ctx.beginPath(); ctx.moveTo(xp, yLine); ctx.lineTo(xp, yLine + tickLen); ctx.stroke();
+      if (isMajor) ctx.fillText(x.toFixed(0), xp, yLine + tickLen + 13);
+    }
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('x (cm)', x9 + 14, yLine + 5);
+    ctx.restore();
+  }
+
+  function atualizarLeituras(th) {
+    $sentido.textContent = st.sentido === -1 ? 'Sentido: Invertido (−y)' : 'Sentido: Padrão (+y)';
+    $modo.textContent = th.compensado ? 'COMPENSAÇÃO ATINGIDA' : 'CAMPOS CRUZADOS E⃗ × B⃗';
+    $modo.classList.toggle('ok', th.compensado);
+
+    if (st.alvoY !== null) {
+      $alvo.style.display = 'inline-flex';
+      var sinalA = st.alvoY > 0 ? '+' : '';
+      $alvo.textContent = 'Alvo: (9,0; ' + sinalA + fmtBR(st.alvoY, 2) + ') cm';
+    } else {
+      $alvo.style.display = 'none';
+    }
+
+    var v = velocidadeEletron(st.UA);
+    $v.textContent = fmtVel(v);
+    $e.textContent = fmtBR(th.E / 1000, 1) + ' kV/m';
+    $b.textContent = fmtBR(th.B * 1000, 3) + ' mT';
+
+    if (st.ocultarFeixe) {
+      $xy.textContent = 'Aguardando previsão';
+      $tr.textContent = 'Previsão';
+      $tr.classList.remove('cyan');
+    } else {
+      var yL = interpolarY(th.pts, st.xLeitura);
+      if (th.colisao && yL === null) {
+        $xy.textContent = 'Colisão x≈' + fmtBR(th.xCol, 1) + ' cm';
+      } else if (yL !== null) {
+        var sY = (yL > 0.004) ? '+' : (yL < -0.004 ? '−' : '');
+        var yStr = Math.abs(yL) < 0.004 ? '0,00' : sY + fmtBR(Math.abs(yL), 2);
+        $xy.textContent = '(' + fmtBR(st.xLeitura, 1) + '; ' + yStr + ') cm';
+      } else {
+        $xy.textContent = '—';
+      }
+
+      $tr.classList.remove('cyan');
+      if (th.colisao) {
+        $tr.textContent = 'Colisão com placa';
+      } else if (th.compensado) {
+        $tr.innerHTML = 'Retilínea (F<sub>E</sub> = F<sub>B</sub>)';
+        $tr.classList.add('cyan');
+      } else if (Math.abs(th.E) < 1e-6 && Math.abs(th.B) < 1e-12) {
+        $tr.textContent = 'Retilínea (livre)';
+      } else {
+        var yEnd = th.pts[th.pts.length - 1].y;
+        $tr.textContent = yEnd >= 0 ? 'Curva (+y)' : 'Curva (−y)';
+      }
+    }
+  }
+
+  function desenhar() {
+    ctx.clearRect(0, 0, W, H);
+    var th = calcularTrajetoriaRK4(st);
+    ultimoTh = th;
+
+    desenharBobinaTraseira();
+
+    // Ampola de vidro
+    retanguloArredondado(ctx, 20, 50, 920, 350, 46);
+    ctx.fillStyle = 'rgba(108, 180, 238, 0.032)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Linha de referência y = 0
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+    ctx.setLineDash([4, 6]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(px(0), py(0));
+    ctx.lineTo(px(9), py(0));
+    ctx.stroke();
+    ctx.restore();
+
+    // Cátodo aquecido
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(62, Y0PX - 26, 44, 52);
+    var grad = ctx.createRadialGradient(106, Y0PX, 2, 106, Y0PX, 46);
+    grad.addColorStop(0, 'rgba(229, 169, 60, 0.85)');
+    grad.addColorStop(1, 'rgba(229, 169, 60, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(106, Y0PX, 46, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#7c889b';
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('cátodo', 84, Y0PX + 52);
+    ctx.fillText('aquecido', 84, Y0PX + 67);
+
+    // Ânodo e fenda
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(134, Y0PX - 64, 10, 56);
+    ctx.fillRect(134, Y0PX + 8,  10, 56);
+    ctx.fillStyle = '#7c889b';
+    ctx.textAlign = 'center';
+    ctx.fillText('ânodo', 140, Y0PX - 72);
+    ctx.fillText('fenda', 140, Y0PX + 80);
+
+    // Placas paralelas douradas (superior +, inferior −)
+    var yTopo = py(th.half);
+    var yBase = py(-th.half);
+    var xPl1  = px(0.45);
+    var xPl2  = px(8.75);
+
+    ctx.fillStyle = '#e5a93c';
+    ctx.fillRect(xPl1, yTopo - 5, xPl2 - xPl1, 10);
+    ctx.fillRect(xPl1, yBase - 5, xPl2 - xPl1, 10);
+
+    ctx.strokeStyle = 'rgba(229, 169, 60, 0.35)';
+    ctx.lineWidth = 1;
+    for (var xx = xPl1 + 12; xx < xPl2; xx += 22) {
+      ctx.beginPath(); ctx.moveTo(xx, yTopo - 5); ctx.lineTo(xx, yTopo + 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xx, yBase - 5); ctx.lineTo(xx, yBase + 5); ctx.stroke();
+    }
+
+    ctx.fillStyle = '#e5a93c';
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('placa +', xPl1 + 4, yTopo - 12);
+    ctx.fillText('placa −', xPl1 + 4, yBase + 22);
+    ctx.textAlign = 'right';
+    ctx.fillText('d = ' + fmtBR(st.d, 1) + ' cm', xPl2 - 4, yTopo - 12);
+
+    // Tela luminosa verde
+    var xTela = px(9.0);
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 6;
+    ctx.shadowColor = '#22c55e';
+    ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.moveTo(xTela, py(4.3)); ctx.lineTo(xTela, py(-4.3)); ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = 'rgba(134, 239, 172, 0.55)';
+    ctx.lineWidth = 1;
+    for (var yy = -4; yy <= 4.001; yy += 0.5) {
+      var pY = py(yy);
+      var comp = (Math.abs(yy % 1) < 1e-6) ? 10 : 5;
+      ctx.beginPath(); ctx.moveTo(xTela, pY); ctx.lineTo(xTela + comp, pY); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(134, 239, 172, 0.95)';
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    for (var yNum = -4; yNum <= 4.001; yNum += 1) {
+      if (yNum === 0) continue;
+      ctx.fillText(yNum.toFixed(0), xTela + 26, py(yNum) + 4);
+    }
+    ctx.fillStyle = '#86efac';
+    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('TELA LUMINOSA', xTela, 38);
+
+    ctx.save();
+    ctx.translate(xTela + 54, Y0PX);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = '#86efac';
+    ctx.font = '600 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('y (cm)', 0, 0);
+    ctx.restore();
+
+    // Sonda de Calibração (faixa-guia destacada no eixo alvo)
+    if (st.alvoY !== null && st.sondaAtiva) {
+      var yTopTol = py(st.alvoY + st.toleranciaY);
+      var yBotTol = py(st.alvoY - st.toleranciaY);
+      var yMid = py(st.alvoY);
+      ctx.save();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
+      ctx.fillRect(xTela - 22, yTopTol, 44, yBotTol - yTopTol);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(xTela - 22, yTopTol, 44, yBotTol - yTopTol);
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 10;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xPl1, yMid);
+      ctx.lineTo(xTela - 22, yMid);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(12, 22, 36, 0.92)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.4;
+      var tagW = 132, tagH = 20, tagX = xTela - 162, tagY = yMid - 28;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(tagX, tagY, tagW, tagH, 5);
+      else ctx.rect(tagX, tagY, tagW, tagH);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('SONDA · EIXO ALVO', tagX + tagW / 2, tagY + 13);
+      ctx.restore();
+    }
+
+    // Mira do Alvo na tela luminosa
+    if (st.alvoY !== null) {
+      var aY = py(st.alvoY);
+      ctx.save();
+      ctx.strokeStyle = '#e5a93c';
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = '#e5a93c';
+      ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(xTela, aY, 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(xTela - 15, aY); ctx.lineTo(xTela + 15, aY);
+      ctx.moveTo(xTela, aY - 15); ctx.lineTo(xTela, aY + 15);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#e5a93c';
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('ALVO y=' + (st.alvoY > 0 ? '+' : '') + fmtBR(st.alvoY, 2), xTela - 18, aY - 14);
+      ctx.restore();
+    }
+
+    // Feixe de elétrons (ou modo previsão aguardando resposta)
+    if (st.ocultarFeixe) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.75)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(106, Y0PX);
+      ctx.lineTo(px(0.6), Y0PX);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(229, 169, 60, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      ctx.moveTo(px(0.7), Y0PX);
+      ctx.lineTo(px(8.6), Y0PX);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(229, 169, 60, 0.92)';
+      ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('?  Qual será a trajetória resultante do feixe?  ?', px(4.6), Y0PX - 12);
+      ctx.restore();
+    } else {
+      var pts = th.pts;
+      if (pts.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = th.compensado ? '#38bdf8' : '#67e8f9';
+        ctx.shadowColor = th.compensado ? '#38bdf8' : '#22d3ee';
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(px(pts[0].x), py(pts[0].y));
+        for (var i = 1; i < pts.length; i++) ctx.lineTo(px(pts[i].x), py(pts[i].y));
+        ctx.stroke();
+        ctx.restore();
+
+        var ultimo = pts[pts.length - 1];
+        if (ultimo.x >= 8.99 && !th.colisao) {
+          var g2 = ctx.createRadialGradient(xTela, py(ultimo.y), 1, xTela, py(ultimo.y), 20);
+          g2.addColorStop(0, 'rgba(165, 243, 252, 0.95)');
+          g2.addColorStop(0.35, 'rgba(34, 211, 238, 0.55)');
+          g2.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          ctx.fillStyle = g2;
+          ctx.beginPath(); ctx.arc(xTela, py(ultimo.y), 20, 0, Math.PI * 2); ctx.fill();
+        }
+        if (th.colisao) {
+          var g3 = ctx.createRadialGradient(px(ultimo.x), py(ultimo.y), 1, px(ultimo.x), py(ultimo.y), 26);
+          g3.addColorStop(0, 'rgba(248, 113, 113, 0.95)');
+          g3.addColorStop(1, 'rgba(248, 113, 113, 0)');
+          ctx.fillStyle = g3;
+          ctx.beginPath(); ctx.arc(px(ultimo.x), py(ultimo.y), 26, 0, Math.PI * 2); ctx.fill();
+        }
+
+        var N = 16, n = pts.length;
+        ctx.save();
+        for (var k = 0; k < N; k++) {
+          var t = (fase + k / N) % 1;
+          var idx = Math.min(n - 1, Math.floor(t * (n - 1)));
+          var pt = pts[idx];
+          ctx.beginPath();
+          ctx.arc(px(pt.x), py(pt.y), 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#e0f2fe';
+          ctx.shadowColor = '#22d3ee';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    desenharBobinaFrontal();
+
+    // Cursor de leitura
+    if (!st.ocultarFeixe) {
+      var yL = interpolarY(th.pts, st.xLeitura);
+      if (yL !== null) {
+        var mx = px(st.xLeitura), my = py(yL);
+        ctx.strokeStyle = 'rgba(108, 180, 238, 0.75)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(mx, my); ctx.lineTo(mx, py(0)); ctx.lineTo(X0PX - 10, py(0));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2);
+        ctx.strokeStyle = '#6cb4ee'; ctx.lineWidth = 2; ctx.stroke();
+
+        var textLeft = st.xLeitura > 7;
+        ctx.fillStyle = '#b6dcfa';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.textAlign = textLeft ? 'right' : 'left';
+        var tx = textLeft ? mx - 10 : mx + 10;
+        ctx.fillText('x = ' + fmtBR(st.xLeitura, 1) + ' cm', tx, my - 12);
+        ctx.fillText('y = ' + fmtBR(yL, 2) + ' cm', tx, my + 2);
+      }
+    }
+
+    desenharReguaX();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('escala vertical ampliada ×' + fmtBR(SX / SY, 1), 30, 498);
+
+    ctx.fillStyle = th.compensado ? '#38bdf8' : '#e5a93c';
+    ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      th.compensado
+        ? '▶ Filtro de Wien: COMPENSAÇÃO ATINGIDA (FE = FB, trajetória retilínea)'
+        : 'Filtro de velocidade — superposição de campos elétrico e magnético',
+      W / 2, 28
+    );
+
+    atualizarLeituras(th);
+  }
+
+  function loop() {
+    if (destruido) return;
+    fase = (fase + 0.0022) % 1;
+    desenhar();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  loop();
+
+  return {
+    estado: st,
+    atualizar: function (patch) {
+      Object.assign(st, patch || {});
+      desenhar();
+    },
+    trajetoriaAtual: function () {
+      return ultimoTh || calcularTrajetoriaRK4(st);
+    },
+    yAtual: function () {
+      var th = ultimoTh || calcularTrajetoriaRK4(st);
+      return interpolarY(th.pts, st.xLeitura);
+    },
+    destruir: function () {
+      destruido = true;
+      if (rafId) cancelAnimationFrame(rafId);
+    }
+  };
+}
+
+/* =========================================================================
+   INICIALIZAÇÃO DO MINIGAME — 3 MUNDOS · 10 MISSÕES (ROTEIRO WIEN V4)
+   ========================================================================= */
+MotorMinigame.iniciar('#minigame-root', {
+  id: 'filtro-wien',
+  titulo: 'Filtro de Wien',
+  subtitulo: 'Equilibre os campos elétrico e magnético cruzados, domine a força resultante de Lorentz e determine a carga específica e/m do elétron.',
+  eyebrow: 'Minigame Oficial · Estrutura da Matéria',
+  temaMapa: 'filtro-wien',
+  vidasIniciais: 3,
+  fotonsIniciais: 1,
+  tempoBonusSeg: 35,
+  bloqueioSequencial: true,
+  insignia: {
+    id: 'mestre-filtro-wien',
+    nome: 'Mestre do Filtro de Wien',
+    icone: '🧲',
+    descricao: 'Dominou a compensação de Lorentz, o seletor de velocidades e a medição da razão e/m.'
+  },
+  tourPassos: [
+    {
+      secao: 'Tour · 1/4', humor: 'Bem-vindo!', expressao: 'empolgado',
+      titulo: 'Bem-vindo ao Desafio do Filtro de Wien!',
+      texto: 'Olá! Eu sou o Prof. Fóton. Aqui você enfrenta 3 Mundos inspirados no roteiro oficial do Filtro de Wien: Força Resultante e Equilíbrio, Calibração no Seletor de Velocidades e o Chefe Final da Razão e/m.',
+      pos: 'pos-centro'
+    },
+    {
+      secao: 'Tour · 2/4', humor: 'Combos!', expressao: 'eureka',
+      titulo: 'Núcleos, Fótons e Estrelas',
+      texto: 'Você começa com 3 núcleos estáveis: cada erro provoca uma fissão e perder todos aciona o alerta do laboratório. A cada 3 acertos seguidos você ganha 1 Fóton de Energia para ativar ajudas e dicas, e concluir uma fase realiza uma fusão que recupera 1 núcleo. Ao final do jogo, seu desempenho nas fases somado aos recursos restantes vira estrelas acumuladas para a loja: cada núcleo restante vale 1 estrela e cada 3 fótons valem 1 estrela.',
+      dom: 'mg-hud', pos: 'pos-abaixo'
+    },
+    {
+      secao: 'Tour · 3/4', humor: '3 Portais!', expressao: 'pensativo',
+      titulo: 'Desbloqueie os Mundos no Mapa Quântico',
+      texto: 'Ao concluir o Mundo 1, você volta automaticamente a este mapa para comemorar e desbloquear o Mundo 2. Depois, vença o Mundo 2 para abrir o portal do Mundo 3!',
+      dom: 'mg-mapa-quantico', pos: 'pos-abaixo'
+    },
+    {
+      secao: 'Tour · 4/4', humor: 'Valendo!', expressao: 'comemorando',
+      titulo: 'Clique no Mundo 1 para começar!',
+      texto: 'Todas as missões visuais usam exatamente o mesmo Filtro de Wien do simulador, com a força de Lorentz integrada em tempo real e os 5 cartões de leitura. Clique no portal do Mundo 1 e boa expedição!',
+      pos: 'pos-centro'
+    }
+  ],
+
+  mundos: [
+    /* =====================================================================
+       MUNDO 1 — FORÇA RESULTANTE & EQUILÍBRIO (?)
+       ===================================================================== */
+    {
+      id: 'mundo-1',
+      kicker: 'Mundo 1 · Quiz & Previsão',
+      titulo: 'Força Resultante & Equilíbrio',
+      subtitulo: 'Compensação FE = FB, proporcionalidade e sentidos de deflexão',
+      icone: '?',
+      cor: 'accent',
+      falaConclusao: 'Mandou muito bem no Mundo 1! Você dominou o cabo de guerra entre as forças elétrica e magnética. O portal do <strong>Mundo 2 · Desafios no Filtro de Velocidade</strong> acabou de abrir no Mapa Quântico!',
+      missoes: [
+        {
+          id: 'w_m1_1',
+          tipo: 'quiz',
+          rotuloMapa: '1.1 Equilíbrio',
+          tag: 'Mundo 1 · Etapa 1 · Equilíbrio',
+          titulo: 'Com sentido Invertido (−y), Ua = 3,0 kV, d = 8,0 cm e Up = 1,0 kV, ajustamos a corrente nas bobinas para I ≈ 90 mA e o feixe segue em linha reta em y = 0,00 cm. O que ocorre com as forças sobre cada elétron?',
+          xpBase: 100,
+          falaIntro: 'Vamos abrir o jogo com a primeira descoberta do roteiro: o feixe voltou a ficar perfeitamente reto com os dois campos ligados! O que isso revela sobre a força resultante?',
+          opcoes: [
+            'As forças elétrica e magnética deixam de existir assim que a corrente chega a $90\\text{ mA}$, pois os campos se destroem mutuamente.',
+            'A força resultante é nula ($\\vec{F}_R = \\vec{0}$), pois a força elétrica ($F_E \\approx 2{,}00 \\times 10^{-15}\\text{ N}$ para $+y$) e a força magnética ($F_B \\approx 2{,}00 \\times 10^{-15}\\text{ N}$ para $-y$) têm mesmo módulo e sentidos opostos.',
+            'A força magnética é o dobro da força elétrica, empurrando o feixe de volta para a origem do tubo.',
+            'Apenas a força gravitacional atua sobre o feixe, mantendo os elétrons alinhados na horizontal.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'Os campos $E = 12{,}5\\text{ kV/m}$ e $B = 0{,}385\\text{ mT}$ continuam ativos; quem se anula é a soma vetorial das forças sobre o elétron.',
+            '',
+            'Se $F_B$ fosse o dobro de $F_E$, a força resultante apontaria para $-y$ e o feixe curvaria para baixo.',
+            'O peso de um elétron é cerca de $10^{-29}\\text{ N}$, completamente desprezível diante de $F_E$ e $F_B$ na ordem de $10^{-15}\\text{ N}$.'
+          ],
+          explicacao: 'Pela 1ª Lei de Newton, trajetória retilínea uniforme implica <b>$\\vec{F}_R = \\vec{0}$</b>. Com $U_p = 1{,}0\\text{ kV}$ e $d = 8{,}0\\text{ cm}$, temos $E = 12{,}5\\text{ kV/m}$ e $F_E = eE \\approx 2{,}00 \\times 10^{-15}\\text{ N}$ para $+y$; em $I \\approx 90\\text{ mA}$, $B \\approx 0{,}385\\text{ mT}$ e $F_B = evB \\approx 2{,}00 \\times 10^{-15}\\text{ N}$ para $-y$, compensando exatamente $F_E$.',
+          falaAcerto: 'Na mosca! Os dois campos continuam ligados, mas as forças empatam em módulo e sentidos opostos, zerando a resultante.',
+          falaErro: 'Lembre-se da primeira Lei de Newton: se o feixe segue em linha reta com velocidade constante, a força resultante sobre o elétron precisa ser zero!'
+        },
+        {
+          id: 'w_m1_2',
+          tipo: 'quiz',
+          rotuloMapa: '1.2 Relação I × Up',
+          tag: 'Mundo 1 · Etapa 1 · Proporcionalidade',
+          titulo: 'Mantendo sentido Invertido (−y), Ua = 3,0 kV e d = 8,0 cm fixos, aumentamos a tensão nas placas de Up = 1,0 kV (compensado em 90 mA) para Up = 3,0 kV. Qual deve ser a nova corrente de compensação?',
+          xpBase: 110,
+          falaIntro: 'Deixamos o capacitor três vezes mais forte sem mexer na tensão de aceleração. Como a corrente das bobinas precisa reagir para segurar o empate?',
+          opcoes: [
+            'Permanece em $90\\text{ mA}$, pois a velocidade dos elétrons determinada por $U_a = 3{,}0\\text{ kV}$ não mudou.',
+            'Cai para $30\\text{ mA}$, porque maior tensão nas placas facilita a compensação magnética.',
+            'Triplica para cerca de $269\\text{ mA}$, pois $E = U_p/d$ e $F_E$ triplicam, exigindo que $B$ e a corrente $I$ cresçam na mesma proporção direta.',
+            'Cresce nove vezes para $810\\text{ mA}$, pois a força elétrica depende do quadrado de $U_p$.'
+          ],
+          correta: 2,
+          motivosErro: [
+            'Mesmo com $v$ fixa, o campo elétrico $E = U_p/d$ triplicou de $12{,}5$ para $37{,}5\\text{ kV/m}$, exigindo maior $F_B$.',
+            'Reduzir $I$ enfraqueceria ainda mais $F_B$, fazendo o feixe curvar fortemente para cima.',
+            '',
+            'A força elétrica $F_E = e U_p / d$ é linear em $U_p$, não quadrática; portanto $I_{\\text{comp}} \\propto U_p$.'
+          ],
+          explicacao: 'Da condição de compensação $eE = evB$, temos $B = E/v = U_p/(d\\,v)$. Como $B = k\\,I$, a corrente de compensação é <b>diretamente proporcional a $U_p$</b>: para $U_p = 1{,}0;\\ 2{,}0;\\ 3{,}0;\\ 4{,}0\\text{ kV}$, temos respectivamente $I \\approx 90;\\ 179;\\ 269;\\ 358\\text{ mA}$.',
+          falaAcerto: 'Perfeito! Tensão nas placas três vezes maior pede força magnética três vezes maior, e portanto corrente três vezes maior.',
+          falaErro: 'Compare a força elétrica quando Up triplica: como E é proporcional a Up, o campo magnético B e a corrente I precisam acompanhar na mesma razão!'
+        },
+        {
+          id: 'w_m1_3',
+          tipo: 'previsao',
+          rotuloMapa: '1.3 Excesso de I',
+          tag: 'Mundo 1 · Previsão no Tubo',
+          titulo: 'Com sentido Invertido (−y), Ua = 3,0 kV, d = 8,0 cm e Up = 1,0 kV (equilíbrio em 90 mA), aumentamos a corrente para I = 200 mA. Para onde o feixe será desviado?',
+          xpBase: 120,
+          falaIntro: 'Olhe para o tubo preparado com 200 mA nas bobinas, bem acima dos 90 mA de compensação. Quem vence o cabo de guerra agora?',
+          montarPreview: function (slot) {
+            return montarWienSimulador(slot, {
+              sentido: -1,
+              UA: 3.0,
+              d: 8.0,
+              UP: 1.0,
+              I: 200,
+              xLeitura: 9.0,
+              ocultarFeixe: true
+            });
+          },
+          animarResultado: function (slot, acertou, ctrl) {
+            if (ctrl) ctrl.atualizar({ ocultarFeixe: false });
+          },
+          opcoes: [
+            'Curva para baixo em $-y$, atingindo $y \\approx -1{,}06\\text{ cm}$, pois $F_E$ permanece fixa enquanto $F_B$ cresce com a corrente e vence a disputa ($F_B > F_E$).',
+            'Permanece em linha reta em $y = 0{,}00\\text{ cm}$, porque uma vez compensado o feixe não se desvia mais.',
+            'Curva para cima em $+y$, pois aumentar a corrente sempre reforça o campo elétrico das placas.',
+            'Interrompe imediatamente na fenda do ânodo, porque $200\\text{ mA}$ bloqueia a emissão do cátodo.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'A compensação ocorre apenas no ponto exato $F_B = F_E$; passar de $90\\text{ mA}$ quebra o empate.',
+            'No sentido Invertido ($-y$), a força magnética puxa o feixe para baixo, no sentido oposto à força elétrica.',
+            'A corrente das bobinas gera campo magnético na região entre as placas, sem impedir a emissão termiônica no cátodo.'
+          ],
+          explicacao: 'Como $U_p = 1{,}0\\text{ kV}$ não mudou, a força elétrica para cima continua em $2{,}00 \\times 10^{-15}\\text{ N}$. Ao elevar $I$ para $200\\text{ mA}$ ($B = 0{,}859\\text{ mT}$), a força magnética para baixo sobe para $4{,}47 \\times 10^{-15}\\text{ N}$, superando $F_E$ e curvando o feixe para <b>baixo até $(9{,}0;\\ -1{,}06)\\text{ cm}$</b>.',
+          falaAcerto: 'Previsão impecável! Quando a corrente passa do valor de compensação, a força magnética vence e puxa o feixe para baixo.',
+          falaErro: 'Veja o feixe aparecendo no tubo: a força elétrica continuou igual, mas a força magnética ficou muito maior e puxou os elétrons para baixo!'
+        },
+        {
+          id: 'w_m1_4',
+          tipo: 'previsao',
+          rotuloMapa: '1.4 Sentido Padrão',
+          tag: 'Mundo 1 · Etapa 2 · Pegadinha Vetorial',
+          titulo: 'Alteramos o sentido da deflexão magnética para Padrão (+y) com Ua = 3,0 kV, d = 8,0 cm e Up = 1,0 kV, elevando a corrente até I = 250 mA. É possível compensar o feixe?',
+          xpBase: 130,
+          falaIntro: 'Atenção à Etapa 2 do roteiro! Trocamos para o sentido Padrão e ligamos 250 mA nas bobinas. O feixe fica reto ou acontece outra coisa?',
+          montarPreview: function (slot) {
+            return montarWienSimulador(slot, {
+              sentido: 1,
+              UA: 3.0,
+              d: 8.0,
+              UP: 1.0,
+              I: 250,
+              xLeitura: 9.0,
+              ocultarFeixe: true
+            });
+          },
+          animarResultado: function (slot, acertou, ctrl) {
+            if (ctrl) ctrl.atualizar({ ocultarFeixe: false });
+          },
+          opcoes: [
+            'Sim, o feixe fica perfeitamente reto em $y = 0{,}00\\text{ cm}$, pois qualquer sentido de corrente compensa o campo elétrico.',
+            'Não, o feixe curva para baixo em $-y$, porque o sentido Padrão inverte a polaridade das placas do capacitor.',
+            'Sim, mas apenas em $I = 90\\text{ mA}$; em $250\\text{ mA}$ o feixe apenas oscila em torno do eixo central.',
+            'Não, a compensação é impossível: as forças elétrica e magnética atuam no mesmo sentido ($+y$), somando-se ($F_R = F_E + F_B$) e ampliando o desvio para $+3{,}61\\text{ cm}$ até colidir com a placa superior se $I$ subir mais.'
+          ],
+          correta: 3,
+          motivosErro: [
+            'Para formar um filtro de velocidade, $\\vec{F}_E$ e $\\vec{F}_B$ precisam apontar em sentidos opostos.',
+            'A placa superior continua positiva e puxando o elétron para $+y$; no sentido Padrão, $\\vec{F}_B$ também aponta para $+y$.',
+            'Em nenhum valor positivo de corrente ocorre anulação quando as duas forças têm o mesmo sentido.',
+            ''
+          ],
+          explicacao: 'No sentido <b>Padrão ($+y$)</b>, tanto a força elétrica quanto a força magnética empurram o elétron para cima. Assim, a força resultante é a soma <b>$F_R = F_E + F_B$</b> e nunca se anula: aumentar $I$ acentua cada vez mais o desvio ($y = +3{,}61\\text{ cm}$ em $250\\text{ mA}$) até o feixe colidir com a placa superior.',
+          falaAcerto: 'Leitura vetorial de mestre! Duas forças no mesmo sentido se somam e jamais se cancelam — por isso só o sentido Invertido forma o filtro de Wien.',
+          falaErro: 'Observe o tubo: o desvio subiu ainda mais! Como força elétrica e força magnética apontam juntas para cima no sentido Padrão, elas se somam.'
+        }
+      ]
+    },
+
+    /* =====================================================================
+       MUNDO 2 — DESAFIOS NO FILTRO DE VELOCIDADE (⚡)
+       ===================================================================== */
+    {
+      id: 'mundo-2',
+      kicker: 'Mundo 2 · Prática no Tubo',
+      titulo: 'Desafios no Filtro de Velocidade',
+      subtitulo: 'Calibre sentido e corrente I para compensar o feixe em tempo real',
+      icone: '⚡',
+      cor: 'ouro',
+      falaConclusao: 'Calibração impecável no Mundo 2! Você compensou o feixe em diferentes tensões e velocidades. O portal roxo do <strong>Mundo 3 · Carga Específica e/m</strong> já está aberto!',
+      missoes: [
+        {
+          id: 'w_m2_1',
+          tipo: 'pratica',
+          rotuloMapa: '2.1 Equilíbrio 1 kV',
+          tag: 'Mundo 2 · Etapa 1 · Calibração Inicial',
+          titulo: 'Ajuste manualmente a corrente I nas bobinas de Helmholtz até anular o desvio do feixe (y = 0,00 cm) para Up = 1,0 kV e Ua = 3,0 kV',
+          xpBase: 150,
+          falaIntro: 'Sua vez no comando do Filtro de Wien! O feixe está curvado para cima pelo campo elétrico. Deslize a corrente I até equilibrar as forças e acertar o eixo central em 0,00 cm.',
+          dicaSonda: 'Ativei o eixo-guia da sonda na tela luminosa! Para Ua em 3,0 kV, d em 8,0 cm e Up em 1,0 kV, a compensação exata ocorre perto de 90 mA.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="w21-tubo"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo">',
+              '        <span class="th-ctrl-lbl">Corrente nas bobinas $I$ (mA)</span>',
+              '        <span class="th-ctrl-val mag" id="w21-i-val">0 mA</span>',
+              '      </div>',
+              '      <input type="range" class="th-range mag" id="w21-i" min="0" max="400" step="1" value="0">',
+              '      <div class="th-range-limites"><span>0 mA</span><span>200 mA</span><span>400 mA</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Fixos: Sentido Invertido (−y) · Ua = 3,0 kV · d = 8,0 cm · Up = 1,0 kV</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="w21-btn">⚡ Confirmar compensação</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+
+            var tubo = montarWienSimulador(slot.querySelector('#w21-tubo'), {
+              sentido: -1, UA: 3.0, d: 8.0, UP: 1.0, I: 0, xLeitura: 9.0,
+              alvoY: 0.0, toleranciaY: 0.16
+            });
+            api.registrarCleanup(tubo.destruir);
+            api.registrarSonda(function () { tubo.atualizar({ sondaAtiva: true }); });
+
+            var $i = slot.querySelector('#w21-i');
+            var $val = slot.querySelector('#w21-i-val');
+            var $btn = slot.querySelector('#w21-btn');
+
+            $i.addEventListener('input', function () {
+              var corr = parseFloat($i.value);
+              $val.textContent = Math.round(corr) + ' mA';
+              tubo.atualizar({ I: corr });
+            });
+
+            $btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var corr = parseFloat($i.value);
+              var th = tubo.trajetoriaAtual();
+              var yAtual = tubo.yAtual();
+              var ok = th.compensado || (yAtual !== null && Math.abs(yAtual) <= 0.12);
+              if (ok) {
+                $i.disabled = true;
+                $btn.disabled = true;
+                var B_mT = campoB(corr / 1000) * 1000;
+                api.registrarResultado(true, {
+                  titulo: 'Compensação atingida em I = ' + Math.round(corr) + ' mA!',
+                  detalhes: 'Com $I = ' + Math.round(corr) + '\\text{ mA}$ ($B = ' + fmtBR(B_mT, 3) + '\\text{ mT}$), a força magnética iguala $F_E$ ($E = 12{,}5\\text{ kV/m}$) e o feixe segue reto em $y = 0{,}00\\text{ cm}$ (valor teórico: $89{,}6\\text{ mA}$).',
+                  falaProf: 'Equilíbrio perfeito! O feixe ficou retinho no eixo central com força resultante nula.'
+                });
+              } else {
+                var dicaDir = yAtual === null
+                  ? 'o feixe colidiu com a placa — ajuste $I$ perto do equilíbrio.'
+                  : (yAtual > 0 ? 'o feixe ainda está curvando para cima ($F_E > F_B$) — aumente a corrente $I$.' : 'o feixe passou do equilíbrio e curvou para baixo ($F_B > F_E$) — reduza a corrente $I$.');
+                api.registrarResultado(false, {
+                  titulo: 'Fissão! Feixe ainda desviado em ' + (yAtual === null ? 'colisão' : 'y = ' + fmtBR(yAtual, 2) + ' cm') + ' (−1 núcleo)',
+                  detalhes: 'Busque $y = 0{,}00\\text{ cm}$: ' + dicaDir,
+                  falaProf: 'Observe se o feixe está acima ou abaixo da linha central tracejada e ajuste a corrente I.'
+                });
+              }
+            });
+          }
+        },
+        {
+          id: 'w_m2_2',
+          tipo: 'pratica',
+          rotuloMapa: '2.2 Sentido & 2 kV',
+          tag: 'Mundo 2 · Etapas 1 e 2 · Correção de Polaridade',
+          titulo: 'Corrija o sentido da deflexão magnética e ajuste a corrente I para compensar o feixe com Up = 2,0 kV e Ua = 3,0 kV',
+          xpBase: 170,
+          falaIntro: 'Cuidado! Alguém deixou o filtro no sentido Padrão e dobrou a tensão nas placas para 2,0 kV. Corrija o sentido das bobinas e encontre a nova corrente de equilíbrio!',
+          dicaSonda: 'Sonda ligada! Primeiro troque o sentido para Invertido para que a força magnética se oponha à força elétrica; como Up dobrou para 2,0 kV, a corrente de compensação também dobra para perto de 179 mA.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="w22-tubo"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo"><span class="th-ctrl-lbl">Sentido da deflexão magnética</span></div>',
+              '      <div class="th-seg-wrap">',
+              '        <button type="button" class="th-seg-btn ativo" data-s="1">Padrão (+y)</button>',
+              '        <button type="button" class="th-seg-btn" data-s="-1">Invertido (−y)</button>',
+              '      </div>',
+              '    </div>',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo">',
+              '        <span class="th-ctrl-lbl">Corrente nas bobinas $I$ (mA)</span>',
+              '        <span class="th-ctrl-val mag" id="w22-i-val">60 mA</span>',
+              '      </div>',
+              '      <input type="range" class="th-range mag" id="w22-i" min="0" max="400" step="1" value="60">',
+              '      <div class="th-range-limites"><span>0 mA</span><span>200 mA</span><span>400 mA</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Fixos: Ua = 3,0 kV · d = 8,0 cm · Up = 2,0 kV (E = 25,0 kV/m)</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="w22-btn">⚡ Confirmar compensação</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+
+            var tubo = montarWienSimulador(slot.querySelector('#w22-tubo'), {
+              sentido: 1, UA: 3.0, d: 8.0, UP: 2.0, I: 60, xLeitura: 9.0,
+              alvoY: 0.0, toleranciaY: 0.16
+            });
+            api.registrarCleanup(tubo.destruir);
+            api.registrarSonda(function () { tubo.atualizar({ sondaAtiva: true }); });
+
+            var $i = slot.querySelector('#w22-i');
+            var $val = slot.querySelector('#w22-i-val');
+            var $btn = slot.querySelector('#w22-btn');
+            var $segs = slot.querySelectorAll('.th-seg-btn');
+
+            $segs.forEach(function (b) {
+              b.addEventListener('click', function () {
+                if (api.jaRespondido()) return;
+                $segs.forEach(function (x) { x.classList.remove('ativo'); });
+                b.classList.add('ativo');
+                tubo.atualizar({ sentido: parseInt(b.dataset.s, 10) });
+              });
+            });
+
+            $i.addEventListener('input', function () {
+              var corr = parseFloat($i.value);
+              $val.textContent = Math.round(corr) + ' mA';
+              tubo.atualizar({ I: corr });
+            });
+
+            $btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var corr = parseFloat($i.value);
+              var th = tubo.trajetoriaAtual();
+              var yAtual = tubo.yAtual();
+              var ok = tubo.estado.sentido === -1 && (th.compensado || (yAtual !== null && Math.abs(yAtual) <= 0.12));
+              if (ok) {
+                $i.disabled = true;
+                $btn.disabled = true;
+                $segs.forEach(function (x) { x.disabled = true; });
+                var B_mT = campoB(corr / 1000) * 1000;
+                api.registrarResultado(true, {
+                  titulo: 'Filtro corrigido e compensado em I = ' + Math.round(corr) + ' mA!',
+                  detalhes: 'No sentido Invertido ($-y$), dobrar $U_p$ para $2{,}0\\text{ kV}$ ($E = 25{,}0\\text{ kV/m}$) dobra a corrente de equilíbrio para $I \\approx 179\\text{ mA}$ ($B = ' + fmtBR(B_mT, 3) + '\\text{ mT}$).',
+                  falaProf: 'Show! Você escapou da armadilha do sentido Padrão e confirmou que dobrar Up dobra a corrente de compensação.'
+                });
+              } else {
+                var motivo = tubo.estado.sentido !== -1
+                  ? 'no sentido Padrão ($+y$), $F_B$ soma-se a $F_E$ e nunca compensa o feixe — troque para Invertido ($-y$).'
+                  : (yAtual === null
+                    ? 'o feixe colidiu com a placa — ajuste $I$ em direção ao eixo central.'
+                    : (yAtual > 0 ? 'o feixe ainda sobe ($F_E > F_B$) — aumente a corrente $I$.' : 'o feixe passou para baixo ($F_B > F_E$) — diminua a corrente $I$.'));
+                api.registrarResultado(false, {
+                  titulo: 'Fissão! Compensação não atingida (−1 núcleo)',
+                  detalhes: 'Alvo em $y = 0{,}00\\text{ cm}$: ' + motivo,
+                  falaProf: 'Confira primeiro se o sentido está em Invertido para que as forças sejam opostas e depois ajuste I.'
+                });
+              }
+            });
+          }
+        },
+        {
+          id: 'w_m2_3',
+          tipo: 'pratica',
+          rotuloMapa: '2.3 Velocidade 4 kV',
+          tag: 'Mundo 2 · Etapa 3 · Seletor de Velocidades',
+          titulo: 'A tensão de aceleração subiu de 1,0 kV para Ua = 4,0 kV mantendo Up = 2,0 kV. Recalibre a corrente I para restaurar o equilíbrio retilíneo',
+          xpBase: 180,
+          falaIntro: 'O filtro estava calibrado em 310 mA para Ua de 1,0 kV, mas agora aceleramos os elétrons com 4,0 kV! Eles ficaram duas vezes mais rápidos. Recalibre a corrente I!',
+          dicaSonda: 'Sonda ativada! Quadruplicar Ua dobra a velocidade dos elétrons, fazendo a força magnética dobrar para a mesma corrente. Reduza I pela metade, perto de 155 mA!',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="w23-tubo"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo">',
+              '        <span class="th-ctrl-lbl">Corrente nas bobinas $I$ (mA)</span>',
+              '        <span class="th-ctrl-val mag" id="w23-i-val">310 mA</span>',
+              '      </div>',
+              '      <input type="range" class="th-range mag" id="w23-i" min="0" max="400" step="1" value="310">',
+              '      <div class="th-range-limites"><span>0 mA</span><span>200 mA</span><span>400 mA</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Fixos: Sentido Invertido (−y) · Ua = 4,0 kV (v = 3,75 × 10⁷ m/s) · d = 8,0 cm · Up = 2,0 kV</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="w23-btn">⚡ Confirmar compensação</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+
+            var tubo = montarWienSimulador(slot.querySelector('#w23-tubo'), {
+              sentido: -1, UA: 4.0, d: 8.0, UP: 2.0, I: 310, xLeitura: 9.0,
+              alvoY: 0.0, toleranciaY: 0.16
+            });
+            api.registrarCleanup(tubo.destruir);
+            api.registrarSonda(function () { tubo.atualizar({ sondaAtiva: true }); });
+
+            var $i = slot.querySelector('#w23-i');
+            var $val = slot.querySelector('#w23-i-val');
+            var $btn = slot.querySelector('#w23-btn');
+
+            $i.addEventListener('input', function () {
+              var corr = parseFloat($i.value);
+              $val.textContent = Math.round(corr) + ' mA';
+              tubo.atualizar({ I: corr });
+            });
+
+            $btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var corr = parseFloat($i.value);
+              var th = tubo.trajetoriaAtual();
+              var yAtual = tubo.yAtual();
+              var ok = th.compensado || (yAtual !== null && Math.abs(yAtual) <= 0.12);
+              if (ok) {
+                $i.disabled = true;
+                $btn.disabled = true;
+                var B_mT = campoB(corr / 1000) * 1000;
+                api.registrarResultado(true, {
+                  titulo: 'Nova velocidade selecionada em I = ' + Math.round(corr) + ' mA!',
+                  detalhes: 'Ao elevar $U_a$ de $1{,}0\\text{ kV}$ para $4{,}0\\text{ kV}$, a velocidade dobrou de $1{,}88 \\times 10^7$ para $3{,}75 \\times 10^7\\text{ m/s}$. Por $B = E/v$, a corrente necessária caiu exatamente à metade: de $310\\text{ mA}$ para $I \\approx 155\\text{ mA}$ ($B = ' + fmtBR(B_mT, 3) + '\\text{ mT}$).',
+                  falaProf: 'Brilhante! Elétrons mais velozes precisam de um campo magnético menor para gerar a mesma força magnética de equilíbrio.'
+                });
+              } else {
+                var dicaDir = yAtual === null
+                  ? 'o feixe colidiu com a placa — reduza a corrente $I$.'
+                  : (yAtual < 0 ? 'a força magnética ainda está alta demais ($F_B > F_E$) — diminua $I$.' : 'a força magnética ficou fraca demais ($F_E > F_B$) — aumente $I$.');
+                api.registrarResultado(false, {
+                  titulo: 'Fissão! Feixe fora do eixo central (−1 núcleo)',
+                  detalhes: 'Alvo em $y = 0{,}00\\text{ cm}$: ' + dicaDir,
+                  falaProf: 'Com Ua em 4,0 kV o feixe está duas vezes mais rápido, então a corrente antiga de 310 mA puxa demais para baixo!'
+                });
+              }
+            });
+          }
+        }
+      ]
+    },
+
+    /* =====================================================================
+       MUNDO 3 — CHEFE FINAL · CARGA ESPECÍFICA e/m (★)
+       ===================================================================== */
+    {
+      id: 'mundo-3',
+      kicker: 'Mundo 3 · Chefe & Razão e/m',
+      titulo: 'Carga Específica e/m',
+      subtitulo: 'Cálculo experimental de e/m, variação de Ua e constante da natureza',
+      icone: '★',
+      cor: 'mag',
+      estiloTrilha: 'feixe',
+      missoes: [
+        {
+          id: 'w_m3_1',
+          tipo: 'quiz',
+          rotuloMapa: '3.1 Cálculo e/m',
+          tag: 'Mundo 3 · Etapa 3 · Medição de e/m',
+          titulo: 'Com Up = 2,0 kV e d = 8,0 cm (E = 25,0 kV/m) e tensão de aceleração Ua = 1,0 kV, o feixe é compensado em I ≈ 310 mA (B ≈ 1,333 mT). Usando e/m = E² / (2·Ua·B²), qual valor se obtém?',
+          xpBase: 150,
+          falaIntro: 'Chegamos à Etapa 3 do roteiro! Converta tudo para o Sistema Internacional e confira qual resultado a equação do Filtro de Wien entrega para a carga específica do elétron.',
+          opcoes: [
+            'Aproximadamente $8{,}79 \\times 10^{10}\\text{ C/kg}$, exatamente metade do valor da literatura.',
+            'Aproximadamente $1{,}76 \\times 10^{11}\\text{ C/kg}$ (valor de referência $1{,}7588 \\times 10^{11}\\text{ C/kg}$), com velocidade selecionada $v = E/B \\approx 1{,}88 \\times 10^7\\text{ m/s}$.',
+            'Aproximadamente $3{,}52 \\times 10^{11}\\text{ C/kg}$, pois é preciso multiplicar pelo fator $2$ da equação de energia cinética.',
+            'Aproximadamente $1{,}76 \\times 10^{8}\\text{ C/kg}$, usando $E$ em $\\text{kV/m}$ e $B$ em $\\text{mT}$ sem converter para SI.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'Esse erro ocorre quando se omite ou inverte o fator $2$ no denominador de $e/m = E^2/(2 U_a B^2)$.',
+            '',
+            'De $\\frac{1}{2}mv^2 = eU_a$ e $v = E/B$ resulta $e/m = E^2/(2 U_a B^2)$, com o fator $2$ no denominador.',
+            'No SI, $E = 2{,}50 \\times 10^4\\text{ V/m}$, $U_a = 1{,}00 \\times 10^3\\text{ V}$ e $B = 1{,}333 \\times 10^{-3}\\text{ T}$, o que leva à ordem de $10^{11}\\text{ C/kg}$.'
+          ],
+          explicacao: 'Convertendo para o SI: $E = 25\\,000\\text{ V/m}$, $U_a = 1\\,000\\text{ V}$ e $B = 1{,}333 \\times 10^{-3}\\text{ T}$. Substituindo em $\\dfrac{e}{m} = \\dfrac{E^2}{2 U_a B^2} = \\dfrac{(2{,}50 \\times 10^4)^2}{2 \\cdot 10^3 \\cdot (1{,}333 \\times 10^{-3})^2} \\approx$ <b>$1{,}76 \\times 10^{11}\\text{ C/kg}$</b>.',
+          falaAcerto: 'Cálculo impecável! Você reproduziu a medição histórica da carga específica do elétron no Sistema Internacional.',
+          falaErro: 'Confira a conversão para o SI: E em volts por metro, Ua em volts e B em tesla na fórmula E ao quadrado dividido por 2 vezes Ua vezes B ao quadrado.'
+        },
+        {
+          id: 'w_m3_2',
+          tipo: 'quiz',
+          rotuloMapa: '3.2 Variação de Ua',
+          tag: 'Mundo 3 · Etapa 3 · Múltiplas Velocidades',
+          titulo: 'Mantendo Up = 2,0 kV e d = 8,0 cm fixos, medimos a compensação para Ua = 1,0 kV (310 mA), 2,0 kV (219 mA), 3,0 kV (179 mA) e 4,0 kV (155 mA). Por que a corrente de compensação diminui quando Ua aumenta?',
+          xpBase: 160,
+          falaIntro: 'Olhe essa tabela de quatro medições da Etapa 3: quanto maior a tensão de aceleração, menor a corrente nas bobinas para deixar o feixe reto. Qual é a razão física?',
+          opcoes: [
+            'Porque aumentar $U_a$ reduz o campo elétrico $E$ entre as placas, exigindo menos força magnética.',
+            'Porque o campo das bobinas de Helmholtz enfraquece automaticamente quando $U_a$ cresce.',
+            'Porque aumentar $U_a$ aumenta a velocidade dos elétrons ($v \\propto \\sqrt{U_a}$); como $F_B = evB$ e $F_E$ ficou fixa, basta um campo magnético menor ($B = E/v \\propto 1/\\sqrt{U_a}$) e portanto menor corrente $I$.',
+            'Porque elétrons mais rápidos perdem carga elétrica, diminuindo a força elétrica sobre eles.'
+          ],
+          correta: 2,
+          motivosErro: [
+            'O campo elétrico $E = U_p/d = 25{,}0\\text{ kV/m}$ depende apenas de $U_p$ e $d$, não de $U_a$.',
+            'O campo $B = k\\,I$ das bobinas depende apenas da corrente $I$ e da geometria das bobinas.',
+            '',
+            'A carga elementar $e$ do elétron é invariante; quem cresce com $U_a$ é a velocidade $v$.'
+          ],
+          explicacao: 'Como $v = \\sqrt{2(e/m)U_a}$ cresce com $\\sqrt{U_a}$ e $F_B = evB$ precisa apenas igualar a mesma força elétrica $F_E = eE$, temos <b>$B = E/v \\propto 1/\\sqrt{U_a}$</b>. Assim, ao quadruplicar $U_a$ de $1{,}0$ para $4{,}0\\text{ kV}$, a velocidade dobra e $I_{\\text{comp}}$ cai exatamente pela metade, de $310\\text{ mA}$ para $155\\text{ mA}$.',
+          falaAcerto: 'Raciocínio cristalino! Como a força magnética já cresce com a velocidade v, um campo B menor dá conta de empatar com o mesmo campo E.',
+          falaErro: 'Lembre-se da fórmula da força magnética: ela é proporcional ao produto de v por B. Se v aumentou, o que precisa acontecer com B para manter o produto igual a E?'
+        },
+        {
+          id: 'w_m3_3',
+          tipo: 'quiz',
+          chefe: true,
+          icone: '★',
+          rotuloMapa: '★ Chefe Wien',
+          tag: '★ Chefe Final · Constante da Natureza',
+          titulo: 'Desafio Final do Filtro de Wien: comparando os quatro valores de e/m obtidos em Ua = 1,0; 2,0; 3,0 e 4,0 kV e o princípio do seletor de velocidades, qual conclusão física está correta?',
+          xpBase: 200,
+          falaIntro: 'Chegamos ao Chefe Final! Junte as evidências das quatro medições da Etapa 3 com a seletividade de velocidades do Filtro de Wien para conquistar a insígnia!',
+          opcoes: [
+            'A razão $e/m \\approx 1{,}76 \\times 10^{11}\\text{ C/kg}$ mantém-se constante por ser uma propriedade intrínseca do elétron independente de $U_a$, $U_p$, $d$ ou $I$; além disso, a condição de passagem retilínea $v = E/B$ seleciona apenas a velocidade, sem depender da carga ou da massa.',
+            'A carga específica $e/m$ aumenta proporcionalmente a $U_a$, pois elétrons mais energéticos têm maior razão carga-massa no filtro.',
+            'A condição $v = E/B$ depende diretamente da massa da partícula, permitindo que apenas elétrons atravessem o filtro em linha reta.',
+            'O filtro de Wien só funciona quando $U_p = U_a$, pois em outros valores a razão $e/m$ se altera com a distância $d$.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'Nos quatro casos ($1{,}0$ a $4{,}0\\text{ kV}$), $U_a$ e $B^2$ variam de forma inversa tal que $U_a B^2 = \\text{constante}$, mantendo $e/m$ inalterada.',
+            'Na igualdade $qE = qvB$, a carga $q$ se cancela e a massa $m$ nem aparece: qualquer partícula carregada com velocidade $v = E/B$ segue em linha reta.',
+            'A razão $e/m$ é uma constante fundamental do elétron e não depende de $U_p$, $U_a$ ou $d$.'
+          ],
+          explicacao: 'Em todas as configurações compensadas, o produto $U_a B^2$ mantém-se constante para $E$ fixo, confirmando que <b>$e/m \\approx 1{,}7588 \\times 10^{11}\\text{ C/kg}$ é uma propriedade intrínseca do elétron</b>. Já o arranjo de campos cruzados é chamado de <b>filtro de velocidade</b> porque de $qE = qvB$ resulta <b>$v = E/B$</b>, filtrando partículas unicamente pela velocidade.',
+          falaAcerto: 'VITÓRIA TOTAL! Você dominou os 3 Mundos do Filtro de Wien e conquistou a insígnia oficial!',
+          falaErro: 'Revise a conclusão final: e/m é uma constante intrínseca do elétron que não muda com os parâmetros do tubo, e a condição v igual a E dividido por B seleciona apenas a velocidade!'
+        }
+      ]
+    }
+  ]
+});
+</script>
+</body>
+</html>

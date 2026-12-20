@@ -109,9 +109,9 @@
       descricao: "Simulação interativa do filtro de velocidade (filtro de Wien) no tubo de Thomson: ajuste os campos elétrico e magnético cruzados para compensar a deflexão do feixe e determinar e/m.",
       tags: ["filtro de wien", "velocidade", "e/m"],
       fases: [
-        { id: "mundo05-fase1", codigo: "5-1", titulo: "Slot de Jogo 1 · Em preparação", desc: "Espaço reservado para o primeiro jogo deste mundo.", emblema: "cruzados", jogoUrl: null },
-        { id: "mundo05-fase2", codigo: "5-2", titulo: "Slot de Jogo 2 · Em preparação", desc: "Espaço reservado para o segundo jogo deste mundo.", emblema: "vetor", jogoUrl: null },
-        { id: "mundo05-fase3", codigo: "5-3", titulo: "Slot de Jogo 3 · Em preparação", desc: "Espaço reservado para o terceiro jogo deste mundo.", emblema: "velocidade", jogoUrl: null }
+        { id: "mundo05-fase1", codigo: "5-1", titulo: "Força Resultante & Equilíbrio", desc: "Compensação FE = FB, proporcionalidade I × Up e sentidos de deflexão no tubo.", emblema: "cruzados", jogoUrl: "simulações e jogos/filtro-wien/jogo.html" },
+        { id: "mundo05-fase2", codigo: "5-2", titulo: "Desafios no Filtro de Velocidade", desc: "Calibração prática do sentido e da corrente I para anular o desvio do feixe.", emblema: "vetor", jogoUrl: "simulações e jogos/filtro-wien/jogo.html" },
+        { id: "mundo05-fase3", codigo: "5-3", titulo: "Chefe Final · Carga Específica e/m", desc: "Determinação de e/m, variação de Ua e a invariância da constante do elétron.", emblema: "velocidade", jogoUrl: "simulações e jogos/filtro-wien/jogo.html" }
       ]
     },
     {

@@ -302,7 +302,7 @@ const EXPERIMENTOS = [
     data: "2026",
     autor: "Lab. Estrutura da Matéria",
     simulacao: "simulações e jogos/filtro-wien/index.html",
-    jogo:      "",
+    jogo:      "simulações e jogos/filtro-wien/jogo.html",
     teoria: String.raw`
       <h3>Objetivos do experimento</h3>
       <ul>
