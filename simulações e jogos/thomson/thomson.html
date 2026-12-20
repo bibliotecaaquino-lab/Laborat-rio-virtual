@@ -1158,7 +1158,7 @@ canvas#canvas {
     </a>
 
     <div class="topbar__acoes">
-      <button class="btn-top btn-top--modo" id="btnToggleModoGuia" type="button" title="Alternar entre exploração livre e missões guiadas">
+      <button class="btn-top btn-top--modo" id="btnToggleModoGuia" type="button" title="Alternar entre exploração livre e etapas guiadas">
         <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10"/>
           <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
@@ -1217,7 +1217,7 @@ canvas#canvas {
       <div class="foton-hud__avatar" id="hudAvatar"></div>
       <div class="foton-hud__info">
         <div class="foton-hud__meta">
-          <span class="foton-badge" id="hudBadge">Missão 1 · Etapa 1 de 3</span>
+          <span class="foton-badge" id="hudBadge">Etapa 1 · Atividade 1 de 3</span>
           <span class="foton-humor" id="hudHumor">Curioso!</span>
           <span class="foton-status-pill" id="hudStatusPill">Ajuste pendente</span>
         </div>
@@ -1228,7 +1228,7 @@ canvas#canvas {
         <button class="btn" id="btnReverExplicacao" type="button">Rever explicação</button>
         <button class="btn" id="btnAjustarPreset" type="button">Ajustar para mim</button>
         <button class="btn ouro" id="btnAbrirRegistro" type="button">Registrar descoberta</button>
-        <button class="btn" id="btnIrMapa" type="button">Mapa das missões</button>
+        <button class="btn" id="btnIrMapa" type="button">Mapa das etapas</button>
       </div>
     </div>
 
@@ -1371,7 +1371,7 @@ canvas#canvas {
             <circle cx="12" cy="12" r="10"/>
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
           </svg>
-          4 Missões · 9 Etapas Guiadas
+          4 Etapas · 9 Atividades Guiadas
         </span>
         <h2 class="roteiro-titulo">Mapa da Expedição · <em>Diário de Bordo</em></h2>
       </div>
@@ -1388,7 +1388,7 @@ canvas#canvas {
     </div>
 
     <p class="mapa-objetivo">
-      <strong>Objetivo:</strong> investigar como os campos elétricos e os campos magnéticos afetam a trajetória dos elétrons, compreender a influência da polaridade e dos parâmetros do tubo e usar a regra da mão esquerda para determinar a orientação da força magnética. Clique em qualquer missão abaixo para ouvir o Prof. Fóton e iniciar ou retomar aquela etapa!
+      <strong>Objetivo:</strong> investigar como os campos elétricos e os campos magnéticos afetam a trajetória dos elétrons, compreender a influência da polaridade e dos parâmetros do tubo e usar a regra da mão esquerda para determinar a orientação da força magnética. Clique em qualquer etapa abaixo para ouvir o Prof. Fóton e iniciar ou retomar aquela atividade!
     </p>
 
     <div class="missoes-grid" id="missoesGrid"></div>
@@ -1424,7 +1424,7 @@ canvas#canvas {
       <div class="modal-foton__avatar" id="expModalAvatar"></div>
       <div>
         <div class="foton-hud__meta">
-          <span class="foton-badge" id="expModalBadge">Missão 1 · Etapa 1 de 3</span>
+          <span class="foton-badge" id="expModalBadge">Etapa 1 · Atividade 1 de 3</span>
           <span class="foton-humor" id="expModalHumor">Curioso!</span>
         </div>
         <h3 class="modal-titulo" id="expModalTitulo"></h3>
@@ -1489,9 +1489,9 @@ canvas#canvas {
           <span class="foton-badge">Expedição Concluída</span>
           <span class="foton-humor">Parabéns!</span>
         </div>
-        <h3 class="modal-titulo" id="concModalTitulo">Todas as 4 missões concluídas!</h3>
+        <h3 class="modal-titulo" id="concModalTitulo">Todas as 4 etapas concluídas!</h3>
         <p class="modal-fala" id="concModalFala">
-          Parabéns, cientista! Você concluiu todas as 4 missões do Tubo de Thomson Virtual. Com suas próprias observações, você comprovou a carga negativa do elétron e investigou a influência de campos elétricos e magnéticos na trajetória dos elétrons. Agora basta baixar seu Diário de Anotações e continuar explorando o simulador à vontade!
+          Parabéns, cientista! Você concluiu todas as 4 etapas do Tubo de Thomson Virtual. Com suas próprias observações, você comprovou a carga negativa do elétron e investigou a influência de campos elétricos e magnéticos na trajetória dos elétrons. Agora basta baixar seu Diário de Anotações e continuar explorando o simulador à vontade!
         </p>
       </div>
     </div>
@@ -2342,15 +2342,15 @@ function exportarCSV() {
 const STORAGE_KEY = 'thomson_foton_guiado_v2';
 
 const MISSOES_META = [
-  { id: 1, kicker: 'Missão 1 · 3 etapas', titulo: 'Polaridade do Capacitor', sub: 'Feixe livre e comprovação da carga negativa do elétron', mag: false },
-  { id: 2, kicker: 'Missão 2 · 2 etapas', titulo: 'Controlando a Trajetória', sub: 'Influência de Up e Ua na curvatura e no desvio elétrico', mag: false },
-  { id: 3, kicker: 'Missão 3 · 2 etapas', titulo: 'Campo Magnético nas Bobinas', sub: 'Corrente i, módulo do campo magnético B e raio da órbita circular r', mag: true },
-  { id: 4, kicker: 'Missão 4 · 2 etapas', titulo: 'Orientação da Força Magnética', sub: 'Campo B⃗ sinalizado, módulo × sentido e regra da mão esquerda', mag: true }
+  { id: 1, kicker: 'Etapa 1 · 3 atividades', titulo: 'Polaridade do Capacitor', sub: 'Feixe livre e comprovação da carga negativa do elétron', mag: false },
+  { id: 2, kicker: 'Etapa 2 · 2 atividades', titulo: 'Controlando a Trajetória', sub: 'Influência de Up e Ua na curvatura e no desvio elétrico', mag: false },
+  { id: 3, kicker: 'Etapa 3 · 2 atividades', titulo: 'Campo Magnético nas Bobinas', sub: 'Corrente i, módulo do campo magnético B e raio da órbita circular r', mag: true },
+  { id: 4, kicker: 'Etapa 4 · 2 atividades', titulo: 'Orientação da Força Magnética', sub: 'Campo B⃗ sinalizado, módulo × sentido e regra da mão esquerda', mag: true }
 ];
 
 const ETAPAS = [
   {
-    id: 'm1_1', missao: 1, tag: 'Missão 1 · Etapa 1 de 3',
+    id: 'm1_1', missao: 1, tag: 'Etapa 1 · Atividade 1 de 3',
     titulo: 'O feixe livre, sem campo elétrico',
     humor: 'Curioso!', expressao: 'pensativo', destaque: 'grupoUP',
     fala: 'Vamos começar do jeito mais simples! Antes de colocar o campo elétrico em ação, quero que você descubra o caminho natural dos elétrons dentro do tubo. O que será que acontece com o feixe completamente livre?',
@@ -2362,7 +2362,7 @@ const ETAPAS = [
     detector: s => s.modo === 'eletrico' && Math.abs(s.UP) < 0.05
   },
   {
-    id: 'm1_2', missao: 1, tag: 'Missão 1 · Etapa 2 de 3',
+    id: 'm1_2', missao: 1, tag: 'Etapa 1 · Atividade 2 de 3',
     titulo: 'Ligando o capacitor no sentido padrão',
     humor: 'Olho no feixe!', expressao: 'empolgado', destaque: 'grupoUP',
     fala: 'Muito bem! Agora chegou a hora de usar o capacitor. Repare bem em qual placa está positiva e qual está negativa lá no tubo enquanto você aumenta a tensão. Para qual lado os elétrons vão escolher ir?',
@@ -2374,19 +2374,19 @@ const ETAPAS = [
     detector: s => s.modo === 'eletrico' && s.sentido === 1 && s.UP > 0.05
   },
   {
-    id: 'm1_3', missao: 1, tag: 'Missão 1 · Etapa 3 de 3',
+    id: 'm1_3', missao: 1, tag: 'Etapa 1 · Atividade 3 de 3',
     titulo: 'Invertendo a polaridade das placas',
     humor: 'Contraprova!', expressao: 'eureka', destaque: 'ctrlSentido',
     fala: 'Agora, vamos trocar a polaridade das placas de lugar e ver se o feixe continua fiel ao mesmo tipo de carga. Observe os sinais das placas trocando no tubo!',
     experimentar: 'Mude o sentido da deflexão para Invertido (−y), mantendo o modo Campo Elétrico com Up > 0 kV. Compare o sinal de y no cartão POSIÇÃO NO CURSOR (X, Y) com o teste anterior.',
     investigar: '3. Mude o sentido da deflexão para invertido (−y). O feixe é desviado em direção a qual placa? Por quê?',
-    reacaoOk: 'Boa! Polaridade invertida! Compare com o teste anterior e anote sua conclusão para fechar a Missão 1.',
+    reacaoOk: 'Boa! Polaridade invertida! Compare com o teste anterior e anote sua conclusão para fechar a Etapa 1.',
     dica: '',
     preset: { modo: 'eletrico', sentido: -1, UP: 2.5 },
     detector: s => s.modo === 'eletrico' && s.sentido === -1 && s.UP > 0.05
   },
   {
-    id: 'm2_1', missao: 2, tag: 'Missão 2 · Etapa 1 de 2',
+    id: 'm2_1', missao: 2, tag: 'Etapa 2 · Atividade 1 de 2',
     titulo: 'Aumentando a força elétrica degrau por degrau',
     humor: 'Mão na massa!', expressao: 'empolgado', destaque: 'grupoUP',
     fala: 'Agora que já sabemos para qual lado o feixe desvia, vamos descobrir o quanto conseguimos curvar essa trajetória! Nesta etapa, vamos manter a velocidade dos elétrons e a distância das placas fixas, variando apenas a tensão nas placas aos poucos.',
@@ -2398,7 +2398,7 @@ const ETAPAS = [
     detector: s => s.modo === 'eletrico' && s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && s.UP >= 0.99
   },
   {
-    id: 'm2_2', missao: 2, tag: 'Missão 2 · Etapa 2 de 2',
+    id: 'm2_2', missao: 2, tag: 'Etapa 2 · Atividade 2 de 2',
     titulo: 'E se os elétrons entrarem mais rápido?',
     humor: 'Desafio!', expressao: 'pensativo', destaque: 'ctrlUA',
     fala: 'Essa próxima descoberta é uma das minhas favoritas! E se deixarmos o campo elétrico constante, mas mudarmos a velocidade com que os elétrons são disparados? Deslize o controle de tensão de aceleração e veja o efeito imediato na curva!',
@@ -2410,7 +2410,7 @@ const ETAPAS = [
     detector: s => s.modo === 'eletrico' && s.sentido === 1 && Math.abs(s.d - 8.0) < 0.06 && s.UP > 0.05
   },
   {
-    id: 'm3_1', missao: 3, tag: 'Missão 3 · Etapa 1 de 2',
+    id: 'm3_1', missao: 3, tag: 'Etapa 3 · Atividade 1 de 2',
     titulo: 'Acordando as bobinas de Helmholtz',
     humor: 'Magnético!', expressao: 'empolgado', destaque: 'grupoI',
     fala: 'Chegou a hora de trocar o campo elétrico pelo campo magnético! Ao ativar o modo magnético, você vai ver os aros roxos das bobinas ganharem destaque. Como sempre, vamos começar do zero para entender a base do fenômeno.',
@@ -2422,7 +2422,7 @@ const ETAPAS = [
     detector: s => s.modo === 'magnetico' && s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && s.I === 0
   },
   {
-    id: 'm3_2', missao: 3, tag: 'Missão 3 · Etapa 2 de 2',
+    id: 'm3_2', missao: 3, tag: 'Etapa 3 · Atividade 2 de 2',
     titulo: 'Aumentando a corrente nas bobinas',
     humor: 'Fascinante!', expressao: 'eureka', destaque: 'grupoI',
     fala: 'Agora vamos dar energia às bobinas! Aumente a corrente aos poucos e fique de olho em duas coisas ao mesmo tempo: na curva desenhada pelo feixe e nos indicadores de campo magnético e raio da trajetória logo abaixo do tubo.',
@@ -2434,7 +2434,7 @@ const ETAPAS = [
     detector: s => s.modo === 'magnetico' && s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && s.I > 0
   },
   {
-    id: 'm4_1', missao: 4, tag: 'Missão 4 · Etapa 1 de 2',
+    id: 'm4_1', missao: 4, tag: 'Etapa 4 · Atividade 1 de 2',
     titulo: 'Revelando o sentido da força magnética',
     humor: 'Detetive 3D!', expressao: 'pensativo', destaque: 'grupoI',
     fala: 'Agora você já conhece o caminho que os elétrons fazem pelo tubo e eu vou te dar a pista que faltava: o sentido do campo magnético criado pelas bobinas. Com essas duas informações em mãos, use a regra da mão esquerda para descobrir para onde a força magnética vai empurrar o feixe e compare com os desvios observados anteriormente!',
@@ -2446,7 +2446,7 @@ const ETAPAS = [
     detector: s => s.modo === 'magnetico' && s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.I - 255) <= 2
   },
   {
-    id: 'm4_2', missao: 4, tag: 'Missão 4 · Etapa 2 de 2',
+    id: 'm4_2', missao: 4, tag: 'Etapa 4 · Atividade 2 de 2',
     titulo: 'Invertendo o desvio magnético',
     humor: 'Virada de chave!', expressao: 'comemorando', destaque: 'ctrlSentido',
     fala: 'Muito bem! Agora vamos virar o jogo! Vamos inverter o sentido de deflexão. Aplique novamente a regra da mão esquerda para prever para onde a força magnética vai apontar agora e depois compare com o novo desvio do feixe!',
@@ -2493,7 +2493,7 @@ function aplicarModoGuia(novoModo, avisar = false) {
 
   if (hud) hud.classList.toggle('oculto', livre);
   if (btn) btn.classList.toggle('ativo-livre', livre);
-  if (txt) txt.textContent = livre ? 'Seguir missões' : 'Modo livre';
+  if (txt) txt.textContent = livre ? 'Seguir etapas' : 'Modo livre';
 
   if (livre) {
     destacarControle(null);
@@ -2653,7 +2653,7 @@ function exportarDiario() {
   ];
 
   MISSOES_META.forEach(m => {
-    linhas.push(`MISSÃO ${m.id} — ${m.titulo.toUpperCase()}`);
+    linhas.push(`ETAPA ${m.id} — ${m.titulo.toUpperCase()}`);
     linhas.push('-'.repeat(56));
     ETAPAS.filter(e => e.missao === m.id).forEach(et => {
       const nota = (progresso.notas[et.id] || '').trim();
@@ -2736,7 +2736,7 @@ const PASSOS_TOUR = [
   {
     secao: 'Boas-vindas', humor: 'Empolgado!', expressao: 'empolgado',
     titulo: 'Olá! Eu sou o Prof. Fóton!',
-    texto: 'Seja muito bem-vindo ao Tubo de Thomson Virtual! Antes de começarmos nossas 4 missões investigativas, vou apresentar rapidamente cada peça da tela e cada comando do painel para você se sentir em casa. Vamos lá?',
+    texto: 'Seja muito bem-vindo ao Tubo de Thomson Virtual! Antes de começarmos nossas 4 etapas investigativas, vou apresentar rapidamente cada peça da tela e cada comando do painel para você se sentir em casa. Vamos lá?',
     pos: 'pos-centro'
   },
   // --- TELA 1/9 a 9/9 ---
@@ -2862,15 +2862,15 @@ const PASSOS_TOUR = [
   },
   {
     secao: 'Painel 9/9', humor: 'Pronto!', expressao: 'comemorando',
-    titulo: 'Exportar CSV — Vamos às 4 Missões!',
-    texto: 'Por fim, o botão Exportar CSV gera uma planilha com os dados coletados para análise matemática. Tudo pronto! Agora vamos iniciar a Missão 1.',
+    titulo: 'Exportar CSV — Vamos às 4 Etapas!',
+    texto: 'Por fim, o botão Exportar CSV gera uma planilha com os dados coletados para análise matemática. Tudo pronto! Agora vamos iniciar a Etapa 1.',
     dom: 'btnCSV', previewMode: 'eletrico', pos: 'pos-direita'
   }
 ];
 
 ProfFoton.iniciarTour(PASSOS_TOUR, {
   botaoAbrir: 'btnExplicarExperimento',
-  textoConcluir: 'Iniciar Missão 1 →',
+  textoConcluir: 'Iniciar Etapa 1 →',
   aoEntrar: (passo) => {
     let mudou = false;
     if (passo.previewMode && estado.modo !== passo.previewMode) {

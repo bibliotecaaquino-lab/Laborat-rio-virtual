@@ -430,6 +430,18 @@
         background: var(--bg-card, #141b26) !important;
         box-shadow: 0 0 0 2px var(--accent, #6cb4ee), 0 0 0 5px var(--accent-soft, rgba(108, 180, 238, 0.14)) !important;
       }
+      button.pf-tour-destaque.primario {
+        background: var(--btn-pri-bg, #f1efe9) !important;
+        color: var(--btn-pri-txt, #0c1017) !important;
+      }
+      button.pf-tour-destaque.ouro {
+        background: var(--ouro, #e5a93c) !important;
+        color: #0c1017 !important;
+      }
+      button.pf-tour-destaque.perigo {
+        background: var(--err-bg, rgba(239, 68, 68, 0.10)) !important;
+        color: var(--err-txt, #fca5a5) !important;
+      }
       canvas.pf-tour-destaque {
         background: #070c14 !important;
         box-shadow: 0 0 0 2px var(--ouro, #e5a93c), 0 0 0 5px var(--ouro-soft, rgba(229, 169, 60, 0.16)) !important;
@@ -754,7 +766,7 @@
 
     popup.innerHTML = `
       <div class="pf-tour-cab">
-        <span class="pf-tour-badge" id="pfTourBadge">Missão · Reconhecimento</span>
+        <span class="pf-tour-badge" id="pfTourBadge">Guia · Reconhecimento</span>
         <span class="pf-tour-contador" id="pfTourContador">1 / 1</span>
       </div>
       <div class="pf-tour-prog-trilha">
@@ -837,7 +849,7 @@
     const total = tourEstado.passos.length;
     if (!passo) return;
 
-    document.getElementById('pfTourBadge').textContent = passo.secao || 'Missão · Guia';
+    document.getElementById('pfTourBadge').textContent = passo.secao || 'Roteiro · Guia';
     document.getElementById('pfTourContador').textContent = `${tourEstado.indice + 1} / ${total}`;
     document.getElementById('pfTourProgFill').style.width = `${Math.round(((tourEstado.indice + 1) / total) * 100)}%`;
     document.getElementById('pfTourHumor').textContent = passo.humor || 'Guia';
@@ -850,7 +862,7 @@
     }
 
     document.getElementById('pfBtnVoltar').disabled = (tourEstado.indice === 0);
-    const txtConcluir = (tourEstado.opcoes && tourEstado.opcoes.textoConcluir) || 'Concluir missão';
+    const txtConcluir = (tourEstado.opcoes && tourEstado.opcoes.textoConcluir) || 'Concluir guia';
     document.getElementById('pfBtnProx').textContent = (tourEstado.indice === total - 1) ? txtConcluir : 'Próximo →';
 
     const popup = document.getElementById('pfTourPopup');

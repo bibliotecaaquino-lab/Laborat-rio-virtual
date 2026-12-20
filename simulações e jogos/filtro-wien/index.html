@@ -1177,7 +1177,7 @@ canvas#canvas {
     </a>
 
     <div class="topbar__acoes">
-      <button class="btn-top btn-top--modo" id="btnToggleModoGuia" type="button" title="Alternar entre exploração livre e missões guiadas">
+      <button class="btn-top btn-top--modo" id="btnToggleModoGuia" type="button" title="Alternar entre exploração livre e etapas guiadas">
         <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10"/>
           <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
@@ -1236,7 +1236,7 @@ canvas#canvas {
       <div class="foton-hud__avatar" id="hudAvatar"></div>
       <div class="foton-hud__info">
         <div class="foton-hud__meta">
-          <span class="foton-badge" id="hudBadge">Missão 1 · Etapa 1 de 3</span>
+          <span class="foton-badge" id="hudBadge">Etapa 1 · Atividade 1 de 3</span>
           <span class="foton-humor" id="hudHumor">Curioso!</span>
           <span class="foton-status-pill" id="hudStatusPill">Ajuste pendente</span>
         </div>
@@ -1247,7 +1247,7 @@ canvas#canvas {
         <button class="btn" id="btnReverExplicacao" type="button">Rever explicação</button>
         <button class="btn" id="btnAjustarPreset" type="button">Ajustar para mim</button>
         <button class="btn ouro" id="btnAbrirRegistro" type="button">Registrar descoberta</button>
-        <button class="btn" id="btnIrMapa" type="button">Mapa das missões</button>
+        <button class="btn" id="btnIrMapa" type="button">Mapa das etapas</button>
       </div>
     </div>
 
@@ -1388,7 +1388,7 @@ canvas#canvas {
             <circle cx="12" cy="12" r="10"/>
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
           </svg>
-          3 Missões · 9 Etapas Guiadas
+          3 Etapas · 9 Atividades Guiadas
         </span>
         <h2 class="roteiro-titulo">Mapa da Expedição · <em>Diário de Bordo</em></h2>
       </div>
@@ -1405,7 +1405,7 @@ canvas#canvas {
     </div>
 
     <p class="mapa-objetivo">
-      <strong>Objetivo:</strong> investigar a influência de campos elétrico e magnético aplicados simultaneamente na trajetória do feixe de elétrons, estruturar o filtro de velocidade de Wien e determinar experimentalmente a carga específica do elétron. Clique em qualquer missão abaixo para ouvir o Prof. Fóton e iniciar ou retomar aquela etapa!
+      <strong>Objetivo:</strong> investigar a influência de campos elétrico e magnético aplicados simultaneamente na trajetória do feixe de elétrons, estruturar o filtro de velocidade de Wien e determinar experimentalmente a carga específica do elétron. Clique em qualquer etapa abaixo para ouvir o Prof. Fóton e iniciar ou retomar aquela atividade!
     </p>
 
     <div class="missoes-grid" id="missoesGrid"></div>
@@ -1441,7 +1441,7 @@ canvas#canvas {
       <div class="modal-foton__avatar" id="expModalAvatar"></div>
       <div>
         <div class="foton-hud__meta">
-          <span class="foton-badge" id="expModalBadge">Missão 1 · Etapa 1 de 3</span>
+          <span class="foton-badge" id="expModalBadge">Etapa 1 · Atividade 1 de 3</span>
           <span class="foton-humor" id="expModalHumor">Curioso!</span>
         </div>
         <h3 class="modal-titulo" id="expModalTitulo"></h3>
@@ -1529,9 +1529,9 @@ canvas#canvas {
           <span class="foton-badge">Expedição Concluída</span>
           <span class="foton-humor">Parabéns!</span>
         </div>
-        <h3 class="modal-titulo" id="concModalTitulo">Todas as 3 missões concluídas!</h3>
+        <h3 class="modal-titulo" id="concModalTitulo">Todas as 3 etapas concluídas!</h3>
         <p class="modal-fala" id="concModalFala">
-          Parabéns, cientista! Você concluiu todas as 3 missões do Filtro de Velocidade Virtual. Com seus próprios experimentos, você equilibrou campos elétrico e magnético, descobriu quando a compensação é possível ou impossível e determinou a carga específica do elétron como uma propriedade intrínseca dessa partícula. Agora basta baixar seu Diário de Anotações e continuar explorando o simulador à vontade!
+          Parabéns, cientista! Você concluiu todas as 3 etapas do Filtro de Velocidade Virtual. Com seus próprios experimentos, você equilibrou campos elétrico e magnético, descobriu quando a compensação é possível ou impossível e determinou a carga específica do elétron como uma propriedade intrínseca dessa partícula. Agora basta baixar seu Diário de Anotações e continuar explorando o simulador à vontade!
         </p>
       </div>
     </div>
@@ -2422,17 +2422,17 @@ function exportarCSV() {
 const STORAGE_KEY = 'wien_foton_guiado_v3';
 
 const MISSOES_META = [
-  { id: 1, kicker: 'Missão 1 · 3 etapas', titulo: 'Investigando a Força Resultante sobre o Feixe', sub: 'Equilíbrio entre força elétrica e magnética, proporcionalidade e excesso de corrente', mag: false },
-  { id: 2, kicker: 'Missão 2 · 3 etapas', titulo: 'Estudando as Condições para a Deflexão do Feixe', sub: 'Sentido Padrão (+y), soma vetorial das forças e aumento extremo da corrente', mag: true },
-  { id: 3, kicker: 'Missão 3 · 3 etapas', titulo: 'Calculando a Carga Específica do Elétron', sub: 'Determinação experimental de e/m no filtro de Wien para diferentes tensões Ua', mag: false }
+  { id: 1, kicker: 'Etapa 1 · 3 atividades', titulo: 'Investigando a Força Resultante sobre o Feixe', sub: 'Equilíbrio entre força elétrica e magnética, proporcionalidade e excesso de corrente', mag: false },
+  { id: 2, kicker: 'Etapa 2 · 3 atividades', titulo: 'Estudando as Condições para a Deflexão do Feixe', sub: 'Sentido Padrão (+y), soma vetorial das forças e aumento extremo da corrente', mag: true },
+  { id: 3, kicker: 'Etapa 3 · 3 atividades', titulo: 'Calculando a Carga Específica do Elétron', sub: 'Determinação experimental de e/m no filtro de Wien para diferentes tensões Ua', mag: false }
 ];
 
 const ETAPAS = [
   {
-    id: 'm1_1', missao: 1, tag: 'Missão 1 · Etapa 1 de 3',
+    id: 'm1_1', missao: 1, tag: 'Etapa 1 · Atividade 1 de 3',
     titulo: 'Equilibrando o feixe pela primeira vez',
     humor: 'Curioso!', expressao: 'pensativo', destaque: 'btnCompensar',
-    fala: 'Bem-vindo à nossa primeira grande missão! Até aqui você já sabe que um campo elétrico sozinho curva o feixe de elétrons para cima. Mas imagine entrar em um cabo de guerra invisível usando as bobinas magnéticas para puxar o feixe para baixo! Primeiro observe o desvio elétrico sozinho e depois acione a compensação para ver o equilíbrio acontecer diante dos seus olhos.',
+    fala: 'Bem-vindo à nossa primeira grande etapa! Até aqui você já sabe que um campo elétrico sozinho curva o feixe de elétrons para cima. Mas imagine entrar em um cabo de guerra invisível usando as bobinas magnéticas para puxar o feixe para baixo! Primeiro observe o desvio elétrico sozinho e depois acione a compensação para ver o equilíbrio acontecer diante dos seus olhos.',
     experimentar: 'Ajuste o Sentido de deflexão do feixe para Invertido (−y), configure Ua = 3,0 kV e d = 8,0 cm. Selecione Up = 1,0 kV com corrente nas bobinas I = 0 mA e observe a trajetória curva do feixe. Em seguida, clique você mesmo no botão "Ajustar I para compensação" e observe a nova trajetória.',
     investigar: '1. Clique no botão "Ajustar I para compensação". Qual o valor de corrente necessário para que o feixe siga uma linha reta? O que você pode dizer sobre a força resultante nessa situação? Para ter certeza, calcule a força elétrica e a força magnética e compare os valores!',
     reacaoOk: 'Espetacular! Olhe o feixe perfeitamente reto atravessando o tubo! Anote o valor da corrente encontrada e explique o que aconteceu com a força resultante sobre cada elétron!',
@@ -2441,7 +2441,7 @@ const ETAPAS = [
     detector: s => s.sentido === -1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.UP - 1.0) < 0.06 && estaCompensado(s)
   },
   {
-    id: 'm1_2', missao: 1, tag: 'Missão 1 · Etapa 2 de 3',
+    id: 'm1_2', missao: 1, tag: 'Etapa 1 · Atividade 2 de 3',
     titulo: 'Aumentando a tensão nas placas e mantendo o equilíbrio',
     humor: 'Olho no padrão!', expressao: 'empolgado', destaque: 'grupoUP',
     fala: 'Você acabou de dominar o primeiro equilíbrio! Agora vamos deixar o cabo de guerra mais forte: se aumentarmos a tensão nas placas do capacitor, o que será que precisamos fazer com a corrente nas bobinas para manter o feixe perfeitamente reto? Faça testes aumentando a tensão nas placas aos poucos e descubra o padrão!',
@@ -2453,19 +2453,19 @@ const ETAPAS = [
     detector: s => s.sentido === -1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && s.UP >= 1.95 && estaCompensado(s)
   },
   {
-    id: 'm1_3', missao: 1, tag: 'Missão 1 · Etapa 3 de 3',
+    id: 'm1_3', missao: 1, tag: 'Etapa 1 · Atividade 3 de 3',
     titulo: 'Quando a força magnética vence o cabo de guerra',
     humor: 'Virada!', expressao: 'eureka', destaque: 'grupoI',
     fala: 'Até agora deixamos as duas forças empatadas para o feixe seguir em linha reta. Mas o que acontece se quebrarmos esse empate de propósito? Varie a corrente além do ponto de equilíbrio e observe quem vence essa disputa!',
     experimentar: 'Com sentido Invertido (−y), Ua = 3,0 kV, d = 8,0 cm e Up = 1,0 kV, parta da trajetória curva com I = 0 mA e deslize manualmente a corrente I passando pelo equilíbrio até valores bem acima da corrente de compensação.',
     investigar: '3. O que acontece com a trajetória do feixe se você aumentar a corrente para além do valor de compensação? Por que isso ocorre?',
-    reacaoOk: 'Olha só a curva! A disputa desequilibrou na direção contrária. Anote sua explicação física para fechar a Missão 1 com chave de ouro!',
+    reacaoOk: 'Olha só a curva! A disputa desequilibrou na direção contrária. Anote sua explicação física para fechar a Etapa 1 com chave de ouro!',
     dica: 'A tensão nas placas continuou a mesma, então a força elétrica não mudou!',
     preset: { sentido: -1, UA: 3.0, d: 8.0, UP: 1.0, I: 0 },
     detector: s => s.sentido === -1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && s.UP > 0.05 && s.I > correnteCompensacao(s.UA, s.UP, s.d) + 15
   },
   {
-    id: 'm2_1', missao: 2, tag: 'Missão 2 · Etapa 1 de 3',
+    id: 'm2_1', missao: 2, tag: 'Etapa 2 · Atividade 1 de 3',
     titulo: 'Tentando compensar no sentido padrão',
     humor: 'Pegadinha física!', expressao: 'pensativo', destaque: 'ctrlSentido',
     fala: 'Hora de testar um cenário completamente diferente! Vamos trocar o sentido de deflexão do feixe para o sentido padrão e tentar repetir a façanha de deixar o feixe reto. Será que sempre existe uma corrente capaz de anular o desvio? Teste na prática e veja o que o tubo revela!',
@@ -2477,7 +2477,7 @@ const ETAPAS = [
     detector: s => s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.UP - 1.0) < 0.06 && s.I > 0
   },
   {
-    id: 'm2_2', missao: 2, tag: 'Missão 2 · Etapa 2 de 3',
+    id: 'm2_2', missao: 2, tag: 'Etapa 2 · Atividade 2 de 3',
     titulo: 'Somando forças na mesma direção',
     humor: 'Detetive vetorial!', expressao: 'pensativo', destaque: 'grupoI',
     fala: 'Você descobriu um resultado fundamental da Física: nem toda combinação de campo elétrico e campo magnético consegue formar um filtro de velocidade!',
@@ -2489,19 +2489,19 @@ const ETAPAS = [
     detector: s => s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.UP - 1.0) < 0.06 && s.I >= 50
   },
   {
-    id: 'm2_3', missao: 2, tag: 'Missão 2 · Etapa 3 de 3',
+    id: 'm2_3', missao: 2, tag: 'Etapa 2 · Atividade 3 de 3',
     titulo: 'Levando a corrente ao limite',
     humor: 'Atenção máxima!', expressao: 'preocupado', destaque: 'grupoI',
     fala: 'Já que as duas forças estão trabalhando juntas para o mesmo lado, vamos levar esse experimento ao extremo! Aumente ainda mais a corrente nas bobinas e acompanhe a trajetória do feixe.',
     experimentar: 'Mantendo Padrão (+y), Ua = 3,0 kV, d = 8,0 cm e Up = 1,0 kV, aumente manualmente a corrente I a partir de 0 mA até valores elevados.',
     investigar: '3. O que acontece se você aumentar ainda mais a corrente? Por que isso ocorre?',
-    reacaoOk: 'Uau, olha a intensidade desse desvio! Registre sua explicação e vamos para a missão final!',
+    reacaoOk: 'Uau, olha a intensidade desse desvio! Registre sua explicação e vamos para a etapa final!',
     dica: 'Ao aumentar a corrente nas bobinas, o campo magnético também aumenta. O que acontece com a força magnética?',
     preset: { sentido: 1, UA: 3.0, d: 8.0, UP: 1.0, I: 0 },
     detector: s => s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.UP - 1.0) < 0.06 && s.I >= 200
   },
   {
-    id: 'm3_1', missao: 3, tag: 'Missão 3 · Etapa 1 de 3',
+    id: 'm3_1', missao: 3, tag: 'Etapa 3 · Atividade 1 de 3',
     titulo: 'Primeira medição de e/m no filtro de Wien',
     humor: 'Cientista em ação!', expressao: 'empolgado', destaque: 'ctrlUA',
     fala: 'Chegamos ao grande momento do experimento! Com o filtro de velocidade nas mãos, você vai refazer uma das medições mais famosas da história da Física: determinar a razão entre a carga e a massa do elétron! Ajuste o filtro para o equilíbrio, anote a corrente e use as equações do experimento para revelar esse importante valor.',
@@ -2513,7 +2513,7 @@ const ETAPAS = [
     detector: s => s.sentido === -1 && Math.abs(s.UP - 2.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.UA - 1.0) < 0.06 && estaCompensado(s)
   },
   {
-    id: 'm3_2', missao: 3, tag: 'Missão 3 · Etapa 2 de 3',
+    id: 'm3_2', missao: 3, tag: 'Etapa 3 · Atividade 2 de 3',
     titulo: 'Testando outras velocidades do feixe',
     humor: 'Investigação completa!', expressao: 'eureka', destaque: 'ctrlUA',
     fala: 'Um bom cientista nunca confia em uma única medida! Agora vamos acelerar os elétrons com tensões cada vez maiores, mantendo o capacitor como estava. Veja como a velocidade do feixe muda, encontre a nova corrente de compensação para cada caso e calcule novamente a carga específica!',
@@ -2525,7 +2525,7 @@ const ETAPAS = [
     detector: s => s.sentido === -1 && Math.abs(s.UP - 2.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && s.UA >= 1.95 && estaCompensado(s)
   },
   {
-    id: 'm3_3', missao: 3, tag: 'Missão 3 · Etapa 3 de 3',
+    id: 'm3_3', missao: 3, tag: 'Etapa 3 · Atividade 3 de 3',
     titulo: 'Uma constante da natureza?',
     humor: 'Grande descoberta!', expressao: 'comemorando', destaque: '',
     fala: 'Agora dê um passo para trás e olhe com olhos de físico para os quatro resultados que você acabou de calcular! Nós mudamos a tensão de aceleração e mudamos a corrente nas bobinas... mas o que aconteceu com o valor da carga específica? Chegou a hora da conclusão final da nossa expedição!',
@@ -2573,7 +2573,7 @@ function aplicarModoGuia(novoModo, avisar = false) {
   const livre = modoGuia === 'livre';
   $('fotonHud').classList.toggle('oculto', livre);
   $('btnToggleModoGuia').classList.toggle('ativo-livre', livre);
-  $('txtToggleModoGuia').textContent = livre ? 'Seguir missões' : 'Modo livre';
+  $('txtToggleModoGuia').textContent = livre ? 'Seguir etapas' : 'Modo livre';
 
   if (livre) {
     destacarControle(null);
@@ -2735,7 +2735,7 @@ function exportarDiario() {
   ];
 
   MISSOES_META.forEach(m => {
-    linhas.push(`MISSÃO ${m.id} — ${m.titulo.toUpperCase()}`);
+    linhas.push(`ETAPA ${m.id} — ${m.titulo.toUpperCase()}`);
     linhas.push('-'.repeat(56));
     ETAPAS.filter(e => e.missao === m.id).forEach(et => {
       const nota = (progresso.notas[et.id] || '').trim();
@@ -2819,7 +2819,7 @@ const PASSOS_TOUR = [
   {
     secao: 'Boas-vindas', humor: 'Empolgado!', expressao: 'empolgado',
     titulo: 'Olá! Eu sou o Prof. Fóton!',
-    texto: 'Seja muito bem-vindo ao Filtro de Velocidade Virtual! Antes de embarcarmos nas nossas 3 missões investigativas, vou apresentar rapidinho cada parte da tela e cada comando do painel para você se sentir completamente em casa. Vamos começar essa aventura?',
+    texto: 'Seja muito bem-vindo ao Filtro de Velocidade Virtual! Antes de embarcarmos nas nossas 3 etapas investigativas, vou apresentar rapidinho cada parte da tela e cada comando do painel para você se sentir completamente em casa. Vamos começar essa aventura?',
     pos: 'pos-centro'
   },
   {
@@ -2928,15 +2928,15 @@ const PASSOS_TOUR = [
   },
   {
     secao: 'Painel 9/9', humor: 'Pronto!', expressao: 'comemorando',
-    titulo: 'Exportar CSV — Vamos às 3 Missões!',
-    texto: 'Por fim, o botão Exportar CSV gera uma planilha com todos os dados registrados para suas análises. Tudo pronto! Agora vamos começar a Missão 1 e descobrir os segredos do filtro de velocidade!',
+    titulo: 'Exportar CSV — Vamos às 3 Etapas!',
+    texto: 'Por fim, o botão Exportar CSV gera uma planilha com todos os dados registrados para suas análises. Tudo pronto! Agora vamos começar a Etapa 1 e descobrir os segredos do filtro de velocidade!',
     dom: 'btnCSV', pos: 'pos-direita'
   }
 ];
 
 ProfFoton.iniciarTour(PASSOS_TOUR, {
   botaoAbrir: 'btnExplicarExperimento',
-  textoConcluir: 'Iniciar Missão 1 →',
+  textoConcluir: 'Iniciar Etapa 1 →',
   aoEntrar: (passo) => {
     if (passo.previewState) {
       Object.assign(estado, passo.previewState);

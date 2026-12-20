@@ -934,9 +934,9 @@
     var pillsHtml = grupos.map(function (g) {
       var completa = g.feitas === g.total;
       var firstId = etapas[g.idxs[0]].id;
-      return '<button type="button" class="me-mpill ' + (completa ? 'completa' : '') + '" data-me-select="' + esc(firstId) + '" title="Missão ' + esc(g.missao.id) + ': ' + esc(g.missao.titulo) + '">' +
+      return '<button type="button" class="me-mpill ' + (completa ? 'completa' : '') + '" data-me-select="' + esc(firstId) + '" title="Etapa ' + esc(g.missao.id) + ': ' + esc(g.missao.titulo) + '">' +
         '<span class="me-mpill__dot" style="background:' + (completa ? 'var(--ok-txt, #86efac)' : g.cor.css) + '"></span>' +
-        '<span>M' + esc(g.missao.id) + ' · ' + formatarHtml(g.missao.titulo) + '</span>' +
+        '<span>E' + esc(g.missao.id) + ' · ' + formatarHtml(g.missao.titulo) + '</span>' +
         '<span class="me-mpill__count">' + g.feitas + '/' + g.total + '</span>' +
       '</button>';
     }).join('');
@@ -980,7 +980,7 @@
         var x2 = nodePts[g.idxs[g.idxs.length - 1]].x + 20;
         var xm = (x1 + x2) / 2;
         var cor = g.feitas === g.total ? 'var(--ok-txt, #86efac)' : g.cor.css;
-        var label = (grupos.length >= 5 ? 'M' : 'MISSÃO ') + g.missao.id + ' · ' + g.feitas + '/' + g.total;
+        var label = (grupos.length >= 5 ? 'E' : 'ETAPA ') + g.missao.id + ' · ' + g.feitas + '/' + g.total;
         return '<g opacity="0.9">' +
           '<path d="M ' + x1.toFixed(1) + ' 34 L ' + x1.toFixed(1) + ' 26 L ' + x2.toFixed(1) + ' 26 L ' + x2.toFixed(1) + ' 34" fill="none" stroke="' + cor + '" stroke-width="1.2" opacity="0.55"/>' +
           '<text x="' + xm.toFixed(1) + '" y="19" text-anchor="middle" fill="' + cor + '" font-family="\'JetBrains Mono\', monospace" font-size="9.5" font-weight="600" letter-spacing="0.04em">' + esc(label) + '</text>' +
@@ -1102,7 +1102,7 @@
             '<span class="me-mstep__line"></span>' +
           '</div>' +
           '<div>' +
-            '<div class="me-mstep__kicker">' + formatarHtml(et.tag || ('Missão ' + et.missao + ' · Etapa ' + codigos[idx])) + '</div>' +
+            '<div class="me-mstep__kicker">' + formatarHtml(et.tag || ('Etapa ' + et.missao + ' · Atividade ' + codigos[idx])) + '</div>' +
             '<div class="me-mstep__title">' + formatarHtml(et.titulo) + '</div>' +
           '</div>' +
           '<span class="me-status ' + (feita ? 'ok' : (ativa ? 'ativa' : '')) + '">' + (feita ? 'Concluída' : (ativa ? 'Atual' : 'Pendente')) + '</span>' +
@@ -1118,7 +1118,7 @@
       var selFeita = !!feitas[etSel.id];
       var selAtiva = etSel.id === cfg.etapaAtivaId;
       var selNota = String(notas[etSel.id] || '').trim();
-      var tagTexto = etSel.tag || ('Missão ' + etSel.missao + (mSel ? ' — ' + mSel.titulo : '') + ' · ' + codigos[selIdx]);
+      var tagTexto = etSel.tag || ('Etapa ' + etSel.missao + (mSel ? ' — ' + mSel.titulo : '') + ' · Atividade ' + codigos[selIdx]);
 
       var acoesTopoHtml = '<div class="me-btn-group">';
       if (typeof cfg.aoEditarNota === 'function') {
@@ -1136,18 +1136,18 @@
       if (typeof cfg.aoClicarEtapa === 'function') {
         acoesTopoHtml +=
           '<button type="button" class="me-btn me-btn--pri" data-me-abrir="' + esc(etSel.id) + '">' +
-            (selAtiva ? 'Abrir etapa atual' : (selFeita ? 'Rever etapa' : 'Ir para esta etapa')) +
+            (selAtiva ? 'Abrir atividade atual' : (selFeita ? 'Rever atividade' : 'Ir para esta atividade')) +
           '</button>';
       }
       acoesTopoHtml += '</div>';
 
       var inspectHtml =
-        '<section class="me-inspect" style="border-left-color:' + (selFeita ? 'var(--ok-txt, #86efac)' : corSel.css) + '" aria-label="Detalhes da etapa selecionada">' +
+        '<section class="me-inspect" style="border-left-color:' + (selFeita ? 'var(--ok-txt, #86efac)' : corSel.css) + '" aria-label="Detalhes da atividade selecionada">' +
           '<div class="me-inspect__top">' +
             '<div>' +
               '<div class="me-inspect__badges">' +
                 '<span class="me-tag" style="color:' + corSel.css + '">' + formatarHtml(tagTexto) + '</span>' +
-                '<span class="me-status ' + (selFeita ? 'ok' : (selAtiva ? 'ativa' : '')) + '">' + (selFeita ? 'Concluída' : (selAtiva ? 'Etapa atual' : 'Pendente')) + '</span>' +
+                '<span class="me-status ' + (selFeita ? 'ok' : (selAtiva ? 'ativa' : '')) + '">' + (selFeita ? 'Concluída' : (selAtiva ? 'Atividade atual' : 'Pendente')) + '</span>' +
               '</div>' +
               '<h2 class="me-inspect__title">' + formatarHtml(etSel.titulo) + '</h2>' +
             '</div>' +
@@ -1156,7 +1156,7 @@
           (etSel.investigar ? '<p class="me-inspect__prompt"><strong>O que investigar:</strong> ' + formatarHtml(etSel.investigar) + '</p>' : '') +
           '<div class="me-note-preview">' +
             '<span class="me-note-lbl">Anotação no Diário de Bordo</span>' +
-            (selNota ? esc(selNota) : '<span class="me-note-empty">Nenhuma observação registrada nesta etapa ainda.</span>') +
+            (selNota ? esc(selNota) : '<span class="me-note-empty">Nenhuma observação registrada nesta atividade ainda.</span>') +
           '</div>' +
           '<div class="me-inspect__foot">' +
             '<div class="me-btn-group">' +
@@ -1169,7 +1169,7 @@
                 '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>' +
               '</button>' +
             '</div>' +
-            '<span class="me-diario-group__sub">Etapa ' + (selIdx + 1) + ' de ' + etapas.length + '</span>' +
+            '<span class="me-diario-group__sub">Atividade ' + (selIdx + 1) + ' de ' + etapas.length + '</span>' +
           '</div>' +
         '</section>';
 
@@ -1212,17 +1212,17 @@
               '<div class="me-btn-group">' +
                 '<span class="me-status ' + (feita ? 'ok' : '') + '">' + (feita ? 'Concluída' : 'Pendente') + '</span>' +
                 (typeof cfg.aoEditarNota === 'function' ? '<button type="button" class="me-btn" data-me-nota="' + esc(et.id) + '">' + (nota ? 'Editar nota' : 'Anotar') + '</button>' : '') +
-                (typeof cfg.aoClicarEtapa === 'function' ? '<button type="button" class="me-btn" data-me-abrir="' + esc(et.id) + '">Ir à etapa</button>' : '') +
+                (typeof cfg.aoClicarEtapa === 'function' ? '<button type="button" class="me-btn" data-me-abrir="' + esc(et.id) + '">Ir à atividade</button>' : '') +
               '</div>' +
             '</div>' +
             (et.investigar ? '<p class="me-diario-item__q">' + formatarHtml(et.investigar) + '</p>' : '') +
-            '<p class="me-diario-item__note">' + (nota ? esc(nota) : '<span class="me-note-empty">Nenhuma anotação registrada nesta etapa.</span>') + '</p>' +
+            '<p class="me-diario-item__note">' + (nota ? esc(nota) : '<span class="me-note-empty">Nenhuma anotação registrada nesta atividade.</span>') + '</p>' +
           '</div>';
         }).join('');
 
         return '<div class="me-diario-group">' +
           '<div class="me-diario-group__head">' +
-            '<h3 class="me-diario-group__title">Missão ' + esc(g.missao.id) + ' — ' + formatarHtml(g.missao.titulo) + '</h3>' +
+            '<h3 class="me-diario-group__title">Etapa ' + esc(g.missao.id) + ' — ' + formatarHtml(g.missao.titulo) + '</h3>' +
             '<span class="me-diario-group__sub">' + g.feitas + ' de ' + g.total + ' concluídas</span>' +
           '</div>' +
           itensHtml +
