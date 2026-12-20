@@ -348,8 +348,10 @@ const EXPERIMENTOS = [
       </p>
       <div class="eq">$$ B = \mu_0\left(\frac{4}{5}\right)^{3/2}\frac{N\,I}{R} $$</div>
       <p>
-        Para o campo elétrico entre as placas separadas por $d$ sob tensão $U_P$, a simulação modela
-        a superposição das contribuições elétrica e magnética sobre a trajetória do feixe ao longo de $x$.
+        Para o campo elétrico entre as placas separadas por $d$ sob tensão $U_P$, a simulação adota
+        a <strong>situação ideal</strong> ($E = U_P / d$, sem fator de correção), garantindo
+        compensação estritamente retilínea ($y = 0{,}00\ \text{cm}$ e $F_E = F_B$) quando os campos
+        estão em equilíbrio.
       </p>
       <div class="destaque">
         Valor de referência (literatura): $\;e_0/m_0 = 1{,}7588\times10^{11}\ \text{C/kg}$.

@@ -3,558 +3,1793 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Filtro de Wien (Tubo de Thomson) — Simulação Didática</title>
+<title>Filtro de Wien (Tubo de Thomson) — Laboratório Virtual de Estrutura da Matéria (FCT Unesp)</title>
 
-<!-- Bibliotecas via CDN -->
-<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<!-- Aplica o tema salvo antes da primeira pintura (evita flash de cor) -->
 <script>
-  window.MathJax = {
-    tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
-    svg: { fontCache: 'global' },
-    options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
-  };
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<!-- Tipografia editorial (Google Fonts) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Plotly via CDN -->
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 
 <style>
 /* ============================================================
-   ESTILO GERAL
+   TOKENS DE COR — ESCURO EDITORIAL & CLARO "CADERNO DE LAB"
    ============================================================ */
-*{ box-sizing: border-box; }
-html,body{ margin:0; padding:0; }
-body{
-  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-  background:#0b1220;
-  color:#e2e8f0;
-  line-height:1.55;
+:root, [data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-item: rgba(12, 16, 23, 0.55);
+  --grade-cor: rgba(255, 255, 255, 0.022);
+  --grade-tam: 64px;
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --accent: #6cb4ee;
+  --ouro: #e5a93c;
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+
+  /* Auxiliares semânticos do laboratório */
+  --accent-soft: rgba(108, 180, 238, 0.12);
+  --accent-borda: rgba(108, 180, 238, 0.34);
+  --ouro-soft: rgba(229, 169, 60, 0.12);
+  --ouro-borda: rgba(229, 169, 60, 0.34);
+  --mag: #c084fc;
+  --mag-soft: rgba(192, 132, 252, 0.11);
+  --mag-borda: rgba(192, 132, 252, 0.34);
+  --ok-bg: rgba(34, 197, 94, 0.09);
+  --ok-borda: rgba(74, 222, 128, 0.28);
+  --ok-txt: #86efac;
+  --warn-bg: rgba(229, 169, 60, 0.10);
+  --warn-borda: rgba(229, 169, 60, 0.34);
+  --warn-txt: #f3c873;
+  --err-bg: rgba(239, 68, 68, 0.10);
+  --err-borda: rgba(248, 113, 113, 0.32);
+  --err-txt: #fca5a5;
+  --luz-1: rgba(108, 180, 238, 0.055);
+  --luz-2: rgba(229, 169, 60, 0.04);
+  --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --sombra-modal: 0 24px 60px rgba(0, 0, 0, 0.62);
 }
 
-header{
-  padding:22px 28px 14px;
-  border-bottom:1px solid #1e293b;
-  background:linear-gradient(180deg,#0f1b30 0%,#0b1220 100%);
-}
-header h1{
-  margin:0 0 4px;
-  font-size:1.45rem;
-  color:#f8fafc;
-  letter-spacing:.2px;
-}
-header .sub{ color:#94a3b8; font-size:.88rem; }
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-item: #f6f4ee;
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --accent: #14539a;
+  --ouro: #b46918;
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
 
-main{
-  display:grid;
-  grid-template-columns: 355px 1fr;
-  gap:18px;
-  padding:18px 28px;
-  align-items:start;
-}
-@media (max-width: 1000px){
-  main{ grid-template-columns: 1fr; padding:14px; }
-  header{ padding:16px; }
+  /* Auxiliares semânticos do laboratório */
+  --accent-soft: rgba(20, 83, 154, 0.08);
+  --accent-borda: rgba(20, 83, 154, 0.28);
+  --ouro-soft: rgba(180, 105, 24, 0.09);
+  --ouro-borda: rgba(180, 105, 24, 0.30);
+  --mag: #7e22ce;
+  --mag-soft: rgba(126, 34, 206, 0.07);
+  --mag-borda: rgba(126, 34, 206, 0.28);
+  --ok-bg: rgba(21, 128, 61, 0.08);
+  --ok-borda: rgba(21, 128, 61, 0.26);
+  --ok-txt: #166534;
+  --warn-bg: rgba(180, 105, 24, 0.09);
+  --warn-borda: rgba(180, 105, 24, 0.30);
+  --warn-txt: #92400e;
+  --err-bg: rgba(185, 28, 28, 0.06);
+  --err-borda: rgba(185, 28, 28, 0.26);
+  --err-txt: #991b1b;
+  --luz-1: rgba(20, 83, 154, 0.045);
+  --luz-2: rgba(180, 105, 24, 0.035);
+  --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  --sombra-modal: 0 24px 60px rgba(24, 38, 58, 0.22);
 }
 
-.painel{
-  background:#111c30;
-  border:1px solid #1e293b;
-  border-radius:14px;
-  padding:16px 16px 18px;
+/* ============================================================
+   BASE & TEXTURA DE LABORATÓRIO
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--txt);
+  line-height: 1.6;
+  min-height: 100vh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
-.painel h2{
-  margin:0 0 14px;
-  font-size:.82rem;
-  text-transform:uppercase;
-  letter-spacing:1.2px;
-  color:#7dd3fc;
-  font-weight:700;
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+    radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+}
+
+.ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.ico-sm { width: 14px; height: 14px; }
+.ico-lg { width: 20px; height: 20px; }
+
+/* ============================================================
+   TOPBAR INSTITUCIONAL
+   ============================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.topbar__marca {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--txt);
+  min-width: 0;
+}
+.topbar__icone {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.topbar__texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.topbar__nome {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--txt);
+  letter-spacing: -0.01em;
+}
+.topbar__inst {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.topbar__acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  white-space: nowrap;
+}
+.btn-top:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--borda-forte);
+  color: var(--txt);
+}
+.btn-top--destaque {
+  border-color: var(--ouro-borda);
+  background: var(--ouro-soft);
+  color: var(--ouro);
+}
+.btn-top--destaque:hover {
+  border-color: var(--ouro);
+  color: var(--txt);
+}
+.btn-top--modo {
+  border-color: var(--accent-borda);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.btn-top--modo:hover {
+  border-color: var(--accent);
+  color: var(--txt);
+}
+.btn-top--modo.ativo-livre {
+  border-color: var(--ok-borda);
+  background: var(--ok-bg);
+  color: var(--ok-txt);
+}
+.btn-tema .ico-lua { display: none; }
+.btn-tema .ico-sol { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+/* ============================================================
+   CABEÇALHO EDITORIAL DO EXPERIMENTO
+   ============================================================ */
+.exp-header {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 24px 28px 14px;
+}
+.exp-header__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ouro);
+  margin-bottom: 8px;
+}
+.exp-header h1 {
+  margin: 0 0 6px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--txt);
+}
+.exp-header h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.exp-header__sub {
+  margin: 0;
+  color: var(--txt-2);
+  font-size: 0.92rem;
+  max-width: 78ch;
+}
+
+/* ============================================================
+   CONTAINER PRINCIPAL
+   ============================================================ */
+.container {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 28px 46px;
+}
+
+/* ============================================================
+   HUD DO PROF. FÓTON (MISSÃO ATIVA)
+   ============================================================ */
+.foton-hud {
+  background: var(--bg-card);
+  border: 1px solid var(--borda-forte);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--sombra-card);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.foton-hud.ajuste-ok {
+  border-color: var(--ok-borda);
+  box-shadow: 0 0 0 2px var(--ok-bg), 0 0 24px rgba(34, 197, 94, 0.22);
+}
+.foton-hud__topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.foton-hud__avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  background: #0c1017;
+  border: 1px solid var(--borda-forte);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.foton-hud__info {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.foton-hud__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+.foton-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-borda);
+  color: var(--accent);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.foton-humor {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  color: var(--ouro);
+  background: var(--ouro-soft);
+  border: 1px solid var(--ouro-borda);
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+.foton-status-pill {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  color: var(--muted);
+}
+.foton-hud.ajuste-ok .foton-status-pill {
+  background: var(--ok-bg);
+  border-color: var(--ok-borda);
+  color: var(--ok-txt);
+}
+.foton-hud__titulo {
+  margin: 0 0 2px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--txt);
+  line-height: 1.25;
+}
+.foton-hud__fala {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--txt-2);
+  line-height: 1.45;
+}
+.foton-hud.ajuste-ok .foton-hud__fala {
+  color: var(--ok-txt);
+}
+.foton-hud__acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Faixa amarela fixa com [O_QUE_INVESTIGAR] */
+.hud-investigate {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-borda);
+  border-left: 4px solid var(--ouro);
+  border-radius: 10px;
+  padding: 10px 13px;
+  color: var(--warn-txt);
+  font-size: 0.87rem;
+  line-height: 1.45;
+}
+.hud-investigate__tag {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--ouro);
+  color: #0c1017;
+  padding: 2px 7px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.hud-investigate__texto {
+  font-weight: 600;
+  color: var(--txt);
+}
+[data-tema="escuro"] .hud-investigate__texto { color: #fef3c7; }
+
+/* ============================================================
+   LAYOUT PRINCIPAL DA SIMULAÇÃO
+   ============================================================ */
+main.sim-layout {
+  display: grid;
+  grid-template-columns: 348px 1fr;
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 22px;
+}
+
+.painel {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 18px 18px 20px;
+  box-shadow: var(--sombra-card);
+}
+.painel__titulo {
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--borda);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* ---------- Controles ---------- */
-.grupo{ margin-bottom:15px; }
-.grupo label{
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  font-size:.85rem;
-  color:#cbd5e1;
-  margin-bottom:6px;
+.grupo {
+  margin-bottom: 15px;
+  padding: 6px 8px;
+  margin-left: -8px;
+  margin-right: -8px;
+  border-radius: 10px;
+  transition: box-shadow 0.2s, background-color 0.2s;
 }
-.grupo .val{
-  font-family:'Consolas',monospace;
-  font-size:.82rem;
-  color:#38bdf8;
-  background:#0b1220;
-  padding:1px 8px;
-  border-radius:6px;
-  border:1px solid #1e293b;
-  white-space:nowrap;
+.grupo.destaque-missao {
+  box-shadow: 0 0 0 2px var(--ouro), 0 0 0 5px var(--ouro-soft);
+  background: var(--ouro-soft);
 }
-input[type=range]{
-  width:100%;
-  accent-color:#38bdf8;
-  height:22px;
-  cursor:pointer;
+.grupo label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--txt-2);
+  margin-bottom: 6px;
+}
+.grupo .val {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--bg-item);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--borda);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 22px;
+  cursor: pointer;
+}
+.oculto { display: none !important; }
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--bg-item);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+}
+.seg {
+  padding: 8px 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s, color 0.16s, border-color 0.16s;
+  font-family: inherit;
+}
+.seg:hover { color: var(--txt); }
+.seg.ativo {
+  background: var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
 }
 
-/* Botões segmentados */
-.segmented{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:6px;
-  background:#0b1220;
-  padding:4px;
-  border-radius:10px;
-  border:1px solid #1e293b;
+.botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
 }
-.seg{
-  padding:9px 6px;
-  border:none;
-  border-radius:7px;
-  background:transparent;
-  color:#94a3b8;
-  font-size:.8rem;
-  font-weight:600;
-  cursor:pointer;
-  transition:.18s;
-  font-family:inherit;
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-elevado);
+  color: var(--txt);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s, box-shadow 0.16s;
+  font-family: inherit;
+  white-space: nowrap;
 }
-.seg:hover{ color:#e2e8f0; }
-.seg.ativo{ background:#0ea5e9; color:#04121f; }
-
-/* Botões */
-.botoes{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
-.btn{
-  padding:10px 8px;
-  border-radius:9px;
-  border:1px solid #24344f;
-  background:#16243b;
-  color:#cbd5e1;
-  font-size:.8rem;
-  font-weight:600;
-  cursor:pointer;
-  transition:.18s;
-  font-family:inherit;
+.btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent);
 }
-.btn:hover{ background:#1d2f4a; border-color:#38bdf8; color:#f1f5f9; }
-.btn.primario{ background:#0ea5e9; color:#04121f; border-color:#0ea5e9; }
-.btn.primario:hover{ background:#38bdf8; }
-.btn.destaque-btn{ background:#132a2e; border-color:#0d9488; color:#99f6e4; }
-.btn.destaque-btn:hover{ background:#115e59; color:#f0fdfa; }
-.btn.perigo{ border-color:#7f1d1d; color:#fca5a5; }
-.btn.perigo:hover{ background:#450a0a; border-color:#ef4444; }
-.btn.full{ grid-column:1 / -1; }
-
-/* ---------- Área visual ---------- */
-.visual{ display:flex; flex-direction:column; gap:14px; }
-canvas{
-  width:100%;
-  height:auto;
-  display:block;
-  border-radius:12px;
-  background:#060b14;
-  border:1px solid #1e293b;
+.btn.primario {
+  background: var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
+  border-color: var(--btn-pri-bg);
+}
+.btn.primario:hover { opacity: 0.9; }
+.btn.ouro {
+  background: var(--ouro);
+  color: #0c1017;
+  border-color: var(--ouro);
+}
+.btn.ouro:hover { opacity: 0.92; }
+.btn.ok-pulso {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #052e16;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28);
+}
+.btn.perigo {
+  border-color: var(--err-borda);
+  background: var(--err-bg);
+  color: var(--err-txt);
+}
+.btn.perigo:hover { border-color: var(--err-txt); }
+.btn.full { grid-column: 1 / -1; }
+.btn.destaque-missao {
+  box-shadow: 0 0 0 2px var(--ouro), 0 0 0 5px var(--ouro-soft);
 }
 
-.stats{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
-  gap:10px;
-}
-.stat{
-  background:#0e1a2b;
-  border:1px solid #1e293b;
-  border-radius:10px;
-  padding:9px 12px;
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-}
-.stat .rot{ font-size:.7rem; text-transform:uppercase; letter-spacing:.8px; color:#64748b; }
-.stat .v{ font-family:'Consolas',monospace; font-size:1.0rem; color:#7dd3fc; font-weight:600; }
-
-.aviso{
-  padding:9px 14px;
-  border-radius:9px;
-  font-size:.83rem;
-  background:#3b1d0a;
-  border:1px solid #92400e;
-  color:#fcd34d;
-}
-.aviso.ok{
-  background:#0c2a1c;
-  border-color:#166534;
-  color:#86efac;
-}
-.aviso.compensado{
-  background:#0f2942;
-  border-color:#0284c7;
-  color:#7dd3fc;
+/* ---------- Coluna visual do Tubo (.tube-col) ---------- */
+.tube-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
-/* ---------- Seções de texto ---------- */
-.secao{
-  margin:8px 28px 22px;
-  background:#111c30;
-  border:1px solid #1e293b;
-  border-radius:14px;
-  padding:20px 24px;
+.tube-card {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: var(--sombra-card);
 }
-@media (max-width:1000px){ .secao{ margin:8px 14px 22px; padding:16px; } }
-.secao h2{
-  margin:0 0 14px;
-  font-size:1.02rem;
-  color:#7dd3fc;
-  border-left:4px solid #0ea5e9;
-  padding-left:10px;
+.visor-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 2px 6px 10px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
-.secao h3{
-  font-size:.92rem;
-  color:#bae6fd;
-  margin:18px 0 8px;
+.visor-barra__modo {
+  color: var(--ouro);
+  font-weight: 600;
 }
-.secao p, .secao li{ font-size:.9rem; color:#cbd5e1; }
-.secao ol, .secao ul{ padding-left:22px; }
-.secao li{ margin-bottom:9px; }
-.eq{
-  background:#0b1220;
-  border:1px solid #1e293b;
-  border-radius:10px;
-  padding:10px 16px;
-  margin:12px 0;
-  overflow-x:auto;
-  font-size:.95rem;
-}
-code{
-  font-family:'Consolas',monospace;
-  background:#0b1220;
-  padding:1px 6px;
-  border-radius:5px;
-  color:#7dd3fc;
-  font-size:.86em;
-}
-.destaque{
-  background:#0c2a1c;
-  border-left:4px solid #22c55e;
-  padding:10px 14px;
-  border-radius:0 8px 8px 0;
-  font-size:.86rem;
-  color:#bbf7d0;
-  margin:14px 0;
-}
-.tarefas li{ margin-bottom:12px; }
-.tarefas b{ color:#7dd3fc; }
 
-#plot{ width:100%; }
+canvas#canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  background: #070c14;
+  border: 1px solid rgba(226, 232, 240, 0.14);
+}
+
+/* ---------- Barra inferior de 5 cartões enxutos (#readoutsGrid) ---------- */
+.readouts-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  border-radius: 12px;
+}
+.ro-card {
+  background: #0f1724;
+  border: 1px solid rgba(226, 232, 240, 0.11);
+  border-radius: 11px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  box-shadow: var(--sombra-card);
+}
+[data-tema="claro"] .ro-card {
+  background: #141c2b;
+  border-color: rgba(24, 38, 58, 0.22);
+}
+.ro-lbl {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ro-lbl.amber { color: #f59e0b; }
+.ro-lbl.lilac { color: #c084fc; }
+.ro-val {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ro-val.cyan { color: #38bdf8; }
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-borda);
+  color: var(--warn-txt);
+}
+.aviso.ok {
+  background: var(--ok-bg);
+  border-color: var(--ok-borda);
+  color: var(--ok-txt);
+}
+.aviso.compensado {
+  background: var(--accent-soft);
+  border-color: var(--accent-borda);
+  color: var(--accent);
+}
+.aviso__ico-warn,
+.aviso__ico-ok,
+.aviso__ico-comp { display: none; }
+.aviso:not(.ok):not(.compensado) .aviso__ico-warn { display: inline-block; }
+.aviso.ok .aviso__ico-ok { display: inline-block; }
+.aviso.compensado .aviso__ico-comp { display: inline-block; }
+
+/* ============================================================
+   SEÇÕES (GRÁFICO & MAPA DA EXPEDIÇÃO)
+   ============================================================ */
+.secao {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 22px 24px;
+  margin-bottom: 22px;
+  box-shadow: var(--sombra-card);
+}
+.secao__cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.secao h2 {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 400;
+  font-size: 1.45rem;
+  color: var(--txt);
+  letter-spacing: -0.01em;
+}
+.secao h2 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.secao__meta {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+#plot { width: 100%; }
+
+/* Mapa da Expedição */
+.roteiro-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.roteiro-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-borda);
+  color: var(--accent);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.roteiro-titulo {
+  margin: 0 !important;
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 400 !important;
+  font-size: 1.6rem !important;
+  color: var(--txt) !important;
+}
+.progresso-box {
+  min-width: 240px;
+  flex: 0 1 300px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+.progresso-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--txt-2);
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+.progresso-cab strong {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  color: var(--accent);
+  font-size: 0.76rem;
+}
+.progresso-trilha {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--borda);
+  overflow: hidden;
+}
+.progresso-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.mapa-objetivo {
+  width: 100%;
+  margin: 0 0 20px;
+  padding: 13px 16px;
+  border-radius: 11px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--ouro);
+  color: var(--txt-2);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.mapa-objetivo strong { color: var(--txt); }
+
+.missoes-grid {
+  display: block;
+  width: 100%;
+}
+
+.roteiro-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--borda);
+}
+.roteiro-rodape__info {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ============================================================
+   MODAIS (EXPLICAÇÃO, REGISTRO, ALERTA E CONCLUSÃO)
+   ============================================================ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(7, 11, 18, 0.76);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.modal-backdrop.aberto { display: flex; }
+
+.modal-card {
+  width: min(580px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--borda-forte);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: var(--sombra-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.modal-foton {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 13px;
+  align-items: start;
+}
+.modal-foton__avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  background: #0c1017;
+  border: 1px solid var(--borda-forte);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-titulo {
+  margin: 4px 0 6px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.32rem;
+  font-weight: 500;
+  color: var(--txt);
+  line-height: 1.2;
+}
+.modal-fala {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--txt-2);
+  line-height: 1.55;
+}
+.modal-bloco {
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  padding: 11px 14px;
+  font-size: 0.87rem;
+  color: var(--txt-2);
+  line-height: 1.5;
+}
+.modal-bloco__tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.modal-bloco.warn {
+  border-left-color: var(--ouro);
+  background: var(--warn-bg);
+  border-color: var(--warn-borda);
+}
+.modal-bloco.warn .modal-bloco__tag { color: var(--ouro); }
+.modal-dica {
+  display: none;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-borda);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 0.85rem;
+  color: var(--txt);
+  line-height: 1.45;
+}
+.modal-dica.visivel { display: block; }
+.modal-textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  border-radius: 10px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-elevado);
+  color: var(--txt);
+  padding: 11px 13px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.modal-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.modal-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.modal-acoes__dir {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+/* Toast simples */
+.toast-sim {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1200;
+  background: var(--bg-card);
+  border: 1px solid var(--accent);
+  color: var(--txt);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: var(--sombra-modal);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.22s, transform 0.22s;
+}
+.toast-sim.mostrar {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Balão flutuante do Prof. Fóton ao trocar de modo */
+.foton-toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 1250;
+  width: min(390px, calc(100vw - 28px));
+  background: var(--bg-card);
+  border: 1px solid var(--ouro-borda);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: var(--sombra-modal);
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 11px;
+  align-items: start;
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+.foton-toast.mostrar {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.foton-toast__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: #0c1017;
+  border: 1px solid var(--borda-forte);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.foton-toast__nome {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ouro);
+  margin-bottom: 2px;
+}
+.foton-toast__texto {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--txt);
+}
+.foton-toast__fechar {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 6px;
+}
+.foton-toast__fechar:hover {
+  color: var(--txt);
+  background: var(--bg-item);
+}
+
+/* ============================================================
+   RODAPÉ
+   ============================================================ */
+.rodape {
+  border-top: 1px solid var(--borda);
+  background: var(--bg-elevado);
+  padding: 18px 28px;
+}
+.rodape__inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.rodape__inner strong { color: var(--txt-2); font-weight: 600; }
+.rodape__mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+}
+
+/* ============================================================
+   RESPONSIVIDADE
+   ============================================================ */
+@media (max-width: 1180px) {
+  .readouts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1020px) {
+  main.sim-layout { grid-template-columns: 1fr; }
+  .topbar__inner, .exp-header, .container, .rodape { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 780px) {
+  .readouts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .secao { padding: 18px 16px; }
+  .btn-top__txt-hide { display: none; }
+}
+@media (max-width: 520px) {
+  .readouts-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Montagem de um filtro de velocidade (filtro de Wien) para determinar a carga específica do elétron</h1>
-  <div class="sub">Tubo de Thomson — simulação didática (Licenciatura em Física · Eletricidade)</div>
+<!-- ============================ TOPBAR ============================ -->
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html">
+      <span class="topbar__icone" aria-hidden="true">
+        <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(90 12 12)"/>
+        </svg>
+      </span>
+      <span class="topbar__texto">
+        <span class="topbar__nome">Laboratório Virtual de Estrutura da Matéria</span>
+        <span class="topbar__inst">FCT Unesp · Presidente Prudente</span>
+      </span>
+    </a>
+
+    <div class="topbar__acoes">
+      <button class="btn-top btn-top--modo" id="btnToggleModoGuia" type="button" title="Alternar entre exploração livre e missões guiadas">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+        </svg>
+        <span id="txtToggleModoGuia">Modo livre</span>
+      </button>
+
+      <button class="btn-top btn-top--destaque" id="btnExplicarExperimento" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v.01"/>
+          <path d="M11 12h1v4h1"/>
+        </svg>
+        <span>Explicando o experimento</span>
+      </button>
+
+      <a class="btn-top" href="../../experimentos.html?id=filtro-wien-carga-especifica">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span class="btn-top__txt-hide">Voltar à teoria</span>
+      </a>
+
+      <button class="btn-top btn-tema" id="btnTema" type="button" aria-label="Alternar tema claro ou escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Claro</span>
+      </button>
+    </div>
+  </div>
 </header>
 
-<main>
-  <!-- ============================ CONTROLES ============================ -->
-  <section class="painel">
-    <h2>Painel de controle</h2>
+<!-- ============================ CABEÇALHO EDITORIAL ============================ -->
+<section class="exp-header">
+  <div class="exp-header__kicker">
+    <span>Tubo de Thomson</span>
+    <span>·</span>
+    <span>Licenciatura em Física · Eletricidade</span>
+  </div>
+  <h1>Montagem de um <em>filtro de velocidade</em> (filtro de Wien) para determinar a carga específica do elétron</h1>
+  <p class="exp-header__sub">
+    Simulação interativa guiada pelo Prof. Fóton na situação ideal (E = U<sub>p</sub>/d) para investigar a força de Lorentz resultante, estruturar o filtro de velocidade de Wien e determinar experimentalmente e/m.
+  </p>
+</section>
 
-    <div class="grupo">
-      <label>Sentido da deflexão magnética (corrente I)</label>
-      <div class="segmented">
-        <button class="seg ativo" data-sentido="1">Oposto ao campo E (+y)</button>
-        <button class="seg" data-sentido="-1">Mesmo sentido de E (−y)</button>
+<div class="container">
+  <!-- ============================ HUD DA MISSÃO ATIVA ============================ -->
+  <section class="foton-hud" id="fotonHud" aria-live="polite">
+    <div class="foton-hud__topo">
+      <div class="foton-hud__avatar" id="hudAvatar"></div>
+      <div class="foton-hud__info">
+        <div class="foton-hud__meta">
+          <span class="foton-badge" id="hudBadge">Missão 1 · Etapa 1 de 3</span>
+          <span class="foton-humor" id="hudHumor">Curioso!</span>
+          <span class="foton-status-pill" id="hudStatusPill">Ajuste pendente</span>
+        </div>
+        <h3 class="foton-hud__titulo" id="hudTitulo">Equilibrando o feixe pela primeira vez</h3>
+        <p class="foton-hud__fala" id="hudFala">Ajuste o controle destacado no painel para cumprir esta etapa e registrar sua descoberta.</p>
+      </div>
+      <div class="foton-hud__acoes">
+        <button class="btn" id="btnReverExplicacao" type="button">Rever explicação</button>
+        <button class="btn" id="btnAjustarPreset" type="button">Ajustar para mim</button>
+        <button class="btn ouro" id="btnAbrirRegistro" type="button">Registrar descoberta</button>
+        <button class="btn" id="btnIrMapa" type="button">Mapa das missões</button>
       </div>
     </div>
 
-    <div class="grupo">
-      <label for="ua"><span>Tensão de aceleração U<sub>A</sub></span> <span class="val" id="uaVal">4,0 kV</span></label>
-      <input type="range" id="ua" min="1" max="5" step="0.1" value="4.0">
-    </div>
-
-    <div class="grupo">
-      <label for="d"><span>Distância entre placas d</span> <span class="val" id="dVal">5,5 cm</span></label>
-      <input type="range" id="d" min="3" max="8" step="0.1" value="5.5">
-    </div>
-
-    <div class="grupo" id="grupoUP">
-      <label for="up"><span>Tensão nas placas U<sub>P</sub></span> <span class="val" id="upVal">4,0 kV</span></label>
-      <input type="range" id="up" min="0" max="5" step="0.1" value="4.0">
-    </div>
-
-    <div class="grupo" id="grupoI">
-      <label for="i"><span>Corrente nas bobinas I</span> <span class="val" id="iVal">0 mA</span></label>
-      <input type="range" id="i" min="0" max="400" step="1" value="0">
-    </div>
-
-    <div class="grupo">
-      <label for="xleitura"><span>Posição de leitura x</span> <span class="val" id="xVal">9,0 cm</span></label>
-      <input type="range" id="xleitura" min="1" max="9" step="0.1" value="9.0">
-    </div>
-
-    <div class="botoes">
-      <button class="btn destaque-btn full" id="btnCompensar">Ajustar I para compensação (feixe reto)</button>
-      <button class="btn primario" id="btnRegistrar">Registrar ponto</button>
-      <button class="btn" id="btnSerie">Série x = 1…9</button>
-      <button class="btn" id="btnLimpar">Limpar dados</button>
-      <button class="btn" id="btnCSV">Exportar CSV</button>
-      <button class="btn perigo full" id="btnReset">Resetar simulação</button>
+    <div class="hud-investigate" id="hudInvestigate">
+      <span class="hud-investigate__tag">Investigar</span>
+      <span class="hud-investigate__texto" id="hudInvestigateText"></span>
     </div>
   </section>
 
-  <!-- ============================ VISUAL ============================ -->
-  <section class="visual">
-    <canvas id="canvas" width="960" height="520"></canvas>
+  <!-- ============================ SIMULADOR ============================ -->
+  <main class="sim-layout">
+    <!-- CONTROLES -->
+    <section class="painel" id="painelControle">
+      <h2 class="painel__titulo">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+          <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+          <line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>
+        </svg>
+        Painel de controle
+      </h2>
 
-    <div class="stats">
-      <div class="stat"><span class="rot">Campo elétrico E</span><span class="v" id="stE">—</span></div>
-      <div class="stat"><span class="rot">Campo magnético B</span><span class="v" id="stB">—</span></div>
-      <div class="stat"><span class="rot">Deflexão y em x</span><span class="v" id="stY">—</span></div>
-      <div class="stat"><span class="rot">e/m estimado</span><span class="v" id="stEM">—</span></div>
+      <div class="grupo" id="ctrlSentido">
+        <label>Sentido de deflexão do feixe</label>
+        <div class="segmented">
+          <button class="seg" data-sentido="1" type="button">Padrão (+y)</button>
+          <button class="seg ativo" data-sentido="-1" type="button">Invertido (−y)</button>
+        </div>
+      </div>
+
+      <div class="grupo" id="ctrlUA">
+        <label for="ua"><span>Tensão de aceleração U<sub>a</sub></span> <span class="val" id="uaVal">3,0 kV</span></label>
+        <input type="range" id="ua" min="1" max="5" step="0.1" value="3.0">
+      </div>
+
+      <div class="grupo" id="ctrlD">
+        <label for="d"><span>Distância entre placas d</span> <span class="val" id="dVal">8,0 cm</span></label>
+        <input type="range" id="d" min="3" max="8" step="0.1" value="8.0">
+      </div>
+
+      <div class="grupo" id="grupoUP">
+        <label for="up"><span>Tensão nas placas U<sub>p</sub></span> <span class="val" id="upVal">0,0 kV</span></label>
+        <input type="range" id="up" min="0" max="5" step="0.1" value="0.0">
+      </div>
+
+      <div class="grupo" id="grupoI">
+        <label for="i"><span>Corrente nas bobinas I</span> <span class="val" id="iVal">0 mA</span></label>
+        <input type="range" id="i" min="0" max="500" step="1" value="0">
+      </div>
+
+      <div class="grupo" id="ctrlX">
+        <label for="xleitura"><span>Posição de leitura x</span> <span class="val" id="xVal">9,0 cm</span></label>
+        <input type="range" id="xleitura" min="1" max="9" step="0.1" value="9.0">
+      </div>
+
+      <div class="botoes">
+        <button class="btn ouro full" id="btnCompensar" type="button">Ajustar I para compensação</button>
+        <button class="btn primario" id="btnRegistrar" type="button">Registrar ponto</button>
+        <button class="btn" id="btnSerie" type="button">Série x = 1…9</button>
+        <button class="btn" id="btnLimpar" type="button">Limpar dados</button>
+        <button class="btn" id="btnCSV" type="button">Exportar CSV</button>
+        <button class="btn perigo full" id="btnReset" type="button">Resetar simulação</button>
+      </div>
+    </section>
+
+    <!-- TUBO + LEITURAS INFERIORES -->
+    <section class="tube-col">
+      <div class="tube-card">
+        <div class="visor-barra">
+          <span>Câmara do tubo de raios catódicos · vista lateral</span>
+          <span class="visor-barra__modo" id="visorModoLabel">Modo: Filtro de velocidade</span>
+        </div>
+        <canvas id="canvas" width="960" height="520"></canvas>
+      </div>
+
+      <!-- Barra inferior de 5 cartões enxutos (apenas nome e valor) -->
+      <div class="readouts-grid" id="readoutsGrid">
+        <div class="ro-card" id="roSpeedBox">
+          <span class="ro-lbl">Velocidade v</span>
+          <span class="ro-val cyan" id="roSpeedVal">3,25 × 10⁷ m/s</span>
+        </div>
+
+        <div class="ro-card" id="roCursorBox">
+          <span class="ro-lbl">Posição no cursor (x, y)</span>
+          <span class="ro-val" id="roCursorVal">(9,0; 0,00) cm</span>
+        </div>
+
+        <div class="ro-card" id="roFieldEBox">
+          <span class="ro-lbl amber">Campo elétrico E</span>
+          <span class="ro-val" id="roFieldEVal">0,0 kV/m</span>
+        </div>
+
+        <div class="ro-card" id="roFieldBBox">
+          <span class="ro-lbl lilac">Campo magnético B</span>
+          <span class="ro-val" id="roFieldBVal">0,000 mT</span>
+        </div>
+
+        <div class="ro-card" id="roTrajBox">
+          <span class="ro-lbl">Trajetória</span>
+          <span class="ro-val" id="roTrajVal">Retilínea (livre)</span>
+        </div>
+      </div>
+
+      <div class="aviso ok" id="aviso" role="status">
+        <svg class="ico ico-sm aviso__ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 6L9 17l-5-5"/>
+        </svg>
+        <svg class="ico ico-sm aviso__ico-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <svg class="ico ico-sm aviso__ico-comp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span id="avisoTexto">Feixe atingindo a tela luminosa em x = 9,0 cm.</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================ GRÁFICO ============================ -->
+  <section class="secao">
+    <div class="secao__cab">
+      <h2>Gráfico <em>y × x</em> da trajetória</h2>
+      <span class="secao__meta">Curva teórica contínua e pontos registrados</span>
+    </div>
+    <div id="plot"></div>
+  </section>
+
+  <!-- ============================ MAPA DA EXPEDIÇÃO · DIÁRIO DE BORDO ============================ -->
+  <section class="secao" id="roteiro-investigacao">
+    <div class="roteiro-topo">
+      <div>
+        <span class="roteiro-tag">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+          3 Missões · 9 Etapas Guiadas
+        </span>
+        <h2 class="roteiro-titulo">Mapa da Expedição · <em>Diário de Bordo</em></h2>
+      </div>
+
+      <div class="progresso-box">
+        <div class="progresso-cab">
+          <span>Progresso da expedição</span>
+          <strong id="progTexto">0 / 9 etapas</strong>
+        </div>
+        <div class="progresso-trilha">
+          <div class="progresso-fill" id="progFill"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="aviso ok" id="aviso">Feixe atingindo a tela luminosa.</div>
+    <p class="mapa-objetivo">
+      <strong>Objetivo:</strong> investigar a influência de campos elétrico e magnético aplicados simultaneamente na trajetória do feixe de elétrons, estruturar o filtro de velocidade de Wien e determinar experimentalmente a carga específica do elétron. Clique em qualquer missão abaixo para ouvir o Prof. Fóton e iniciar ou retomar aquela etapa!
+    </p>
+
+    <div class="missoes-grid" id="missoesGrid"></div>
+
+    <div class="roteiro-rodape">
+      <span class="roteiro-rodape__info">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/>
+          <polyline points="7 3 7 8 15 8"/>
+        </svg>
+        Suas anotações ficam salvas automaticamente neste navegador.
+      </span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn primario" id="btnExportarDiario" type="button">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar Diário (.txt)
+        </button>
+        <button class="btn perigo" id="btnLimparRoteiro" type="button">Limpar progresso</button>
+      </div>
+    </div>
   </section>
-</main>
+</div>
 
-<!-- ============================ GRÁFICO ============================ -->
-<section class="secao">
-  <h2>Gráfico y × x</h2>
-  <div id="plot"></div>
-</section>
+<!-- ============================ MODAL EXPLICAÇÃO INICIAL ============================ -->
+<div class="modal-backdrop" id="explicacaoModal" role="dialog" aria-modal="true" aria-labelledby="expModalTitulo">
+  <div class="modal-card">
+    <div class="modal-foton">
+      <div class="modal-foton__avatar" id="expModalAvatar"></div>
+      <div>
+        <div class="foton-hud__meta">
+          <span class="foton-badge" id="expModalBadge">Missão 1 · Etapa 1 de 3</span>
+          <span class="foton-humor" id="expModalHumor">Curioso!</span>
+        </div>
+        <h3 class="modal-titulo" id="expModalTitulo"></h3>
+        <p class="modal-fala" id="expModalFala"></p>
+      </div>
+    </div>
 
-<!-- ============================ EXPLICAÇÃO ============================ -->
-<section class="secao">
-  <h2>Objetivos e explicação física</h2>
+    <div class="modal-bloco">
+      <span class="modal-bloco__tag">O que experimentar</span>
+      <div id="expModalExperimentar"></div>
+    </div>
 
-  <h3>Objetivos do experimento</h3>
-  <ul>
-    <li>Estruturar e investigar um filtro de velocidade (<b>filtro de Wien</b>) por meio da superposição de campos elétrico e magnético na ampola de Thomson.</li>
-    <li>Determinar a carga específica do elétron ($e/m$) a partir das condições de compensação entre as forças elétrica e magnética e da tensão de aceleração $U_A$.</li>
-  </ul>
-
-  <h3>1. Princípio do filtro de Wien</h3>
-  <p>
-    Na ampola de Thomson, os elétrons são emitidos pelo cátodo aquecido, acelerados pela tensão
-    de ânodo $U_A$ e colimados por uma fenda. Ao atravessar a região onde atuam simultaneamente um
-    campo elétrico $\vec E$ (entre as placas paralelas separadas por $d$) e um campo magnético
-    $\vec B$ (gerado pelo par de bobinas de Helmholtz), cada elétron de carga $-e$ e velocidade
-    $\vec v$ fica sujeito à força de Lorentz:
-  </p>
-  <div class="eq">$$ \vec F_L = -e\left(\vec E + \vec v \times \vec B\right) $$</div>
-  <p>
-    Quando os campos são perpendiculares entre si e ao movimento do feixe e produzem forças de
-    mesmo módulo e sentidos opostos ($F_E = F_B$), a deflexão resultante se anula e o feixe segue
-    em linha reta sem desvio:
-  </p>
-  <div class="eq">$$ e\,E = e\,v\,B \quad\Rightarrow\quad v = \frac{E}{B} $$</div>
-  <p>
-    Apenas os portadores com velocidade $v = E/B$ atravessam a região sem sofrer deflexão líquida.
-  </p>
-
-  <h3>2. Relação com a aceleração $U_A$ e carga específica $e/m$</h3>
-  <p>
-    Assumindo que os elétrons adquirem energia cinética a partir da diferença de potencial de
-    aceleração $U_A$:
-  </p>
-  <div class="eq">$$ \frac{1}{2}\,m\,v^2 = e\,U_A \quad\Rightarrow\quad v = \sqrt{\frac{2\,e\,U_A}{m}} $$</div>
-  <p>
-    Substituindo $v = E/B$ na condição de equilíbrio, obtém-se a expressão para a carga específica do
-    elétron:
-  </p>
-  <div class="eq">$$ \frac{E}{B} = \sqrt{\frac{2\,e\,U_A}{m}} \quad\Rightarrow\quad \frac{e}{m} = \frac{E^2}{2\,U_A\,B^2} $$</div>
-
-  <h3>3. Campos elétrico e das bobinas de Helmholtz</h3>
-  <p>
-    O campo magnético no centro do par de bobinas de Helmholtz ($N = 320$ espiras, raio médio
-    $R = 6{,}7\ \text{cm}$) é dado por:
-  </p>
-  <div class="eq">$$ B = \mu_0\left(\frac{4}{5}\right)^{3/2}\frac{N\,I}{R} $$</div>
-  <p>
-    Para o campo elétrico entre as placas separadas por $d$ sob tensão $U_P$, a simulação modela
-    a superposição das contribuições elétrica e magnética sobre a trajetória do feixe ao longo de $x$.
-  </p>
-  <div class="destaque">
-    Valor de referência (literatura): $\;e_0/m_0 = 1{,}7588\times10^{11}\ \text{C/kg}$.
+    <div class="modal-acoes">
+      <button class="btn" id="btnFecharExplicacao" type="button">Fechar</button>
+      <div class="modal-acoes__dir">
+        <button class="btn ouro" id="btnComecarEtapa" type="button">Começar a testar</button>
+      </div>
+    </div>
   </div>
+</div>
 
-  <h3>4. Sobre esta simulação</h3>
-  <ul>
-    <li>A arquitetura visual mantém as duas bobinas de Helmholtz (ao fundo e na frente) com a ampola e as placas paralelas posicionadas entre elas.</li>
-    <li>Quando a força magnética compensa exatamente a força elétrica, o feixe retoma o eixo $y = 0$ e o simulador indica a condição de compensação.</li>
-    <li>Se a deflexão calculada exceder $d/2$, considera-se que o feixe colide com uma das placas do capacitor.</li>
-    <li>A escala vertical do desenho é ampliada em relação à horizontal para facilitar a visualização da deflexão.</li>
-  </ul>
-</section>
+<!-- ============================ MODAL REGISTRO DO DIÁRIO ============================ -->
+<div class="modal-backdrop" id="registroModal" role="dialog" aria-modal="true" aria-labelledby="regModalTitulo">
+  <div class="modal-card">
+    <div class="modal-foton">
+      <div class="modal-foton__avatar" id="regModalAvatar"></div>
+      <div>
+        <div class="foton-hud__meta">
+          <span class="foton-badge" id="regModalBadge">Diário de Bordo</span>
+          <span class="foton-humor" id="regModalHumor">Registro</span>
+        </div>
+        <h3 class="modal-titulo" id="regModalTitulo"></h3>
+      </div>
+    </div>
 
-<!-- ============================ TAREFAS ============================ -->
-<section class="secao">
-  <h2>Tarefas e questões para o aluno</h2>
-  <ol class="tarefas">
-    <li><b>Compensação inicial.</b> Fixe $U_P = 4{,}0\ \text{kV}$, $d = 5{,}5\ \text{cm}$ e $U_A = 4{,}0\ \text{kV}$. Observe a deflexão apenas com $U_P$ ativo e, em seguida, aumente a corrente $I$ nas bobinas (ou use o ajuste de compensação) até que a deflexão na saída seja compensada.</li>
+    <div class="modal-bloco warn">
+      <span class="modal-bloco__tag">Pergunta investigativa</span>
+      <div id="regModalInvestigar"></div>
+    </div>
 
-    <li><b>Inversão do sentido da corrente.</b> O que acontece se o sentido da deflexão magnética for ajustado no mesmo sentido da deflexão elétrica em vez de oposto? Explique fisicamente com base na força de Lorentz.</li>
+    <textarea class="modal-textarea" id="regModalTextarea" placeholder="Escreva aqui o que você observou, seus cálculos e sua explicação física..."></textarea>
 
-    <li><b>Variação da tensão de aceleração $U_A$.</b> Mantendo $U_P$ e $I$ fixos após uma compensação, altere $U_A$ (por exemplo, para $3{,}0\ \text{kV}$, $4{,}0\ \text{kV}$ e $5{,}0\ \text{kV}$). Por que o feixe deixa de estar compensado quando $U_A$ muda?</li>
+    <div class="modal-dica" id="regModalDica"></div>
 
-    <li><b>Determinação de $e/m$.</b> Para diferentes valores de $U_A$, encontre os pares $(U_P, I)$ que produzem compensação e calcule $E$, $B$ e a estimativa de $e/m$. Compare o resultado com $1{,}7588\times10^{11}\ \text{C/kg}$.</li>
+    <div class="modal-acoes">
+      <button class="btn" id="btnPedirDica" type="button">Pedir dica ao Prof. Fóton</button>
+      <div class="modal-acoes__dir">
+        <button class="btn" id="btnCancelarRegistro" type="button">Voltar ao tubo</button>
+        <button class="btn ouro" id="btnSalvarRegistro" type="button">Salvar e avançar</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <li><b>Seletividade de velocidade.</b> Por que o arranjo com campos elétrico e magnético cruzados é chamado de <em>filtro de velocidade</em> (ou filtro de Wien)? Como ele se relaciona com a massa ou a carga de uma partícula quando $E$ e $B$ são ajustados para compensação?</li>
-  </ol>
-</section>
+<!-- ============================ MODAL ALERTA COMPENSAÇÃO IMPOSSÍVEL ============================ -->
+<div class="modal-backdrop" id="alertaCompensacaoModal" role="dialog" aria-modal="true" aria-labelledby="alertaCompTitulo">
+  <div class="modal-card">
+    <div class="modal-foton">
+      <div class="modal-foton__avatar" id="alertaCompAvatar"></div>
+      <div>
+        <div class="foton-hud__meta">
+          <span class="foton-badge">Aviso do Prof. Fóton</span>
+          <span class="foton-humor">Atenção!</span>
+        </div>
+        <h3 class="modal-titulo" id="alertaCompTitulo">Compensação impossível aqui!</h3>
+        <p class="modal-fala" id="alertaCompFala"></p>
+      </div>
+    </div>
+
+    <div class="modal-acoes">
+      <div class="modal-acoes__dir">
+        <button class="btn ouro" id="btnFecharAlertaComp" type="button">Entendi, vou observar!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ MODAL CONCLUSÃO ============================ -->
+<div class="modal-backdrop" id="conclusaoModal" role="dialog" aria-modal="true" aria-labelledby="concModalTitulo">
+  <div class="modal-card">
+    <div class="modal-foton">
+      <div class="modal-foton__avatar" id="concModalAvatar"></div>
+      <div>
+        <div class="foton-hud__meta">
+          <span class="foton-badge">Expedição Concluída</span>
+          <span class="foton-humor">Parabéns!</span>
+        </div>
+        <h3 class="modal-titulo" id="concModalTitulo">Todas as 3 missões concluídas!</h3>
+        <p class="modal-fala" id="concModalFala">
+          Parabéns, cientista! Você concluiu todas as 3 missões do Filtro de Velocidade Virtual. Com seus próprios experimentos, você equilibrou campos elétrico e magnético, descobriu quando a compensação é possível ou impossível e determinou a carga específica do elétron como uma propriedade intrínseca dessa partícula. Agora basta baixar seu Diário de Anotações e continuar explorando o simulador à vontade!
+        </p>
+      </div>
+    </div>
+
+    <div class="modal-acoes">
+      <button class="btn" id="btnFecharConclusao" type="button">Continuar explorando</button>
+      <div class="modal-acoes__dir">
+        <button class="btn ouro" id="btnBaixarDiarioFinal" type="button">Baixar Diário (.txt)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ RODAPÉ ============================ -->
+<footer class="rodape">
+  <div class="rodape__inner">
+    <span><strong>Laboratório Virtual de Estrutura da Matéria</strong> · FCT Unesp — Presidente Prudente</span>
+    <span class="rodape__mono">Licenciatura em Física · Filtro de Wien</span>
+  </div>
+</footer>
+
+<!-- Componentes oficiais do Laboratório Virtual -->
+<script src="../../prof-foton.js"></script>
+<script src="../../mapa-expedicao.js"></script>
+
+<div class="toast-sim" id="toastSim">Configuração aplicada.</div>
+
+<div class="foton-toast" id="fotonToast" role="status" aria-live="polite">
+  <div class="foton-toast__avatar" id="fotonToastAvatar"></div>
+  <div>
+    <div class="foton-toast__nome">Prof. Fóton</div>
+    <p class="foton-toast__texto" id="fotonToastTexto"></p>
+  </div>
+  <button class="foton-toast__fechar" id="btnFecharFotonToast" type="button" aria-label="Fechar mensagem">×</button>
+</div>
 
 <script>
 /* ==================================================================
-   1. CONSTANTES FÍSICAS
+   0. SISTEMA DE TEMA DUPLO SINCRONIZADO (lab-tema)
    ================================================================== */
-const E_CARGA    = 1.602176634e-19;      // C  — carga elementar
-const M_ELETRON  = 9.1093837015e-31;     // kg — massa do elétron
-const EM_LIT     = E_CARGA / M_ELETRON;  // C/kg ≈ 1.7588e11 (valor de literatura)
-const MU0        = 4 * Math.PI * 1e-7;   // T·m/A
-const N_ESPIRAS  = 320;                  // número de espiras de cada bobina
-const R_BOBINA   = 0.067;                // m — raio médio da bobina (6,7 cm)
-const F_HELM     = Math.pow(4/5, 1.5);   // (4/5)^(3/2) ≈ 0,7155
-const F_CORRECAO = 0.75;                 // fator geométrico efetivo das placas
+function obterTemaAtual() {
+  return document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro';
+}
+function atualizarRotuloTema() {
+  const txt = document.getElementById('txtTema');
+  if (!txt) return;
+  txt.textContent = obterTemaAtual() === 'claro' ? 'Escuro' : 'Claro';
+}
+function aplicarTema(tema, salvar = true) {
+  const valido = (tema === 'claro' || tema === 'escuro') ? tema : 'escuro';
+  document.documentElement.dataset.tema = valido;
+  if (salvar) {
+    try { localStorage.setItem('lab-tema', valido); } catch (e) {}
+  }
+  atualizarRotuloTema();
+  if (typeof atualizarGrafico === 'function') atualizarGrafico();
+}
+document.getElementById('btnTema').addEventListener('click', () => {
+  aplicarTema(obterTemaAtual() === 'claro' ? 'escuro' : 'claro', true);
+});
+window.addEventListener('storage', (e) => {
+  if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+    aplicarTema(e.newValue, false);
+  }
+});
+atualizarRotuloTema();
+
+/* ==================================================================
+   1. CONSTANTES FÍSICAS (SITUAÇÃO IDEAL — SEM FATOR 0,75)
+   ================================================================== */
+const E_CARGA   = 1.602176634e-19;      // C
+const M_ELETRON = 9.1093837015e-31;     // kg
+const EM_LIT    = E_CARGA / M_ELETRON;  // C/kg ≈ 1.7588e11
+const MU0       = 4 * Math.PI * 1e-7;   // T·m/A
+const N_ESPIRAS = 320;
+const R_BOBINA  = 0.067;                // m (6,7 cm)
+const F_HELM    = Math.pow(4/5, 1.5);   // (4/5)^(3/2)
 
 /* ==================================================================
    2. ESTADO DA SIMULAÇÃO
    ================================================================== */
 const PADRAO = {
-  sentido: 1,      // 1 = deflexão magnética oposta à elétrica; -1 = mesmo sentido
-  UA: 4.0,         // kV
-  d: 5.5,          // cm
-  UP: 4.0,         // kV
-  I: 0,            // mA
+  sentido: -1,     // -1 = Invertido (−y, compensação possível); +1 = Padrão (+y, impossível)
+  UA: 3.0,         // kV
+  d: 8.0,          // cm
+  UP: 0.0,         // kV
+  I: 0,            // mA (0..500)
   xLeitura: 9.0    // cm
 };
 let estado = { ...PADRAO };
-
-// Séries de dados registrados: Map<chave, {UA, d, UP, I, sentido, rotulo, pontos[]}>
+let tourCanvasAlvo = null;
 const series = new Map();
 
 /* ==================================================================
-   3. FUNÇÕES FÍSICAS (FILTRO DE WIEN / SUPERPOSIÇÃO E e B)
+   3. FUNÇÕES FÍSICAS — FORÇA DE LORENTZ EXATA (RK4)
    ================================================================== */
-
-/** Campo magnético no centro do par de bobinas de Helmholtz (em T). I em ampères. */
-function campoB(I_A){
+function campoB(I_A) {
   return MU0 * F_HELM * N_ESPIRAS * I_A / R_BOBINA;
 }
 
-/** Campo elétrico efetivo entre as placas (em V/m). UP em kV, d em cm. */
-function campoE(UP_kV, d_cm){
+/** Campo elétrico ideal entre as placas paralelas (em V/m). */
+function campoE(UP_kV, d_cm) {
   if (d_cm <= 0) return 0;
-  const UP_V = UP_kV * 1000;
-  const d_m  = d_cm / 100;
-  return F_CORRECAO * (UP_V / d_m);
+  return (UP_kV * 1000) / (d_cm / 100);
 }
 
-/** Velocidade dos elétrons acelerados por UA (em m/s), usando referência e/m. */
-function velocidadeEletron(UA_kV){
-  const UA_V = Math.max(0, UA_kV * 1000);
-  return Math.sqrt(2 * EM_LIT * UA_V);
+/** Velocidade inicial horizontal do elétron acelerado por Ua (em m/s). */
+function velocidadeEletron(UA_kV) {
+  return Math.sqrt(2 * E_CARGA * Math.max(0, UA_kV * 1000) / M_ELETRON);
 }
 
-/**
- * Corrente (em mA) necessária para compensar exatamente a deflexão elétrica
- * para os parâmetros atuais de UA, UP e d.
- */
-function correnteCompensacao(UA_kV, UP_kV, d_cm){
+/** Corrente (em mA) necessária para compensar F_E = F_B no modo Invertido (−y). */
+function correnteCompensacao(UA_kV, UP_kV, d_cm) {
   const E = campoE(UP_kV, d_cm);
   const v = velocidadeEletron(UA_kV);
   if (v <= 0) return 0;
-  const B_nec = E / v; // em Tesla
+  const B_nec = E / v;
   const I_A = (B_nec * R_BOBINA) / (MU0 * F_HELM * N_ESPIRAS);
-  return I_A * 1000; // mA
+  return I_A * 1000;
+}
+
+/** Verifica se o estado está na condição de compensação ideal F_E = F_B. */
+function estaCompensado(s = estado) {
+  if (s.UP <= 0.05 || s.I <= 0) return false;
+  if (s.sentido !== -1) return false;
+  const iComp = correnteCompensacao(s.UA, s.UP, s.d);
+  return Math.abs(s.I - iComp) <= Math.max(1.5, 0.015 * iComp);
 }
 
 /**
- * Deflexão líquida y (em cm) na posição axial x (em cm) sob ação combinada
- * do campo elétrico (deflexão parabólica no sentido +y) e do campo magnético
- * (deflexão circular modulada pelo sentido escolhido).
+ * Integra a equação exata de Lorentz F_L = -e(E + v x B) via RK4.
+ * Placa superior (+), placa inferior (−) => F_E sempre em +y.
+ * sentido = -1 (Invertido −y): F_B inicial em −y (opõe-se a F_E).
+ * sentido = +1 (Padrão +y):    F_B inicial em +y (soma-se a F_E).
  */
-function yCombinado(x_cm, UA_kV, UP_kV, I_mA, d_cm, sentido){
-  // Contribuição elétrica (parabólica, sentido +y)
-  const yE = (UP_kV / (4 * UA_kV * d_cm)) * F_CORRECAO * x_cm * x_cm;
+function calcularTrajetoriaRK4(s = estado) {
+  const half_cm = s.d / 2;
+  const half_m  = half_cm / 100;
+  const xmax_cm = 9.0;
+  const xmax_m  = xmax_cm / 100;
+  const E       = campoE(s.UP, s.d);
+  const B       = campoB(s.I / 1000);
+  const v0      = velocidadeEletron(s.UA);
 
-  // Contribuição magnética (arco circular, sentido oposto se sentido === 1)
-  const B = campoB(I_mA / 1000);
-  let yM = 0;
-  if (B > 0){
-    const r_cm = Math.sqrt(2 * UA_kV * 1000 / EM_LIT) / B * 100;
-    if (isFinite(r_cm) && r_cm > 0){
-      const xLim = Math.min(x_cm, r_cm * 0.999);
-      yM = r_cm - Math.sqrt(Math.max(0, r_cm * r_cm - xLim * xLim));
+  // Na compensação ideal travamos estritamente em y = 0,00 cm
+  if (estaCompensado(s)) {
+    const pts = [];
+    for (let x = 0; x <= xmax_cm + 1e-9; x += 0.1) {
+      pts.push({ x: Math.min(xmax_cm, x), y: 0 });
     }
+    return { pts, half: half_cm, E, B, colisao: false, xCol: null, yCol: null, compensado: true };
   }
 
-  // sentido = 1 opõe-se a yE; sentido = -1 soma-se a yE
-  const dirM = (sentido === -1) ? 1 : -1;
-  return yE + dirM * yM;
-}
-
-/**
- * Verifica se há compensação significativa entre os campos elétrico e magnético.
- */
-function estaCompensado(){
-  if (estado.UP <= 0.05 || estado.I <= 0) return false;
-  if (estado.sentido !== 1) return false;
-  const iComp = correnteCompensacao(estado.UA, estado.UP, estado.d);
-  return Math.abs(estado.I - iComp) <= Math.max(2.0, 0.025 * iComp);
-}
-
-/**
- * Valor de y na posição x para o estado atual.
- * Retorna null se o feixe colidir com uma das placas antes ou em x.
- */
-function yEm(x){
-  const half = estado.d / 2;
-  const y = yCombinado(x, estado.UA, estado.UP, estado.I, estado.d, estado.sentido);
-  if (Math.abs(y) > half) return null;
-  return y;
-}
-
-/**
- * Constrói a polilinha da trajetória do feixe (até x = 9 cm ou até colisão).
- */
-function trajetoria(){
-  const half  = estado.d / 2;
-  const xmax  = 9.0;
-  const passo = 0.02;
-  const pts   = [];
-  const E     = campoE(estado.UP, estado.d);
-  const B     = campoB(estado.I / 1000);
-
-  for (let x = 0; x <= xmax + 1e-9; x += passo){
-    const y = yCombinado(x, estado.UA, estado.UP, estado.I, estado.d, estado.sentido);
-    if (Math.abs(y) > half){
-      pts.push({ x: x, y: Math.sign(y) * half });
-      return { pts, half, E, B, colisao:true };
+  // Sem campos: linha reta
+  if (Math.abs(E) < 1e-9 && Math.abs(B) < 1e-12) {
+    const pts = [];
+    for (let x = 0; x <= xmax_cm + 1e-9; x += 0.1) {
+      pts.push({ x: Math.min(xmax_cm, x), y: 0 });
     }
-    pts.push({ x: x, y: y });
+    return { pts, half: half_cm, E, B, colisao: false, xCol: null, yCol: null, compensado: false };
   }
-  return { pts, half, E, B, colisao:false };
+
+  const sB = (s.sentido === -1) ? -1.0 : 1.0;
+  const passos = 450;
+  const dtBase = (xmax_m / Math.max(v0, 1)) / passos;
+
+  let x = 0, y = 0, vx = v0, vy = 0;
+  const pts = [{ x: 0, y: 0 }];
+  let colisao = false, xCol = null, yCol = null;
+
+  function deriv(lvx, lvy) {
+    return [
+      lvx,
+      lvy,
+      -sB * EM_LIT * lvy * B,
+      EM_LIT * (E + sB * lvx * B)
+    ];
+  }
+
+  for (let k = 0; k < 2500; k++) {
+    let dt = dtBase;
+    if (vx <= 0) {
+      colisao = true;
+      xCol = x * 100;
+      yCol = y * 100;
+      break;
+    }
+    if (x + vx * dt > xmax_m) dt = (xmax_m - x) / vx;
+
+    const k1 = deriv(vx, vy);
+    const k2 = deriv(vx + 0.5 * dt * k1[2], vy + 0.5 * dt * k1[3]);
+    const k3 = deriv(vx + 0.5 * dt * k2[2], vy + 0.5 * dt * k2[3]);
+    const k4 = deriv(vx + dt * k3[2], vy + dt * k3[3]);
+
+    const nx = x + (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+    const ny = y + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    const nvx = vx + (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+    const nvy = vy + (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+
+    if (Math.abs(ny) >= half_m) {
+      const alvo = Math.sign(ny) * half_m;
+      const frac = Math.abs(ny - y) > 1e-15 ? (alvo - y) / (ny - y) : 1;
+      const cx = x + frac * (nx - x);
+      xCol = cx * 100;
+      yCol = Math.sign(ny) * half_cm;
+      pts.push({ x: xCol, y: yCol });
+      colisao = true;
+      break;
+    }
+
+    x = nx; y = ny; vx = nvx; vy = nvy;
+    if (k % 2 === 0 || x >= xmax_m - 1e-9) {
+      pts.push({ x: x * 100, y: y * 100 });
+    }
+    if (x >= xmax_m - 1e-9) break;
+  }
+
+  return { pts, half: half_cm, E, B, colisao, xCol, yCol, compensado: false };
+}
+
+function interpolarY(pts, xTarget) {
+  if (!pts || pts.length === 0) return null;
+  if (xTarget > pts[pts.length - 1].x + 1e-6) return null;
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i].x >= xTarget) {
+      const p0 = pts[i - 1], p1 = pts[i];
+      const dx = p1.x - p0.x;
+      if (Math.abs(dx) < 1e-9) return p1.y;
+      return p0.y + ((xTarget - p0.x) / dx) * (p1.y - p0.y);
+    }
+  }
+  return pts[pts.length - 1].y;
+}
+
+function yEm(x, thCache) {
+  const th = thCache || calcularTrajetoriaRK4(estado);
+  return interpolarY(th.pts, x);
 }
 
 /* ==================================================================
-   4. CANVAS — DESENHO ESQUEMÁTICO 3D COM PERSPECTIVA DE PROFUNDIDADE
+   4. CANVAS — CÂMARA ESCURA DO TUBO DE THOMSON
+   (Sem símbolos nem textos de orientação de B⃗, conforme roteiro v3/v4)
    ================================================================== */
 const cv  = document.getElementById('canvas');
 const ctx = cv.getContext('2d');
 
-/* Layout do desenho (preservado) */
 const W = 960, H = 520;
-const X0PX = 140;   // pixel correspondente a x = 0 cm (fenda do ânodo)
-const SX   = 76;    // pixels por cm na horizontal
-const SY   = 30;    // pixels por cm na vertical (escala ampliada!)
-const Y0PX = 225;   // pixel correspondente a y = 0 (eixo do feixe)
+const X0PX = 140;
+const SX   = 76;
+const SY   = 30;
+const Y0PX = 225;
 
 const px = x => X0PX + x * SX;
 const py = y => Y0PX - y * SY;
 
 let fase = 0;
 
-function retanguloArredondado(c, x, y, w, h, r){
+function retanguloArredondado(c, x, y, w, h, r) {
   c.beginPath();
   c.moveTo(x + r, y);
   c.arcTo(x + w, y,     x + w, y + h, r);
@@ -564,76 +1799,56 @@ function retanguloArredondado(c, x, y, w, h, r){
   c.closePath();
 }
 
-/* ------------------------------------------------------------------
-   BOBINA TRASEIRA (FUNDO 3D - menor, recuada)
-   ------------------------------------------------------------------ */
-function desenharBobinaTraseira(){
+function desenharBobinaTraseira() {
   const cx = px(4.5) - 25;
   const cy = Y0PX - 12;
   const R  = 135;
   const ativa = estado.I > 0;
-
   ctx.save();
   ctx.lineWidth = 10;
   ctx.strokeStyle = ativa ? '#a855f7' : '#334155';
-  ctx.globalAlpha = ativa ? 0.65 : 0.35;
-
-  if (ativa){
+  ctx.globalAlpha = ativa ? 0.6 : 0.35;
+  if (ativa) {
     ctx.shadowColor = '#c084fc';
     ctx.shadowBlur = 10;
   }
-
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.stroke();
-
   ctx.lineWidth = 4;
   ctx.strokeStyle = ativa ? '#d8b4fe' : '#475569';
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.stroke();
-
   ctx.restore();
 }
 
-/* ------------------------------------------------------------------
-   BOBINA FRONTAL (PRIMEIRO PLANO 3D - maior, em frente ao tubo)
-   ------------------------------------------------------------------ */
-function desenharBobinaFrontal(){
+function desenharBobinaFrontal() {
   const cx = px(4.5) + 25;
   const cy = Y0PX + 12;
   const R  = 160;
   const ativa = estado.I > 0;
-
   ctx.save();
-
-  if (ativa){
+  if (ativa) {
     ctx.shadowColor = '#c084fc';
     ctx.shadowBlur = 22;
   }
-
   ctx.lineWidth = 14;
   ctx.strokeStyle = ativa ? 'rgba(168, 85, 247, 0.85)' : 'rgba(51, 65, 85, 0.7)';
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.stroke();
-
   ctx.lineWidth = 5;
   ctx.strokeStyle = ativa ? '#f0abfc' : '#64748b';
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.stroke();
-
   ctx.restore();
 }
 
-/* ------------------------------------------------------------------
-   RÉGUA DO EIXO X (em cm)
-   ------------------------------------------------------------------ */
-function desenharReguaX(){
+function desenharReguaX() {
   const yLine = 448;
   const x0 = px(0), x9 = px(9);
-
   ctx.save();
   ctx.strokeStyle = '#475569';
   ctx.lineWidth = 2;
@@ -644,52 +1859,122 @@ function desenharReguaX(){
 
   ctx.strokeStyle = '#64748b';
   ctx.fillStyle   = '#94a3b8';
-  ctx.font = '11px Consolas, monospace';
+  ctx.font = '11px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
 
-  for (let x = 0; x <= 9.001; x += 0.5){
+  for (let x = 0; x <= 9.001; x += 0.5) {
     const xp = px(x);
     const isMajor = Math.abs(x - Math.round(x)) < 1e-6;
     const tickLen = isMajor ? 8 : 4;
-
     ctx.beginPath();
     ctx.moveTo(xp, yLine);
     ctx.lineTo(xp, yLine + tickLen);
     ctx.stroke();
-
-    if (isMajor){
-      ctx.fillText(x.toFixed(0), xp, yLine + tickLen + 13);
-    }
+    if (isMajor) ctx.fillText(x.toFixed(0), xp, yLine + tickLen + 13);
   }
 
   ctx.fillStyle = '#cbd5e1';
-  ctx.font = 'bold 12px Consolas, monospace';
+  ctx.font = '600 12px "JetBrains Mono", monospace';
   ctx.textAlign = 'left';
   ctx.fillText('x (cm)', x9 + 14, yLine + 5);
   ctx.restore();
 }
 
-/* ------------------------------------------------------------------
-   DESENHO COMPLETO (Renderização em Camadas 3D)
-   ------------------------------------------------------------------ */
-function desenhar(){
-  ctx.clearRect(0, 0, W, H);
-  const th = trajetoria();
+function desenharDestaqueCanvas(th) {
+  if (!tourCanvasAlvo) return;
+  const pulso = 0.5 + 0.5 * Math.sin(Date.now() / 260);
+  const corBorda = '#e5a93c';
+  const xPl1  = px(0.45);
+  const xPl2  = px(8.75);
+  const yTopo = py(th.half);
+  const yBase = py(-th.half);
+  const xTela = px(9.0);
 
-  /* LAYER 1 (Fundo): Bobina Traseira */
+  let regioes = [];
+  let tag = '';
+  let tagX = 480, tagY = 74;
+
+  if (tourCanvasAlvo === 'catodo') {
+    regioes = [{ x:44, y:Y0PX - 54, w:84, h:136, r:16 }];
+    tag = 'Cátodo aquecido'; tagX = 86; tagY = Y0PX - 68;
+  } else if (tourCanvasAlvo === 'anodo') {
+    regioes = [{ x:112, y:Y0PX - 88, w:54, h:184, r:14 }];
+    tag = 'Ânodo'; tagX = 139; tagY = Y0PX - 102;
+  } else if (tourCanvasAlvo === 'fenda') {
+    regioes = [{ x:118, y:Y0PX - 26, w:42, h:52, r:16 }];
+    tag = 'Fenda colimadora'; tagX = 139; tagY = Y0PX - 40;
+  } else if (tourCanvasAlvo === 'placas') {
+    regioes = [{ x:xPl1 - 12, y:yTopo - 34, w:(xPl2 - xPl1) + 24, h:(yBase - yTopo) + 68, r:16 }];
+    tag = 'Placa + e Placa −'; tagX = (xPl1 + xPl2) / 2; tagY = yTopo - 48;
+  } else if (tourCanvasAlvo === 'tela') {
+    regioes = [{ x:xTela - 34, y:24, w:110, h:345, r:16 }];
+    tag = 'Tela luminosa'; tagX = xTela - 60; tagY = 60;
+  } else if (tourCanvasAlvo === 'eixos') {
+    regioes = [
+      { x:px(0) - 18, y:434, w:(px(9) - px(0)) + 98, h:46, r:12 },
+      { x:xTela - 6, y:py(4.3) - 8, w:86, h:(py(-4.3) - py(4.3)) + 16, r:12 }
+    ];
+    tag = 'Eixos de coordenadas x e y'; tagX = px(4.5); tagY = 418;
+  } else if (tourCanvasAlvo === 'bobinas') {
+    regioes = [{ x:px(4.5) - 178, y:Y0PX - 166, w:384, h:354, r:175 }];
+    tag = 'Bobinas de Helmholtz'; tagX = px(4.5) + 12; tagY = 48;
+  }
+
+  if (!regioes.length) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, W, H);
+  regioes.forEach(rg => {
+    ctx.moveTo(rg.x + rg.r, rg.y);
+    ctx.arcTo(rg.x + rg.w, rg.y, rg.x + rg.w, rg.y + rg.h, rg.r);
+    ctx.arcTo(rg.x + rg.w, rg.y + rg.h, rg.x, rg.y + rg.h, rg.r);
+    ctx.arcTo(rg.x, rg.y + rg.h, rg.x, rg.y, rg.r);
+    ctx.arcTo(rg.x, rg.y, rg.x + rg.w, rg.y, rg.r);
+    ctx.closePath();
+  });
+  ctx.fillStyle = 'rgba(7, 12, 20, 0.74)';
+  ctx.fill('evenodd');
+
+  regioes.forEach(rg => {
+    retanguloArredondado(ctx, rg.x, rg.y, rg.w, rg.h, rg.r);
+    ctx.strokeStyle = corBorda;
+    ctx.lineWidth = 2.5 + pulso * 1.2;
+    ctx.shadowColor = '#e5a93c';
+    ctx.shadowBlur = 10 + pulso * 8;
+    ctx.stroke();
+  });
+
+  ctx.shadowBlur = 0;
+  ctx.font = '600 12px "JetBrains Mono", monospace';
+  const tw = ctx.measureText(tag).width + 24;
+  const bx = Math.max(14, Math.min(W - tw - 14, tagX - tw / 2));
+  const by = Math.max(10, tagY - 14);
+  retanguloArredondado(ctx, bx, by, tw, 26, 7);
+  ctx.fillStyle = '#e5a93c';
+  ctx.fill();
+  ctx.fillStyle = '#0c1017';
+  ctx.textAlign = 'center';
+  ctx.fillText(tag, bx + tw / 2, by + 17);
+  ctx.restore();
+}
+
+function desenhar() {
+  ctx.clearRect(0, 0, W, H);
+  const th = calcularTrajetoriaRK4(estado);
+
   desenharBobinaTraseira();
 
-  /* LAYER 2 (Meio): Ampola de Vidro */
+  // Ampola de vidro
   retanguloArredondado(ctx, 20, 50, 920, 350, 46);
-  ctx.fillStyle = 'rgba(56,189,248,0.035)';
+  ctx.fillStyle = 'rgba(108, 180, 238, 0.032)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(148,163,184,0.40)';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
+  ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  /* Linha de referência do eixo central (y = 0) */
+  // Linha de referência do eixo central (y = 0)
   ctx.save();
-  ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
   ctx.setLineDash([4, 6]);
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -698,58 +1983,58 @@ function desenhar(){
   ctx.stroke();
   ctx.restore();
 
-  /* Cátodo (filamento aquecido) */
+  // Cátodo aquecido
   ctx.fillStyle = '#334155';
   ctx.fillRect(62, Y0PX - 26, 44, 52);
   const grad = ctx.createRadialGradient(106, Y0PX, 2, 106, Y0PX, 46);
-  grad.addColorStop(0, 'rgba(251,191,36,0.85)');
-  grad.addColorStop(1, 'rgba(251,191,36,0)');
+  grad.addColorStop(0, 'rgba(229, 169, 60, 0.85)');
+  grad.addColorStop(1, 'rgba(229, 169, 60, 0)');
   ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.arc(106, Y0PX, 46, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#64748b';
-  ctx.font = '12px Consolas, monospace';
+  ctx.fillStyle = '#7c889b';
+  ctx.font = '11px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('cátodo', 84, Y0PX + 52);
-  ctx.fillText('(aquecido)', 84, Y0PX + 67);
+  ctx.fillText('aquecido', 84, Y0PX + 67);
 
-  /* Ânodo com fenda */
+  // Ânodo e fenda
   ctx.fillStyle = '#94a3b8';
   ctx.fillRect(134, Y0PX - 64, 10, 56);
   ctx.fillRect(134, Y0PX + 8,  10, 56);
-  ctx.fillStyle = '#64748b';
+  ctx.fillStyle = '#7c889b';
   ctx.textAlign = 'center';
   ctx.fillText('ânodo', 140, Y0PX - 72);
   ctx.fillText('fenda', 140, Y0PX + 80);
 
-  /* Placas paralelas do capacitor (preservadas no centro entre as bobinas) */
+  // Placas paralelas douradas (superior +, inferior −)
   const yTopo = py(th.half);
   const yBase = py(-th.half);
   const xPl1  = px(0.45);
   const xPl2  = px(8.75);
 
-  ctx.fillStyle = '#f59e0b';
+  ctx.fillStyle = '#e5a93c';
   ctx.fillRect(xPl1, yTopo - 5, xPl2 - xPl1, 10);
   ctx.fillRect(xPl1, yBase - 5, xPl2 - xPl1, 10);
 
-  ctx.strokeStyle = 'rgba(245,158,11,0.35)';
+  ctx.strokeStyle = 'rgba(229, 169, 60, 0.35)';
   ctx.lineWidth = 1;
-  for (let xx = xPl1 + 12; xx < xPl2; xx += 22){
+  for (let xx = xPl1 + 12; xx < xPl2; xx += 22) {
     ctx.beginPath(); ctx.moveTo(xx, yTopo - 5); ctx.lineTo(xx, yTopo + 5); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(xx, yBase - 5); ctx.lineTo(xx, yBase + 5); ctx.stroke();
   }
 
-  ctx.fillStyle = '#fbbf24';
-  ctx.font = '12px Consolas, monospace';
+  ctx.fillStyle = '#e5a93c';
+  ctx.font = '11px "JetBrains Mono", monospace';
   ctx.textAlign = 'left';
   ctx.fillText('placa +', xPl1 + 4, yTopo - 12);
   ctx.fillText('placa −', xPl1 + 4, yBase + 22);
   ctx.textAlign = 'right';
   ctx.fillText('d = ' + estado.d.toFixed(1).replace('.', ',') + ' cm', xPl2 - 4, yTopo - 12);
 
-  /* Tela luminosa graduada */
+  // Tela luminosa verde
   const xTela = px(9.0);
   ctx.strokeStyle = '#22c55e';
   ctx.lineWidth = 6;
@@ -761,10 +2046,9 @@ function desenhar(){
   ctx.stroke();
   ctx.shadowBlur = 0;
 
-  // Tiques na tela
-  ctx.strokeStyle = 'rgba(134,239,172,0.55)';
+  ctx.strokeStyle = 'rgba(134, 239, 172, 0.55)';
   ctx.lineWidth = 1;
-  for (let yy = -4; yy <= 4.001; yy += 0.5){
+  for (let yy = -4; yy <= 4.001; yy += 0.5) {
     const p = py(yy);
     const comp = (Math.abs(yy % 1) < 1e-6) ? 10 : 5;
     ctx.beginPath();
@@ -772,15 +2056,15 @@ function desenhar(){
     ctx.lineTo(xTela + comp, p);
     ctx.stroke();
   }
-  ctx.fillStyle = 'rgba(134,239,172,0.95)';
-  ctx.font = '11px Consolas, monospace';
+  ctx.fillStyle = 'rgba(134, 239, 172, 0.95)';
+  ctx.font = '11px "JetBrains Mono", monospace';
   ctx.textAlign = 'left';
-  for (let yy = -4; yy <= 4.001; yy += 1){
+  for (let yy = -4; yy <= 4.001; yy += 1) {
     if (yy === 0) continue;
     ctx.fillText(yy.toFixed(0), xTela + 26, py(yy) + 4);
   }
   ctx.fillStyle = '#86efac';
-  ctx.font = 'bold 10px Consolas, monospace';
+  ctx.font = '600 10px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('TELA LUMINOSA', xTela, 38);
 
@@ -788,18 +2072,17 @@ function desenhar(){
   ctx.translate(xTela + 54, Y0PX);
   ctx.rotate(-Math.PI / 2);
   ctx.fillStyle = '#86efac';
-  ctx.font = 'bold 11px Consolas, monospace';
+  ctx.font = '600 11px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('y (cm)', 0, 0);
   ctx.restore();
 
-  /* Feixe de elétrons */
+  // Feixe eletrônico
   const pts = th.pts;
-  const compensado = estaCompensado();
-  if (pts.length > 1){
+  if (pts.length > 1) {
     ctx.save();
-    ctx.strokeStyle = compensado ? '#38bdf8' : '#67e8f9';
-    ctx.shadowColor = compensado ? '#38bdf8' : '#22d3ee';
+    ctx.strokeStyle = th.compensado ? '#38bdf8' : '#67e8f9';
+    ctx.shadowColor = th.compensado ? '#38bdf8' : '#22d3ee';
     ctx.shadowBlur = 16;
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
@@ -810,33 +2093,30 @@ function desenhar(){
     ctx.restore();
 
     const ultimo = pts[pts.length - 1];
-    if (ultimo.x >= 8.99 && !th.colisao){
+    if (ultimo.x >= 8.99 && !th.colisao) {
       const g2 = ctx.createRadialGradient(xTela, py(ultimo.y), 1, xTela, py(ultimo.y), 20);
-      g2.addColorStop(0, 'rgba(165,243,252,0.95)');
-      g2.addColorStop(0.35, 'rgba(34,211,238,0.55)');
-      g2.addColorStop(1, 'rgba(34,211,238,0)');
+      g2.addColorStop(0, 'rgba(165, 243, 252, 0.95)');
+      g2.addColorStop(0.35, 'rgba(34, 211, 238, 0.55)');
+      g2.addColorStop(1, 'rgba(34, 211, 238, 0)');
       ctx.fillStyle = g2;
       ctx.beginPath();
       ctx.arc(xTela, py(ultimo.y), 20, 0, Math.PI * 2);
       ctx.fill();
     }
-
-    if (th.colisao){
-      const pCol = pts[pts.length - 1];
-      const g3 = ctx.createRadialGradient(px(pCol.x), py(pCol.y), 1, px(pCol.x), py(pCol.y), 26);
-      g3.addColorStop(0, 'rgba(248,113,113,0.95)');
-      g3.addColorStop(1, 'rgba(248,113,113,0)');
+    if (th.colisao) {
+      const g3 = ctx.createRadialGradient(px(ultimo.x), py(ultimo.y), 1, px(ultimo.x), py(ultimo.y), 26);
+      g3.addColorStop(0, 'rgba(248, 113, 113, 0.95)');
+      g3.addColorStop(1, 'rgba(248, 113, 113, 0)');
       ctx.fillStyle = g3;
       ctx.beginPath();
-      ctx.arc(px(pCol.x), py(pCol.y), 26, 0, Math.PI * 2);
+      ctx.arc(px(ultimo.x), py(ultimo.y), 26, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    /* Elétrons animados */
     const N = 16;
     const n = pts.length;
     ctx.save();
-    for (let k = 0; k < N; k++){
+    for (let k = 0; k < N; k++) {
       const t = (fase + k / N) % 1;
       const idx = Math.min(n - 1, Math.floor(t * (n - 1)));
       const p = pts[idx];
@@ -850,14 +2130,13 @@ function desenhar(){
     ctx.restore();
   }
 
-  /* LAYER 3 (Primeiro Plano): Bobina Frontal 3D */
   desenharBobinaFrontal();
 
-  /* Marcador da posição de leitura */
-  const yL = yEm(estado.xLeitura);
-  if (yL !== null){
+  // Cursor de leitura
+  const yL = interpolarY(pts, estado.xLeitura);
+  if (yL !== null) {
     const mx = px(estado.xLeitura), my = py(yL);
-    ctx.strokeStyle = 'rgba(56,189,248,0.75)';
+    ctx.strokeStyle = 'rgba(108, 180, 238, 0.75)';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
@@ -869,64 +2148,81 @@ function desenhar(){
 
     ctx.beginPath();
     ctx.arc(mx, my, 6, 0, Math.PI * 2);
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = '#6cb4ee';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     const textLeft = estado.xLeitura > 7;
-    ctx.fillStyle = '#7dd3fc';
-    ctx.font = 'bold 12px Consolas, monospace';
+    ctx.fillStyle = '#b6dcfa';
+    ctx.font = '600 12px "JetBrains Mono", monospace';
     ctx.textAlign = textLeft ? 'right' : 'left';
     const tx = textLeft ? mx - 10 : mx + 10;
     ctx.fillText('x = ' + estado.xLeitura.toFixed(1).replace('.', ',') + ' cm', tx, my - 12);
     ctx.fillText('y = ' + yL.toFixed(2).replace('.', ',') + ' cm', tx, my + 2);
   }
 
-  /* Régua do Eixo X */
   desenharReguaX();
 
-  /* Rótulos extras */
-  ctx.fillStyle = '#475569';
-  ctx.font = '11px Consolas, monospace';
+  ctx.fillStyle = '#64748b';
+  ctx.font = '11px "JetBrains Mono", monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('escala vertical ampliada (×' + (SX / SY).toFixed(1).replace('.', ',') + ')', 30, 498);
+  ctx.fillText('escala vertical ampliada ×' + (SX / SY).toFixed(1).replace('.', ','), 30, 498);
 
-  ctx.fillStyle = compensado ? '#38bdf8' : '#7dd3fc';
-  ctx.font = 'bold 13px Segoe UI, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(
-    compensado
-      ? '▶ Filtro de Wien: COMPENSAÇÃO ATINGIDA (F_E ≈ F_B, trajetória retilínea)'
-      : '▶ Modo: Filtro de velocidade (superposição de campos elétrico e magnético)',
-    W / 2, 28
-  );
+  ctx.fillStyle = th.compensado ? '#38bdf8' : '#e5a93c';
+  if (th.compensado) {
+    const fNormal = '600 12px "Plus Jakarta Sans", sans-serif';
+    const fSub    = '600 8.5px "Plus Jakarta Sans", sans-serif';
+    const partes  = [
+      { t: '▶ Filtro de Wien: COMPENSAÇÃO ATINGIDA (F', sub: false },
+      { t: 'E', sub: true },
+      { t: ' = F', sub: false },
+      { t: 'B', sub: true },
+      { t: ', trajetória retilínea)', sub: false }
+    ];
+    let larguraTotal = 0;
+    partes.forEach(p => {
+      ctx.font = p.sub ? fSub : fNormal;
+      larguraTotal += ctx.measureText(p.t).width;
+    });
+    let curX = W / 2 - larguraTotal / 2;
+    ctx.textAlign = 'left';
+    partes.forEach(p => {
+      ctx.font = p.sub ? fSub : fNormal;
+      ctx.fillText(p.t, curX, p.sub ? 31.5 : 28);
+      curX += ctx.measureText(p.t).width;
+    });
+  } else {
+    ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Filtro de velocidade — superposição de campos elétrico e magnético', W / 2, 28);
+  }
+
+  desenharDestaqueCanvas(th);
 }
 
-/* Loop de animação */
-function animar(){
+function animar() {
   fase = (fase + 0.0022) % 1;
   desenhar();
   requestAnimationFrame(animar);
 }
 
 /* ==================================================================
-   5. GRÁFICO (Plotly)
+   5. GRÁFICO (Plotly — adaptativo ao tema claro/escuro)
    ================================================================== */
-const CORES = ['#f87171', '#fbbf24', '#4ade80', '#60a5fa', '#c084fc', '#f472b6', '#2dd4bf', '#fb923c'];
+const CORES = ['#e05252', '#d99026', '#2da464', '#3b82f6', '#9b5de5', '#e05798', '#1f9d95', '#e67e22'];
 
-function atualizarGrafico(){
-  const th = trajetoria();
-  const traces = [];
-
-  traces.push({
+function atualizarGrafico() {
+  const th = calcularTrajetoriaRK4(estado);
+  const claro = obterTemaAtual() === 'claro';
+  const traces = [{
     x: th.pts.map(p => p.x),
     y: th.pts.map(p => p.y),
     mode: 'lines',
     type: 'scatter',
-    name: 'Trajetória atual',
-    line: { color: '#22d3ee', width: 3 },
+    name: th.compensado ? 'Curva atual (compensada)' : 'Curva atual',
+    line: { color: claro ? '#14539a' : '#6cb4ee', width: 2.8 },
     hovertemplate: 'x = %{x:.2f} cm<br>y = %{y:.3f} cm<extra></extra>'
-  });
+  }];
 
   let ci = 0;
   series.forEach((s) => {
@@ -936,37 +2232,38 @@ function atualizarGrafico(){
       mode: 'markers',
       type: 'scatter',
       name: s.rotulo,
-      marker: {
-        size: 9,
-        color: CORES[ci % CORES.length],
-        symbol: 'circle',
-        line: { color: '#0b1220', width: 1.5 }
-      },
+      marker: { color: CORES[ci++ % CORES.length], size: 8, line: { width: 1, color: claro ? '#18202c' : '#f1efe9' } },
       hovertemplate: s.rotulo + '<br>x = %{x:.2f} cm<br>y = %{y:.3f} cm<extra></extra>'
     });
-    ci++;
   });
 
+  const corTxt   = claro ? '#18202c' : '#f1efe9';
+  const corEixo  = claro ? '#465366' : '#b6c0cf';
+  const corGrade = claro ? 'rgba(24,38,58,0.10)' : 'rgba(226,232,240,0.09)';
+
   const layout = {
-    paper_bgcolor: '#111c30',
-    plot_bgcolor: '#0b1220',
-    font: { color: '#cbd5e1', family: 'Segoe UI, sans-serif', size: 12 },
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    font: { family: '"Plus Jakarta Sans", system-ui, sans-serif', color: corTxt },
     xaxis: {
-      title: { text: 'x  (cm)', font: { size: 13 } },
-      range: [0, 9.6],
-      gridcolor: '#1e293b',
-      zerolinecolor: '#334155',
+      title: 'x (cm)',
+      range: [0, 9.2],
+      gridcolor: corGrade,
+      tickfont: { color: corEixo, family: '"JetBrains Mono", monospace', size: 11 },
+      zerolinecolor: claro ? 'rgba(24,38,58,0.28)' : 'rgba(226,232,240,0.28)',
       zerolinewidth: 1.5
     },
     yaxis: {
-      title: { text: 'y  (cm)', font: { size: 13 } },
-      gridcolor: '#1e293b',
-      zerolinecolor: '#334155',
+      title: 'y (cm)',
+      range: [-4.5, 4.5],
+      gridcolor: corGrade,
+      tickfont: { color: corEixo, family: '"JetBrains Mono", monospace', size: 11 },
+      zerolinecolor: claro ? 'rgba(24,38,58,0.28)' : 'rgba(226,232,240,0.28)',
       zerolinewidth: 1.5
     },
-    margin: { t: 24, r: 22, b: 56, l: 62 },
-    legend: { orientation: 'h', y: -0.22, font: { size: 11 } },
-    height: 430,
+    margin: { t: 20, r: 22, b: 56, l: 62 },
+    legend: { orientation: 'h', y: -0.22, font: { size: 11, family: '"JetBrains Mono", monospace' } },
+    height: 390,
     hovermode: 'closest'
   };
 
@@ -974,79 +2271,106 @@ function atualizarGrafico(){
 }
 
 /* ==================================================================
-   6. ATUALIZAÇÃO DA INTERFACE
+   6. ATUALIZAÇÃO DA INTERFACE E DOS 5 CARTÕES INFERIORES
    ================================================================== */
 const $ = id => document.getElementById(id);
+function fmt(v, dec = 1) { return v.toFixed(dec).replace('.', ','); }
 
-function fmt(v, dec = 1){ return v.toFixed(dec).replace('.', ','); }
+function sincronizarControles() {
+  $('ua').value = estado.UA;
+  $('d').value  = estado.d;
+  $('up').value = estado.UP;
+  $('i').value  = estado.I;
+  $('xleitura').value = estado.xLeitura;
+  document.querySelectorAll('.seg[data-sentido]').forEach(b => {
+    b.classList.toggle('ativo', parseInt(b.dataset.sentido, 10) === estado.sentido);
+  });
+}
 
-function atualizarTudo(){
+function atualizarReadoutsInferiores(th) {
+  const v = velocidadeEletron(estado.UA);
+  $('roSpeedVal').textContent = fmt(v / 1e7, 2) + ' × 10⁷ m/s';
+
+  const yL = interpolarY(th.pts, estado.xLeitura);
+  if (th.colisao && yL === null) {
+    $('roCursorVal').textContent = `Colisão x≈${fmt(th.xCol, 1)} cm`;
+  } else {
+    const sinal = (yL > 0.004) ? '+' : (yL < -0.004 ? '−' : '');
+    const yStr = Math.abs(yL) < 0.004 ? '0,00' : sinal + fmt(Math.abs(yL), 2);
+    $('roCursorVal').textContent = `(${fmt(estado.xLeitura, 1)}; ${yStr}) cm`;
+  }
+
+  $('roFieldEVal').textContent = fmt(th.E / 1000, 1) + ' kV/m';
+  $('roFieldBVal').textContent = fmt(th.B * 1000, 3) + ' mT';
+
+  const trajEl = $('roTrajVal');
+  trajEl.classList.remove('cyan');
+  if (th.colisao) {
+    trajEl.textContent = 'Colisão com placa';
+  } else if (th.compensado) {
+    trajEl.innerHTML = 'Retilínea (F<sub>E</sub> = F<sub>B</sub>)';
+    trajEl.classList.add('cyan');
+  } else if (Math.abs(th.E) < 1e-6 && Math.abs(th.B) < 1e-12) {
+    trajEl.textContent = 'Retilínea (livre)';
+  } else {
+    const yEnd = th.pts[th.pts.length - 1].y;
+    trajEl.textContent = yEnd >= 0 ? 'Curva (+y)' : 'Curva (−y)';
+  }
+}
+
+function atualizarTudo() {
   $('uaVal').textContent = fmt(estado.UA, 1) + ' kV';
   $('dVal').textContent  = fmt(estado.d, 1) + ' cm';
   $('upVal').textContent = fmt(estado.UP, 1) + ' kV';
   $('iVal').textContent  = estado.I.toFixed(0) + ' mA';
   $('xVal').textContent  = fmt(estado.xLeitura, 1) + ' cm';
 
-  const th = trajetoria();
-  const E_kVm = th.E / 1000; // V/m -> kV/m
-  $('stE').textContent = fmt(E_kVm, 1) + ' kV/m';
-  $('stB').textContent = (th.B * 1000).toFixed(3).replace('.', ',') + ' mT';
-
-  const yL = yEm(estado.xLeitura);
-  $('stY').textContent = (yL === null) ? '—' : fmt(yL, 2) + ' cm';
-
-  if (th.B > 0 && estado.UA > 0 && estado.UP > 0){
-    const emEst = (th.E * th.E) / (2 * estado.UA * 1000 * th.B * th.B);
-    $('stEM').textContent = (emEst / 1e11).toFixed(2).replace('.', ',') + ' ×10¹¹ C/kg';
-  } else {
-    $('stEM').textContent = '—';
-  }
+  const th = calcularTrajetoriaRK4(estado);
+  atualizarReadoutsInferiores(th);
 
   const aviso = $('aviso');
-  if (th.colisao){
-    const p = th.pts[th.pts.length - 1];
+  const avisoTexto = $('avisoTexto');
+  if (th.colisao) {
     aviso.className = 'aviso';
-    aviso.textContent = '⚠ O feixe atinge uma das placas em x ≈ '
-      + fmt(p.x, 2) + ' cm. Ajuste I para compensar, reduza U_P ou aumente d.';
-  } else if (estaCompensado()){
+    avisoTexto.textContent = 'O feixe colide com a placa do capacitor em x ≈ ' + fmt(th.xCol, 2) + ' cm. Ajuste a corrente, diminua Up ou aumente d.';
+  } else if (th.compensado) {
     aviso.className = 'aviso compensado';
-    aviso.textContent = '✦ Compensação obtida: forças elétrica e magnética se equilibram (feixe sem deflexão líquida).';
+    avisoTexto.innerHTML = 'Compensação atingida: F<sub>E</sub> = F<sub>B</sub> e trajetória 100% retilínea em y = 0,00 cm.';
   } else {
     aviso.className = 'aviso ok';
-    aviso.textContent = '✔ Feixe atingindo a tela luminosa em x = 9,0 cm.';
+    avisoTexto.textContent = 'Feixe atingindo a tela luminosa em x = 9,0 cm.';
   }
 
   atualizarGrafico();
+  avaliarDetectorMissao();
 }
 
 /* ==================================================================
-   7. REGISTRO DE DADOS
+   7. REGISTRO DE DADOS & CSV
    ================================================================== */
-function chaveSerieAtual(){
-  return `W|${estado.UA.toFixed(1)}|${estado.UP.toFixed(1)}|${estado.I.toFixed(0)}|${estado.d.toFixed(1)}|${estado.sentido}`;
+function chaveSerieAtual() {
+  return `${estado.sentido}|${estado.UA.toFixed(1)}|${estado.d.toFixed(1)}|${estado.UP.toFixed(1)}|${estado.I.toFixed(0)}`;
 }
-
-function rotuloSerieAtual(){
-  return `U_A=${fmt(estado.UA,1)}kV, U_P=${fmt(estado.UP,1)}kV, I=${estado.I.toFixed(0)}mA`;
+function rotuloSerieAtual() {
+  const s = estado.sentido === -1 ? 'Inv' : 'Pad';
+  return `${s} · Up=${fmt(estado.UP, 1)} kV · I=${estado.I} mA`;
 }
-
-function obterOuCriarSerie(){
+function obterOuCriarSerie() {
   const k = chaveSerieAtual();
-  if (!series.has(k)){
+  if (!series.has(k)) {
     series.set(k, {
+      sentido: estado.sentido,
       UA: estado.UA,
       d: estado.d,
       UP: estado.UP,
       I: estado.I,
-      sentido: estado.sentido,
       rotulo: rotuloSerieAtual(),
       pontos: []
     });
   }
   return series.get(k);
 }
-
-function registrarPonto(x){
+function registrarPonto(x) {
   const y = yEm(x);
   if (y === null) return false;
   const s = obterOuCriarSerie();
@@ -1056,45 +2380,34 @@ function registrarPonto(x){
   s.pontos.sort((a, b) => a.x - b.x);
   return true;
 }
-
-function registrarSerie(){
+function registrarSerie() {
   let n = 0;
-  for (let x = 1; x <= 9; x++){
-    if (registrarPonto(x)) n++;
-  }
+  for (let x = 1; x <= 9; x++) if (registrarPonto(x)) n++;
   atualizarTudo();
   return n;
 }
-
-/* ==================================================================
-   8. EXPORTAÇÃO CSV
-   ================================================================== */
-function exportarCSV(){
-  const linhas = ['experimento;UA_kV;d_cm;UP_kV;I_mA;sentido;x_cm;y_cm'];
+function exportarCSV() {
+  const linhas = ['sentido;Ua_kV;d_cm;Up_kV;I_mA;x_cm;y_cm'];
   series.forEach((s) => {
     s.pontos.forEach((p) => {
       linhas.push([
-        'filtro_wien',
+        s.sentido === -1 ? 'Invertido (-y)' : 'Padrao (+y)',
         s.UA.toFixed(1),
         s.d.toFixed(1),
         s.UP.toFixed(1),
         s.I.toFixed(0),
-        s.sentido,
         p.x.toFixed(2),
         p.y.toFixed(4)
       ].join(';'));
     });
   });
-
-  if (linhas.length === 1){
+  if (linhas.length === 1) {
     alert('Nenhum dado registrado ainda. Use "Registrar ponto" ou "Série x = 1…9".');
     return;
   }
-
-  const csv = '\ufeff' + linhas.join('\r\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
+  const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
   a.href = url;
   a.download = 'filtro_wien_thomson_dados.csv';
   document.body.appendChild(a);
@@ -1104,13 +2417,551 @@ function exportarCSV(){
 }
 
 /* ==================================================================
-   9. EVENTOS
+   8. AS 3 MISSÕES GUIADAS — 9 ETAPAS OFICIAIS (ROTEIRO V3/V4)
+   ================================================================== */
+const STORAGE_KEY = 'wien_foton_guiado_v3';
+
+const MISSOES_META = [
+  { id: 1, kicker: 'Missão 1 · 3 etapas', titulo: 'Investigando a Força Resultante sobre o Feixe', sub: 'Equilíbrio entre força elétrica e magnética, proporcionalidade e excesso de corrente', mag: false },
+  { id: 2, kicker: 'Missão 2 · 3 etapas', titulo: 'Estudando as Condições para a Deflexão do Feixe', sub: 'Sentido Padrão (+y), soma vetorial das forças e aumento extremo da corrente', mag: true },
+  { id: 3, kicker: 'Missão 3 · 3 etapas', titulo: 'Calculando a Carga Específica do Elétron', sub: 'Determinação experimental de e/m no filtro de Wien para diferentes tensões Ua', mag: false }
+];
+
+const ETAPAS = [
+  {
+    id: 'm1_1', missao: 1, tag: 'Missão 1 · Etapa 1 de 3',
+    titulo: 'Equilibrando o feixe pela primeira vez',
+    humor: 'Curioso!', expressao: 'pensativo', destaque: 'btnCompensar',
+    fala: 'Bem-vindo à nossa primeira grande missão! Até aqui você já sabe que um campo elétrico sozinho curva o feixe de elétrons para cima. Mas imagine entrar em um cabo de guerra invisível usando as bobinas magnéticas para puxar o feixe para baixo! Primeiro observe o desvio elétrico sozinho e depois acione a compensação para ver o equilíbrio acontecer diante dos seus olhos.',
+    experimentar: 'Ajuste o Sentido de deflexão do feixe para Invertido (−y), configure Ua = 3,0 kV e d = 8,0 cm. Selecione Up = 1,0 kV com corrente nas bobinas I = 0 mA e observe a trajetória curva do feixe. Em seguida, clique você mesmo no botão "Ajustar I para compensação" e observe a nova trajetória.',
+    investigar: '1. Clique no botão "Ajustar I para compensação". Qual o valor de corrente necessário para que o feixe siga uma linha reta? O que você pode dizer sobre a força resultante nessa situação? Para ter certeza, calcule a força elétrica e a força magnética e compare os valores!',
+    reacaoOk: 'Espetacular! Olhe o feixe perfeitamente reto atravessando o tubo! Anote o valor da corrente encontrada e explique o que aconteceu com a força resultante sobre cada elétron!',
+    dica: 'Lembre-se da primeira Lei de Newton!',
+    preset: { sentido: -1, UA: 3.0, d: 8.0, UP: 1.0, I: 0 },
+    detector: s => s.sentido === -1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.UP - 1.0) < 0.06 && estaCompensado(s)
+  },
+  {
+    id: 'm1_2', missao: 1, tag: 'Missão 1 · Etapa 2 de 3',
+    titulo: 'Aumentando a tensão nas placas e mantendo o equilíbrio',
+    humor: 'Olho no padrão!', expressao: 'empolgado', destaque: 'grupoUP',
+    fala: 'Você acabou de dominar o primeiro equilíbrio! Agora vamos deixar o cabo de guerra mais forte: se aumentarmos a tensão nas placas do capacitor, o que será que precisamos fazer com a corrente nas bobinas para manter o feixe perfeitamente reto? Faça testes aumentando a tensão nas placas aos poucos e descubra o padrão!',
+    experimentar: 'Mantendo Invertido (−y), Ua = 3,0 kV e d = 8,0 cm, aumente Up para 2,0 kV, 3,0 kV e 4,0 kV. Em cada novo valor, observe primeiro o desvio do feixe e, em seguida, clique em "Ajustar I para compensação" para comparar as correntes obtidas.',
+    investigar: '2. Qual a relação entre o aumento de Up e a corrente necessária para anular totalmente o desvio do feixe? Por que isso acontece?',
+    reacaoOk: 'Muito bem! Repare como a corrente acompanhou direitinho o aumento da tensão nas placas!',
+    dica: 'O que acontece com o módulo da força elétrica com o aumento de Up?',
+    preset: { sentido: -1, UA: 3.0, d: 8.0, UP: 2.0, I: 0 },
+    detector: s => s.sentido === -1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && s.UP >= 1.95 && estaCompensado(s)
+  },
+  {
+    id: 'm1_3', missao: 1, tag: 'Missão 1 · Etapa 3 de 3',
+    titulo: 'Quando a força magnética vence o cabo de guerra',
+    humor: 'Virada!', expressao: 'eureka', destaque: 'grupoI',
+    fala: 'Até agora deixamos as duas forças empatadas para o feixe seguir em linha reta. Mas o que acontece se quebrarmos esse empate de propósito? Varie a corrente além do ponto de equilíbrio e observe quem vence essa disputa!',
+    experimentar: 'Com sentido Invertido (−y), Ua = 3,0 kV, d = 8,0 cm e Up = 1,0 kV, parta da trajetória curva com I = 0 mA e deslize manualmente a corrente I passando pelo equilíbrio até valores bem acima da corrente de compensação.',
+    investigar: '3. O que acontece com a trajetória do feixe se você aumentar a corrente para além do valor de compensação? Por que isso ocorre?',
+    reacaoOk: 'Olha só a curva! A disputa desequilibrou na direção contrária. Anote sua explicação física para fechar a Missão 1 com chave de ouro!',
+    dica: 'A tensão nas placas continuou a mesma, então a força elétrica não mudou!',
+    preset: { sentido: -1, UA: 3.0, d: 8.0, UP: 1.0, I: 0 },
+    detector: s => s.sentido === -1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && s.UP > 0.05 && s.I > correnteCompensacao(s.UA, s.UP, s.d) + 15
+  },
+  {
+    id: 'm2_1', missao: 2, tag: 'Missão 2 · Etapa 1 de 3',
+    titulo: 'Tentando compensar no sentido padrão',
+    humor: 'Pegadinha física!', expressao: 'pensativo', destaque: 'ctrlSentido',
+    fala: 'Hora de testar um cenário completamente diferente! Vamos trocar o sentido de deflexão do feixe para o sentido padrão e tentar repetir a façanha de deixar o feixe reto. Será que sempre existe uma corrente capaz de anular o desvio? Teste na prática e veja o que o tubo revela!',
+    experimentar: 'Altere o Sentido de deflexão do feixe para Padrão (+y), ajuste Ua = 3,0 kV, d = 8,0 cm e Up = 1,0 kV com I = 0 mA. Observe a curvatura inicial e tente aumentar manualmente a corrente I nas bobinas buscando deixar o feixe em linha reta.',
+    investigar: '1. Ajuste a tensão nas placas para Up = 1,0 kV e altere o valor de corrente I para fazer o feixe seguir uma trajetória retilínea. Você conseguiu? O que aconteceu com o feixe?',
+    reacaoOk: 'Aha! Você percebeu que algo muito curioso aconteceu ao aumentar a corrente no sentido padrão! Registre no seu diário se foi possível deixar o feixe reto e o que você observou!',
+    dica: 'Repare o desvio vertical do feixe: ele aumenta ou diminui?',
+    preset: { sentido: 1, UA: 3.0, d: 8.0, UP: 1.0, I: 0 },
+    detector: s => s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.UP - 1.0) < 0.06 && s.I > 0
+  },
+  {
+    id: 'm2_2', missao: 2, tag: 'Missão 2 · Etapa 2 de 3',
+    titulo: 'Somando forças na mesma direção',
+    humor: 'Detetive vetorial!', expressao: 'pensativo', destaque: 'grupoI',
+    fala: 'Você descobriu um resultado fundamental da Física: nem toda combinação de campo elétrico e campo magnético consegue formar um filtro de velocidade!',
+    experimentar: 'Mantenha Padrão (+y), Ua = 3,0 kV, d = 8,0 cm e Up = 1,0 kV. Observe o feixe com I = 0 mA e aumente gradualmente a corrente, observando a curvatura da trajetória.',
+    investigar: '2. O que é possível afirmar sobre a força resultante nesse caso?',
+    reacaoOk: 'Excelente observação! Agora pense nos vetores de força elétrica e força magnética atuando juntos sobre o elétron e registre sua conclusão sobre a força resultante!',
+    dica: 'As forças atuam no mesmo sentido ou não?',
+    preset: { sentido: 1, UA: 3.0, d: 8.0, UP: 1.0, I: 0 },
+    detector: s => s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.UP - 1.0) < 0.06 && s.I >= 50
+  },
+  {
+    id: 'm2_3', missao: 2, tag: 'Missão 2 · Etapa 3 de 3',
+    titulo: 'Levando a corrente ao limite',
+    humor: 'Atenção máxima!', expressao: 'preocupado', destaque: 'grupoI',
+    fala: 'Já que as duas forças estão trabalhando juntas para o mesmo lado, vamos levar esse experimento ao extremo! Aumente ainda mais a corrente nas bobinas e acompanhe a trajetória do feixe.',
+    experimentar: 'Mantendo Padrão (+y), Ua = 3,0 kV, d = 8,0 cm e Up = 1,0 kV, aumente manualmente a corrente I a partir de 0 mA até valores elevados.',
+    investigar: '3. O que acontece se você aumentar ainda mais a corrente? Por que isso ocorre?',
+    reacaoOk: 'Uau, olha a intensidade desse desvio! Registre sua explicação e vamos para a missão final!',
+    dica: 'Ao aumentar a corrente nas bobinas, o campo magnético também aumenta. O que acontece com a força magnética?',
+    preset: { sentido: 1, UA: 3.0, d: 8.0, UP: 1.0, I: 0 },
+    detector: s => s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.UP - 1.0) < 0.06 && s.I >= 200
+  },
+  {
+    id: 'm3_1', missao: 3, tag: 'Missão 3 · Etapa 1 de 3',
+    titulo: 'Primeira medição de e/m no filtro de Wien',
+    humor: 'Cientista em ação!', expressao: 'empolgado', destaque: 'ctrlUA',
+    fala: 'Chegamos ao grande momento do experimento! Com o filtro de velocidade nas mãos, você vai refazer uma das medições mais famosas da história da Física: determinar a razão entre a carga e a massa do elétron! Ajuste o filtro para o equilíbrio, anote a corrente e use as equações do experimento para revelar esse importante valor.',
+    experimentar: 'Ajuste o Sentido de deflexão do feixe para Invertido (−y), configure Up = 2,0 kV, d = 8,0 cm e Ua = 1,0 kV. Observe primeiro o desvio do feixe com I = 0 mA e clique você mesmo em "Ajustar I para compensação". Registre todos os valores necessários para realizar o cálculo.',
+    investigar: '1. Ajuste a tensão aceleradora para Ua = 1,0 kV e registre o valor de corrente necessário para compensar o feixe. Com isso, calcule a carga específica do elétron nessa situação.',
+    reacaoOk: 'Compensação perfeita para a primeira tensão de aceleração! Pegue papel, lápis ou calculadora, confira as unidades no Sistema Internacional e registre sua primeira medição de carga específica!',
+    dica: 'Lembre-se de converter quilovolts para volts, centímetros para metros e miliampères para ampères antes de calcular!',
+    preset: { sentido: -1, UA: 1.0, d: 8.0, UP: 2.0, I: 0 },
+    detector: s => s.sentido === -1 && Math.abs(s.UP - 2.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.UA - 1.0) < 0.06 && estaCompensado(s)
+  },
+  {
+    id: 'm3_2', missao: 3, tag: 'Missão 3 · Etapa 2 de 3',
+    titulo: 'Testando outras velocidades do feixe',
+    humor: 'Investigação completa!', expressao: 'eureka', destaque: 'ctrlUA',
+    fala: 'Um bom cientista nunca confia em uma única medida! Agora vamos acelerar os elétrons com tensões cada vez maiores, mantendo o capacitor como estava. Veja como a velocidade do feixe muda, encontre a nova corrente de compensação para cada caso e calcule novamente a carga específica!',
+    experimentar: 'Mantendo Invertido (−y), Up = 2,0 kV e d = 8,0 cm, configure sucessivamente Ua = 2,0 kV, Ua = 3,0 kV e Ua = 4,0 kV. Em cada caso, observe primeiro a curvatura do feixe e clique em "Ajustar I para compensação" para conseguir calcular a carga específica.',
+    investigar: '2. Faça o mesmo procedimento para Ua = 2,0 kV, Ua = 3,0 kV e Ua = 4,0 kV. Qual os valores de carga específica obtidos?',
+    reacaoOk: 'Muito bem! Complete seus cálculos e registre os resultados encontrados!',
+    dica: '',
+    preset: { sentido: -1, UA: 2.0, d: 8.0, UP: 2.0, I: 0 },
+    detector: s => s.sentido === -1 && Math.abs(s.UP - 2.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && s.UA >= 1.95 && estaCompensado(s)
+  },
+  {
+    id: 'm3_3', missao: 3, tag: 'Missão 3 · Etapa 3 de 3',
+    titulo: 'Uma constante da natureza?',
+    humor: 'Grande descoberta!', expressao: 'comemorando', destaque: '',
+    fala: 'Agora dê um passo para trás e olhe com olhos de físico para os quatro resultados que você acabou de calcular! Nós mudamos a tensão de aceleração e mudamos a corrente nas bobinas... mas o que aconteceu com o valor da carga específica? Chegou a hora da conclusão final da nossa expedição!',
+    experimentar: 'Compare os quatro valores de e/m obtidos em Ua = 1,0 kV, 2,0 kV, 3,0 kV e 4,0 kV. Se desejar, altere um parâmetro, observe a curva do feixe e clique em "Ajustar I para compensação" para confirmar se a razão se mantém inalterada.',
+    investigar: '3. A carga específica é uma propriedade do elétron? Ela depende dos parâmetros do experimento?',
+    reacaoOk: 'Você tem todas as evidências experimentais nas mãos! Compare suas quatro medições e registre sua resposta final para concluir o Filtro de Velocidade Virtual!',
+    dica: '',
+    preset: { sentido: -1, UA: 4.0, d: 8.0, UP: 2.0, I: 0 },
+    detector: s => s.sentido === -1 && s.UP > 0.05 && estaCompensado(s)
+  }
+];
+
+let etapaAtualId = 'm1_1';
+let modoGuia = 'missoes';
+let progresso = { feitas: {}, notas: {} };
+let toastTimer = null;
+let fotonToastTimer = null;
+
+function etapaPorId(id) {
+  return ETAPAS.find(e => e.id === id) || ETAPAS[0];
+}
+function mostrarToast(msg) {
+  const t = $('toastSim');
+  t.textContent = msg;
+  t.classList.add('mostrar');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('mostrar'), 3000);
+}
+function mostrarFalaFoton(msg, expressao = 'empolgado') {
+  const box = $('fotonToast');
+  if (!box) return;
+  $('fotonToastAvatar').innerHTML = ProfFoton.avatarSVG(expressao, 46);
+  $('fotonToastTexto').textContent = msg;
+  box.classList.add('mostrar');
+  clearTimeout(fotonToastTimer);
+  fotonToastTimer = setTimeout(() => box.classList.remove('mostrar'), 6000);
+}
+function mostrarAlertaCompensacaoImpossivel() {
+  $('alertaCompAvatar').innerHTML = ProfFoton.avatarSVG('preocupado', 62);
+  $('alertaCompFala').textContent = 'Opa, isso não é possível nessa configuração! Repare para onde as forças elétrica e magnética estão puxando o feixe ao mesmo tempo. Será que duas forças no mesmo sentido conseguem se anular?';
+  $('alertaCompensacaoModal').classList.add('aberto');
+}
+function aplicarModoGuia(novoModo, avisar = false) {
+  modoGuia = novoModo === 'livre' ? 'livre' : 'missoes';
+  const livre = modoGuia === 'livre';
+  $('fotonHud').classList.toggle('oculto', livre);
+  $('btnToggleModoGuia').classList.toggle('ativo-livre', livre);
+  $('txtToggleModoGuia').textContent = livre ? 'Seguir missões' : 'Modo livre';
+
+  if (livre) {
+    destacarControle(null);
+    if (avisar) {
+      mostrarFalaFoton(
+        'Ok, você está trocando de modo, mas se precisar de mim estou aqui! Se divirta e busque conhecimento sempre!',
+        'empolgado'
+      );
+    }
+  } else {
+    atualizarHUD();
+    if (avisar) {
+      mostrarFalaFoton(
+        'Ok, você está trocando de modo, mas se precisar de mim estou aqui! Se divirta e busque conhecimento sempre!',
+        'eureka'
+      );
+    }
+  }
+}
+$('btnToggleModoGuia').addEventListener('click', () => {
+  aplicarModoGuia(modoGuia === 'livre' ? 'missoes' : 'livre', true);
+});
+$('btnFecharFotonToast').addEventListener('click', () => {
+  $('fotonToast').classList.remove('mostrar');
+  clearTimeout(fotonToastTimer);
+});
+$('btnFecharAlertaComp').addEventListener('click', () => {
+  $('alertaCompensacaoModal').classList.remove('aberto');
+});
+
+function salvarProgresso() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progresso)); } catch (e) {}
+}
+function carregarProgresso() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d && typeof d === 'object') {
+      progresso.feitas = d.feitas || {};
+      progresso.notas = d.notas || {};
+    }
+  } catch (e) {}
+}
+
+function destacarControle(idGrupo) {
+  document.querySelectorAll('.destaque-missao').forEach(el => el.classList.remove('destaque-missao'));
+  if (!idGrupo) return;
+  const el = $(idGrupo);
+  if (el) el.classList.add('destaque-missao');
+}
+
+function atualizarHUD() {
+  const et = etapaPorId(etapaAtualId);
+  $('hudAvatar').innerHTML = ProfFoton.avatarSVG(et.expressao, 56);
+  $('hudBadge').textContent = et.tag;
+  $('hudHumor').textContent = et.humor;
+  $('hudTitulo').textContent = et.titulo;
+  $('hudInvestigateText').textContent = et.investigar;
+  destacarControle(et.destaque);
+  avaliarDetectorMissao();
+}
+
+function avaliarDetectorMissao() {
+  const et = etapaPorId(etapaAtualId);
+  const hud = $('fotonHud');
+  const pill = $('hudStatusPill');
+  const fala = $('hudFala');
+  const btnReg = $('btnAbrirRegistro');
+  if (!et || !hud) return;
+
+  const ok = !!et.detector(estado);
+  hud.classList.toggle('ajuste-ok', ok);
+  if (ok) {
+    pill.textContent = 'Ajuste verificado!';
+    fala.textContent = et.reacaoOk;
+    btnReg.classList.remove('ouro');
+    btnReg.classList.add('ok-pulso');
+  } else {
+    pill.textContent = progresso.feitas[et.id] ? 'Etapa concluída' : 'Ajuste pendente';
+    fala.textContent = 'Ajuste o controle destacado no painel para cumprir esta etapa e registrar sua descoberta.';
+    btnReg.classList.remove('ok-pulso');
+    btnReg.classList.add('ouro');
+  }
+}
+
+function abrirExplicacao(idEtapa) {
+  etapaAtualId = idEtapa;
+  if (modoGuia === 'livre') {
+    aplicarModoGuia('missoes', false);
+  }
+  const et = etapaPorId(idEtapa);
+  $('expModalAvatar').innerHTML = ProfFoton.avatarSVG(et.expressao, 62);
+  $('expModalBadge').textContent = et.tag;
+  $('expModalHumor').textContent = et.humor;
+  $('expModalTitulo').textContent = et.titulo;
+  $('expModalFala').textContent = et.fala;
+  $('expModalExperimentar').textContent = et.experimentar;
+  $('explicacaoModal').classList.add('aberto');
+  atualizarHUD();
+  renderizarMapaMissoes();
+}
+function fecharExplicacao() {
+  $('explicacaoModal').classList.remove('aberto');
+}
+
+function abrirRegistro() {
+  const et = etapaPorId(etapaAtualId);
+  $('regModalAvatar').innerHTML = ProfFoton.avatarSVG('pensativo', 62);
+  $('regModalBadge').textContent = et.tag;
+  $('regModalHumor').textContent = 'Diário de Bordo';
+  $('regModalTitulo').textContent = et.titulo;
+  $('regModalInvestigar').textContent = et.investigar;
+  $('regModalTextarea').value = progresso.notas[et.id] || '';
+  const dicaBox = $('regModalDica');
+  dicaBox.classList.remove('visivel');
+  dicaBox.textContent = '';
+
+  const btnDica = $('btnPedirDica');
+  btnDica.classList.toggle('oculto', !et.dica);
+  $('registroModal').classList.add('aberto');
+}
+function fecharRegistro() {
+  $('registroModal').classList.remove('aberto');
+}
+
+function renderizarMapaMissoes() {
+  let concluidas = 0;
+  ETAPAS.forEach(et => { if (progresso.feitas[et.id]) concluidas++; });
+  $('progTexto').textContent = `${concluidas} / ${ETAPAS.length} etapas`;
+  $('progFill').style.width = `${Math.round((concluidas / ETAPAS.length) * 100)}%`;
+
+  if (window.MapaExpedicao && typeof MapaExpedicao.renderizar === 'function') {
+    MapaExpedicao.renderizar('#missoesGrid', {
+      estiloTrilha: 'feixe',
+      missoes: MISSOES_META,
+      etapas: ETAPAS,
+      progresso: progresso,
+      etapaAtivaId: etapaAtualId,
+      aoClicarEtapa: (id) => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        abrirExplicacao(id);
+      },
+      aoEditarNota: (id) => {
+        etapaAtualId = id;
+        atualizarHUD();
+        renderizarMapaMissoes();
+        abrirRegistro();
+      }
+    });
+  }
+}
+
+function exportarDiario() {
+  const linhas = [
+    'DIÁRIO DE ANOTAÇÕES — FILTRO DE WIEN VIRTUAL (PROF. FÓTON)',
+    '==========================================================',
+    ''
+  ];
+
+  MISSOES_META.forEach(m => {
+    linhas.push(`MISSÃO ${m.id} — ${m.titulo.toUpperCase()}`);
+    linhas.push('-'.repeat(56));
+    ETAPAS.filter(e => e.missao === m.id).forEach(et => {
+      const nota = (progresso.notas[et.id] || '').trim();
+      linhas.push(`${et.tag} · ${et.titulo}`);
+      linhas.push(`Pergunta: ${et.investigar}`);
+      linhas.push(`Anotação: ${nota || '(não preenchida)'}`);
+      linhas.push('');
+    });
+  });
+
+  const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/plain;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'diario_de_anotacoes_filtro_wien.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/* Eventos dos modais e HUD */
+$('btnReverExplicacao').addEventListener('click', () => abrirExplicacao(etapaAtualId));
+$('btnComecarEtapa').addEventListener('click', () => fecharExplicacao());
+$('btnFecharExplicacao').addEventListener('click', () => fecharExplicacao());
+$('btnAbrirRegistro').addEventListener('click', abrirRegistro);
+$('btnCancelarRegistro').addEventListener('click', fecharRegistro);
+$('btnIrMapa').addEventListener('click', () => {
+  $('roteiro-investigacao').scrollIntoView({ behavior: 'smooth' });
+});
+// [SEM_AUTOAJUSTE_CORRENTE]: mantém sempre I = 0 mA
+$('btnAjustarPreset').addEventListener('click', () => {
+  const et = etapaPorId(etapaAtualId);
+  if (!et || !et.preset) return;
+  Object.assign(estado, et.preset, { I: 0 });
+  sincronizarControles();
+  atualizarTudo();
+  mostrarToast('Parâmetros da etapa aplicados com I = 0 mA.');
+});
+$('btnPedirDica').addEventListener('click', () => {
+  const et = etapaPorId(etapaAtualId);
+  if (!et.dica) return;
+  const dicaBox = $('regModalDica');
+  dicaBox.textContent = et.dica;
+  dicaBox.classList.add('visivel');
+});
+$('btnSalvarRegistro').addEventListener('click', () => {
+  const et = etapaPorId(etapaAtualId);
+  progresso.notas[et.id] = $('regModalTextarea').value.trim();
+  progresso.feitas[et.id] = true;
+  salvarProgresso();
+  fecharRegistro();
+  renderizarMapaMissoes();
+
+  const idx = ETAPAS.findIndex(e => e.id === et.id);
+  if (idx >= 0 && idx < ETAPAS.length - 1) {
+    mostrarToast('Descoberta salva! Avançando para a próxima etapa.');
+    abrirExplicacao(ETAPAS[idx + 1].id);
+  } else {
+    $('concModalAvatar').innerHTML = ProfFoton.avatarSVG('comemorando', 62);
+    $('conclusaoModal').classList.add('aberto');
+  }
+});
+$('btnFecharConclusao').addEventListener('click', () => $('conclusaoModal').classList.remove('aberto'));
+$('btnBaixarDiarioFinal').addEventListener('click', exportarDiario);
+$('btnExportarDiario').addEventListener('click', exportarDiario);
+$('btnLimparRoteiro').addEventListener('click', () => {
+  if (!confirm('Limpar todas as marcações e anotações do Diário de Bordo?')) return;
+  progresso = { feitas: {}, notas: {} };
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  etapaAtualId = 'm1_1';
+  renderizarMapaMissoes();
+  atualizarHUD();
+  mostrarToast('Progresso limpo.');
+});
+
+/* ==================================================================
+   9. TOUR INICIAL DE 18 PASSOS (VIA prof-foton.js)
+   ================================================================== */
+const PASSOS_TOUR = [
+  {
+    secao: 'Boas-vindas', humor: 'Empolgado!', expressao: 'empolgado',
+    titulo: 'Olá! Eu sou o Prof. Fóton!',
+    texto: 'Seja muito bem-vindo ao Filtro de Velocidade Virtual! Antes de embarcarmos nas nossas 3 missões investigativas, vou apresentar rapidinho cada parte da tela e cada comando do painel para você se sentir completamente em casa. Vamos começar essa aventura?',
+    pos: 'pos-centro'
+  },
+  {
+    secao: 'Tela 1/8', humor: 'Observe!', expressao: 'neutro',
+    titulo: 'Cátodo aquecido',
+    texto: 'Olhe o destaque à esquerda: esse é o cátodo aquecido. É exatamente daqui que os elétrons são liberados pelo aquecimento para começar a viagem pelo interior do tubo.',
+    dom: 'canvas', canvasAlvo: 'catodo',
+    previewState: { sentido: -1, UA: 3.0, d: 8.0, UP: 0.0, I: 0, xLeitura: 9.0 },
+    pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 2/8', humor: 'Atenção!', expressao: 'pensativo',
+    titulo: 'Ânodo',
+    texto: 'Logo à frente fica o ânodo. Ele cria uma diferença de potencial que acelera os elétrons recém-liberados em direção ao tubo com uma velocidade bem definida.',
+    dom: 'canvas', canvasAlvo: 'anodo', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 3/8', humor: 'Foco!', expressao: 'pensativo',
+    titulo: 'Fenda',
+    texto: 'Repare nessa pequena abertura no ânodo: é a fenda colimadora. Ela direciona e alinha o feixe para que os elétrons entrem em linha reta na região entre as placas.',
+    dom: 'canvas', canvasAlvo: 'fenda', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 4/8', humor: 'Elétrico!', expressao: 'empolgado',
+    titulo: 'Placa positiva e placa negativa',
+    texto: 'Essas duas barras douradas são a placa positiva em cima e a placa negativa embaixo. Juntas, elas formam o capacitor de placas paralelas responsável por gerar o campo elétrico.',
+    dom: 'canvas', canvasAlvo: 'placas', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 5/8', humor: 'Brilhante!', expressao: 'eureka',
+    titulo: 'Tela luminosa',
+    texto: 'Na extremidade direita está a tela luminosa em verde. Ela emite luz exatamente onde o feixe de elétrons chega, permitindo enxergar o resultado final do desvio.',
+    dom: 'canvas', canvasAlvo: 'tela', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 6/8', humor: 'Precisão!', expressao: 'pensativo',
+    titulo: 'Eixos de coordenadas x e y',
+    texto: 'A régua horizontal x em centímetros e a escala vertical y em centímetros permitem acompanhar e registrar cada ponto da trajetória percorrida pelos elétrons.',
+    dom: 'canvas', canvasAlvo: 'eixos', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 7/8', humor: 'Magnético!', expressao: 'empolgado',
+    titulo: 'Bobinas de Helmholtz',
+    texto: 'Esses dois aros circulares ao redor do tubo são as bobinas de Helmholtz. Quando uma corrente elétrica passa por elas, surge um campo magnético uniforme que atua junto com o campo elétrico!',
+    dom: 'canvas', canvasAlvo: 'bobinas',
+    previewState: { sentido: -1, UA: 3.0, d: 8.0, UP: 1.0, I: 90, xLeitura: 9.0 },
+    pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Tela 8/8', humor: 'Em tempo real!', expressao: 'eureka',
+    titulo: 'Leituras abaixo do tubo — Filtro de Velocidade',
+    texto: 'Logo abaixo do tubo aparecem cinco cartões de leitura em tempo real! Eles mostram a velocidade dos elétrons, a posição exata do cursor, o módulo do campo elétrico entre as placas, o módulo do campo magnético das bobinas e o tipo de trajetória do feixe.',
+    dom: 'readoutsGrid',
+    previewState: { sentido: -1, UA: 3.0, d: 8.0, UP: 1.0, I: 90, xLeitura: 9.0 },
+    pos: 'pos-abaixo'
+  },
+  {
+    secao: 'Painel 1/9', humor: 'Polaridade!', expressao: 'neutro',
+    titulo: 'Sentido de deflexão do feixe',
+    texto: 'Agora vamos conhecer o painel de controle! Aqui no topo você escolhe entre o sentido padrão e o sentido invertido para definir o sentido de deflexão do feixe produzido pelas bobinas.',
+    dom: 'ctrlSentido',
+    previewState: { sentido: -1, UA: 3.0, d: 8.0, UP: 0.0, I: 0, xLeitura: 9.0 },
+    pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 2/9', humor: 'Velocidade!', expressao: 'empolgado',
+    titulo: 'Tensão de aceleração Ua',
+    texto: 'A tensão de aceleração Ua controla a rapidez com que os elétrons entram na região entre as placas. Quanto maior essa tensão, mais veloz chega o feixe!',
+    dom: 'ctrlUA', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 3/9', humor: 'Geometria!', expressao: 'pensativo',
+    titulo: 'Distância entre placas d',
+    texto: 'O controle d modifica a separação entre as placas superior e inferior do capacitor, o que altera diretamente a intensidade do campo elétrico entre elas.',
+    dom: 'ctrlD', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 4/9', humor: 'Campo elétrico!', expressao: 'empolgado',
+    titulo: 'Tensão nas placas Up',
+    texto: 'Com o controle Up você regula a tensão aplicada nas placas do capacitor e ajusta a intensidade do campo elétrico que empurra o feixe para cima.',
+    dom: 'grupoUP', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 5/9', humor: 'Campo magnético!', expressao: 'empolgado',
+    titulo: 'Corrente nas bobinas I',
+    texto: 'Este controle varia a corrente elétrica que percorre as bobinas de Helmholtz. Quanto maior a corrente, mais intenso fica o campo magnético atuando sobre os elétrons.',
+    dom: 'grupoI', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 6/9', humor: 'Equilíbrio!', expressao: 'eureka',
+    titulo: 'Ajustar I para compensação',
+    texto: 'Esse botão especial calcula e ajusta a corrente nas bobinas para equilibrar exatamente as forças elétrica e magnética, deixando o feixe reto quando isso for fisicamente possível!',
+    dom: 'btnCompensar', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 7/9', humor: 'Medição!', expressao: 'pensativo',
+    titulo: 'Posição de leitura x',
+    texto: 'Use este controle para escolher qualquer posição horizontal x de 1 a 9 centímetros e ler diretamente as coordenadas exatas do feixe ao longo do caminho.',
+    dom: 'ctrlX', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 8/9', humor: 'Coleta!', expressao: 'eureka',
+    titulo: 'Registrar ponto e Série',
+    texto: 'Ao clicar em Registrar ponto, você salva as coordenadas escolhidas no gráfico logo abaixo. Você também pode usar o atalho de série para coletar vários pontos de uma só vez.',
+    dom: 'btnRegistrar', pos: 'pos-direita'
+  },
+  {
+    secao: 'Painel 9/9', humor: 'Pronto!', expressao: 'comemorando',
+    titulo: 'Exportar CSV — Vamos às 3 Missões!',
+    texto: 'Por fim, o botão Exportar CSV gera uma planilha com todos os dados registrados para suas análises. Tudo pronto! Agora vamos começar a Missão 1 e descobrir os segredos do filtro de velocidade!',
+    dom: 'btnCSV', pos: 'pos-direita'
+  }
+];
+
+ProfFoton.iniciarTour(PASSOS_TOUR, {
+  botaoAbrir: 'btnExplicarExperimento',
+  textoConcluir: 'Iniciar Missão 1 →',
+  aoEntrar: (passo) => {
+    if (passo.previewState) {
+      Object.assign(estado, passo.previewState);
+      sincronizarControles();
+      atualizarTudo();
+    }
+    tourCanvasAlvo = passo.canvasAlvo || null;
+  },
+  aoEncerrar: () => {
+    tourCanvasAlvo = null;
+    estado = { ...PADRAO };
+    sincronizarControles();
+    atualizarTudo();
+    abrirExplicacao('m1_1');
+  }
+});
+
+/* ==================================================================
+   10. EVENTOS DO SIMULADOR
    ================================================================== */
 document.querySelectorAll('.seg[data-sentido]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.seg[data-sentido]').forEach(b => b.classList.remove('ativo'));
     btn.classList.add('ativo');
-    estado.sentido = (parseInt(btn.dataset.sentido, 10) === -1) ? -1 : 1;
+    estado.sentido = (parseInt(btn.dataset.sentido, 10) === 1) ? 1 : -1;
     atualizarTudo();
   });
 });
@@ -1118,72 +2969,64 @@ document.querySelectorAll('.seg[data-sentido]').forEach(btn => {
 $('ua').addEventListener('input', e => { estado.UA = parseFloat(e.target.value); atualizarTudo(); });
 $('d').addEventListener('input',  e => { estado.d  = parseFloat(e.target.value); atualizarTudo(); });
 $('up').addEventListener('input', e => { estado.UP = parseFloat(e.target.value); atualizarTudo(); });
-$('i').addEventListener('input',  e => { estado.I  = parseFloat(e.target.value); atualizarTudo(); });
+$('i').addEventListener('input',  e => { estado.I  = parseInt(e.target.value, 10); atualizarTudo(); });
 $('xleitura').addEventListener('input', e => { estado.xLeitura = parseFloat(e.target.value); atualizarTudo(); });
 
 $('btnCompensar').addEventListener('click', () => {
-  estado.sentido = 1;
-  document.querySelectorAll('.seg[data-sentido]').forEach(b => {
-    b.classList.toggle('ativo', parseInt(b.dataset.sentido, 10) === 1);
-  });
-  const iCalc = Math.round(correnteCompensacao(estado.UA, estado.UP, estado.d));
-  const iLim = Math.max(0, Math.min(400, iCalc));
-  estado.I = iLim;
-  $('i').value = iLim;
+  if (estado.sentido === 1 && estado.UP > 0) {
+    mostrarAlertaCompensacaoImpossivel();
+    return;
+  }
+  if (estado.UP <= 0.05) {
+    estado.I = 0;
+    sincronizarControles();
+    atualizarTudo();
+    mostrarToast('Com Up = 0 kV, a corrente de compensação é 0 mA.');
+    return;
+  }
+  const iComp = Math.round(correnteCompensacao(estado.UA, estado.UP, estado.d));
+  estado.I = Math.min(500, Math.max(0, iComp));
+  sincronizarControles();
   atualizarTudo();
+  mostrarToast(`Corrente ajustada para ${estado.I} mA.`);
 });
 
 $('btnRegistrar').addEventListener('click', () => {
   const ok = registrarPonto(estado.xLeitura);
-  if (!ok) alert('Nesta posição o feixe não atinge a tela (colisão com a placa).');
   atualizarTudo();
+  mostrarToast(ok ? `Ponto em x = ${fmt(estado.xLeitura, 1)} cm registrado.` : 'Feixe em colisão: ponto não registrado.');
 });
-
 $('btnSerie').addEventListener('click', () => {
   const n = registrarSerie();
-  if (n === 0) alert('Não foi possível registrar nenhum ponto — o feixe colide com a placa.');
+  mostrarToast(n > 0 ? `${n} pontos da série registrados no gráfico.` : 'Nenhum ponto válido para registrar.');
 });
-
 $('btnLimpar').addEventListener('click', () => {
-  if (series.size === 0) return;
-  if (confirm('Remover todos os dados registrados?')){
-    series.clear();
-    atualizarTudo();
-  }
+  series.clear();
+  atualizarTudo();
+  mostrarToast('Dados registrados removidos.');
 });
-
 $('btnCSV').addEventListener('click', exportarCSV);
-
 $('btnReset').addEventListener('click', () => {
   estado = { ...PADRAO };
   series.clear();
-
-  $('ua').value = PADRAO.UA;
-  $('d').value  = PADRAO.d;
-  $('up').value = PADRAO.UP;
-  $('i').value  = PADRAO.I;
-  $('xleitura').value = PADRAO.xLeitura;
-
-  document.querySelectorAll('.seg[data-sentido]').forEach(b => {
-    b.classList.toggle('ativo', parseInt(b.dataset.sentido, 10) === PADRAO.sentido);
-  });
-
+  sincronizarControles();
   atualizarTudo();
+  mostrarToast('Simulação restaurada.');
 });
 
 /* ==================================================================
-   10. INICIALIZAÇÃO
+   11. INICIALIZAÇÃO
    ================================================================== */
+carregarProgresso();
+sincronizarControles();
 atualizarTudo();
-animar();
+atualizarHUD();
+renderizarMapaMissoes();
+requestAnimationFrame(animar);
 
-if (window.MathJax && window.MathJax.typesetPromise){
-  MathJax.typesetPromise().catch(() => {});
-} else {
-  window.addEventListener('load', () => {
-    if (window.MathJax && window.MathJax.typesetPromise) MathJax.typesetPromise().catch(() => {});
-  });
-}
+window.addEventListener('load', () => {
+  ProfFoton.abrirTour();
+});
 </script>
 </body>
 </html>
