@@ -1,580 +1,2106 @@
 /**
- * mapa-quantico.js (v1.1 — Mapa Quântico Interativo estilo Overworld)
- * Componente reutilizável de Mapa de Mundos para os Minigames do
- * Laboratório Virtual de Estrutura da Matéria (FCT Unesp · Presidente Prudente).
+ * mapa-quantico.js (v2.1 — Overworld & Sub-mapa 16-bit Pixel Art + Prof. Fóton Oficial)
+ * Componente reutilizável de Mapa Quântico para o Laboratório Virtual de
+ * Estrutura da Matéria (FCT Unesp · Presidente Prudente).
  *
- * Semelhante ao mapa-expedicao.js, mas dedicado aos Minigames com progressão
- * por Mundos desbloqueáveis (estilo Overworld) e cenários SVG temáticos por experimento.
+ * Baseado no design 16-bit Pixel Art horizontal, integrado ao Prof. Fóton oficial
+ * (prof-foton.js) e ao motor de minigames (motor-minigame.js).
  *
- * API:
- *   MapaQuantico.renderizar(alvo, opcoes)
- *     alvo: seletor CSS ou elemento DOM
- *     opcoes: {
- *       tema: 'thomson' | 'millikan' | 'rutherford' | 'fotoeletrico' | 'bohr',
- *       titulo: string,
- *       subtitulo?: string,
- *       mundos: [{ id, kicker, titulo, subtitulo, icone, cor, missoes: [...] }],
- *       estadoMundos: [{ desbloqueado, concluido, feitas, total }],
- *       mundoAtivoIdx: number,
- *       recemDesbloqueadoIdx?: number,
- *       urlSimulador?: string,
- *       aoEntrarMundo: (mundoIdx) => void,
- *       aoAbrirTour?: () => void,
- *       aoReiniciar?: () => void
- *     }
+ * Suporta dois modos automáticos em MapaQuantico.renderizar(alvo, opcoes):
+ *  1) Modo Minigame (quando opcoes.aoEntrarMundo é fornecido — usado pelo motor-minigame.js):
+ *     Renderiza o Sub-mapa Horizontal 16-bit do experimento atual com as fases/mundos
+ *     lado a lado, trilha conectada, estrelas pixel art conquistadas, cadeados sequenciais
+ *     e o Prof. Fóton oficial flutuando sobre o mundo em foco.
+ *  2) Modo Overworld Geral (quando chamado sem aoEntrarMundo):
+ *     Renderiza o Overworld Panorâmico dos 6 Mundos (M1 → M6), sub-mapas e catálogo horizontal.
  */
 (function (global) {
-  'use strict';
+  "use strict";
 
-  var STYLE_ID = 'mapa-quantico-styles-v1-1';
-  var uidCounter = 0;
+  var STYLE_ID = "mapa-quantico-styles-v2-1";
+  var FONTS_ID = "mapa-quantico-fonts-v2";
+  var DEFAULT_STORAGE_KEY = "lab-mapa-quantico-v3-zerado";
+  var MODAL_ID = "mq-modal-fase-global";
+  var TOAST_ID = "mq-toast-global";
 
-  var CORES = {
-    accent: { css: 'var(--accent, #6cb4ee)', hex: '#6cb4ee', soft: 'var(--accent-soft, rgba(108,180,238,0.14))', borda: 'var(--accent-borda, rgba(108,180,238,0.38))' },
-    ouro:   { css: 'var(--ouro, #e5a93c)',   hex: '#e5a93c', soft: 'var(--ouro-soft, rgba(229,169,60,0.14))',   borda: 'var(--ouro-borda, rgba(229,169,60,0.38))' },
-    mag:    { css: 'var(--mag, #c084fc)',    hex: '#c084fc', soft: 'var(--mag-soft, rgba(192,132,252,0.14))',   borda: 'var(--mag-borda, rgba(192,132,252,0.38))' }
+  var instanciasPorEl = new WeakMap();
+
+  /* ============================================================================
+     1. DADOS OFICIAIS DOS 6 MUNDOS E 18 FASES (ORDEM OFICIAL DO LABORATÓRIO)
+     ============================================================================ */
+  var MUNDOS_PADRAO = [
+    {
+      numero: 1,
+      rotulo: "MUNDO 01",
+      curto: "MUNDO 1",
+      atalho: "M1",
+      id: "mundo01-fotoeletrico",
+      categoria: "EFEITO FOTOELÉTRICO",
+      cor: "#38bdf8",
+      titulo: "Determinação da Constante de Planck",
+      descricao: "Simulação interativa do efeito fotoelétrico: mede-se a tensão de corte U₀ para diferentes filtros interferenciais e ajusta-se a reta U₀ × ν para obter a constante de Planck.",
+      tags: ["planck", "fotoelétrico", "fóton"],
+      fases: [
+        { id: "mundo01-fase1", codigo: "1-1", titulo: "Slot de Jogo 1 · Em preparação", desc: "Espaço reservado para o primeiro jogo deste mundo.", emblema: "filtro", jogoUrl: null },
+        { id: "mundo01-fase2", codigo: "1-2", titulo: "Slot de Jogo 2 · Em preparação", desc: "Espaço reservado para o segundo jogo deste mundo.", emblema: "tensao", jogoUrl: null },
+        { id: "mundo01-fase3", codigo: "1-3", titulo: "Slot de Jogo 3 · Em preparação", desc: "Espaço reservado para o terceiro jogo deste mundo.", emblema: "reta", jogoUrl: null }
+      ]
+    },
+    {
+      numero: 2,
+      rotulo: "MUNDO 02",
+      curto: "MUNDO 2",
+      atalho: "M2",
+      id: "mundo02-deflexao",
+      categoria: "ELÉTRON",
+      cor: "#a855f7",
+      titulo: "Investigando a deflexão de elétrons em campos elétricos e magnéticos",
+      descricao: "Tubo de Thomson interativo: investigue a trajetória parabólica de elétrons em campo elétrico, a deflexão circular em campo magnético e o equilíbrio entre os dois campos.",
+      tags: ["deflexão de elétrons", "campo elétrico", "campo magnético"],
+      fases: [
+        { id: "mundo02-fase1", codigo: "2-1", titulo: "Fundamentos & Previsão", desc: "Quiz e previsão física sobre o feixe de elétrons no tubo.", emblema: "parabola", jogoUrl: "simulações e jogos/thomson/jogo.html" },
+        { id: "mundo02-fase2", codigo: "2-2", titulo: "Desafios no Tubo", desc: "Calibração prática de campo elétrico e bobinas de Helmholtz.", emblema: "arco", jogoUrl: "simulações e jogos/thomson/jogo.html" },
+        { id: "mundo02-fase3", codigo: "2-3", titulo: "Chefe Final · Razão e/m", desc: "Desafio final para determinar a razão carga-massa do elétron.", emblema: "equilibrio", jogoUrl: "simulações e jogos/thomson/jogo.html" }
+      ]
+    },
+    {
+      numero: 3,
+      rotulo: "MUNDO 03",
+      curto: "MUNDO 3",
+      atalho: "M3",
+      id: "mundo03-michelson",
+      categoria: "ÓPTICA",
+      cor: "#ef4444",
+      titulo: "Interferômetro de Michelson",
+      descricao: "Simulação interativa com laser He-Ne: observe franjas de interferência na tela, ajuste o micrômetro com engrenagem redutora e determine o comprimento de onda λ.",
+      tags: ["michelson", "interferometria", "laser"],
+      fases: [
+        { id: "mundo03-fase1", codigo: "3-1", titulo: "Slot de Jogo 1 · Em preparação", desc: "Espaço reservado para o primeiro jogo deste mundo.", emblema: "franjas", jogoUrl: null },
+        { id: "mundo03-fase2", codigo: "3-2", titulo: "Slot de Jogo 2 · Em preparação", desc: "Espaço reservado para o segundo jogo deste mundo.", emblema: "engrenagem", jogoUrl: null },
+        { id: "mundo03-fase3", codigo: "3-3", titulo: "Slot de Jogo 3 · Em preparação", desc: "Espaço reservado para o terceiro jogo deste mundo.", emblema: "onda", jogoUrl: null }
+      ]
+    },
+    {
+      numero: 4,
+      rotulo: "MUNDO 04",
+      curto: "MUNDO 4",
+      atalho: "M4",
+      id: "mundo04-carga-especifica",
+      categoria: "ELÉTRON",
+      cor: "#38bdf8",
+      titulo: "Determinação da Carga Específica do Elétron",
+      descricao: "Simulação didática com tubo de feixe fino e bobinas de Helmholtz: ajuste a tensão de aceleração U e a corrente I para medir o raio da órbita circular e determinar e/m.",
+      tags: ["carga específica", "e/m", "elétron"],
+      fases: [
+        { id: "mundo04-fase1", codigo: "4-1", titulo: "Slot de Jogo 1 · Em preparação", desc: "Espaço reservado para o primeiro jogo deste mundo.", emblema: "feixe", jogoUrl: null },
+        { id: "mundo04-fase2", codigo: "4-2", titulo: "Slot de Jogo 2 · Em preparação", desc: "Espaço reservado para o segundo jogo deste mundo.", emblema: "bobina", jogoUrl: null },
+        { id: "mundo04-fase3", codigo: "4-3", titulo: "Slot de Jogo 3 · Em preparação", desc: "Espaço reservado para o terceiro jogo deste mundo.", emblema: "orbita", jogoUrl: null }
+      ]
+    },
+    {
+      numero: 5,
+      rotulo: "MUNDO 05",
+      curto: "MUNDO 5",
+      atalho: "M5",
+      id: "mundo05-filtro-wien",
+      categoria: "ELÉTRON",
+      cor: "#38bdf8",
+      titulo: "Filtro de Wien para determinar a carga específica do elétron",
+      descricao: "Simulação interativa do filtro de velocidade (filtro de Wien) no tubo de Thomson: ajuste os campos elétrico e magnético cruzados para compensar a deflexão do feixe e determinar e/m.",
+      tags: ["filtro de wien", "velocidade", "e/m"],
+      fases: [
+        { id: "mundo05-fase1", codigo: "5-1", titulo: "Slot de Jogo 1 · Em preparação", desc: "Espaço reservado para o primeiro jogo deste mundo.", emblema: "cruzados", jogoUrl: null },
+        { id: "mundo05-fase2", codigo: "5-2", titulo: "Slot de Jogo 2 · Em preparação", desc: "Espaço reservado para o segundo jogo deste mundo.", emblema: "vetor", jogoUrl: null },
+        { id: "mundo05-fase3", codigo: "5-3", titulo: "Slot de Jogo 3 · Em preparação", desc: "Espaço reservado para o terceiro jogo deste mundo.", emblema: "velocidade", jogoUrl: null }
+      ]
+    },
+    {
+      numero: 6,
+      rotulo: "MUNDO 06",
+      curto: "MUNDO 6",
+      atalho: "M6",
+      id: "mundo06-stefan-boltzmann",
+      categoria: "RADIAÇÃO TÉRMICA",
+      cor: "#f97316",
+      titulo: "Lei de Stefan-Boltzmann",
+      descricao: "Simulação interativa da radiação de corpo negro: meça a tensão na termopilha de Moll em função de T⁴ − T₀⁴, investigue desvios sistemáticos e o efeito da janela de vidro.",
+      tags: ["stefan-boltzmann", "corpo negro", "radiação"],
+      fases: [
+        { id: "mundo06-fase1", codigo: "6-1", titulo: "Slot de Jogo 1 · Em preparação", desc: "Espaço reservado para o primeiro jogo deste mundo.", emblema: "forno", jogoUrl: null },
+        { id: "mundo06-fase2", codigo: "6-2", titulo: "Slot de Jogo 2 · Em preparação", desc: "Espaço reservado para o segundo jogo deste mundo.", emblema: "potencia", jogoUrl: null },
+        { id: "mundo06-fase3", codigo: "6-3", titulo: "Slot de Jogo 3 · Em preparação", desc: "Espaço reservado para o terceiro jogo deste mundo.", emblema: "janela", jogoUrl: null }
+      ]
+    }
+  ];
+
+  /* Mapeamento de tema/id do minigame -> metadados oficiais de mundo */
+  var TEMA_PARA_MUNDO_ID = {
+    "planck": "mundo01-fotoeletrico",
+    "fotoeletrico": "mundo01-fotoeletrico",
+    "mundo01-fotoeletrico": "mundo01-fotoeletrico",
+    "thomson": "mundo02-deflexao",
+    "deflexao": "mundo02-deflexao",
+    "mundo02-deflexao": "mundo02-deflexao",
+    "michelson": "mundo03-michelson",
+    "mundo03-michelson": "mundo03-michelson",
+    "carga-especifica": "mundo04-carga-especifica",
+    "carga_especifica": "mundo04-carga-especifica",
+    "mundo04-carga-especifica": "mundo04-carga-especifica",
+    "filtro-wien": "mundo05-filtro-wien",
+    "wien": "mundo05-filtro-wien",
+    "mundo05-filtro-wien": "mundo05-filtro-wien",
+    "stefan-boltzmann": "mundo06-stefan-boltzmann",
+    "stefan": "mundo06-stefan-boltzmann",
+    "mundo06-stefan-boltzmann": "mundo06-stefan-boltzmann"
   };
 
-  /* =========================================================================
-     1. ESTILOS ESCOPADOS (.mq-*) — SINCRONIZADOS COM TEMA ESCURO E CLARO
-     ========================================================================= */
+  function resolverMundoPorTema(tema) {
+    var chave = String(tema || "thomson").toLowerCase().trim();
+    var idAlvo = TEMA_PARA_MUNDO_ID[chave] || chave;
+    for (var i = 0; i < MUNDOS_PADRAO.length; i++) {
+      if (MUNDOS_PADRAO[i].id === idAlvo) return MUNDOS_PADRAO[i];
+    }
+    return MUNDOS_PADRAO[1]; // Fallback: Tubo de Thomson
+  }
+
+  /* ============================================================================
+     2. UTILITÁRIOS SEGUROS (CLONAGEM, ESCAPE, HASH E TEMA)
+     ============================================================================ */
+  function clonarMundos(lista) {
+    return lista.map(function (m, idx) {
+      var numero = typeof m.numero === "number" ? m.numero : idx + 1;
+      var pad = String(numero).padStart(2, "0");
+      var fasesOriginais = Array.isArray(m.fases) ? m.fases : [];
+      return {
+        numero: numero,
+        rotulo: m.rotulo || "MUNDO " + pad,
+        curto: m.curto || "MUNDO " + numero,
+        atalho: m.atalho || "M" + numero,
+        id: m.id || "mundo-" + pad,
+        categoria: m.categoria || "FÍSICA MODERNA",
+        cor: m.cor || "#38bdf8",
+        titulo: m.titulo || "Mundo " + numero,
+        descricao: m.descricao || "",
+        tags: Array.isArray(m.tags) ? m.tags.slice() : [],
+        fases: fasesOriginais.map(function (f, fIdx) {
+          return {
+            id: f.id || (m.id || "mundo-" + pad) + "-fase" + (fIdx + 1),
+            codigo: f.codigo || numero + "-" + (fIdx + 1),
+            titulo: f.titulo || "Slot de Jogo " + (fIdx + 1) + " · Em preparação",
+            desc: f.desc || "Espaço reservado para este jogo.",
+            emblema: f.emblema || "orbita",
+            jogoUrl: f.jogoUrl || null
+          };
+        })
+      };
+    });
+  }
+
+  function escaparHTML(valor) {
+    return String(valor == null ? "" : valor)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function temaEhClaro() {
+    return document.documentElement.dataset.tema === "claro";
+  }
+
+  function atualizarHashURL(novoHash) {
+    try {
+      var proto = window.location.protocol;
+      if (proto === "blob:" || proto === "data:" || proto === "about:") return;
+      var urlBase = window.location.href.split("#")[0];
+      var destino = novoHash ? urlBase + "#" + String(novoHash).replace(/^#/, "") : urlBase;
+      history.replaceState(null, "", destino);
+    } catch (_) {}
+  }
+
+  function lerEstrelasSalvas(storageKey) {
+    try {
+      var raw = localStorage.getItem(storageKey);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function salvarEstrelas(storageKey, mapa) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(mapa));
+    } catch (_) {}
+  }
+
+  /* ============================================================================
+     3. INJEÇÃO DE FONTES E ESTILOS ESCOPADOS (.mq-*)
+     ============================================================================ */
+  function injetarFontes() {
+    if (document.getElementById(FONTS_ID)) return;
+    if (document.querySelector('link[href*="Pixelify+Sans"]')) return;
+    var link = document.createElement("link");
+    link.id = FONTS_ID;
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Pixelify+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap";
+    document.head.appendChild(link);
+  }
+
   function injetarEstilos() {
     if (document.getElementById(STYLE_ID)) return;
-    var style = document.createElement('style');
+    var style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = [
-      '.mq-card {',
-      '  --mq-canvas-bg: #0a101a;',
-      '  --mq-grid: rgba(148, 163, 184, 0.06);',
-      '  --mq-locked-fill: #151e2c;',
-      '  --mq-locked-stroke: rgba(148, 163, 184, 0.28);',
-      '  --mq-locked-txt: #64748b;',
-      '  --mq-island-base: rgba(15, 23, 36, 0.85);',
-      '  background: var(--bg-card, #141b26);',
-      '  border: 1px solid var(--borda-forte, rgba(226,232,240,0.16));',
-      '  border-radius: 16px;',
-      '  padding: 16px 18px 18px;',
-      '  box-shadow: var(--sombra-card, 0 8px 24px rgba(0,0,0,0.28));',
-      '  display: flex;',
-      '  flex-direction: column;',
-      '  gap: 14px;',
-      '}',
-      '[data-tema="claro"] .mq-card {',
-      '  --mq-canvas-bg: #f3efe6;',
-      '  --mq-grid: rgba(24, 38, 58, 0.065);',
-      '  --mq-locked-fill: #e7e2d7;',
-      '  --mq-locked-stroke: rgba(24, 38, 58, 0.24);',
-      '  --mq-locked-txt: #7a8596;',
-      '  --mq-island-base: rgba(255, 253, 249, 0.92);',
-      '}',
+      /* Tokens escopados sincronizados com o tema do index.html */
+      ".mq-root, .mq-modal-backdrop, .mq-toast-msg {",
+      "  --mq-bg-elevado: var(--bg-elevado, #121822);",
+      "  --mq-bg-card: var(--bg-card, #141b26);",
+      "  --mq-bg-card-hover: var(--bg-card-hover, #192230);",
+      "  --mq-bg-item: var(--bg-item, rgba(12, 16, 23, 0.56));",
+      "  --mq-bg-input: var(--bg-input, rgba(20, 27, 38, 0.82));",
+      "  --mq-bg-backdrop: var(--bg-modal-backdrop, rgba(6, 9, 14, 0.82));",
+      "  --mq-grade-cor: var(--grade-cor, rgba(255, 255, 255, 0.025));",
+      "  --mq-borda: var(--borda, rgba(226, 232, 240, 0.09));",
+      "  --mq-borda-forte: var(--borda-forte, rgba(226, 232, 240, 0.18));",
+      "  --mq-txt: var(--txt, #f1efe9);",
+      "  --mq-txt-2: var(--txt-2, #b6c0cf);",
+      "  --mq-muted: var(--muted, #7c889b);",
+      "  --mq-muted-2: var(--muted-2, #556175);",
+      "  --mq-accent: var(--accent, #6cb4ee);",
+      "  --mq-ouro: var(--ouro, #e5a93c);",
+      "  --mq-ouro-vivo: #fbbf24;",
+      "  --mq-ouro-claro: #fde68a;",
+      "  --mq-ouro-suave: rgba(251, 191, 36, 0.11);",
+      "  --mq-ouro-borda: rgba(251, 191, 36, 0.44);",
+      "  --mq-pixel-sombra: #05080d;",
+      "  --mq-pixel-borda: rgba(226, 232, 240, 0.24);",
+      "  --mq-pixel-bevel: rgba(255, 255, 255, 0.1);",
+      "  --mq-ilha-bg: #131b29;",
+      "  --mq-ilha-base: #0b1019;",
+      "  --mq-ilha-lock-bg: #111620;",
+      "  --mq-ceu-topo: #080d18;",
+      "  --mq-ceu-meio: #0e1729;",
+      "  --mq-ceu-base: #152138;",
+      "  --mq-montanha-1: #0c1424;",
+      "  --mq-montanha-2: #101a2e;",
+      "  --mq-nuvem: rgba(148, 184, 224, 0.15);",
+      "  --mq-path-idle: rgba(148, 163, 184, 0.36);",
+      "  --mq-btn-pri-bg: var(--btn-pri-bg, #f1efe9);",
+      "  --mq-btn-pri-txt: var(--btn-pri-txt, #0c1017);",
+      "  --mq-sombra-card: var(--sombra-card, none);",
+      "  --mq-sombra-hover: var(--sombra-hover, 0 14px 32px -18px rgba(0, 0, 0, 0.72));",
+      "  --mq-sombra-modal: var(--sombra-modal, 0 28px 64px -18px rgba(0, 0, 0, 0.85));",
+      "  --mq-font-serif: var(--font-serif, 'Newsreader', Georgia, serif);",
+      "  --mq-font-sans: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);",
+      "  --mq-font-mono: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);",
+      "  --mq-font-pixel: 'Pixelify Sans', 'Plus Jakarta Sans', system-ui, sans-serif;",
+      "}",
+      "[data-tema='claro'] .mq-root, [data-tema='claro'] .mq-modal-backdrop, [data-tema='claro'] .mq-toast-msg {",
+      "  --mq-bg-elevado: var(--bg-elevado, #fbfaf6);",
+      "  --mq-bg-card: var(--bg-card, #fffdf9);",
+      "  --mq-bg-card-hover: var(--bg-card-hover, #ffffff);",
+      "  --mq-bg-item: var(--bg-item, #f0ece2);",
+      "  --mq-bg-input: var(--bg-input, #fffdf9);",
+      "  --mq-bg-backdrop: var(--bg-modal-backdrop, rgba(24, 32, 44, 0.46));",
+      "  --mq-grade-cor: var(--grade-cor, rgba(20, 50, 90, 0.045));",
+      "  --mq-borda: var(--borda, rgba(24, 38, 58, 0.11));",
+      "  --mq-borda-forte: var(--borda-forte, rgba(24, 38, 58, 0.22));",
+      "  --mq-txt: var(--txt, #18202c);",
+      "  --mq-txt-2: var(--txt-2, #465366);",
+      "  --mq-muted: var(--muted, #6c788b);",
+      "  --mq-muted-2: var(--muted-2, #8a95a6);",
+      "  --mq-accent: var(--accent, #14539a);",
+      "  --mq-ouro: var(--ouro, #b46918);",
+      "  --mq-ouro-vivo: #f59e0b;",
+      "  --mq-ouro-suave: rgba(180, 105, 24, 0.1);",
+      "  --mq-ouro-borda: rgba(180, 105, 24, 0.38);",
+      "  --mq-pixel-sombra: rgba(24, 38, 58, 0.24);",
+      "  --mq-pixel-borda: rgba(24, 38, 58, 0.28);",
+      "  --mq-pixel-bevel: rgba(255, 255, 255, 0.85);",
+      "  --mq-ilha-bg: #fffdf8;",
+      "  --mq-ilha-base: #dfd8c8;",
+      "  --mq-ilha-lock-bg: #ede9df;",
+      "  --mq-ceu-topo: #cfe6fb;",
+      "  --mq-ceu-meio: #e4f1fc;",
+      "  --mq-ceu-base: #f4efe4;",
+      "  --mq-montanha-1: #bfd4e2;",
+      "  --mq-montanha-2: #d3e1e8;",
+      "  --mq-nuvem: rgba(255, 255, 255, 0.88);",
+      "  --mq-path-idle: rgba(70, 83, 102, 0.32);",
+      "  --mq-btn-pri-bg: var(--btn-pri-bg, #18202c);",
+      "  --mq-btn-pri-txt: var(--btn-pri-txt, #fffdf9);",
+      "}",
+      ".mq-root, .mq-root *, .mq-root *::before, .mq-root *::after, .mq-modal-backdrop, .mq-modal-backdrop * { box-sizing: border-box; }",
+      ".mq-root { font-family: var(--mq-font-sans); color: var(--mq-txt); display: flex; flex-direction: column; gap: 28px; }",
 
-      '.mq-topo {',
-      '  display: flex;',
-      '  align-items: center;',
-      '  justify-content: space-between;',
-      '  gap: 12px;',
-      '  flex-wrap: wrap;',
-      '}',
-      '.mq-topo__titulos { display: flex; flex-direction: column; gap: 2px; }',
-      '.mq-kicker {',
-      '  font-family: "JetBrains Mono", ui-monospace, monospace;',
-      '  font-size: 0.68rem;',
-      '  font-weight: 700;',
-      '  letter-spacing: 0.1em;',
-      '  text-transform: uppercase;',
-      '  color: var(--accent, #6cb4ee);',
-      '}',
-      '.mq-titulo {',
-      '  margin: 0;',
-      '  font-family: "Newsreader", Georgia, serif;',
-      '  font-size: clamp(1.22rem, 2.3vw, 1.52rem);',
-      '  font-weight: 500;',
-      '  line-height: 1.2;',
-      '  color: var(--txt, #f1efe9);',
-      '}',
-      '.mq-topo__acoes {',
-      '  display: flex;',
-      '  align-items: center;',
-      '  gap: 8px;',
-      '  flex-wrap: wrap;',
-      '}',
-      '.mq-btn-mini {',
-      '  display: inline-flex;',
-      '  align-items: center;',
-      '  gap: 6px;',
-      '  padding: 6px 11px;',
-      '  border-radius: 8px;',
-      '  border: 1px solid var(--borda-forte, rgba(226,232,240,0.18));',
-      '  background: var(--bg-item, rgba(12,16,23,0.55));',
-      '  color: var(--txt-2, #b6c0cf);',
-      '  text-decoration: none;',
-      '  font-family: inherit;',
-      '  font-size: 0.76rem;',
-      '  font-weight: 600;',
-      '  cursor: pointer;',
-      '  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;',
-      '}',
-      '.mq-btn-mini:hover { border-color: var(--accent-borda); color: var(--txt); }',
+      /* Utilitários pixel art */
+      ".mq-px-svg { shape-rendering: crispEdges; image-rendering: pixelated; display: block; }",
+      ".mq-px-star { display: inline-block; flex-shrink: 0; shape-rendering: crispEdges; transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), filter 0.2s ease; }",
+      ".mq-px-star.cheia { filter: drop-shadow(0 2px 7px rgba(251, 191, 36, 0.5)); }",
+      ".mq-px-star.vazia { opacity: 0.65; }",
 
-      /* Palco SVG do Overworld */
-      '.mq-stage {',
-      '  position: relative;',
-      '  width: 100%;',
-      '  border-radius: 14px;',
-      '  background: var(--mq-canvas-bg);',
-      '  border: 1px solid var(--borda, rgba(226,232,240,0.12));',
-      '  overflow: hidden;',
-      '}',
-      '.mq-svg {',
-      '  display: block;',
-      '  width: 100%;',
-      '  height: auto;',
-      '  user-select: none;',
-      '}',
+      /* Distintivo do Prof. Fóton Oficial sobre o mapa */
+      ".mq-foton-badge {",
+      "  width: 52px; height: 52px; border-radius: 10px;",
+      "  padding: 2px; display: grid; place-items: center;",
+      "  background: var(--mq-bg-card);",
+      "  border: 2.5px solid var(--mq-ouro-vivo);",
+      "  box-shadow: 0 4px 0 var(--mq-pixel-sombra), 0 0 14px rgba(251, 191, 36, 0.38);",
+      "  overflow: hidden;",
+      "}",
+      ".mq-foton-badge svg { width: 100%; height: 100%; display: block; border-radius: 7px; }",
 
-      /* Interatividade dos Portais/Ilhas (NUNCA misturar CSS transform no mesmo <g> que tem atributo SVG transform) */
-      '.mq-island { outline: none; }',
-      '.mq-island.desbloqueado { cursor: pointer; }',
-      '.mq-island.bloqueado { cursor: not-allowed; }',
-      '.mq-portal-inner {',
-      '  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);',
-      '  transform-origin: 0px 0px;',
-      '}',
-      '.mq-island.desbloqueado:hover .mq-portal-inner,',
-      '.mq-island.desbloqueado:focus-visible .mq-portal-inner {',
-      '  transform: scale(1.07);',
-      '}',
+      ".mq-px-btn {",
+      "  display: inline-flex; align-items: center; justify-content: center; gap: 7px;",
+      "  padding: 8px 14px; border-radius: 5px; border: 2px solid var(--mq-pixel-borda);",
+      "  background: var(--mq-bg-card); color: var(--mq-txt);",
+      "  font-family: var(--mq-font-pixel); font-size: 0.98rem; font-weight: 600; line-height: 1.1; letter-spacing: 0.01em;",
+      "  cursor: pointer; text-decoration: none; white-space: nowrap;",
+      "  box-shadow: inset 0 2px 0 var(--mq-pixel-bevel), 0 3px 0 var(--mq-pixel-sombra);",
+      "  transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.12s ease;",
+      "}",
+      ".mq-px-btn:hover:not(:disabled) { border-color: var(--mq-ouro-vivo); transform: translateY(-1px); box-shadow: inset 0 2px 0 var(--mq-pixel-bevel), 0 4px 0 var(--mq-pixel-sombra); }",
+      ".mq-px-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 2px 0 var(--mq-pixel-bevel), 0 1px 0 var(--mq-pixel-sombra); }",
+      ".mq-px-btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }",
+      ".mq-px-btn--ouro { background: var(--mq-ouro-vivo); border-color: #78350f; color: #1c1204; box-shadow: inset 0 2px 0 rgba(255,251,235,0.55), 0 3px 0 var(--mq-pixel-sombra); }",
+      ".mq-px-btn--ouro:hover:not(:disabled) { background: #fcd34d; border-color: #451a03; }",
+      ".mq-px-btn--reset { border-color: var(--mq-ouro-borda); color: var(--mq-ouro-vivo); }",
+      "[data-tema='claro'] .mq-px-btn--reset { color: var(--mq-ouro); }",
 
-      /* Animações estilo Overworld (todas em grupos internos sem atributo SVG transform) */
-      '@keyframes mqFlow { to { stroke-dashoffset: -28; } }',
-      '.mq-bridge-active { animation: mqFlow 2.2s linear infinite; }',
+      /* Shell principal do Overworld */
+      ".mq-shell { border-radius: 14px; border: 3px solid var(--mq-pixel-borda); background: var(--mq-bg-card); box-shadow: inset 0 2px 0 var(--mq-pixel-bevel), 0 8px 0 var(--mq-pixel-sombra); overflow: hidden; }",
+      ".mq-topbar { padding: 13px 18px; border-bottom: 2px solid var(--mq-borda-forte); background: var(--mq-bg-elevado); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }",
+      ".mq-topbar__info { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }",
+      ".mq-topbar__kicker { font-family: var(--mq-font-pixel); font-size: 1.08rem; font-weight: 700; letter-spacing: 0.04em; color: var(--mq-txt); text-transform: uppercase; }",
+      ".mq-topbar__hint { font-family: var(--mq-font-mono); font-size: 0.7rem; color: var(--mq-muted); padding: 3px 8px; border-radius: 4px; border: 1px solid var(--mq-borda); background: var(--mq-bg-item); }",
+      ".mq-topbar__acoes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }",
 
-      '@keyframes mqBridgeUnlock {',
-      '  0% { stroke-dashoffset: 380; opacity: 0.35; }',
-      '  100% { stroke-dashoffset: 0; opacity: 1; }',
-      '}',
-      '.mq-bridge-unlock { stroke-dasharray: 380; animation: mqBridgeUnlock 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }',
+      ".mq-star-hud { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 5px; border: 2px solid var(--mq-ouro-borda); background: var(--mq-ouro-suave); font-family: var(--mq-font-pixel); font-size: 1.08rem; font-weight: 700; color: var(--mq-ouro-vivo); }",
+      "[data-tema='claro'] .mq-star-hud { color: var(--mq-ouro); }",
 
-      '@keyframes mqFloat {',
-      '  0%, 100% { transform: translateY(0px); }',
-      '  50% { transform: translateY(-6px); }',
-      '}',
-      '.mq-marker-inner { animation: mqFloat 2.1s ease-in-out infinite; pointer-events: none; }',
+      ".mq-modo-switch { display: inline-flex; border-radius: 6px; border: 2px solid var(--mq-pixel-borda); background: var(--mq-bg-item); padding: 3px; gap: 3px; }",
+      ".mq-modo-switch button { border: none; background: transparent; color: var(--mq-txt-2); font-family: var(--mq-font-pixel); font-size: 0.88rem; font-weight: 600; padding: 5px 10px; border-radius: 4px; cursor: pointer; transition: background 0.16s, color 0.16s; }",
+      ".mq-modo-switch button:hover { color: var(--mq-txt); }",
+      ".mq-modo-switch button.ativo { background: var(--mq-ouro-vivo); color: #1c1204; }",
 
-      '@keyframes mqPulseRing {',
-      '  0% { transform: scale(1); opacity: 0.85; stroke-width: 3; }',
-      '  100% { transform: scale(1.52); opacity: 0; stroke-width: 0.6; }',
-      '}',
-      '.mq-pulse-ring { transform-origin: 0px 0px; animation: mqPulseRing 2s ease-out infinite; pointer-events: none; }',
+      /* Barra de atalhos rápidos M1..M6 */
+      ".mq-quickbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 18px; border-bottom: 1px solid var(--mq-borda); background: rgba(8, 12, 20, 0.25); }",
+      "[data-tema='claro'] .mq-quickbar { background: rgba(24, 38, 58, 0.03); }",
+      ".mq-quickbar__label { font-family: var(--mq-font-mono); font-size: 0.7rem; color: var(--mq-muted); text-transform: uppercase; letter-spacing: 0.06em; }",
+      ".mq-quickbar__btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }",
+      ".mq-jump-btn { padding: 4px 10px; border-radius: 4px; border: 1.5px solid var(--mq-borda-forte); background: var(--mq-bg-card); color: var(--mq-txt-2); font-family: var(--mq-font-pixel); font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s; }",
+      ".mq-jump-btn:hover { color: var(--mq-txt); border-color: var(--m-cor, var(--mq-ouro-vivo)); }",
+      ".mq-jump-btn.ativo { border-color: var(--m-cor, var(--mq-ouro-vivo)); background: var(--mq-bg-card-hover); color: var(--m-cor, var(--mq-ouro-vivo)); }",
 
-      '@keyframes mqUnlockShock {',
-      '  0% { transform: scale(0.85); opacity: 1; stroke-width: 5; }',
-      '  100% { transform: scale(2.05); opacity: 0; stroke-width: 0.5; }',
-      '}',
-      '.mq-unlock-shock { transform-origin: 0px 0px; animation: mqUnlockShock 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards; pointer-events: none; }',
+      /* Cenário pixelado */
+      ".mq-stage { position: relative; background: linear-gradient(180deg, var(--mq-ceu-topo) 0%, var(--mq-ceu-meio) 56%, var(--mq-ceu-base) 100%); overflow: hidden; transition: background 0.3s ease; }",
+      ".mq-scenery { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }",
+      ".mq-stars-bg { position: absolute; inset: 0; }",
+      "[data-tema='claro'] .mq-stars-bg { display: none; }",
+      ".mq-px-sky-star { position: absolute; width: 4px; height: 4px; background: var(--mq-ouro-claro); opacity: 0.55; animation: mqPxTwinkle 3.2s ease-in-out infinite; }",
+      ".mq-px-sky-star--azul { background: #93c5fd; }",
+      "@keyframes mqPxTwinkle { 0%, 100% { opacity: 0.28; transform: scale(0.9); } 50% { opacity: 0.95; transform: scale(1.25); } }",
 
-      '@keyframes mqShake {',
-      '  0%, 100% { transform: translateX(0); }',
-      '  25% { transform: translateX(-5px); }',
-      '  75% { transform: translateX(5px); }',
-      '}',
-      '.mq-shake { animation: mqShake 0.28s ease; }',
+      ".mq-sun { display: none; position: absolute; top: 20px; right: 52px; width: 64px; height: 64px; animation: mqSunBob 6s ease-in-out infinite; }",
+      "[data-tema='claro'] .mq-sun { display: block; }",
+      "@keyframes mqSunBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }",
 
-      /* Cartões de resumo dos 3 Mundos abaixo do SVG */
-      '.mq-cards-grid {',
-      '  display: grid;',
-      '  grid-template-columns: repeat(3, minmax(0, 1fr));',
-      '  gap: 10px;',
-      '}',
-      '.mq-mcard {',
-      '  display: flex;',
-      '  flex-direction: column;',
-      '  gap: 6px;',
-      '  padding: 12px 13px;',
-      '  border-radius: 12px;',
-      '  border: 1px solid var(--borda, rgba(226,232,240,0.11));',
-      '  background: var(--bg-elevado, #121822);',
-      '  text-align: left;',
-      '  font-family: inherit;',
-      '  color: var(--txt, #f1efe9);',
-      '  cursor: pointer;',
-      '  transition: border-color 0.16s ease, transform 0.14s ease, background 0.16s ease;',
-      '}',
-      '.mq-mcard:hover:not(:disabled) {',
-      '  border-color: var(--mc-borda);',
-      '  transform: translateY(-2px);',
-      '}',
-      '.mq-mcard.atual {',
-      '  border-color: var(--mc-cor);',
-      '  background: var(--mc-soft);',
-      '}',
-      '.mq-mcard.concluido {',
-      '  border-color: var(--ok-borda, rgba(74,222,128,0.34));',
-      '}',
-      '.mq-mcard:disabled {',
-      '  opacity: 0.52;',
-      '  cursor: not-allowed;',
-      '  transform: none;',
-      '}',
-      '.mq-mcard__top {',
-      '  display: flex;',
-      '  align-items: center;',
-      '  justify-content: space-between;',
-      '  gap: 8px;',
-      '  font-family: "JetBrains Mono", ui-monospace, monospace;',
-      '  font-size: 0.65rem;',
-      '  text-transform: uppercase;',
-      '  letter-spacing: 0.06em;',
-      '  color: var(--muted, #7c889b);',
-      '}',
-      '.mq-mcard__status {',
-      '  padding: 2px 7px;',
-      '  border-radius: 999px;',
-      '  font-weight: 700;',
-      '  font-size: 0.62rem;',
-      '}',
-      '.mq-mcard__status.ok { background: var(--ok-bg); color: var(--ok-txt); border: 1px solid var(--ok-borda); }',
-      '.mq-mcard__status.open { background: var(--mc-soft); color: var(--mc-cor); border: 1px solid var(--mc-borda); }',
-      '.mq-mcard__status.lock { background: var(--bg-item); color: var(--muted); border: 1px solid var(--borda); }',
-      '.mq-mcard__nome { font-size: 0.92rem; font-weight: 700; line-height: 1.25; }',
-      '.mq-mcard__sub { font-size: 0.76rem; color: var(--txt-2, #b6c0cf); line-height: 1.38; }',
-      '.mq-mcard__cta {',
-      '  margin-top: auto;',
-      '  padding-top: 6px;',
-      '  font-family: "JetBrains Mono", ui-monospace, monospace;',
-      '  font-size: 0.72rem;',
-      '  font-weight: 700;',
-      '  color: var(--mc-cor);',
-      '}',
-      '.mq-mcard:disabled .mq-mcard__cta { color: var(--muted); }',
+      ".mq-cloud { position: absolute; opacity: 0.9; animation: mqCloudDrift 42s linear infinite; }",
+      ".mq-cloud--1 { top: 20px; left: -120px; animation-duration: 44s; }",
+      ".mq-cloud--2 { top: 74px; left: -160px; animation-duration: 56s; animation-delay: -18s; }",
+      ".mq-cloud--3 { top: 44px; left: -110px; animation-duration: 50s; animation-delay: -30s; }",
+      "@keyframes mqCloudDrift { from { transform: translateX(-140px); } to { transform: translateX(calc(100vw + 180px)); } }",
 
-      '@media (max-width: 780px) {',
-      '  .mq-cards-grid { grid-template-columns: 1fr; }',
-      '}',
-      '@media (prefers-reduced-motion: reduce) {',
-      '  .mq-bridge-active, .mq-bridge-unlock, .mq-marker-inner, .mq-pulse-ring, .mq-unlock-shock { animation: none !important; }',
-      '}'
-    ].join('\n');
+      ".mq-hills { position: absolute; left: 0; right: 0; bottom: 0; height: 118px; width: 100%; opacity: 0.92; }",
+      ".mq-risers { position: absolute; inset: 0; pointer-events: none; }",
+      ".mq-riser { position: absolute; bottom: -10px; width: 4px; height: 4px; background: var(--mq-ouro-vivo); opacity: 0; animation: mqPxRise 7s linear infinite; }",
+      "[data-tema='claro'] .mq-riser { background: var(--mq-accent); }",
+      "@keyframes mqPxRise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.35; } 85% { opacity: 0.16; } 100% { transform: translateY(-420px); opacity: 0; } }",
+
+      ".mq-content { position: relative; z-index: 2; }",
+
+      /* Faixa horizontal do Overworld */
+      ".mq-pan-wrap { position: relative; padding: 16px 50px 18px; }",
+      ".mq-nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 12; width: 40px; height: 54px; border-radius: 6px; border: 2px solid var(--mq-pixel-borda); background: var(--mq-bg-card); color: var(--mq-txt); font-family: var(--mq-font-pixel); font-size: 1.5rem; font-weight: 700; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 0 var(--mq-pixel-sombra); transition: border-color 0.16s, color 0.16s, transform 0.12s; }",
+      ".mq-nav-arrow:hover { border-color: var(--mq-ouro-vivo); color: var(--mq-ouro-vivo); }",
+      ".mq-nav-arrow:active { transform: translateY(calc(-50% + 2px)); }",
+      ".mq-nav-arrow--left { left: 10px; }",
+      ".mq-nav-arrow--right { right: 10px; }",
+
+      ".mq-scroller { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--mq-borda-forte) transparent; padding: 10px 4px 16px; }",
+      ".mq-scroller::-webkit-scrollbar { height: 9px; }",
+      ".mq-scroller::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.16); border-radius: 999px; }",
+      ".mq-scroller::-webkit-scrollbar-thumb { background: var(--mq-borda-forte); border-radius: 999px; }",
+      ".mq-scroller::-webkit-scrollbar-thumb:hover { background: var(--mq-ouro-vivo); }",
+
+      ".mq-track-canvas { position: relative; width: 100%; min-width: 1200px; height: 376px; }",
+      ".mq-path-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }",
+
+      ".mq-prof-foton { position: absolute; width: 54px; height: 54px; z-index: 8; pointer-events: none; transform: translate(-50%, -100%); transition: left 0.45s cubic-bezier(0.22,1,0.36,1), top 0.45s cubic-bezier(0.22,1,0.36,1); }",
+      ".mq-prof-foton__inner { animation: mqFotonFloat 2.1s ease-in-out infinite; }",
+      "@keyframes mqFotonFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }",
+
+      ".mq-row { position: relative; z-index: 3; display: grid; gap: 20px; align-items: center; height: 100%; padding: 40px 14px 12px; }",
+
+      ".mq-island { position: relative; display: flex; flex-direction: column; width: 100%; padding: 0; border: none; background: transparent; color: inherit; cursor: pointer; outline: none; text-align: center; scroll-snap-align: center; transform: translateY(var(--wave-y, 0px)); }",
+      ".mq-island__body { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 13px 12px 12px; border-radius: 10px; border: 3px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-ilha-bg); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 9px 0 var(--mq-ilha-base), 0 12px 0 rgba(0,0,0,0.42); transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s ease, border-color 0.2s ease; animation: mqIslandFloat 5.2s ease-in-out infinite; animation-delay: var(--float-delay, 0s); }",
+      "@keyframes mqIslandFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }",
+
+      ".mq-island.selecionado .mq-island__body, .mq-island:hover:not(.bloqueado) .mq-island__body, .mq-island:focus-visible:not(.bloqueado) .mq-island__body { transform: translateY(-6px); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 0 0 3px rgba(251,191,36,0.42), 0 14px 0 var(--mq-ilha-base), 0 18px 24px rgba(0,0,0,0.45); }",
+      ".mq-island.completo .mq-island__body { border-color: var(--mq-ouro-vivo); box-shadow: inset 0 3px 0 rgba(255,251,235,0.32), 0 0 0 2px rgba(251,191,36,0.45), 0 0 22px rgba(251,191,36,0.24), 0 9px 0 var(--mq-ilha-base); }",
+      ".mq-island.bloqueado { cursor: not-allowed; }",
+      ".mq-island.bloqueado .mq-island__body { background: var(--mq-ilha-lock-bg); border-color: var(--mq-borda-forte); filter: saturate(0.25); opacity: 0.72; animation: none; }",
+      ".mq-island.shake .mq-island__body, .mq-fase-card.shake { animation: mqShake 0.3s ease; }",
+      "@keyframes mqShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }",
+
+      ".mq-island__plate { font-family: var(--mq-font-pixel); font-size: 1.04rem; font-weight: 700; letter-spacing: 0.05em; color: var(--mundo-cor, var(--mq-accent)); padding: 2px 10px; border-radius: 4px; border: 1.5px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-bg-item); }",
+      ".mq-island.completo .mq-island__plate { color: var(--mq-ouro-vivo); border-color: var(--mq-ouro-vivo); }",
+      "[data-tema='claro'] .mq-island.completo .mq-island__plate { color: var(--mq-ouro); }",
+      ".mq-diorama { width: 100%; height: 68px; border-radius: 6px; border: 2px solid var(--mq-borda-forte); background: rgba(8, 12, 20, 0.55); display: grid; place-items: center; overflow: hidden; }",
+      "[data-tema='claro'] .mq-diorama { background: rgba(24, 38, 58, 0.06); }",
+      ".mq-island__titulo { margin: 0; font-family: var(--mq-font-pixel); font-size: 1.06rem; font-weight: 700; line-height: 1.2; color: var(--mq-txt); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em; }",
+      ".mq-stars-group { display: flex; align-items: center; justify-content: center; gap: 5px; }",
+      ".mq-island__meta { font-family: var(--mq-font-pixel); font-size: 0.94rem; font-weight: 700; color: var(--mq-ouro-vivo); }",
+      "[data-tema='claro'] .mq-island__meta { color: var(--mq-ouro); }",
+      ".mq-island__cta { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding-top: 6px; border-top: 1px solid var(--mq-borda); font-family: var(--mq-font-pixel); font-size: 0.96rem; font-weight: 700; color: var(--mundo-cor, var(--mq-accent)); }",
+      ".mq-island.completo .mq-island__cta { color: var(--mq-ouro-vivo); }",
+      "[data-tema='claro'] .mq-island.completo .mq-island__cta { color: var(--mq-ouro); }",
+      ".mq-island.bloqueado .mq-island__cta { color: var(--mq-muted); }",
+
+      /* Sub-mapa horizontal (3 fases / 3 mundos do minigame) */
+      ".mq-submapa { position: relative; z-index: 3; padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 18px; }",
+      ".mq-submapa__nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }",
+      ".mq-submapa__crumb { font-family: var(--mq-font-pixel); font-size: 1.12rem; font-weight: 700; letter-spacing: 0.05em; color: var(--mundo-cor, var(--mq-accent)); }",
+      ".mq-submapa__nav-dir { display: flex; gap: 8px; flex-wrap: wrap; }",
+      ".mq-submapa__banner { display: grid; grid-template-columns: 184px 1fr auto; gap: 20px; align-items: center; padding: 16px 20px; border-radius: 10px; border: 3px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-ilha-bg); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 7px 0 var(--mq-ilha-base); }",
+      ".mq-submapa__diorama { width: 100%; height: 96px; border-radius: 8px; border: 2px solid var(--mq-borda-forte); background: rgba(8,12,20,0.58); display: grid; place-items: center; }",
+      "[data-tema='claro'] .mq-submapa__diorama { background: rgba(24,38,58,0.06); }",
+      ".mq-submapa__eyebrow { display: block; font-family: var(--mq-font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }",
+      ".mq-submapa__titulo { margin: 2px 0 6px; font-family: var(--mq-font-pixel); font-size: clamp(1.32rem, 2.3vw, 1.72rem); font-weight: 700; line-height: 1.15; color: var(--mq-txt); }",
+      ".mq-submapa__desc { margin: 0 0 8px; font-size: 0.88rem; line-height: 1.5; color: var(--mq-txt-2); }",
+      ".mq-submapa__tags { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--mq-font-mono); font-size: 0.7rem; color: var(--mq-muted); }",
+      ".mq-submapa__score { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 16px; border-radius: 8px; border: 2px solid var(--mq-ouro-borda); background: var(--mq-ouro-suave); min-width: 128px; }",
+      ".mq-submapa__score strong { font-family: var(--mq-font-pixel); font-size: 1.28rem; color: var(--mq-ouro-vivo); line-height: 1; }",
+      "[data-tema='claro'] .mq-submapa__score strong { color: var(--mq-ouro); }",
+      ".mq-submapa__score span { font-family: var(--mq-font-pixel); font-size: 0.82rem; color: var(--mq-txt-2); }",
+
+      ".mq-submapa-track-box { position: relative; border-radius: 10px; border: 2px solid var(--mq-borda-forte); background: rgba(8,12,20,0.36); padding: 18px 18px 20px; overflow-x: auto; }",
+      "[data-tema='claro'] .mq-submapa-track-box { background: rgba(255,255,255,0.56); }",
+      ".mq-submapa-track-inner { position: relative; min-width: 680px; display: grid; gap: 28px; align-items: stretch; padding: 54px 8px 6px; }",
+      ".mq-submapa-track-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }",
+      ".mq-submapa-foton { position: absolute; width: 54px; height: 54px; z-index: 6; pointer-events: none; transform: translate(-50%, -100%); transition: left 0.4s cubic-bezier(0.22,1,0.36,1), top 0.4s cubic-bezier(0.22,1,0.36,1); }",
+
+      ".mq-fase-card { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 16px 15px 15px; border-radius: 10px; border: 3px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-ilha-bg); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 8px 0 var(--mq-ilha-base), 0 12px 0 rgba(0,0,0,0.35); transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; height: 100%; cursor: pointer; }",
+      ".mq-fase-card.foco-fase:not(.bloqueado), .mq-fase-card:hover:not(.bloqueado) { transform: translateY(-5px); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 0 0 2px rgba(251,191,36,0.45), 0 12px 0 var(--mq-ilha-base), 0 18px 24px rgba(0,0,0,0.4); }",
+      ".mq-fase-card.completa { border-color: var(--mq-ouro-vivo); }",
+      ".mq-fase-card.bloqueado { background: var(--mq-ilha-lock-bg); border-color: var(--mq-borda-forte); filter: saturate(0.25); opacity: 0.72; cursor: not-allowed; }",
+      ".mq-fase-card.recem-desb { animation: mqUnlockPop 0.75s cubic-bezier(0.22,1,0.36,1); }",
+      "@keyframes mqUnlockPop { 0%{transform:scale(0.92);box-shadow:0 0 0 0 rgba(251,191,36,0.85)} 50%{transform:scale(1.04);box-shadow:0 0 0 14px rgba(251,191,36,0)} 100%{transform:scale(1)} }",
+
+      ".mq-fase-card__badge { font-family: var(--mq-font-pixel); font-size: 1rem; font-weight: 700; letter-spacing: 0.06em; padding: 4px 12px; border-radius: 4px; border: 2px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-bg-item); color: var(--mundo-cor, var(--mq-accent)); }",
+      ".mq-fase-card.completa .mq-fase-card__badge { border-color: var(--mq-ouro-vivo); color: var(--mq-ouro-vivo); }",
+      "[data-tema='claro'] .mq-fase-card.completa .mq-fase-card__badge { color: var(--mq-ouro); }",
+      ".mq-fase-card.bloqueado .mq-fase-card__badge { border-color: var(--mq-borda-forte); color: var(--mq-muted); }",
+      ".mq-fase-card__emblema { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 8px; border: 2px solid var(--mq-borda-forte); background: rgba(8,12,20,0.45); }",
+      "[data-tema='claro'] .mq-fase-card__emblema { background: rgba(24,38,58,0.05); }",
+      ".mq-fase-card__stars { display: flex; align-items: center; justify-content: center; gap: 7px; }",
+      ".mq-fase-card__titulo { margin: 0; font-family: var(--mq-font-pixel); font-size: 1.18rem; font-weight: 700; line-height: 1.2; color: var(--mq-txt); }",
+      ".mq-fase-card__desc { margin: 0; font-size: 0.84rem; line-height: 1.46; color: var(--mq-txt-2); flex: 1; }",
+      ".mq-fase-card__status { font-family: var(--mq-font-mono); font-size: 0.67rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 4px; border: 1px solid var(--mq-ouro-borda); background: var(--mq-ouro-suave); color: var(--mq-ouro-vivo); }",
+      "[data-tema='claro'] .mq-fase-card__status { color: var(--mq-ouro); }",
+      ".mq-fase-card__status.ok { border-color: var(--ok-borda, rgba(74,222,128,0.34)); background: var(--ok-bg, rgba(34,197,94,0.1)); color: var(--ok-txt, #86efac); }",
+      ".mq-fase-card__status.lock { border-color: var(--mq-borda-forte); background: var(--mq-bg-item); color: var(--mq-muted); }",
+      ".mq-fase-card .mq-px-btn { width: 100%; }",
+
+      /* Catálogo em cards horizontais (Overworld geral) */
+      ".mq-catalogo { padding-top: 24px; border-top: 1px solid var(--mq-borda); }",
+      ".mq-catalogo__cabecalho { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; }",
+      ".mq-catalogo__eyebrow { display: block; font-family: var(--mq-font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mq-ouro); font-weight: 600; margin-bottom: 6px; }",
+      ".mq-catalogo__cabecalho h2 { margin: 0 0 4px; font-family: var(--mq-font-serif); font-size: clamp(1.6rem, 2.8vw, 2.15rem); font-weight: 400; color: var(--mq-txt); }",
+      ".mq-catalogo__contador { margin: 0; color: var(--mq-muted); font-size: 0.85rem; }",
+      ".mq-catalogo__controles { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }",
+      ".mq-busca-input { width: 280px; max-width: 100%; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--mq-borda-forte); background: var(--mq-bg-input); color: var(--mq-txt); font-family: inherit; font-size: 0.84rem; }",
+      ".mq-busca-input:focus { outline: none; border-color: var(--mq-ouro); background: var(--mq-bg-card); }",
+
+      ".mq-chips { display: flex; gap: 8px; flex-wrap: wrap; }",
+      ".mq-chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--mq-borda-forte); background: var(--mq-bg-card); color: var(--mq-txt-2); font-family: inherit; font-size: 0.78rem; font-weight: 500; cursor: pointer; transition: border-color 0.18s, background 0.18s, color 0.18s; }",
+      ".mq-chip:hover { border-color: var(--mq-txt); color: var(--mq-txt); }",
+      ".mq-chip.ativo { border-color: var(--mq-btn-pri-bg); background: var(--mq-btn-pri-bg); color: var(--mq-btn-pri-txt); }",
+      ".mq-chip__dot { width: 7px; height: 7px; border-radius: 50%; }",
+
+      ".mq-lista-h { display: flex; flex-direction: column; gap: 16px; }",
+      ".mq-mundo-hcard { display: grid; grid-template-columns: 188px 1fr 226px; gap: 24px; align-items: center; padding: 20px 24px; border-radius: 14px; border: 1px solid var(--mq-borda); border-left: 4px solid var(--cor, var(--mq-accent)); background: var(--mq-bg-card); box-shadow: var(--mq-sombra-card); transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s; }",
+      ".mq-mundo-hcard:hover { border-color: var(--mq-borda-forte); border-left-color: var(--cor, var(--mq-accent)); background: var(--mq-bg-card-hover); transform: translateY(-2px); box-shadow: var(--mq-sombra-hover); }",
+      ".mq-mundo-hcard__left { display: flex; flex-direction: column; align-items: center; gap: 8px; }",
+      ".mq-mundo-hcard__badge { font-family: var(--mq-font-pixel); font-size: 1rem; font-weight: 700; letter-spacing: 0.06em; padding: 3px 12px; border-radius: 4px; border: 2px solid var(--cor, var(--mq-accent)); background: var(--mq-bg-item); color: var(--cor, var(--mq-accent)); }",
+      ".mq-mundo-hcard__diorama { width: 100%; height: 76px; border-radius: 8px; border: 2px solid var(--mq-borda-forte); background: rgba(8,12,20,0.52); display: grid; place-items: center; overflow: hidden; }",
+      "[data-tema='claro'] .mq-mundo-hcard__diorama { background: rgba(24,38,58,0.06); }",
+      ".mq-mundo-hcard__center { display: flex; flex-direction: column; gap: 8px; min-width: 0; }",
+      ".mq-mundo-hcard__cat { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mq-font-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mq-txt-2); }",
+      ".mq-mundo-hcard__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cor, var(--mq-accent)); }",
+      ".mq-mundo-hcard__titulo { margin: 0; font-family: var(--mq-font-serif); font-size: 1.48rem; font-weight: 400; line-height: 1.2; color: var(--mq-txt); }",
+      ".mq-mundo-hcard__desc { margin: 0; font-size: 0.9rem; line-height: 1.58; color: var(--mq-txt-2); }",
+      ".mq-mundo-hcard__tags { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }",
+      ".mq-tag { font-size: 0.72rem; color: var(--mq-muted); font-family: var(--mq-font-mono); }",
+      ".mq-mundo-hcard__right { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding-left: 20px; border-left: 1px solid var(--mq-borda); height: 100%; }",
+      ".mq-mundo-hcard__stars { display: flex; align-items: center; gap: 6px; }",
+      ".mq-mundo-hcard__score { font-family: var(--mq-font-pixel); font-size: 1.08rem; font-weight: 700; color: var(--mq-ouro-vivo); }",
+      "[data-tema='claro'] .mq-mundo-hcard__score { color: var(--mq-ouro); }",
+      ".mq-mundo-hcard__right .mq-px-btn { width: 100%; }",
+
+      ".mq-vazio { text-align: center; padding: 52px 20px; border: 1px dashed var(--mq-borda-forte); border-radius: 14px; background: var(--mq-bg-card); }",
+      ".mq-vazio h3 { margin: 0 0 6px; font-family: var(--mq-font-serif); font-weight: 400; font-size: 1.3rem; }",
+      ".mq-vazio p { margin: 0 0 16px; color: var(--mq-muted); font-size: 0.88rem; }",
+
+      /* Modal #slot-jogo */
+      ".mq-modal-backdrop { position: fixed; inset: 0; z-index: 900; background: var(--mq-bg-backdrop); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); display: grid; place-items: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; font-family: var(--mq-font-sans); color: var(--mq-txt); }",
+      ".mq-modal-backdrop.aberto { opacity: 1; pointer-events: auto; }",
+      ".mq-modal-backdrop[hidden] { display: none; }",
+      ".mq-fase-modal { width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; border-radius: 12px; border: 3px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-bg-elevado); box-shadow: inset 0 2px 0 var(--mq-pixel-bevel), 0 10px 0 var(--mq-pixel-sombra), var(--mq-sombra-modal); padding: 24px 26px 22px; transform: translateY(10px) scale(0.98); transition: transform 0.22s ease; }",
+      ".mq-modal-backdrop.aberto .mq-fase-modal { transform: translateY(0) scale(1); }",
+      ".mq-fase-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; }",
+      ".mq-fase-modal__tag { display: block; font-family: var(--mq-font-pixel); font-size: 1.02rem; font-weight: 700; letter-spacing: 0.06em; color: var(--mundo-cor, var(--mq-accent)); margin-bottom: 4px; }",
+      ".mq-fase-modal__titulo { margin: 0; font-family: var(--mq-font-pixel); font-size: 1.55rem; font-weight: 700; line-height: 1.18; color: var(--mq-txt); }",
+      ".mq-fase-modal__fechar { width: 36px; height: 36px; border-radius: 6px; border: 2px solid var(--mq-pixel-borda); background: var(--mq-bg-item); color: var(--mq-txt); font-family: var(--mq-font-pixel); font-size: 1.3rem; line-height: 1; cursor: pointer; flex-shrink: 0; }",
+      ".mq-fase-modal__fechar:hover { border-color: var(--mq-ouro-vivo); color: var(--mq-ouro-vivo); }",
+
+      "#slot-jogo { width: 100%; aspect-ratio: 16 / 9; min-height: 220px; border-radius: 8px; border: 3px dashed var(--mq-borda-forte); background: linear-gradient(to right, var(--mq-grade-cor) 1px, transparent 1px), linear-gradient(to bottom, var(--mq-grade-cor) 1px, transparent 1px), var(--mq-bg-item); background-size: 28px 28px, 28px 28px, auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 22px; gap: 10px; margin-bottom: 16px; }",
+      ".mq-slot-jogo__titulo { margin: 0; font-family: var(--mq-font-pixel); font-size: 1.32rem; font-weight: 700; letter-spacing: 0.04em; color: var(--mq-ouro-vivo); }",
+      "[data-tema='claro'] .mq-slot-jogo__titulo { color: var(--mq-ouro); }",
+      ".mq-slot-jogo__desc { margin: 0; max-width: 460px; font-size: 0.9rem; color: var(--mq-txt-2); line-height: 1.5; }",
+      ".mq-slot-jogo__meta { font-family: var(--mq-font-mono); font-size: 0.72rem; color: var(--mq-muted); padding: 5px 10px; border-radius: 4px; border: 1px solid var(--mq-borda); background: var(--mq-bg-card); }",
+
+      ".mq-fase-modal__stars-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 12px 16px; border-radius: 8px; border: 2px solid var(--mq-borda-forte); background: var(--mq-bg-item); margin-bottom: 16px; }",
+      ".mq-fase-modal__stars { display: flex; align-items: center; gap: 10px; }",
+      ".mq-star-preview-ctrl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-family: var(--mq-font-mono); font-size: 0.71rem; color: var(--mq-muted); }",
+      ".mq-star-preview-btn { padding: 4px 10px; border-radius: 4px; border: 1.5px solid var(--mq-borda-forte); background: var(--mq-bg-card); color: var(--mq-txt-2); font-family: var(--mq-font-pixel); font-size: 0.94rem; font-weight: 700; cursor: pointer; }",
+      ".mq-star-preview-btn.ativo { border-color: var(--mq-ouro-vivo); background: var(--mq-ouro-vivo); color: #1c1204; }",
+      ".mq-fase-modal__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }",
+
+      /* Toast de aviso */
+      ".mq-toast-msg { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px); z-index: 950; padding: 10px 18px; border-radius: 6px; border: 2px solid var(--mq-ouro-vivo); background: var(--mq-bg-elevado); color: var(--mq-ouro-vivo); font-family: var(--mq-font-pixel); font-size: 1rem; font-weight: 700; box-shadow: 0 6px 0 var(--mq-pixel-sombra); opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }",
+      "[data-tema='claro'] .mq-toast-msg { color: var(--mq-ouro); }",
+      ".mq-toast-msg.visivel { opacity: 1; transform: translateX(-50%) translateY(0); }",
+
+      /* Responsivo */
+      "@media (max-width: 980px) {",
+      "  .mq-submapa__banner { grid-template-columns: 1fr; text-align: center; }",
+      "  .mq-submapa__diorama { max-width: 240px; margin: 0 auto; }",
+      "  .mq-submapa__tags { justify-content: center; }",
+      "  .mq-submapa__score { justify-self: center; }",
+      "  .mq-mundo-hcard { grid-template-columns: 156px 1fr; gap: 16px 20px; }",
+      "  .mq-mundo-hcard__right { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; padding: 14px 0 0; border-left: none; border-top: 1px solid var(--mq-borda); }",
+      "  .mq-mundo-hcard__right .mq-px-btn { width: auto; }",
+      "  .mq-catalogo__controles { align-items: flex-start; }",
+      "}",
+      "@media (max-width: 680px) {",
+      "  .mq-pan-wrap { padding: 14px 12px 16px; }",
+      "  .mq-nav-arrow { display: none; }",
+      "  .mq-submapa { padding: 16px 12px 20px; }",
+      "  .mq-mundo-hcard { grid-template-columns: 1fr; }",
+      "  .mq-mundo-hcard__right { flex-direction: column; }",
+      "  .mq-mundo-hcard__right .mq-px-btn { width: 100%; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .mq-root *, .mq-root *::before, .mq-root *::after, .mq-modal-backdrop, .mq-modal-backdrop * {",
+      "    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;",
+      "  }",
+      "}"
+    ].join("\n");
     document.head.appendChild(style);
   }
 
-  /* =========================================================================
-     2. CENÁRIOS TEMÁTICOS DE FUNDO (1 BIOMA CIENTÍFICO POR EXPERIMENTO)
-     ========================================================================= */
-  function desenharCenarioTematico(tema) {
-    var t = (tema || 'thomson').toLowerCase();
+  /* ============================================================================
+     4. GERADORES DE SVG PIXEL ART (ESTRELAS, CADEADO, PROF. FÓTON, DIORAMAS)
+     ============================================================================ */
+  function pixelStarSVG(cheia, size) {
+    var tam = typeof size === "number" ? size : 30;
+    var matriz = [
+      ".....O.....",
+      "....OGO....",
+      "....OWO....",
+      ".OOOGGGOOO.",
+      "OGGWWWWGGGO",
+      ".OGGWGGAO..",
+      "..OGGAAO...",
+      ".OGGOOGGO..",
+      ".OGOO.OGO..",
+      ".OO.....OO."
+    ];
+    var pal = cheia
+      ? { O: "#451a03", G: "#fbbf24", W: "#fffbeb", A: "#d97706" }
+      : (temaEhClaro()
+          ? { O: "#94a3b8", G: "#e8e3d6", W: "#f3efe4", A: "#d5cebc" }
+          : { O: "#475569", G: "#1a2333", W: "#253147", A: "#111826" });
 
-    if (t === 'thomson') {
-      return [
-        '<g opacity="0.55" pointer-events="none">',
-        '  <rect x="44" y="64" width="872" height="248" rx="48" fill="none" stroke="rgba(108,180,238,0.14)" stroke-width="2" stroke-dasharray="6 8"/>',
-        '  <line x1="92" y1="118" x2="258" y2="118" stroke="rgba(229,169,60,0.28)" stroke-width="4" stroke-linecap="round"/>',
-        '  <line x1="92" y1="298" x2="258" y2="298" stroke="rgba(229,169,60,0.28)" stroke-width="4" stroke-linecap="round"/>',
-        '  <line x1="125" y1="128" x2="125" y2="288" stroke="rgba(229,169,60,0.10)" stroke-dasharray="4 6"/>',
-        '  <line x1="225" y1="128" x2="225" y2="288" stroke="rgba(229,169,60,0.10)" stroke-dasharray="4 6"/>',
-        '  <circle cx="462" cy="156" r="102" fill="none" stroke="rgba(192,132,252,0.18)" stroke-width="6"/>',
-        '  <circle cx="498" cy="172" r="114" fill="none" stroke="rgba(192,132,252,0.14)" stroke-width="4"/>',
-        '  <line x1="874" y1="92" x2="874" y2="288" stroke="rgba(34,197,94,0.32)" stroke-width="4" stroke-linecap="round"/>',
-        '  <circle cx="785" cy="212" r="88" fill="none" stroke="rgba(192,132,252,0.13)" stroke-dasharray="4 6"/>',
-        '  <circle cx="785" cy="212" r="116" fill="none" stroke="rgba(108,180,238,0.09)" stroke-dasharray="2 8"/>',
-        '</g>'
-      ].join('');
+    var rects = "";
+    for (var y = 0; y < matriz.length; y++) {
+      for (var x = 0; x < matriz[y].length; x++) {
+        var ch = matriz[y][x];
+        if (ch !== ".") {
+          rects += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + pal[ch] + '"/>';
+        }
+      }
     }
-
-    if (t === 'millikan') {
-      return [
-        '<g opacity="0.55" pointer-events="none">',
-        '  <line x1="70" y1="78" x2="890" y2="78" stroke="rgba(229,169,60,0.22)" stroke-width="5" stroke-linecap="round"/>',
-        '  <line x1="70" y1="308" x2="890" y2="308" stroke="rgba(229,169,60,0.22)" stroke-width="5" stroke-linecap="round"/>',
-        '  <circle cx="290" cy="128" r="8" fill="rgba(229,169,60,0.22)"/>',
-        '  <circle cx="640" cy="256" r="11" fill="rgba(229,169,60,0.18)"/>',
-        '  <circle cx="345" cy="268" r="6" fill="rgba(108,180,238,0.24)"/>',
-        '</g>'
-      ].join('');
-    }
-
-    if (t === 'rutherford') {
-      return [
-        '<g opacity="0.55" pointer-events="none">',
-        '  <line x1="480" y1="44" x2="480" y2="342" stroke="rgba(229,169,60,0.34)" stroke-width="5"/>',
-        '  <path d="M 80 120 Q 440 126 880 72" fill="none" stroke="rgba(108,180,238,0.16)" stroke-width="2" stroke-dasharray="5 6"/>',
-        '  <path d="M 80 264 Q 440 258 880 314" fill="none" stroke="rgba(108,180,238,0.16)" stroke-width="2" stroke-dasharray="5 6"/>',
-        '  <circle cx="480" cy="160" r="18" fill="rgba(229,169,60,0.18)" stroke="rgba(229,169,60,0.38)"/>',
-        '</g>'
-      ].join('');
-    }
-
-    if (t === 'fotoeletrico') {
-      return [
-        '<g opacity="0.55" pointer-events="none">',
-        '  <rect x="76" y="72" width="14" height="244" rx="5" fill="rgba(108,180,238,0.22)"/>',
-        '  <rect x="870" y="72" width="14" height="244" rx="5" fill="rgba(192,132,252,0.22)"/>',
-        '  <path d="M 110 104 Q 130 88 150 104 T 190 104 T 230 104" fill="none" stroke="rgba(229,169,60,0.35)" stroke-width="2.5"/>',
-        '  <path d="M 110 278 Q 130 262 150 278 T 190 278 T 230 278" fill="none" stroke="rgba(192,132,252,0.30)" stroke-width="2.5"/>',
-        '</g>'
-      ].join('');
-    }
-
-    return [
-      '<g opacity="0.52" pointer-events="none">',
-      '  <circle cx="480" cy="195" r="76" fill="none" stroke="rgba(108,180,238,0.16)" stroke-dasharray="4 6"/>',
-      '  <circle cx="480" cy="195" r="142" fill="none" stroke="rgba(229,169,60,0.14)" stroke-dasharray="5 7"/>',
-      '  <circle cx="480" cy="195" r="218" fill="none" stroke="rgba(192,132,252,0.12)" stroke-dasharray="6 8"/>',
-      '</g>'
-    ].join('');
+    var h = Math.round((tam * 10) / 11);
+    return '<svg class="mq-px-star ' + (cheia ? "cheia" : "vazia") + '" width="' + tam + '" height="' + h + '" viewBox="0 0 11 10" shape-rendering="crispEdges" aria-hidden="true">' + rects + "</svg>";
   }
 
-  /* =========================================================================
-     3. COORDENADAS DAS ILHAS (SUPORTA 2 A 5 MUNDOS, PADRÃO 3 MUNDOS)
-     ========================================================================= */
-  function calcularPosicoesIlhas(n, W, H) {
-    if (n === 3) {
-      return [
-        { x: 175, y: 214 },
-        { x: 480, y: 158 },
-        { x: 785, y: 214 }
-      ];
+  function pixelCadeadoSVG(size) {
+    var s = typeof size === "number" ? size : 18;
+    return (
+      '<svg class="mq-px-svg" width="' + s + '" height="' + s + '" viewBox="0 0 12 12" aria-hidden="true">' +
+        '<rect x="4" y="1" width="4" height="1" fill="var(--mq-muted)"/>' +
+        '<rect x="3" y="2" width="1" height="3" fill="var(--mq-muted)"/>' +
+        '<rect x="8" y="2" width="1" height="3" fill="var(--mq-muted)"/>' +
+        '<rect x="2" y="5" width="8" height="6" fill="var(--mq-muted)"/>' +
+        '<rect x="3" y="6" width="6" height="4" fill="var(--mq-bg-card)"/>' +
+        '<rect x="5" y="7" width="2" height="2" fill="var(--mq-muted)"/>' +
+      "</svg>"
+    );
+  }
+
+  /**
+   * Avatar do Prof. Fóton sobre o mapa:
+   * Usa o Prof. Fóton oficial (prof-foton.js) dentro de um distintivo pixel art;
+   * caso prof-foton.js não esteja carregado, cai no sprite pixel art original.
+   */
+  function profFotonSVG(expressao) {
+    if (global.ProfFoton && typeof global.ProfFoton.avatarSVG === "function") {
+      return '<div class="mq-foton-badge">' + global.ProfFoton.avatarSVG(expressao || "empolgado", 46) + "</div>";
     }
-    var pts = [];
-    var padX = 145;
-    var span = W - padX * 2;
-    for (var i = 0; i < n; i++) {
-      var t = n === 1 ? 0.5 : i / (n - 1);
-      pts.push({
-        x: Math.round(padX + t * span),
-        y: Math.round(i % 2 === 0 ? H * 0.56 : H * 0.40)
+    var matriz = [
+      "....YY....",
+      "...YYYY...",
+      "..BBBBBB..",
+      ".BWWWWWWB.",
+      ".BWKWWKWB.",
+      ".BWWWWWWB.",
+      "..CCCCCC..",
+      ".CWWWWWWC.",
+      "..WWWWWW..",
+      "..KK..KK.."
+    ];
+    var pal = { Y: "#fbbf24", B: "#1e293b", W: "#f8fafc", K: "#0f172a", C: "#6cb4ee" };
+    var r = "";
+    for (var y = 0; y < matriz.length; y++) {
+      for (var x = 0; x < matriz[y].length; x++) {
+        var ch = matriz[y][x];
+        if (ch !== ".") {
+          r += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + pal[ch] + '"/>';
+        }
+      }
+    }
+    return '<svg class="mq-px-svg" width="46" height="46" viewBox="0 0 10 10" aria-hidden="true">' + r + "</svg>";
+  }
+
+  function dioramaSVG(mundoId, cor) {
+    if (mundoId === "mundo01-fotoeletrico") {
+      return (
+        '<svg class="mq-px-svg" width="132" height="64" viewBox="0 0 33 16">' +
+          '<rect x="3" y="3" width="3" height="11" fill="' + cor + '"/>' +
+          '<rect x="27" y="4" width="2" height="9" fill="#94a3b8"/>' +
+          '<rect x="9" y="2" width="2" height="2" fill="#fbbf24"/>' +
+          '<rect x="12" y="4" width="2" height="2" fill="#fbbf24"/>' +
+          '<rect x="15" y="6" width="2" height="2" fill="#fde68a"/>' +
+          '<rect x="10" y="9" width="2" height="2" fill="#e0f2fe"/>' +
+          '<rect x="16" y="10" width="2" height="2" fill="#7dd3fc"/>' +
+          '<rect x="22" y="11" width="2" height="2" fill="' + cor + '"/>' +
+        "</svg>"
+      );
+    }
+    if (mundoId === "mundo02-deflexao") {
+      return (
+        '<svg class="mq-px-svg" width="132" height="64" viewBox="0 0 33 16">' +
+          '<rect x="2" y="4" width="29" height="8" fill="none" stroke="' + cor + '" stroke-width="1"/>' +
+          '<rect x="11" y="2" width="8" height="2" fill="#fbbf24"/>' +
+          '<rect x="11" y="12" width="8" height="2" fill="#94a3b8"/>' +
+          '<rect x="4" y="8" width="4" height="1" fill="#e9d5ff"/>' +
+          '<rect x="8" y="8" width="4" height="1" fill="' + cor + '"/>' +
+          '<rect x="12" y="7" width="4" height="1" fill="' + cor + '"/>' +
+          '<rect x="16" y="6" width="4" height="1" fill="' + cor + '"/>' +
+          '<rect x="20" y="5" width="4" height="1" fill="#fde68a"/>' +
+          '<rect x="24" y="5" width="3" height="2" fill="#fde68a"/>' +
+        "</svg>"
+      );
+    }
+    if (mundoId === "mundo03-michelson") {
+      return (
+        '<svg class="mq-px-svg" width="132" height="64" viewBox="0 0 33 16">' +
+          '<rect x="2" y="7" width="5" height="2" fill="#ef4444"/>' +
+          '<rect x="7" y="8" width="8" height="1" fill="' + cor + '"/>' +
+          '<rect x="15" y="6" width="1" height="1" fill="#e2e8f0"/>' +
+          '<rect x="16" y="7" width="1" height="1" fill="#e2e8f0"/>' +
+          '<rect x="17" y="8" width="1" height="1" fill="#e2e8f0"/>' +
+          '<rect x="16" y="2" width="1" height="5" fill="' + cor + '"/>' +
+          '<rect x="14" y="1" width="5" height="1" fill="#94a3b8"/>' +
+          '<rect x="17" y="8" width="8" height="1" fill="' + cor + '"/>' +
+          '<rect x="25" y="5" width="5" height="6" fill="none" stroke="' + cor + '" stroke-width="1"/>' +
+          '<rect x="27" y="7" width="1" height="2" fill="#fecaca"/>' +
+        "</svg>"
+      );
+    }
+    if (mundoId === "mundo04-carga-especifica") {
+      return (
+        '<svg class="mq-px-svg" width="132" height="64" viewBox="0 0 33 16">' +
+          '<rect x="6" y="2" width="2" height="12" fill="#e5a93c"/>' +
+          '<rect x="25" y="2" width="2" height="12" fill="#e5a93c"/>' +
+          '<rect x="12" y="3" width="9" height="10" fill="none" stroke="' + cor + '" stroke-width="1"/>' +
+          '<rect x="13" y="4" width="7" height="8" fill="none" stroke="#bae6fd" stroke-width="1"/>' +
+          '<rect x="16" y="3" width="2" height="2" fill="#fffbeb"/>' +
+        "</svg>"
+      );
+    }
+    if (mundoId === "mundo05-filtro-wien") {
+      return (
+        '<svg class="mq-px-svg" width="132" height="64" viewBox="0 0 33 16">' +
+          '<rect x="8" y="2" width="16" height="2" fill="#fbbf24"/>' +
+          '<rect x="8" y="12" width="16" height="2" fill="#94a3b8"/>' +
+          '<rect x="11" y="5" width="1" height="1" fill="' + cor + '"/>' +
+          '<rect x="16" y="5" width="1" height="1" fill="' + cor + '"/>' +
+          '<rect x="21" y="5" width="1" height="1" fill="' + cor + '"/>' +
+          '<rect x="11" y="10" width="1" height="1" fill="' + cor + '"/>' +
+          '<rect x="16" y="10" width="1" height="1" fill="' + cor + '"/>' +
+          '<rect x="21" y="10" width="1" height="1" fill="' + cor + '"/>' +
+          '<rect x="3" y="7" width="27" height="2" fill="#dbeafe"/>' +
+        "</svg>"
+      );
+    }
+    return (
+      '<svg class="mq-px-svg" width="132" height="64" viewBox="0 0 33 16">' +
+        '<rect x="3" y="4" width="8" height="8" fill="#ea580c"/>' +
+        '<rect x="4" y="5" width="6" height="6" fill="#fb923c"/>' +
+        '<rect x="5" y="6" width="4" height="4" fill="#fef08a"/>' +
+        '<rect x="13" y="6" width="3" height="1" fill="' + cor + '"/>' +
+        '<rect x="16" y="7" width="3" height="1" fill="#fde68a"/>' +
+        '<rect x="13" y="9" width="3" height="1" fill="' + cor + '"/>' +
+        '<rect x="22" y="3" width="2" height="10" fill="#93c5fd"/>' +
+        '<rect x="26" y="5" width="4" height="6" fill="#64748b"/>' +
+      "</svg>"
+    );
+  }
+
+  function emblemaFaseSVG(tipo, cor) {
+    var mapa = {
+      filtro: '<rect x="4" y="2" width="8" height="12" fill="none" stroke="' + cor + '" stroke-width="1"/><rect x="6" y="4" width="4" height="3" fill="#fbbf24"/><rect x="6" y="9" width="4" height="3" fill="' + cor + '"/>',
+      tensao: '<rect x="3" y="3" width="10" height="10" fill="none" stroke="' + cor + '" stroke-width="1"/><rect x="5" y="9" width="6" height="1" fill="#fbbf24"/><rect x="7" y="4" width="2" height="5" fill="' + cor + '"/>',
+      reta: '<rect x="2" y="13" width="12" height="1" fill="#94a3b8"/><rect x="2" y="2" width="1" height="12" fill="#94a3b8"/><rect x="4" y="11" width="2" height="2" fill="#fbbf24"/><rect x="7" y="8" width="2" height="2" fill="#fbbf24"/><rect x="10" y="5" width="2" height="2" fill="' + cor + '"/>',
+      parabola: '<rect x="2" y="10" width="3" height="1" fill="' + cor + '"/><rect x="5" y="9" width="3" height="1" fill="' + cor + '"/><rect x="8" y="7" width="3" height="1" fill="#fbbf24"/><rect x="11" y="4" width="2" height="2" fill="#fbbf24"/>',
+      arco: '<rect x="3" y="12" width="2" height="2" fill="' + cor + '"/><rect x="4" y="9" width="2" height="3" fill="' + cor + '"/><rect x="6" y="6" width="3" height="2" fill="#fbbf24"/><rect x="9" y="4" width="3" height="2" fill="' + cor + '"/>',
+      equilibrio: '<rect x="2" y="7" width="12" height="2" fill="' + cor + '"/><rect x="7" y="3" width="2" height="10" fill="#fbbf24"/><rect x="4" y="3" width="8" height="1" fill="#fde68a"/>',
+      franjas: '<rect x="3" y="3" width="10" height="10" fill="none" stroke="' + cor + '" stroke-width="1"/><rect x="5" y="5" width="6" height="6" fill="none" stroke="#fca5a5" stroke-width="1"/><rect x="7" y="7" width="2" height="2" fill="#fef08a"/>',
+      engrenagem: '<rect x="5" y="5" width="6" height="6" fill="' + cor + '"/><rect x="7" y="2" width="2" height="12" fill="' + cor + '"/><rect x="2" y="7" width="12" height="2" fill="' + cor + '"/><rect x="7" y="7" width="2" height="2" fill="#0c1017"/>',
+      onda: '<rect x="1" y="7" width="3" height="2" fill="' + cor + '"/><rect x="4" y="4" width="3" height="2" fill="#fbbf24"/><rect x="7" y="7" width="3" height="2" fill="' + cor + '"/><rect x="10" y="10" width="3" height="2" fill="#fbbf24"/>',
+      feixe: '<rect x="2" y="5" width="3" height="6" fill="#94a3b8"/><rect x="5" y="7" width="9" height="2" fill="' + cor + '"/>',
+      bobina: '<rect x="4" y="2" width="2" height="12" fill="#fbbf24"/><rect x="10" y="2" width="2" height="12" fill="#fbbf24"/><rect x="6" y="7" width="4" height="2" fill="' + cor + '"/>',
+      orbita: '<rect x="3" y="3" width="10" height="10" fill="none" stroke="' + cor + '" stroke-width="1"/><rect x="7" y="2" width="2" height="2" fill="#fbbf24"/><rect x="7" y="7" width="2" height="2" fill="' + cor + '"/>',
+      cruzados: '<rect x="2" y="7" width="12" height="2" fill="#fbbf24"/><rect x="7" y="2" width="2" height="12" fill="' + cor + '"/>',
+      vetor: '<rect x="2" y="7" width="10" height="2" fill="' + cor + '"/><rect x="10" y="5" width="2" height="6" fill="#fbbf24"/><rect x="12" y="7" width="2" height="2" fill="#fbbf24"/>',
+      velocidade: '<rect x="2" y="10" width="12" height="2" fill="' + cor + '"/><rect x="4" y="6" width="8" height="2" fill="#fbbf24"/><rect x="6" y="3" width="4" height="2" fill="#fde68a"/>',
+      forno: '<rect x="3" y="3" width="10" height="10" fill="#ea580c"/><rect x="5" y="5" width="6" height="6" fill="#fb923c"/><rect x="6" y="6" width="4" height="4" fill="#fef08a"/>',
+      potencia: '<rect x="2" y="12" width="12" height="1" fill="#94a3b8"/><rect x="4" y="10" width="2" height="2" fill="' + cor + '"/><rect x="7" y="7" width="2" height="5" fill="#fbbf24"/><rect x="10" y="3" width="2" height="9" fill="#fde68a"/>',
+      janela: '<rect x="3" y="2" width="3" height="12" fill="#93c5fd"/><rect x="7" y="6" width="4" height="1" fill="' + cor + '"/><rect x="7" y="9" width="4" height="1" fill="#fbbf24"/><rect x="12" y="4" width="2" height="8" fill="#64748b"/>'
+    };
+    return '<svg class="mq-px-svg" width="48" height="48" viewBox="0 0 16 16" aria-hidden="true">' + (mapa[tipo] || mapa.orbita) + "</svg>";
+  }
+
+  function sceneryHTML() {
+    return [
+      '<div class="mq-scenery" aria-hidden="true">',
+      '  <div data-mq="stars-bg" class="mq-stars-bg"></div>',
+      '  <div data-mq="risers" class="mq-risers"></div>',
+      '  <svg class="mq-sun mq-px-svg" viewBox="0 0 16 16">',
+      '    <rect x="7" y="0" width="2" height="2" fill="#f59e0b"/>',
+      '    <rect x="7" y="14" width="2" height="2" fill="#f59e0b"/>',
+      '    <rect x="0" y="7" width="2" height="2" fill="#f59e0b"/>',
+      '    <rect x="14" y="7" width="2" height="2" fill="#f59e0b"/>',
+      '    <rect x="2" y="2" width="2" height="2" fill="#fbbf24"/>',
+      '    <rect x="12" y="2" width="2" height="2" fill="#fbbf24"/>',
+      '    <rect x="2" y="12" width="2" height="2" fill="#fbbf24"/>',
+      '    <rect x="12" y="12" width="2" height="2" fill="#fbbf24"/>',
+      '    <rect x="4" y="4" width="8" height="8" fill="#fbbf24"/>',
+      '    <rect x="5" y="5" width="6" height="6" fill="#fef08a"/>',
+      '  </svg>',
+      '  <svg class="mq-cloud mq-cloud--1 mq-px-svg" width="96" height="36" viewBox="0 0 24 9"><rect x="6" y="1" width="8" height="2" fill="var(--mq-nuvem)"/><rect x="3" y="3" width="15" height="2" fill="var(--mq-nuvem)"/><rect x="1" y="5" width="22" height="3" fill="var(--mq-nuvem)"/></svg>',
+      '  <svg class="mq-cloud mq-cloud--2 mq-px-svg" width="120" height="44" viewBox="0 0 24 9"><rect x="8" y="1" width="7" height="2" fill="var(--mq-nuvem)"/><rect x="4" y="3" width="14" height="2" fill="var(--mq-nuvem)"/><rect x="0" y="5" width="23" height="3" fill="var(--mq-nuvem)"/></svg>',
+      '  <svg class="mq-cloud mq-cloud--3 mq-px-svg" width="84" height="32" viewBox="0 0 24 9"><rect x="5" y="1" width="9" height="2" fill="var(--mq-nuvem)"/><rect x="2" y="3" width="16" height="2" fill="var(--mq-nuvem)"/><rect x="1" y="5" width="21" height="3" fill="var(--mq-nuvem)"/></svg>',
+      '  <svg class="mq-hills mq-px-svg" viewBox="0 0 1200 118" preserveAspectRatio="none">',
+      '    <path d="M0 118 V86 H80 V70 H160 V52 H260 V76 H360 V48 H480 V68 H590 V84 H710 V54 H840 V72 H960 V56 H1080 V78 H1200 V118 Z" fill="var(--mq-montanha-2)"/>',
+      '    <path d="M0 118 V96 H120 V82 H250 V94 H400 V76 H540 V92 H690 V78 H860 V94 H1020 V84 H1200 V118 Z" fill="var(--mq-montanha-1)"/>',
+      '  </svg>',
+      '</div>'
+    ].join("");
+  }
+
+  function preencherCenarioEl(root) {
+    var $starsBg = root.querySelector('[data-mq="stars-bg"]');
+    if ($starsBg) {
+      $starsBg.innerHTML = "";
+      for (var i = 0; i < 36; i++) {
+        var el = document.createElement("span");
+        el.className = "mq-px-sky-star" + (i % 3 === 0 ? " mq-px-sky-star--azul" : "");
+        el.style.left = ((i * 37) % 100) + "%";
+        el.style.top = ((i * 23) % 72) + "%";
+        el.style.animationDelay = ((i * 0.41) % 3.5) + "s";
+        $starsBg.appendChild(el);
+      }
+    }
+    var $risers = root.querySelector('[data-mq="risers"]');
+    if ($risers) {
+      $risers.innerHTML = "";
+      for (var j = 0; j < 14; j++) {
+        var r = document.createElement("span");
+        r.className = "mq-riser";
+        r.style.left = (6 + ((j * 19) % 88)) + "%";
+        r.style.animationDelay = ((j * 0.85) % 7) + "s";
+        $risers.appendChild(r);
+      }
+    }
+  }
+
+  /* ============================================================================
+     5. TOAST E MODAL GLOBAIS COMPARTILHADOS
+     ============================================================================ */
+  var toastTimer = null;
+  function garantirToast() {
+    var el = document.getElementById(TOAST_ID);
+    if (!el) {
+      el = document.createElement("div");
+      el.id = TOAST_ID;
+      el.className = "mq-toast-msg";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function mostrarToast(texto) {
+    var el = garantirToast();
+    el.textContent = texto;
+    el.classList.add("visivel");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove("visivel");
+    }, 2400);
+  }
+
+  function garantirModal() {
+    var backdrop = document.getElementById(MODAL_ID);
+    if (backdrop) return backdrop;
+
+    backdrop = document.createElement("div");
+    backdrop.id = MODAL_ID;
+    backdrop.className = "mq-modal-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-labelledby", "mq-fm-titulo");
+    backdrop.hidden = true;
+    backdrop.innerHTML = [
+      '<div id="mq-fm-box" class="mq-fase-modal">',
+      '  <div class="mq-fase-modal__head">',
+      "    <div>",
+      '      <span id="mq-fm-tag" class="mq-fase-modal__tag">MUNDO 01 · FASE 1-1</span>',
+      '      <h3 id="mq-fm-titulo" class="mq-fase-modal__titulo"></h3>',
+      "    </div>",
+      '    <button type="button" id="mq-fm-fechar" class="mq-fase-modal__fechar" aria-label="Fechar modal">×</button>',
+      "  </div>",
+      '  <div id="slot-jogo">',
+      '    <svg class="mq-px-svg" width="54" height="54" viewBox="0 0 16 16" aria-hidden="true">',
+      '      <rect x="2" y="5" width="12" height="7" fill="var(--mq-borda-forte)"/>',
+      '      <rect x="3" y="6" width="10" height="5" fill="var(--mq-bg-card)"/>',
+      '      <rect x="4" y="8" width="3" height="1" fill="var(--mq-ouro-vivo)"/>',
+      '      <rect x="5" y="7" width="1" height="3" fill="var(--mq-ouro-vivo)"/>',
+      '      <rect x="10" y="7" width="1" height="1" fill="var(--mq-accent)"/>',
+      '      <rect x="11" y="9" width="1" height="1" fill="var(--mq-ouro-vivo)"/>',
+      "    </svg>",
+      '    <p class="mq-slot-jogo__titulo">Espaço reservado para o jogo (16:9)</p>',
+      '    <p class="mq-slot-jogo__desc">Área <strong>#slot-jogo</strong> pronta para integrar o canvas, iframe ou componente futuro desta fase.</p>',
+      '    <div id="mq-fm-meta" class="mq-slot-jogo__meta"></div>',
+      "  </div>",
+      '  <div class="mq-fase-modal__stars-bar">',
+      '    <div id="mq-fm-stars" class="mq-fase-modal__stars" aria-label="Estrelas da fase"></div>',
+      '    <div class="mq-star-preview-ctrl">',
+      "      <span>(Prévia visual · padrão inicial: 0)</span>",
+      '      <button type="button" class="mq-star-preview-btn" data-mq-star="0">0</button>',
+      '      <button type="button" class="mq-star-preview-btn" data-mq-star="1">1</button>',
+      '      <button type="button" class="mq-star-preview-btn" data-mq-star="2">2</button>',
+      '      <button type="button" class="mq-star-preview-btn" data-mq-star="3">3</button>',
+      '      <button type="button" id="mq-fm-zerar-fase" class="mq-star-preview-btn">Zerar fase</button>',
+      "    </div>",
+      "  </div>",
+      '  <div class="mq-fase-modal__foot">',
+      '    <button type="button" id="mq-fm-prev" class="mq-px-btn">← Fase anterior</button>',
+      '    <button type="button" id="mq-fm-fechar-btn" class="mq-px-btn">Fechar</button>',
+      '    <button type="button" id="mq-fm-next" class="mq-px-btn mq-px-btn--ouro">Próxima fase →</button>',
+      "  </div>",
+      "</div>"
+    ].join("\n");
+    document.body.appendChild(backdrop);
+    return backdrop;
+  }
+
+  /* ============================================================================
+     6A. MODO MINIGAME (SUB-MAPA 16-BIT INTEGRADO AO motor-minigame.js)
+     ============================================================================ */
+  function renderizarModoMinigame(host, opt) {
+    var mundoBase = resolverMundoPorTema(opt.tema || opt.id);
+    var corMundo = mundoBase.cor || "#a855f7";
+    var listaMundos = Array.isArray(opt.mundos) ? opt.mundos : [];
+    var estadoMundos = Array.isArray(opt.estadoMundos) ? opt.estadoMundos : [];
+    var focoIdx = typeof opt.mundoAtivoIdx === "number" ? opt.mundoAtivoIdx : 0;
+    if (focoIdx < 0 || focoIdx >= listaMundos.length) focoIdx = 0;
+
+    var maxEstrelasJogo = listaMundos.length * 3;
+    var totalEstrelasJogo = 0;
+    estadoMundos.forEach(function (st) {
+      totalEstrelasJogo += Math.max(0, Math.min(3, Number(st && st.estrelas) || 0));
+    });
+
+    var root = document.createElement("div");
+    root.className = "mq-root";
+
+    var temTourNoTopo = !!document.getElementById("mg-btn-tour");
+    var temResetNoTopo = !!document.getElementById("mg-btn-reiniciar");
+    var acoesTopo = [];
+    if (!temTourNoTopo && typeof opt.aoAbrirTour === "function") {
+      acoesTopo.push('<button type="button" class="mq-px-btn" id="mg-btn-tour">Explicando o jogo</button>');
+    }
+    if (opt.urlSimulador) {
+      acoesTopo.push('<a class="mq-px-btn" href="' + escaparHTML(opt.urlSimulador) + '">🔬 Simulador</a>');
+    }
+    if (!temResetNoTopo && typeof opt.aoReiniciar === "function") {
+      acoesTopo.push('<button type="button" class="mq-px-btn mq-px-btn--reset" id="mq-btn-reset">↻ Reiniciar</button>');
+    }
+
+    var tagsHTML = (mundoBase.tags || []).map(function (t) {
+      return "<span>#" + escaparHTML(t) + "</span>";
+    }).join("");
+
+    function montarFasesHTML() {
+      return listaMundos.map(function (m, idx) {
+        var st = estadoMundos[idx] || { desbloqueado: idx === 0, concluido: false, feitas: 0, total: (m.missoes || []).length, estrelas: 0 };
+        var desb = !!st.desbloqueado;
+        var conc = !!st.concluido;
+        var est = Math.max(0, Math.min(3, Number(st.estrelas) || 0));
+        var recem = idx === opt.recemDesbloqueadoIdx;
+        var faseRef = mundoBase.fases[idx] || {};
+        var codigo = mundoBase.numero + "-" + (idx + 1);
+        var emblema = m.emblema || faseRef.emblema || "orbita";
+        var stars = [0, 1, 2].map(function (i) { return pixelStarSVG(i < est, 30); }).join("");
+        var totalMs = st.total || (m.missoes || []).length || 1;
+        var feitas = st.feitas || 0;
+
+        var statusCls = conc ? "ok" : (desb ? "" : "lock");
+        var statusTxt = conc
+          ? "✓ Concluído · " + feitas + "/" + totalMs
+          : (desb ? "Liberado · " + feitas + "/" + totalMs : "Bloqueado");
+        var ctaTxt = !desb
+          ? pixelCadeadoSVG(15) + " Conclua a fase " + mundoBase.numero + "-" + idx
+          : (conc ? "↻ Rejogar fase →" : "▶ Jogar fase " + codigo + " →");
+
+        return (
+          '<article class="mq-fase-card ' +
+            (conc ? "completa " : "") +
+            (!desb ? "bloqueado " : "") +
+            (idx === focoIdx ? "foco-fase " : "") +
+            (recem ? "recem-desb" : "") +
+            '" data-mq-fidx="' + idx + '" tabindex="' + (desb ? "0" : "-1") + '" style="--mundo-cor:' + escaparHTML(corMundo) + '">' +
+            '<span class="mq-fase-card__badge">FASE ' + escaparHTML(codigo) + "</span>" +
+            '<div class="mq-fase-card__emblema">' + (desb ? emblemaFaseSVG(emblema, corMundo) : pixelCadeadoSVG(34)) + "</div>" +
+            '<div class="mq-fase-card__stars" aria-label="' + est + ' de 3 estrelas">' + stars + "</div>" +
+            '<h3 class="mq-fase-card__titulo">' + escaparHTML(m.titulo || ("Mundo " + (idx + 1))) + "</h3>" +
+            '<p class="mq-fase-card__desc">' + escaparHTML(m.subtitulo || "") + "</p>" +
+            '<span class="mq-fase-card__status ' + statusCls + '">' + escaparHTML(statusTxt) + "</span>" +
+            '<button type="button" class="mq-px-btn ' + (desb && !conc ? "mq-px-btn--ouro" : "") + '" data-mq-enter="' + idx + '"' + (!desb ? " disabled" : "") + ">" + ctaTxt + "</button>" +
+          "</article>"
+        );
+      }).join("");
+    }
+
+    root.innerHTML = [
+      '<section class="mq-shell" id="mg-mapa-quantico" aria-label="Mapa Quântico de Fases">',
+      '  <div class="mq-topbar">',
+      '    <div class="mq-topbar__info">',
+      '      <span class="mq-topbar__kicker">🧭 ' + escaparHTML(mundoBase.rotulo + " · " + (opt.titulo || mundoBase.titulo)) + "</span>",
+      '      <span class="mq-topbar__hint">Use ← / → para mover o Prof. Fóton</span>',
+      "    </div>",
+      '    <div class="mq-topbar__acoes">',
+      '      <div class="mq-star-hud" title="Estrelas conquistadas neste jogo" aria-live="polite">',
+      '        <span data-mq="hud-star-icon">' + pixelStarSVG(totalEstrelasJogo > 0, 24) + "</span>",
+      '        <span data-mq="hud-star-text">' + totalEstrelasJogo + " / " + maxEstrelasJogo + "</span>",
+      "      </div>",
+             acoesTopo.join(""),
+      "    </div>",
+      "  </div>",
+      '  <div class="mq-stage">',
+           sceneryHTML(),
+      '    <div class="mq-content">',
+      '      <div class="mq-submapa" style="--mundo-cor:' + escaparHTML(corMundo) + '">',
+      '        <div class="mq-submapa__banner">',
+      '          <div class="mq-submapa__diorama">' + dioramaSVG(mundoBase.id, corMundo) + "</div>",
+      "          <div>",
+      '            <span class="mq-submapa__eyebrow" style="color:' + escaparHTML(corMundo) + '">' + escaparHTML(mundoBase.rotulo + " · " + mundoBase.categoria) + "</span>",
+      '            <h2 class="mq-submapa__titulo">' + escaparHTML(opt.titulo || mundoBase.titulo) + "</h2>",
+      '            <p class="mq-submapa__desc">' + escaparHTML(opt.subtitulo || mundoBase.descricao) + "</p>",
+      '            <div class="mq-submapa__tags">' + tagsHTML + "</div>",
+      "          </div>",
+      '          <div class="mq-submapa__score" title="Conclua as fases com precisão para ganhar até 3 estrelas em cada">',
+      "            " + pixelStarSVG(totalEstrelasJogo > 0, 38),
+      "            <strong>" + totalEstrelasJogo + " / " + maxEstrelasJogo + "</strong>",
+      "            <span>ESTRELAS</span>",
+      "          </div>",
+      "        </div>",
+      '        <div class="mq-submapa-track-box">',
+      '          <div data-mq="sub-track-inner" class="mq-submapa-track-inner" style="grid-template-columns:repeat(' + Math.max(1, listaMundos.length) + ', minmax(0, 1fr))">',
+      '            <svg data-mq="sub-track-svg" class="mq-submapa-track-svg" aria-hidden="true"></svg>',
+      '            <div data-mq="sub-foton" class="mq-submapa-foton" aria-hidden="true">',
+      '              <div class="mq-prof-foton__inner">' + profFotonSVG("empolgado") + "</div>",
+      "            </div>",
+      '            <div style="display:contents" data-mq="fases-wrap">' + montarFasesHTML() + "</div>",
+      "          </div>",
+      "        </div>",
+      "      </div>",
+      "    </div>",
+      "  </div>",
+      "</section>"
+    ].join("\n");
+
+    host.innerHTML = "";
+    host.appendChild(root);
+    preencherCenarioEl(root);
+
+    function desenharTrilha() {
+      var inner = root.querySelector('[data-mq="sub-track-inner"]');
+      var svg = root.querySelector('[data-mq="sub-track-svg"]');
+      if (!inner || !svg) return;
+      var ir = inner.getBoundingClientRect();
+      svg.setAttribute("viewBox", "0 0 " + Math.max(1, ir.width) + " " + Math.max(1, ir.height));
+      var cards = Array.prototype.slice.call(inner.querySelectorAll(".mq-fase-card"));
+      if (cards.length < 2) return;
+      var path = "";
+      for (var i = 0; i < cards.length - 1; i++) {
+        var a = cards[i].getBoundingClientRect();
+        var b = cards[i + 1].getBoundingClientRect();
+        var x1 = a.left - ir.left + a.width / 2;
+        var y1 = a.top - ir.top + a.height / 2;
+        var x2 = b.left - ir.left + b.width / 2;
+        var y2 = b.top - ir.top + b.height / 2;
+        var stProx = estadoMundos[i + 1] || {};
+        var aberto = !!stProx.desbloqueado;
+        var strokeCor = aberto ? corMundo : "var(--mq-path-idle)";
+        path += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + strokeCor + '" stroke-width="' + (aberto ? 8 : 6) + '" stroke-dasharray="10 8" stroke-linecap="square" opacity="' + (aberto ? 0.85 : 0.45) + '"/>';
+      }
+      svg.innerHTML = path;
+    }
+
+    function posicionarFoton(idx) {
+      var inner = root.querySelector('[data-mq="sub-track-inner"]');
+      var foton = root.querySelector('[data-mq="sub-foton"]');
+      var card = inner && inner.querySelector('.mq-fase-card[data-mq-fidx="' + idx + '"]');
+      if (!inner || !foton || !card) return;
+      var ir = inner.getBoundingClientRect();
+      var r = card.getBoundingClientRect();
+      foton.style.left = (r.left - ir.left + r.width / 2).toFixed(1) + "px";
+      foton.style.top = (r.top - ir.top - 6).toFixed(1) + "px";
+    }
+
+    function moverFoco(novoIdx) {
+      focoIdx = Math.max(0, Math.min(listaMundos.length - 1, novoIdx));
+      root.querySelectorAll(".mq-fase-card").forEach(function (c) {
+        c.classList.toggle("foco-fase", Number(c.dataset.mqFidx) === focoIdx);
+      });
+      posicionarFoton(focoIdx);
+    }
+
+    function tentarEntrar(idx, cardEl) {
+      var st = estadoMundos[idx] || {};
+      if (!st.desbloqueado) {
+        if (cardEl) {
+          cardEl.classList.remove("shake");
+          void cardEl.offsetWidth;
+          cardEl.classList.add("shake");
+        }
+        mostrarToast("Conclua a fase " + mundoBase.numero + "-" + idx + " para liberar esta etapa!");
+        return;
+      }
+      if (typeof opt.aoEntrarMundo === "function") opt.aoEntrarMundo(idx);
+    }
+
+    function ligarCards() {
+      root.querySelectorAll(".mq-fase-card").forEach(function (card) {
+        var idx = Number(card.dataset.mqFidx);
+        card.addEventListener("mouseenter", function () { moverFoco(idx); });
+        card.addEventListener("focus", function () { moverFoco(idx); });
+        card.addEventListener("click", function (ev) {
+          if (ev.target && ev.target.closest("[data-mq-enter]")) return;
+          tentarEntrar(idx, card);
+        });
+        card.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            tentarEntrar(idx, card);
+          }
+        });
+      });
+
+      root.querySelectorAll("[data-mq-enter]").forEach(function (btn) {
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var idx = Number(btn.dataset.mqEnter);
+          tentarEntrar(idx, btn.closest(".mq-fase-card"));
+        });
       });
     }
-    return pts;
+
+    ligarCards();
+
+    var $btnReset = root.querySelector("#mq-btn-reset");
+    if ($btnReset && typeof opt.aoReiniciar === "function") {
+      $btnReset.addEventListener("click", opt.aoReiniciar);
+    }
+    var $btnTour = root.querySelector("#mg-btn-tour");
+    if ($btnTour && typeof opt.aoAbrirTour === "function") {
+      $btnTour.addEventListener("click", opt.aoAbrirTour);
+    }
+
+    var onKeyDown = function (ev) {
+      if (!document.body.contains(root)) return;
+      var tag = ev.target && ev.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        moverFoco(Math.min(listaMundos.length - 1, focoIdx + 1));
+      } else if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        moverFoco(Math.max(0, focoIdx - 1));
+      } else if (ev.key === "Enter" && document.activeElement === document.body) {
+        tentarEntrar(focoIdx, root.querySelector('.mq-fase-card[data-mq-fidx="' + focoIdx + '"]'));
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    var innerEl = root.querySelector('[data-mq="sub-track-inner"]');
+    var ro = null;
+    if (typeof ResizeObserver !== "undefined" && innerEl) {
+      ro = new ResizeObserver(function () {
+        desenharTrilha();
+        posicionarFoton(focoIdx);
+      });
+      ro.observe(innerEl);
+    }
+
+    var themeObs = null;
+    if (typeof MutationObserver !== "undefined") {
+      themeObs = new MutationObserver(function () {
+        var wrap = root.querySelector('[data-mq="fases-wrap"]');
+        if (wrap) {
+          wrap.innerHTML = montarFasesHTML();
+          ligarCards();
+        }
+        var hudIco = root.querySelector('[data-mq="hud-star-icon"]');
+        if (hudIco) hudIco.innerHTML = pixelStarSVG(totalEstrelasJogo > 0, 24);
+        var scoreStar = root.querySelector(".mq-submapa__score svg");
+        if (scoreStar) scoreStar.outerHTML = pixelStarSVG(totalEstrelasJogo > 0, 38);
+        requestAnimationFrame(function () {
+          desenharTrilha();
+          posicionarFoton(focoIdx);
+        });
+      });
+      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
+    }
+
+    requestAnimationFrame(function () {
+      desenharTrilha();
+      posicionarFoton(focoIdx);
+    });
+
+    var ctrl = {
+      destruir: function () {
+        if (ro) { ro.disconnect(); ro = null; }
+        if (themeObs) { themeObs.disconnect(); themeObs = null; }
+        document.removeEventListener("keydown", onKeyDown);
+        instanciasPorEl.delete(host);
+      }
+    };
+    instanciasPorEl.set(host, ctrl);
+    return ctrl;
   }
 
-  function pathPonte(a, b) {
-    var mx = (a.x + b.x) / 2;
-    return 'M ' + a.x + ' ' + a.y + ' C ' + mx + ' ' + a.y + ', ' + mx + ' ' + b.y + ', ' + b.x + ' ' + b.y;
-  }
-
-  var SVG_CADEADO =
-    '<g transform="translate(-11,-13)">' +
-    '  <path d="M4 11V8a7 7 0 0 1 14 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>' +
-    '  <rect x="2" y="11" width="18" height="14" rx="3.5" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="2.2"/>' +
-    '  <circle cx="11" cy="18" r="2" fill="currentColor"/>' +
-    '</g>';
-
-  /* =========================================================================
-     4. RENDERIZAÇÃO PRINCIPAL
-     ========================================================================= */
+  /* ============================================================================
+     6B. MODO OVERWORLD COMPLETO (6 MUNDOS / 18 FASES + CATÁLOGO)
+     ============================================================================ */
   function renderizar(alvo, opcoes) {
+    var host = typeof alvo === "string" ? document.querySelector(alvo) : alvo;
+    if (!host) {
+      console.error("[MapaQuantico] Elemento alvo não encontrado:", alvo);
+      return null;
+    }
+
+    var anterior = instanciasPorEl.get(host);
+    if (anterior && typeof anterior.destruir === "function") {
+      anterior.destruir();
+    }
+
+    injetarFontes();
     injetarEstilos();
-    var host = typeof alvo === 'string' ? document.querySelector(alvo) : alvo;
-    if (!host) return;
+
+    /* Detecta automaticamente chamada do motor-minigame.js */
+    if (opcoes && typeof opcoes.aoEntrarMundo === "function") {
+      return renderizarModoMinigame(host, opcoes);
+    }
 
     var opt = Object.assign({
-      tema: 'thomson',
-      titulo: 'Mapa Quântico',
-      subtitulo: '',
-      mundos: [],
-      estadoMundos: [],
-      mundoAtivoIdx: 0,
-      recemDesbloqueadoIdx: -1,
-      urlSimulador: '',
-      aoEntrarMundo: null,
-      aoAbrirTour: null,
-      aoReiniciar: null
+      mundos: MUNDOS_PADRAO,
+      storageKey: DEFAULT_STORAGE_KEY,
+      modoInicial: "abertos",
+      mostrarCatalogo: true,
+      mostrarBusca: true,
+      usarHash: true,
+      aoAbrirMundo: null,
+      aoAbrirFase: null,
+      aoMudarEstrelas: null,
+      aoZerar: null
     }, opcoes || {});
 
-    uidCounter += 1;
-    var patId = 'mqGridPat_' + uidCounter;
-    var W = 960, H = 370;
-    var pts = calcularPosicoesIlhas(opt.mundos.length, W, H);
+    var mundos = clonarMundos(Array.isArray(opt.mundos) && opt.mundos.length ? opt.mundos : MUNDOS_PADRAO);
+    var totalFases = mundos.reduce(function (acc, m) { return acc + m.fases.length; }, 0);
+    var maxEstrelasTotal = totalFases * 3;
 
-    // 1. Pontes entre os Mundos
-    var pontesSVG = [];
-    for (var i = 0; i < pts.length - 1; i++) {
-      var d = pathPonte(pts[i], pts[i + 1]);
-      var stProx = opt.estadoMundos[i + 1] || {};
-      var corProx = (CORES[(opt.mundos[i + 1] || {}).cor] || CORES.accent).css;
-      var recem = opt.recemDesbloqueadoIdx === (i + 1);
+    var ui = {
+      modo: opt.modoInicial === "cadeados" ? "cadeados" : "abertos",
+      mundoAtivo: null,
+      focoMundo: 0,
+      focoFase: 0,
+      filtroCat: "Todos",
+      busca: "",
+      modal: null,
+      estrelas: lerEstrelasSalvas(opt.storageKey)
+    };
 
-      pontesSVG.push(
-        '<path d="' + d + '" fill="none" stroke="var(--mq-locked-stroke)" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 10" pointer-events="none"/>'
-      );
+    var resizeObserverOW = null;
+    var resizeObserverSub = null;
+    var modalBackdrop = garantirModal();
 
-      if (stProx.desbloqueado) {
-        pontesSVG.push(
-          '<path d="' + d + '" fill="none" stroke="' + corProx + '" stroke-width="6" stroke-linecap="round" opacity="0.28" pointer-events="none"/>' +
-          '<path class="' + (recem ? 'mq-bridge-unlock' : 'mq-bridge-active') + '" d="' + d + '" fill="none" stroke="' + corProx + '" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="' + (recem ? '380' : '14 14') + '" pointer-events="none"/>'
-        );
-      }
+    function estrelasFase(mIdx, fIdx) {
+      var f = mundos[mIdx] && mundos[mIdx].fases[fIdx];
+      if (!f) return 0;
+      var val = ui.estrelas[f.id];
+      return typeof val === "number" && val >= 0 && val <= 3 ? val : 0;
     }
 
-    // 2. Ilhas / Portais dos Mundos
-    var ilhasSVG = opt.mundos.map(function (m, idx) {
-      var pt = pts[idx];
-      var st = opt.estadoMundos[idx] || { desbloqueado: idx === 0, concluido: false, feitas: 0, total: (m.missoes || []).length };
-      var corObj = CORES[m.cor] || CORES.accent;
-      var ehAtual = idx === opt.mundoAtivoIdx && st.desbloqueado;
-      var recem = idx === opt.recemDesbloqueadoIdx;
+    function estrelasMundo(mIdx) {
+      var m = mundos[mIdx];
+      if (!m) return 0;
+      return m.fases.reduce(function (s, _, fIdx) {
+        return s + estrelasFase(mIdx, fIdx);
+      }, 0);
+    }
 
-      var fillPortal = st.concluido
-        ? 'var(--ok-txt, #86efac)'
-        : (st.desbloqueado ? 'var(--mq-island-base)' : 'var(--mq-locked-fill)');
-      var strokePortal = st.concluido
-        ? 'var(--ok-txt, #86efac)'
-        : (st.desbloqueado ? corObj.css : 'var(--mq-locked-stroke)');
-      var corIcone = st.concluido
-        ? '#0c1017'
-        : (st.desbloqueado ? corObj.css : 'var(--mq-locked-txt)');
+    function maxEstrelasMundo(mIdx) {
+      return (mundos[mIdx] ? mundos[mIdx].fases.length : 3) * 3;
+    }
 
-      // Bolinhas de progresso das missões internas do mundo
-      var totalMs = st.total || (m.missoes || []).length || 1;
-      var dotsSVG = [];
-      var dotSpacing = 14;
-      var startX = pt.x - ((totalMs - 1) * dotSpacing) / 2;
-      for (var dIdx = 0; dIdx < totalMs; dIdx++) {
-        var feita = dIdx < (st.feitas || 0);
-        dotsSVG.push(
-          '<circle cx="' + (startX + dIdx * dotSpacing) + '" cy="' + (pt.y + 68) + '" r="4.2" ' +
-          'fill="' + (feita ? (st.concluido ? 'var(--ok-txt, #86efac)' : corObj.css) : 'var(--mq-locked-fill)') + '" ' +
-          'stroke="' + (st.desbloqueado ? strokePortal : 'var(--mq-locked-stroke)') + '" stroke-width="1.5"/>'
-        );
-      }
+    function estrelasTotais() {
+      return mundos.reduce(function (s, _, mIdx) {
+        return s + estrelasMundo(mIdx);
+      }, 0);
+    }
 
-      // Marcador flutuante separado em <g transform> externo + <g class="mq-marker-inner"> interno
-      var marcadorSVG = '';
-      if (ehAtual) {
-        var labelPill = st.concluido ? 'CONCLUÍDO' : (recem ? 'DESBLOQUEADO!' : 'PRÓXIMO MUNDO');
-        marcadorSVG =
-          '<g transform="translate(' + pt.x + ',' + (pt.y - 74) + ')" pointer-events="none">' +
-          '  <g class="mq-marker-inner">' +
-          '    <rect x="-60" y="-22" width="120" height="24" rx="12" fill="' + corObj.css + '"/>' +
-          '    <polygon points="-6,2 6,2 0,10" fill="' + corObj.css + '"/>' +
-          '    <text x="0" y="-6" text-anchor="middle" font-size="9.5" font-weight="800" font-family="JetBrains Mono, monospace" fill="#0c1017">' + labelPill + '</text>' +
-          '  </g>' +
-          '</g>';
-      }
+    function mundoDesbloqueado(mIdx) {
+      if (ui.modo === "abertos") return true;
+      if (mIdx === 0) return true;
+      return estrelasMundo(mIdx - 1) > 0;
+    }
 
-      var conteudoInterno = !st.desbloqueado
-        ? '<g style="color:var(--mq-locked-txt)">' + SVG_CADEADO + '</g>'
-        : '<text x="0" y="10" text-anchor="middle" font-size="30" font-weight="800" fill="' + corIcone + '">' + (st.concluido ? '✓' : (m.icone || (idx + 1))) + '</text>';
+    var root = document.createElement("div");
+    root.className = "mq-root";
 
-      return [
-        '<g class="mq-island ' + (st.desbloqueado ? 'desbloqueado' : 'bloqueado') + '" data-midx="' + idx + '" tabindex="' + (st.desbloqueado ? '0' : '-1') + '" role="button" aria-label="Mundo ' + (idx + 1) + ': ' + m.titulo + (st.desbloqueado ? '' : ' (bloqueado)') + '">',
-        // Base da ilha (plataforma elíptica estilo Overworld)
-        '  <ellipse cx="' + pt.x + '" cy="' + (pt.y + 38) + '" rx="64" ry="18" fill="' + (st.desbloqueado ? corObj.soft : 'rgba(148,163,184,0.08)') + '" stroke="' + strokePortal + '" stroke-width="1.4" opacity="0.8"/>',
-        // Portal posicionado no <g> externo; animações e hover acontecem em elementos filhos sem conflito de transform
-        '  <g transform="translate(' + pt.x + ',' + pt.y + ')">',
-        (recem ? '    <circle class="mq-unlock-shock" cx="0" cy="0" r="46" fill="none" stroke="' + corObj.css + '"/>' : ''),
-        (ehAtual && !recem ? '    <circle class="mq-pulse-ring" cx="0" cy="0" r="46" fill="none" stroke="' + corObj.css + '"/>' : ''),
-        '    <g class="mq-portal-inner">',
-        '      <circle cx="0" cy="0" r="46" fill="' + fillPortal + '" stroke="' + strokePortal + '" stroke-width="' + (ehAtual ? 4 : 2.8) + '"/>',
-        '      <circle cx="0" cy="0" r="38" fill="none" stroke="' + strokePortal + '" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>',
-               conteudoInterno,
-        '    </g>',
-        '  </g>',
-           dotsSVG.join(''),
-        '  <text x="' + pt.x + '" y="' + (pt.y + 88) + '" text-anchor="middle" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="' + (st.desbloqueado ? corObj.css : 'var(--mq-locked-txt)') + '">MUNDO ' + (idx + 1) + ' · ' + (st.feitas || 0) + '/' + totalMs + '</text>',
-        '  <text x="' + pt.x + '" y="' + (pt.y + 106) + '" text-anchor="middle" font-size="13.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif" fill="' + (st.desbloqueado ? 'var(--txt, #f1efe9)' : 'var(--mq-locked-txt)') + '">' + m.titulo + '</text>',
-           marcadorSVG,
-        '</g>'
-      ].join('');
-    }).join('');
+    var kickerTopo = "MAPA QUÂNTICO · " + mundos[0].rotulo + " → " + mundos[mundos.length - 1].rotulo;
 
-    // 3. Cartões acessíveis abaixo do mapa
-    var cardsHTML = opt.mundos.map(function (m, idx) {
-      var st = opt.estadoMundos[idx] || { desbloqueado: idx === 0, concluido: false, feitas: 0, total: (m.missoes || []).length };
-      var corObj = CORES[m.cor] || CORES.accent;
-      var ehAtual = idx === opt.mundoAtivoIdx && st.desbloqueado && !st.concluido;
-      var statusCls = st.concluido ? 'ok' : (st.desbloqueado ? 'open' : 'lock');
-      var statusTxt = st.concluido ? '✓ Concluído' : (st.desbloqueado ? 'Liberado' : '🔒 Bloqueado');
-      var ctaTxt = st.concluido
-        ? '↻ Rejogar Mundo ' + (idx + 1)
-        : (st.desbloqueado ? '▶ Entrar no Mundo ' + (idx + 1) + ' →' : 'Conclua o Mundo ' + idx + ' para abrir');
-
-      return [
-        '<button type="button" class="mq-mcard ' + (ehAtual ? 'atual ' : '') + (st.concluido ? 'concluido' : '') + '" data-midx="' + idx + '" ' + (!st.desbloqueado ? 'disabled' : '') + ' style="--mc-cor:' + corObj.css + ';--mc-soft:' + corObj.soft + ';--mc-borda:' + corObj.borda + '">',
-        '  <div class="mq-mcard__top">',
-        '    <span>' + (m.kicker || ('Mundo ' + (idx + 1))) + '</span>',
-        '    <span class="mq-mcard__status ' + statusCls + '">' + statusTxt + '</span>',
-        '  </div>',
-        '  <div class="mq-mcard__nome">' + m.titulo + '</div>',
-        '  <div class="mq-mcard__sub">' + (m.subtitulo || '') + '</div>',
-        '  <div class="mq-mcard__cta">' + ctaTxt + '</div>',
-        '</button>'
-      ].join('');
-    }).join('');
-
-    var temTourNoTopo = !!document.getElementById('mg-btn-tour');
-    var temResetNoTopo = !!document.getElementById('mg-btn-reiniciar');
-    var acoesMapa = [];
-    if (!temTourNoTopo) acoesMapa.push('<button type="button" class="mq-btn-mini" id="mg-btn-tour">🎓 Explicando o jogo</button>');
-    if (opt.urlSimulador) acoesMapa.push('<a class="mq-btn-mini" href="' + opt.urlSimulador + '">🔬 Simulador</a>');
-    if (!temResetNoTopo) acoesMapa.push('<button type="button" class="mq-btn-mini" id="mq-btn-reset" title="Reiniciar progresso dos mundos">↻ Reiniciar</button>');
-
-    host.innerHTML = [
-      '<section class="mq-card" id="mg-mapa-quantico" aria-label="Mapa Quântico de Mundos">',
-      '  <div class="mq-topo">',
-      '    <div class="mq-topo__titulos">',
-      '      <span class="mq-kicker">🧭 Mapa Quântico · Progressão por Mundos</span>',
-      '      <h2 class="mq-titulo">' + opt.titulo + '</h2>',
-      '    </div>',
-      (acoesMapa.length ? '    <div class="mq-topo__acoes">' + acoesMapa.join('') + '</div>' : ''),
-      '  </div>',
-
+    root.innerHTML = [
+      '<div class="mq-shell">',
+      '  <div class="mq-topbar">',
+      '    <div class="mq-topbar__info">',
+      '      <span class="mq-topbar__kicker">' + escaparHTML(kickerTopo) + "</span>",
+      '      <span class="mq-topbar__hint">Use ← / → para mover o Prof. Fóton</span>',
+      "    </div>",
+      '    <div class="mq-topbar__acoes">',
+      '      <div class="mq-star-hud" aria-live="polite">',
+      '        <span data-mq="hud-star-icon"></span>',
+      '        <span data-mq="hud-star-text">0 / ' + maxEstrelasTotal + "</span>",
+      "      </div>",
+      '      <button type="button" data-mq="btn-zerar" class="mq-px-btn mq-px-btn--reset" title="Zerar todas as estrelas">Zerar estrelas</button>',
+      '      <div class="mq-modo-switch" role="group" aria-label="Modo de visualização">',
+      '        <button type="button" data-mq="modo-abertos" class="' + (ui.modo === "abertos" ? "ativo" : "") + '">Todos abertos</button>',
+      '        <button type="button" data-mq="modo-cadeados" class="' + (ui.modo === "cadeados" ? "ativo" : "") + '">Simular cadeados</button>',
+      "      </div>",
+      "    </div>",
+      "  </div>",
+      '  <div class="mq-quickbar">',
+      '    <span class="mq-quickbar__label">Atalhos rápidos:</span>',
+      '    <div data-mq="quick-btns" class="mq-quickbar__btns"></div>',
+      "  </div>",
       '  <div class="mq-stage">',
-      '    <svg class="mq-svg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">',
-      '      <defs>',
-      '        <pattern id="' + patId + '" width="32" height="32" patternUnits="userSpaceOnUse">',
-      '          <path d="M 32 0 L 0 0 0 32" fill="none" stroke="var(--mq-grid)" stroke-width="1"/>',
-      '        </pattern>',
-      '      </defs>',
-      '      <rect width="' + W + '" height="' + H + '" fill="url(#' + patId + ')"/>',
-             desenharCenarioTematico(opt.tema),
-             pontesSVG.join(''),
-             ilhasSVG,
-      '    </svg>',
-      '  </div>',
+           sceneryHTML(),
+      '    <div data-mq="content" class="mq-content"></div>',
+      "  </div>",
+      "</div>",
+      opt.mostrarCatalogo
+        ? [
+            '<section class="mq-catalogo" aria-label="Catálogo dos Mundos">',
+            '  <header class="mq-catalogo__cabecalho">',
+            "    <div>",
+            '      <span class="mq-catalogo__eyebrow">Ordem oficial do laboratório</span>',
+            "      <h2>Catálogo dos Mundos</h2>",
+            '      <p data-mq="catalogo-contador" class="mq-catalogo__contador"></p>',
+            "    </div>",
+            '    <div class="mq-catalogo__controles">',
+            (opt.mostrarBusca
+              ? '<input type="search" data-mq="busca" class="mq-busca-input" placeholder="Buscar mundo, tema ou tag…" autocomplete="off" aria-label="Buscar mundos">'
+              : ""),
+            '      <div data-mq="catalogo-filtros" class="mq-chips" role="group" aria-label="Filtrar mundos por categoria"></div>',
+            "    </div>",
+            "  </header>",
+            '  <div data-mq="catalogo-lista" class="mq-lista-h"></div>',
+            '  <div data-mq="catalogo-vazio" class="mq-vazio" hidden>',
+            "    <h3>Nenhum mundo encontrado</h3>",
+            "    <p>Tente outro termo de busca ou limpe o filtro selecionado.</p>",
+            '    <button type="button" data-mq="btn-limpar-busca" class="mq-px-btn">Limpar busca</button>',
+            "  </div>",
+            "</section>"
+          ].join("\n")
+        : ""
+    ].join("\n");
 
-      '  <div class="mq-cards-grid">' + cardsHTML + '</div>',
-      '</section>'
-    ].join('\n');
+    host.innerHTML = "";
+    host.appendChild(root);
 
-    host.querySelectorAll('.mq-island').forEach(function (g) {
-      var idx = parseInt(g.dataset.midx, 10);
-      var st = opt.estadoMundos[idx] || {};
-      function ativar() {
-        if (!st.desbloqueado) {
-          g.classList.remove('mq-shake');
-          void g.offsetWidth;
-          g.classList.add('mq-shake');
-          return;
-        }
-        if (typeof opt.aoEntrarMundo === 'function') opt.aoEntrarMundo(idx);
+    var $content = root.querySelector('[data-mq="content"]');
+    var $quickBtns = root.querySelector('[data-mq="quick-btns"]');
+    var $hudIcon = root.querySelector('[data-mq="hud-star-icon"]');
+    var $hudText = root.querySelector('[data-mq="hud-star-text"]');
+    var $btnModoAbertos = root.querySelector('[data-mq="modo-abertos"]');
+    var $btnModoCadeados = root.querySelector('[data-mq="modo-cadeados"]');
+    var $btnZerar = root.querySelector('[data-mq="btn-zerar"]');
+
+    function atualizarHudEstrelas() {
+      var total = estrelasTotais();
+      $hudIcon.innerHTML = pixelStarSVG(total > 0, 26);
+      $hudText.textContent = total + " / " + maxEstrelasTotal;
+    }
+
+    function sincronizarBotoesModo() {
+      $btnModoAbertos.classList.toggle("ativo", ui.modo === "abertos");
+      $btnModoCadeados.classList.toggle("ativo", ui.modo === "cadeados");
+    }
+
+    function renderAtalhosRapidos() {
+      $quickBtns.innerHTML = mundos.map(function (m, idx) {
+        return (
+          '<button type="button" class="mq-jump-btn ' + (idx === ui.focoMundo ? "ativo" : "") + '" data-mq-jump="' + idx + '" style="--m-cor:' + escaparHTML(m.cor) + '">' +
+            escaparHTML(m.atalho) +
+          "</button>"
+        );
+      }).join("");
+
+      $quickBtns.querySelectorAll("[data-mq-jump]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var idx = Number(btn.dataset.mqJump);
+          if (ui.mundoAtivo === null) {
+            moverFocoMundo(idx, true);
+          } else if (mundoDesbloqueado(idx)) {
+            abrirMundo(idx, true);
+          } else {
+            mostrarToast(mundos[idx].rotulo + " bloqueado nesta simulação");
+          }
+        });
+      });
+    }
+
+    function renderOverworld() {
+      if (resizeObserverSub) { resizeObserverSub.disconnect(); resizeObserverSub = null; }
+      atualizarHudEstrelas();
+      renderAtalhosRapidos();
+
+      var ilhasHTML = mundos.map(function (m, idx) {
+        var desb = mundoDesbloqueado(idx);
+        var est = estrelasMundo(idx);
+        var maxM = maxEstrelasMundo(idx);
+        var completo = est === maxM && maxM > 0;
+        var estrelasCheias = Math.min(3, Math.floor((est / Math.max(1, maxM)) * 3));
+        var stars = [0, 1, 2].map(function (i) { return pixelStarSVG(i < estrelasCheias, 28); }).join("");
+        var waveY = idx % 2 === 0 ? "12px" : "-14px";
+        var delay = (-idx * 0.6) + "s";
+        var cta = !desb
+          ? pixelCadeadoSVG(16) + " BLOQUEADO"
+          : (completo ? "COMPLETO · ENTRAR →" : "ENTRAR →");
+
+        return (
+          '<button type="button" ' +
+            'class="mq-island ' + (desb ? "" : "bloqueado") + " " + (completo ? "completo" : "") + " " + (idx === ui.focoMundo ? "selecionado" : "") + '" ' +
+            'data-mq-midx="' + idx + '" ' +
+            'style="--mundo-cor:' + escaparHTML(m.cor) + ";--wave-y:" + waveY + ";--float-delay:" + delay + '" ' +
+            'aria-label="' + escaparHTML(m.rotulo + ": " + m.titulo) + " (" + est + " de " + maxM + ' estrelas)">' +
+            '<span class="mq-island__body">' +
+              '<span class="mq-island__plate">' + escaparHTML(m.curto) + "</span>" +
+              '<span class="mq-diorama">' + dioramaSVG(m.id, m.cor) + "</span>" +
+              '<span class="mq-island__titulo">' + escaparHTML(m.titulo) + "</span>" +
+              '<span class="mq-stars-group">' + stars + "</span>" +
+              '<span class="mq-island__meta">' + est + " / " + maxM + " ★</span>" +
+              '<span class="mq-island__cta">' + cta + "</span>" +
+            "</span>" +
+          "</button>"
+        );
+      }).join("");
+
+      var minTrackWidth = Math.max(920, mundos.length * 200);
+      $content.innerHTML = [
+        '<div class="mq-pan-wrap">',
+        '  <button type="button" data-mq="scroll-left" class="mq-nav-arrow mq-nav-arrow--left" aria-label="Mover para a esquerda">‹</button>',
+        '  <div class="mq-scroller">',
+        '    <div data-mq="track-canvas" class="mq-track-canvas" style="min-width:' + minTrackWidth + 'px">',
+        '      <svg data-mq="path-svg" class="mq-path-svg" viewBox="0 0 1440 368" preserveAspectRatio="none" aria-hidden="true"></svg>',
+        '      <div data-mq="prof-foton" class="mq-prof-foton" aria-hidden="true">',
+        '        <div class="mq-prof-foton__inner">' + profFotonSVG("empolgado") + "</div>",
+        "      </div>",
+        '      <div class="mq-row" style="grid-template-columns:repeat(' + mundos.length + ', minmax(186px, 1fr))">' + ilhasHTML + "</div>",
+        "    </div>",
+        "  </div>",
+        '  <button type="button" data-mq="scroll-right" class="mq-nav-arrow mq-nav-arrow--right" aria-label="Mover para a direita">›</button>',
+        "</div>"
+      ].join("");
+
+      $content.querySelector('[data-mq="scroll-left"]').addEventListener("click", function () {
+        moverFocoMundo(Math.max(0, ui.focoMundo - 1), true);
+      });
+      $content.querySelector('[data-mq="scroll-right"]').addEventListener("click", function () {
+        moverFocoMundo(Math.min(mundos.length - 1, ui.focoMundo + 1), true);
+      });
+
+      $content.querySelectorAll(".mq-island").forEach(function (card) {
+        var idx = Number(card.dataset.mqMidx);
+        card.addEventListener("mouseenter", function () { moverFocoMundo(idx, false); });
+        card.addEventListener("focus", function () { moverFocoMundo(idx, true); });
+        card.addEventListener("click", function () {
+          if (!mundoDesbloqueado(idx)) {
+            card.classList.remove("shake");
+            void card.offsetWidth;
+            card.classList.add("shake");
+            var prevRotulo = idx > 0 ? mundos[idx - 1].rotulo : "anterior";
+            mostrarToast(mundos[idx].rotulo + " bloqueado: conquiste ao menos 1 estrela no " + prevRotulo);
+            return;
+          }
+          abrirMundo(idx, true);
+        });
+      });
+
+      var canvas = $content.querySelector('[data-mq="track-canvas"]');
+      if (resizeObserverOW) resizeObserverOW.disconnect();
+      if (typeof ResizeObserver !== "undefined" && canvas) {
+        resizeObserverOW = new ResizeObserver(function () {
+          desenharTrilhaOW();
+          posicionarFotonOW(ui.focoMundo);
+        });
+        resizeObserverOW.observe(canvas);
       }
-      g.addEventListener('click', ativar);
-      g.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ativar(); }
-      });
-    });
 
-    host.querySelectorAll('.mq-mcard').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var idx = parseInt(btn.dataset.midx, 10);
-        if (typeof opt.aoEntrarMundo === 'function') opt.aoEntrarMundo(idx);
+      requestAnimationFrame(function () {
+        desenharTrilhaOW();
+        posicionarFotonOW(ui.focoMundo);
       });
-    });
-
-    var $btnReset = host.querySelector('#mq-btn-reset');
-    if ($btnReset && typeof opt.aoReiniciar === 'function') {
-      $btnReset.addEventListener('click', opt.aoReiniciar);
     }
 
-    var $btnTour = host.querySelector('#mg-btn-tour');
-    if ($btnTour && typeof opt.aoAbrirTour === 'function') {
-      $btnTour.addEventListener('click', opt.aoAbrirTour);
+    function moverFocoMundo(novoIdx, rolar) {
+      ui.focoMundo = novoIdx;
+      $content.querySelectorAll(".mq-island").forEach(function (c) {
+        c.classList.toggle("selecionado", Number(c.dataset.mqMidx) === novoIdx);
+      });
+      renderAtalhosRapidos();
+      posicionarFotonOW(novoIdx);
+      if (rolar) {
+        var card = $content.querySelector('.mq-island[data-mq-midx="' + novoIdx + '"]');
+        if (card) card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
     }
+
+    function desenharTrilhaOW() {
+      var canvas = $content.querySelector('[data-mq="track-canvas"]');
+      var svg = $content.querySelector('[data-mq="path-svg"]');
+      if (!canvas || !svg) return;
+      var cr = canvas.getBoundingClientRect();
+      svg.setAttribute("viewBox", "0 0 " + Math.max(1, cr.width) + " " + Math.max(1, cr.height));
+      var pts = mundos.map(function (_, i) {
+        var el = canvas.querySelector('.mq-island[data-mq-midx="' + i + '"]');
+        if (!el) return null;
+        var r = el.getBoundingClientRect();
+        return { x: r.left - cr.left + r.width / 2, y: r.top - cr.top + r.height / 2 };
+      }).filter(Boolean);
+      if (pts.length < 2) return;
+      var path = "";
+      for (var i = 0; i < pts.length - 1; i++) {
+        var a = pts[i];
+        var b = pts[i + 1];
+        var cx = (a.x + b.x) / 2;
+        var aberto = mundoDesbloqueado(i + 1);
+        var cor = aberto ? mundos[i + 1].cor : "var(--mq-path-idle)";
+        path += '<path d="M ' + a.x.toFixed(1) + " " + a.y.toFixed(1) + " C " + cx.toFixed(1) + " " + a.y.toFixed(1) + ", " + cx.toFixed(1) + " " + b.y.toFixed(1) + ", " + b.x.toFixed(1) + " " + b.y.toFixed(1) + '" fill="none" stroke="' + cor + '" stroke-width="' + (aberto ? 8 : 6) + '" stroke-dasharray="12 10" stroke-linecap="square" opacity="' + (aberto ? 0.85 : 0.45) + '"/>';
+      }
+      svg.innerHTML = path;
+    }
+
+    function posicionarFotonOW(mIdx) {
+      var canvas = $content.querySelector('[data-mq="track-canvas"]');
+      var foton = $content.querySelector('[data-mq="prof-foton"]');
+      var card = canvas && canvas.querySelector('.mq-island[data-mq-midx="' + mIdx + '"]');
+      if (!canvas || !foton || !card) return;
+      var cr = canvas.getBoundingClientRect();
+      var r = card.getBoundingClientRect();
+      foton.style.left = (r.left - cr.left + r.width / 2).toFixed(1) + "px";
+      foton.style.top = (r.top - cr.top - 4).toFixed(1) + "px";
+    }
+
+    function abrirMundo(mIdx, atualizarHash) {
+      if (mIdx < 0 || mIdx >= mundos.length) return;
+      if (resizeObserverOW) { resizeObserverOW.disconnect(); resizeObserverOW = null; }
+      ui.mundoAtivo = mIdx;
+      ui.focoMundo = mIdx;
+      ui.focoFase = 0;
+      if (atualizarHash !== false && opt.usarHash) {
+        atualizarHashURL("mundo-" + (mIdx + 1));
+      }
+      renderSubMapa(mIdx);
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (typeof opt.aoAbrirMundo === "function") {
+        try { opt.aoAbrirMundo(mIdx, mundos[mIdx]); } catch (err) { console.error(err); }
+      }
+    }
+
+    function voltarOverworld(atualizarHash) {
+      ui.mundoAtivo = null;
+      if (atualizarHash !== false && opt.usarHash) {
+        atualizarHashURL("");
+      }
+      renderOverworld();
+    }
+
+    function renderSubMapa(mIdx) {
+      var m = mundos[mIdx];
+      var estMundo = estrelasMundo(mIdx);
+      var maxM = maxEstrelasMundo(mIdx);
+      atualizarHudEstrelas();
+      renderAtalhosRapidos();
+
+      var tagsHTML = m.tags.map(function (t) { return "<span>#" + escaparHTML(t) + "</span>"; }).join("");
+
+      var fasesHTML = m.fases.map(function (f, fIdx) {
+        var est = estrelasFase(mIdx, fIdx);
+        var stars = [0, 1, 2].map(function (i) { return pixelStarSVG(i < est, 34); }).join("");
+        var temJogo = !!f.jogoUrl;
+        return (
+          '<article class="mq-fase-card ' + (est === 3 ? "completa" : "") + " " + (fIdx === ui.focoFase ? "foco-fase" : "") + '" data-mq-fidx="' + fIdx + '" style="--mundo-cor:' + escaparHTML(m.cor) + '">' +
+            '<span class="mq-fase-card__badge">FASE ' + escaparHTML(f.codigo) + "</span>" +
+            '<div class="mq-fase-card__emblema">' + emblemaFaseSVG(f.emblema, m.cor) + "</div>" +
+            '<div class="mq-fase-card__stars">' + stars + "</div>" +
+            '<h3 class="mq-fase-card__titulo">' + escaparHTML(f.titulo) + "</h3>" +
+            '<p class="mq-fase-card__desc">' + escaparHTML(f.desc) + "</p>" +
+            '<span class="mq-fase-card__status ' + (temJogo ? "ok" : "") + '">' + (temJogo ? "Disponível" : "Em preparação") + "</span>" +
+            '<button type="button" class="mq-px-btn ' + (temJogo || est === 3 ? "mq-px-btn--ouro" : "") + '" data-mq-open-fase="' + fIdx + '">' + (temJogo ? "▶ Jogar agora →" : "Abrir espaço →") + "</button>" +
+          "</article>"
+        );
+      }).join("");
+
+      var prevDisabled = mIdx === 0 || !mundoDesbloqueado(mIdx - 1);
+      var nextDisabled = mIdx === mundos.length - 1 || !mundoDesbloqueado(mIdx + 1);
+      var totalLabel = String(mundos.length).padStart(2, "0");
+
+      $content.innerHTML = [
+        '<div class="mq-submapa" style="--mundo-cor:' + escaparHTML(m.cor) + '">',
+        '  <div class="mq-submapa__nav">',
+        '    <button type="button" data-mq="btn-voltar-ow" class="mq-px-btn">← Voltar ao Mapa</button>',
+        '    <span class="mq-submapa__crumb">' + escaparHTML(m.rotulo + " / " + totalLabel + " · " + m.categoria) + "</span>",
+        '    <div class="mq-submapa__nav-dir">',
+        '      <button type="button" data-mq="btn-mundo-prev" class="mq-px-btn"' + (prevDisabled ? " disabled" : "") + ">← Mundo anterior</button>",
+        '      <button type="button" data-mq="btn-mundo-next" class="mq-px-btn"' + (nextDisabled ? " disabled" : "") + ">Próximo mundo →</button>",
+        "    </div>",
+        "  </div>",
+        '  <div class="mq-submapa__banner">',
+        '    <div class="mq-submapa__diorama">' + dioramaSVG(m.id, m.cor) + "</div>",
+        "    <div>",
+        '      <span class="mq-submapa__eyebrow" style="color:' + escaparHTML(m.cor) + '">' + escaparHTML(m.rotulo + " · " + m.categoria) + "</span>",
+        '      <h2 class="mq-submapa__titulo">' + escaparHTML(m.titulo) + "</h2>",
+        '      <p class="mq-submapa__desc">' + escaparHTML(m.descricao) + "</p>",
+        '      <div class="mq-submapa__tags">' + tagsHTML + "</div>",
+        "    </div>",
+        '    <div class="mq-submapa__score">',
+        "      " + pixelStarSVG(estMundo > 0, 40),
+        "      <strong>" + estMundo + " / " + maxM + "</strong>",
+        "      <span>ESTRELAS</span>",
+        "    </div>",
+        "  </div>",
+        '  <div class="mq-submapa-track-box">',
+        '    <div data-mq="sub-track-inner" class="mq-submapa-track-inner" style="grid-template-columns:repeat(' + m.fases.length + ', minmax(0, 1fr))">',
+        '      <svg data-mq="sub-track-svg" class="mq-submapa-track-svg" aria-hidden="true"></svg>',
+        '      <div data-mq="sub-foton" class="mq-submapa-foton" aria-hidden="true">',
+        '        <div class="mq-prof-foton__inner">' + profFotonSVG("empolgado") + "</div>",
+        "      </div>",
+        "      " + fasesHTML,
+        "    </div>",
+        "  </div>",
+        "</div>"
+      ].join("");
+
+      $content.querySelector('[data-mq="btn-voltar-ow"]').addEventListener("click", function () { voltarOverworld(true); });
+      if (!prevDisabled) {
+        $content.querySelector('[data-mq="btn-mundo-prev"]').addEventListener("click", function () { abrirMundo(mIdx - 1, true); });
+      }
+      if (!nextDisabled) {
+        $content.querySelector('[data-mq="btn-mundo-next"]').addEventListener("click", function () { abrirMundo(mIdx + 1, true); });
+      }
+
+      $content.querySelectorAll(".mq-fase-card").forEach(function (card) {
+        var fIdx = Number(card.dataset.mqFidx);
+        card.addEventListener("mouseenter", function () { moverFocoFase(fIdx); });
+      });
+      $content.querySelectorAll("[data-mq-open-fase]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var fIdx = Number(btn.dataset.mqOpenFase);
+          var fase = m.fases[fIdx];
+          if (fase && fase.jogoUrl && typeof opt.aoAbrirFase !== "function") {
+            window.location.href = fase.jogoUrl;
+            return;
+          }
+          abrirModalFase(mIdx, fIdx);
+        });
+      });
+
+      var inner = $content.querySelector('[data-mq="sub-track-inner"]');
+      if (resizeObserverSub) resizeObserverSub.disconnect();
+      if (typeof ResizeObserver !== "undefined" && inner) {
+        resizeObserverSub = new ResizeObserver(function () {
+          desenharTrilhaSubMapa(m.cor);
+          posicionarFotonFase(ui.focoFase);
+        });
+        resizeObserverSub.observe(inner);
+      }
+
+      requestAnimationFrame(function () {
+        desenharTrilhaSubMapa(m.cor);
+        posicionarFotonFase(ui.focoFase);
+      });
+    }
+
+    function moverFocoFase(fIdx) {
+      ui.focoFase = fIdx;
+      var inner = $content.querySelector('[data-mq="sub-track-inner"]');
+      if (!inner) return;
+      inner.querySelectorAll(".mq-fase-card").forEach(function (c) {
+        c.classList.toggle("foco-fase", Number(c.dataset.mqFidx) === fIdx);
+      });
+      posicionarFotonFase(fIdx);
+    }
+
+    function desenharTrilhaSubMapa(cor) {
+      var inner = $content.querySelector('[data-mq="sub-track-inner"]');
+      var svg = $content.querySelector('[data-mq="sub-track-svg"]');
+      if (!inner || !svg) return;
+      var ir = inner.getBoundingClientRect();
+      svg.setAttribute("viewBox", "0 0 " + Math.max(1, ir.width) + " " + Math.max(1, ir.height));
+      var cards = Array.prototype.slice.call(inner.querySelectorAll(".mq-fase-card"));
+      if (cards.length < 2) return;
+      var path = "";
+      for (var i = 0; i < cards.length - 1; i++) {
+        var a = cards[i].getBoundingClientRect();
+        var b = cards[i + 1].getBoundingClientRect();
+        var x1 = a.left - ir.left + a.width / 2;
+        var y1 = a.top - ir.top + a.height / 2;
+        var x2 = b.left - ir.left + b.width / 2;
+        var y2 = b.top - ir.top + b.height / 2;
+        path += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + cor + '" stroke-width="8" stroke-dasharray="10 8" stroke-linecap="square" opacity="0.82"/>';
+      }
+      svg.innerHTML = path;
+    }
+
+    function posicionarFotonFase(fIdx) {
+      var inner = $content.querySelector('[data-mq="sub-track-inner"]');
+      var foton = $content.querySelector('[data-mq="sub-foton"]');
+      var card = inner && inner.querySelector('.mq-fase-card[data-mq-fidx="' + fIdx + '"]');
+      if (!inner || !foton || !card) return;
+      var ir = inner.getBoundingClientRect();
+      var r = card.getBoundingClientRect();
+      foton.style.left = (r.left - ir.left + r.width / 2).toFixed(1) + "px";
+      foton.style.top = (r.top - ir.top - 4).toFixed(1) + "px";
+    }
+
+    function renderCatalogo() {
+      if (!opt.mostrarCatalogo) return;
+      var $filtros = root.querySelector('[data-mq="catalogo-filtros"]');
+      var $lista = root.querySelector('[data-mq="catalogo-lista"]');
+      var $cont = root.querySelector('[data-mq="catalogo-contador"]');
+      var $vazio = root.querySelector('[data-mq="catalogo-vazio"]');
+      if (!$filtros || !$lista) return;
+
+      var catsMap = new Map();
+      mundos.forEach(function (m) {
+        if (!catsMap.has(m.categoria)) {
+          catsMap.set(m.categoria, { nome: m.categoria, cor: m.cor });
+        }
+      });
+      var cats = [{ nome: "Todos", cor: "" }].concat(Array.from(catsMap.values()));
+
+      $filtros.innerHTML = cats.map(function (c) {
+        var label = c.nome === "Todos"
+          ? "Todos"
+          : c.nome.charAt(0).toUpperCase() + c.nome.slice(1).toLowerCase();
+        return (
+          '<button type="button" class="mq-chip ' + (ui.filtroCat === c.nome ? "ativo" : "") + '" data-mq-cat="' + escaparHTML(c.nome) + '">' +
+            (c.cor ? '<span class="mq-chip__dot" style="background:' + escaparHTML(c.cor) + '"></span>' : "") +
+            escaparHTML(label) +
+          "</button>"
+        );
+      }).join("");
+
+      $filtros.querySelectorAll("[data-mq-cat]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          ui.filtroCat = btn.dataset.mqCat;
+          renderCatalogo();
+        });
+      });
+
+      var termo = ui.busca.trim().toLowerCase();
+      var filtrados = mundos.filter(function (m) {
+        if (ui.filtroCat !== "Todos" && m.categoria !== ui.filtroCat) return false;
+        if (!termo) return true;
+        var alvoBusca = [m.rotulo, m.titulo, m.descricao, m.categoria].concat(m.tags).join(" ").toLowerCase();
+        return alvoBusca.indexOf(termo) !== -1;
+      });
+
+      var somaFasesFiltradas = filtrados.reduce(function (acc, m) { return acc + m.fases.length; }, 0);
+      $cont.textContent = filtrados.length + " " + (filtrados.length === 1 ? "mundo" : "mundos") + " · " + somaFasesFiltradas + " fases";
+      $vazio.hidden = filtrados.length !== 0;
+
+      $lista.innerHTML = filtrados.map(function (m) {
+        var mIdx = mundos.indexOf(m);
+        var desb = mundoDesbloqueado(mIdx);
+        var est = estrelasMundo(mIdx);
+        var maxM = maxEstrelasMundo(mIdx);
+        var estrelasCheias = Math.min(3, Math.floor((est / Math.max(1, maxM)) * 3));
+        var starsHTML = [0, 1, 2].map(function (i) { return pixelStarSVG(i < estrelasCheias, 30); }).join("");
+        return (
+          '<article class="mq-mundo-hcard" style="--cor:' + escaparHTML(m.cor) + '">' +
+            '<div class="mq-mundo-hcard__left">' +
+              '<span class="mq-mundo-hcard__badge">' + escaparHTML(m.rotulo) + "</span>" +
+              '<div class="mq-mundo-hcard__diorama">' + dioramaSVG(m.id, m.cor) + "</div>" +
+            "</div>" +
+            '<div class="mq-mundo-hcard__center">' +
+              '<span class="mq-mundo-hcard__cat"><span class="mq-mundo-hcard__dot"></span>' + escaparHTML(m.categoria) + "</span>" +
+              '<h3 class="mq-mundo-hcard__titulo">' + escaparHTML(m.titulo) + "</h3>" +
+              '<p class="mq-mundo-hcard__desc">' + escaparHTML(m.descricao) + "</p>" +
+              '<div class="mq-mundo-hcard__tags">' +
+                m.tags.map(function (t) { return '<span class="mq-tag">#' + escaparHTML(t) + "</span>"; }).join("") +
+              "</div>" +
+            "</div>" +
+            '<div class="mq-mundo-hcard__right">' +
+              '<div class="mq-mundo-hcard__stars">' + starsHTML + "</div>" +
+              '<span class="mq-mundo-hcard__score">' + est + " / " + maxM + " ★</span>" +
+              '<button type="button" class="mq-px-btn ' + (est === maxM && maxM > 0 ? "mq-px-btn--ouro" : "") + '" data-mq-cat-midx="' + mIdx + '">' +
+                (desb ? "Entrar no mundo →" : "Abrir mundo →") +
+              "</button>" +
+            "</div>" +
+          "</article>"
+        );
+      }).join("");
+
+      $lista.querySelectorAll("[data-mq-cat-midx]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var idx = Number(btn.dataset.mqCatMidx);
+          if (ui.modo === "cadeados" && !mundoDesbloqueado(idx)) {
+            ui.modo = "abertos";
+            sincronizarBotoesModo();
+          }
+          abrirMundo(idx, true);
+        });
+      });
+    }
+
+    var $fmBox = modalBackdrop.querySelector("#mq-fm-box");
+    var $fmTag = modalBackdrop.querySelector("#mq-fm-tag");
+    var $fmTitulo = modalBackdrop.querySelector("#mq-fm-titulo");
+    var $fmStars = modalBackdrop.querySelector("#mq-fm-stars");
+    var $fmMeta = modalBackdrop.querySelector("#mq-fm-meta");
+    var $fmPrev = modalBackdrop.querySelector("#mq-fm-prev");
+    var $fmNext = modalBackdrop.querySelector("#mq-fm-next");
+    var $slotJogo = modalBackdrop.querySelector("#slot-jogo");
+
+    function atualizarModalFase() {
+      if (!ui.modal) return;
+      var m = mundos[ui.modal.mIdx];
+      var f = m.fases[ui.modal.fIdx];
+      var est = estrelasFase(ui.modal.mIdx, ui.modal.fIdx);
+
+      $fmBox.style.setProperty("--mundo-cor", m.cor);
+      $fmTag.textContent = m.rotulo + " · FASE " + f.codigo;
+      $fmTitulo.textContent = f.titulo;
+      $fmStars.innerHTML = [0, 1, 2].map(function (i) { return pixelStarSVG(i < est, 40); }).join("");
+      $fmMeta.textContent = 'id: "' + f.id + '" · mundoId: "' + m.id + '" · fase: "' + f.codigo + '" · jogoUrl: ' + (f.jogoUrl ? '"' + f.jogoUrl + '"' : "null");
+
+      modalBackdrop.querySelectorAll("[data-mq-star]").forEach(function (btn) {
+        btn.classList.toggle("ativo", Number(btn.dataset.mqStar) === est);
+      });
+      $fmPrev.disabled = ui.modal.fIdx === 0;
+      $fmNext.disabled = ui.modal.fIdx >= m.fases.length - 1;
+    }
+
+    function abrirModalFase(mIdx, fIdx) {
+      if (!mundos[mIdx] || !mundos[mIdx].fases[fIdx]) return;
+      ui.modal = { mIdx: mIdx, fIdx: fIdx };
+      atualizarModalFase();
+      modalBackdrop.hidden = false;
+      requestAnimationFrame(function () { modalBackdrop.classList.add("aberto"); });
+      document.body.style.overflow = "hidden";
+
+      if (typeof opt.aoAbrirFase === "function") {
+        try {
+          opt.aoAbrirFase({
+            mundoIdx: mIdx,
+            faseIdx: fIdx,
+            mundo: mundos[mIdx],
+            fase: mundos[mIdx].fases[fIdx],
+            slotEl: $slotJogo,
+            estrelas: estrelasFase(mIdx, fIdx)
+          });
+        } catch (err) { console.error(err); }
+      }
+    }
+
+    function fecharModalFase() {
+      modalBackdrop.classList.remove("aberto");
+      document.body.style.overflow = "";
+      setTimeout(function () { modalBackdrop.hidden = true; }, 200);
+      ui.modal = null;
+    }
+
+    function definirEstrelas(mIdx, fIdx, valor) {
+      var f = mundos[mIdx] && mundos[mIdx].fases[fIdx];
+      if (!f) return;
+      var v = Math.max(0, Math.min(3, Math.round(Number(valor) || 0)));
+      if (v === 0) delete ui.estrelas[f.id];
+      else ui.estrelas[f.id] = v;
+      salvarEstrelas(opt.storageKey, ui.estrelas);
+
+      if (ui.modal) atualizarModalFase();
+      if (ui.mundoAtivo !== null) renderSubMapa(ui.mundoAtivo);
+      else renderOverworld();
+      renderCatalogo();
+
+      if (typeof opt.aoMudarEstrelas === "function") {
+        try {
+          opt.aoMudarEstrelas({
+            mundoIdx: mIdx,
+            faseIdx: fIdx,
+            valor: v,
+            total: estrelasTotais(),
+            maxTotal: maxEstrelasTotal
+          });
+        } catch (err) { console.error(err); }
+      }
+    }
+
+    function zerarTudo() {
+      ui.estrelas = {};
+      try { localStorage.removeItem(opt.storageKey); } catch (_) {}
+      if (ui.modal) atualizarModalFase();
+      if (ui.mundoAtivo !== null) {
+        if (ui.modo === "cadeados" && !mundoDesbloqueado(ui.mundoAtivo)) voltarOverworld(true);
+        else renderSubMapa(ui.mundoAtivo);
+      } else {
+        renderOverworld();
+      }
+      renderCatalogo();
+      mostrarToast("Todas as estrelas foram zeradas (0 / " + maxEstrelasTotal + ")");
+      if (typeof opt.aoZerar === "function") {
+        try { opt.aoZerar(); } catch (err) { console.error(err); }
+      }
+    }
+
+    $btnModoAbertos.addEventListener("click", function () {
+      ui.modo = "abertos";
+      sincronizarBotoesModo();
+      if (ui.mundoAtivo === null) renderOverworld(); else renderSubMapa(ui.mundoAtivo);
+      renderCatalogo();
+    });
+    $btnModoCadeados.addEventListener("click", function () {
+      ui.modo = "cadeados";
+      sincronizarBotoesModo();
+      if (ui.mundoAtivo !== null && !mundoDesbloqueado(ui.mundoAtivo)) voltarOverworld(true);
+      else if (ui.mundoAtivo === null) renderOverworld();
+      else renderSubMapa(ui.mundoAtivo);
+      renderCatalogo();
+    });
+    $btnZerar.addEventListener("click", zerarTudo);
+
+    var $buscaInput = root.querySelector('[data-mq="busca"]');
+    if ($buscaInput) {
+      $buscaInput.addEventListener("input", function (ev) {
+        ui.busca = ev.target.value;
+        renderCatalogo();
+      });
+    }
+    var $btnLimparBusca = root.querySelector('[data-mq="btn-limpar-busca"]');
+    if ($btnLimparBusca) {
+      $btnLimparBusca.addEventListener("click", function () {
+        ui.busca = "";
+        ui.filtroCat = "Todos";
+        if ($buscaInput) $buscaInput.value = "";
+        renderCatalogo();
+      });
+    }
+
+    modalBackdrop.querySelector("#mq-fm-fechar").onclick = fecharModalFase;
+    modalBackdrop.querySelector("#mq-fm-fechar-btn").onclick = fecharModalFase;
+    modalBackdrop.onclick = function (ev) {
+      if (ev.target === modalBackdrop) fecharModalFase();
+    };
+    $fmPrev.onclick = function () {
+      if (ui.modal && ui.modal.fIdx > 0) { ui.modal.fIdx -= 1; atualizarModalFase(); }
+    };
+    $fmNext.onclick = function () {
+      if (!ui.modal) return;
+      var totalF = mundos[ui.modal.mIdx].fases.length;
+      if (ui.modal.fIdx < totalF - 1) { ui.modal.fIdx += 1; atualizarModalFase(); }
+    };
+    modalBackdrop.querySelectorAll("[data-mq-star]").forEach(function (btn) {
+      btn.onclick = function () {
+        if (!ui.modal) return;
+        definirEstrelas(ui.modal.mIdx, ui.modal.fIdx, Number(btn.dataset.mqStar));
+      };
+    });
+    modalBackdrop.querySelector("#mq-fm-zerar-fase").onclick = function () {
+      if (!ui.modal) return;
+      var f = mundos[ui.modal.mIdx].fases[ui.modal.fIdx];
+      definirEstrelas(ui.modal.mIdx, ui.modal.fIdx, 0);
+      mostrarToast("Fase " + f.codigo + " zerada (0 / 3)");
+    };
+
+    var onKeyDown = function (ev) {
+      var tag = ev.target && ev.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (ev.target && ev.target.isContentEditable)) return;
+      if (ev.key === "Escape" && ui.modal) { fecharModalFase(); return; }
+      if (ui.modal) return;
+
+      if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        if (ui.mundoAtivo === null) moverFocoMundo(Math.min(mundos.length - 1, ui.focoMundo + 1), true);
+        else moverFocoFase(Math.min(mundos[ui.mundoAtivo].fases.length - 1, ui.focoFase + 1));
+      } else if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        if (ui.mundoAtivo === null) moverFocoMundo(Math.max(0, ui.focoMundo - 1), true);
+        else moverFocoFase(Math.max(0, ui.focoFase - 1));
+      } else if (ev.key === "Enter") {
+        if (ui.mundoAtivo === null && mundoDesbloqueado(ui.focoMundo)) {
+          abrirMundo(ui.focoMundo, true);
+        }
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    var onHashChange = function () {
+      if (!opt.usarHash) return;
+      var match = window.location.hash.match(/^#mundo-(\d+)$/);
+      if (match) {
+        var idx = Number(match[1]) - 1;
+        if (idx >= 0 && idx < mundos.length) abrirMundo(idx, false);
+      } else if (ui.mundoAtivo !== null) {
+        voltarOverworld(false);
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+
+    var themeObserver = null;
+    if (typeof MutationObserver !== "undefined") {
+      themeObserver = new MutationObserver(function () {
+        if (ui.mundoAtivo === null) renderOverworld(); else renderSubMapa(ui.mundoAtivo);
+        renderCatalogo();
+        if (ui.modal) atualizarModalFase();
+      });
+      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
+    }
+
+    preencherCenarioEl(root);
+    renderCatalogo();
+    var hashInit = opt.usarHash ? window.location.hash.match(/^#mundo-(\d+)$/) : null;
+    if (hashInit) {
+      var idxInit = Number(hashInit[1]) - 1;
+      if (idxInit >= 0 && idxInit < mundos.length) abrirMundo(idxInit, false);
+      else renderOverworld();
+    } else {
+      renderOverworld();
+    }
+
+    var controlador = {
+      abrirMundo: function (idx) { abrirMundo(idx, true); },
+      voltarOverworld: function () { voltarOverworld(true); },
+      abrirFase: function (mIdx, fIdx) { abrirModalFase(mIdx, fIdx); },
+      fecharModal: fecharModalFase,
+      definirEstrelas: definirEstrelas,
+      zerarTudo: zerarTudo,
+      filtrarBusca: function (texto) {
+        ui.busca = String(texto == null ? "" : texto);
+        if ($buscaInput) $buscaInput.value = ui.busca;
+        renderCatalogo();
+      },
+      obterEstado: function () {
+        return {
+          modo: ui.modo,
+          mundoAtivo: ui.mundoAtivo,
+          focoMundo: ui.focoMundo,
+          focoFase: ui.focoFase,
+          totalEstrelas: estrelasTotais(),
+          maxEstrelas: maxEstrelasTotal,
+          estrelasPorFase: Object.assign({}, ui.estrelas)
+        };
+      },
+      destruir: function () {
+        if (resizeObserverOW) { resizeObserverOW.disconnect(); resizeObserverOW = null; }
+        if (resizeObserverSub) { resizeObserverSub.disconnect(); resizeObserverSub = null; }
+        if (themeObserver) { themeObserver.disconnect(); themeObserver = null; }
+        document.removeEventListener("keydown", onKeyDown);
+        window.removeEventListener("hashchange", onHashChange);
+        if (ui.modal) fecharModalFase();
+        instanciasPorEl.delete(host);
+        host.innerHTML = "";
+      }
+    };
+
+    instanciasPorEl.set(host, controlador);
+    return controlador;
   }
 
+  /* ============================================================================
+     7. EXPORTAÇÃO GLOBAL
+     ============================================================================ */
   global.MapaQuantico = {
-    renderizar: renderizar
+    renderizar: renderizar,
+    MUNDOS_PADRAO: clonarMundos(MUNDOS_PADRAO),
+    resolverMundoPorTema: resolverMundoPorTema,
+    pixelStarSVG: pixelStarSVG,
+    obterProgresso: function (storageKey) {
+      return lerEstrelasSalvas(storageKey || DEFAULT_STORAGE_KEY);
+    },
+    salvarEstrelaFase: function (faseId, valor, storageKey) {
+      var key = storageKey || DEFAULT_STORAGE_KEY;
+      var atual = lerEstrelasSalvas(key);
+      var v = Math.max(0, Math.min(3, Math.round(Number(valor) || 0)));
+      if ((atual[faseId] || 0) < v) {
+        atual[faseId] = v;
+        salvarEstrelas(key, atual);
+      }
+      return atual;
+    }
   };
 })(window);

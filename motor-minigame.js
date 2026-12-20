@@ -333,6 +333,47 @@
       '  background: var(--accent-soft); border: 1px solid var(--accent-borda); font-size: 0.76rem; font-weight: 600; color: var(--txt);',
       '}',
 
+      /* Saldo Acumulado de Estrelas na Guia Superior (Moeda de Desempenho) */
+      '.mg-top-estrelas {',
+      '  display: inline-flex; align-items: center; justify-content: center; gap: 7px;',
+      '  padding: 6px 12px; border-radius: 8px;',
+      '  border: 1.5px solid var(--ouro-borda, rgba(229,169,60,0.42));',
+      '  background: var(--ouro-soft, rgba(229,169,60,0.12));',
+      '  color: var(--ouro, #e5a93c);',
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.86rem; font-weight: 800;',
+      '  line-height: 1; white-space: nowrap; user-select: none;',
+      '  transition: transform 0.2s ease, box-shadow 0.2s ease;',
+      '}',
+      '.mg-top-estrelas svg { display: block; flex-shrink: 0; }',
+      '.mg-top-estrelas.mg-pop { box-shadow: 0 0 16px rgba(251,191,36,0.45); }',
+
+      /* Quadro de Conversão de Estrelas no Resumo Final */
+      '.mg-estrelas-card {',
+      '  margin: 14px 0 12px; padding: 14px 16px; border-radius: 14px;',
+      '  border: 1.5px solid var(--ouro-borda, rgba(229,169,60,0.42));',
+      '  background: linear-gradient(135deg, var(--ouro-soft, rgba(229,169,60,0.12)), var(--bg-elevado, #121822));',
+      '}',
+      '.mg-estrelas-card__head {',
+      '  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;',
+      '  margin-bottom: 10px;',
+      '}',
+      '.mg-estrelas-card__titulo {',
+      '  display: inline-flex; align-items: center; gap: 8px;',
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.78rem; font-weight: 800;',
+      '  text-transform: uppercase; letter-spacing: 0.06em; color: var(--ouro, #e5a93c);',
+      '}',
+      '.mg-estrelas-card__saldo {',
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.8rem; font-weight: 700;',
+      '  padding: 4px 10px; border-radius: 999px; background: var(--bg-card);',
+      '  border: 1px solid var(--ouro-borda); color: var(--txt);',
+      '}',
+      '.mg-estrelas-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }',
+      '.mg-est-item { padding: 9px 10px; border-radius: 10px; border: 1px solid var(--borda); background: var(--bg-card); text-align: center; }',
+      '.mg-est-item.total { border-color: var(--ouro-borda); background: var(--ouro-soft); }',
+      '.mg-est-item b { display: block; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 1.08rem; color: var(--ouro, #e5a93c); }',
+      '.mg-est-item span { display: block; font-size: 0.7rem; color: var(--txt-2); margin-top: 2px; }',
+      '@media (max-width: 780px) { .mg-estrelas-grid { grid-template-columns: repeat(2, 1fr); } }',
+
       '@media (max-width: 900px) {',
       '  .mg-hud { grid-template-columns: 1fr; }',
       '  .mg-vidas { flex-direction: row; align-items: center; justify-content: space-between; }',
@@ -467,12 +508,15 @@
      2. PERSISTÊNCIA LOCAL (PASSAPORTE DO LABORATÓRIO)
      ========================================================================= */
   function lerProgressoGlobal() {
-    var padrao = { xpTotal: 0, experimentos: {}, conquistas: {} };
+    var padrao = { xpTotal: 0, estrelasSaldo: 0, estrelasGanhasTotal: 0, experimentos: {}, conquistas: {} };
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return padrao;
       var parsed = JSON.parse(raw);
-      return Object.assign(padrao, parsed || {});
+      var merged = Object.assign(padrao, parsed || {});
+      merged.estrelasSaldo = Math.max(0, Number(merged.estrelasSaldo) || 0);
+      merged.estrelasGanhasTotal = Math.max(0, Number(merged.estrelasGanhasTotal) || 0);
+      return merged;
     } catch (e) {
       return padrao;
     }
@@ -480,6 +524,64 @@
 
   function salvarProgressoGlobal(dados) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dados)); } catch (e) {}
+  }
+
+  function iconeEstrelaTopo(tamanho) {
+    var s = tamanho || 19;
+    if (global.MapaQuantico && typeof global.MapaQuantico.pixelStarSVG === 'function') {
+      return global.MapaQuantico.pixelStarSVG(true, s);
+    }
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+  }
+
+  function atualizarBadgeEstrelasTopo(pulsar) {
+    var saldo = lerProgressoGlobal().estrelasSaldo || 0;
+    var badge = document.getElementById('mg-banco-estrelas');
+    if (!badge) {
+      var nav = document.querySelector('.topbar__acoes');
+      if (!nav) return;
+      badge = document.createElement('div');
+      badge.id = 'mg-banco-estrelas';
+      badge.className = 'mg-top-estrelas';
+      badge.setAttribute('title', 'Estrelas acumuladas em todos os jogos');
+      badge.setAttribute('aria-label', 'Estrelas acumuladas: ' + saldo);
+      badge.innerHTML = '<span class="mg-top-estrelas__ico">' + iconeEstrelaTopo(19) + '</span><span id="mg-banco-estrelas-val">' + saldo + '</span>';
+      nav.insertBefore(badge, nav.firstChild);
+    } else {
+      var valEl = badge.querySelector('#mg-banco-estrelas-val');
+      if (valEl) valEl.textContent = saldo;
+      badge.setAttribute('aria-label', 'Estrelas acumuladas: ' + saldo);
+    }
+    if (pulsar) {
+      badge.classList.remove('mg-pop');
+      void badge.offsetWidth;
+      badge.classList.add('mg-pop');
+    }
+  }
+
+  function obterEstrelas() {
+    return lerProgressoGlobal().estrelasSaldo || 0;
+  }
+
+  function adicionarEstrelas(qtd) {
+    var n = Math.max(0, Math.floor(Number(qtd) || 0));
+    if (n <= 0) return obterEstrelas();
+    var g = lerProgressoGlobal();
+    g.estrelasSaldo = (g.estrelasSaldo || 0) + n;
+    g.estrelasGanhasTotal = (g.estrelasGanhasTotal || 0) + n;
+    salvarProgressoGlobal(g);
+    atualizarBadgeEstrelasTopo(true);
+    return g.estrelasSaldo;
+  }
+
+  function gastarEstrelas(qtd) {
+    var n = Math.max(0, Math.floor(Number(qtd) || 0));
+    var g = lerProgressoGlobal();
+    if ((g.estrelasSaldo || 0) < n) return false;
+    g.estrelasSaldo -= n;
+    salvarProgressoGlobal(g);
+    atualizarBadgeEstrelasTopo(false);
+    return true;
   }
 
   function multiplicadorPorCombo(combo) {
@@ -541,8 +643,11 @@
       recorde: 0,
       melhorCombo: 0,
       insigniaNivel: 'none',
-      mundosConcluidos: []
+      mundosConcluidos: [],
+      estrelasPorMundo: {}
     };
+
+    atualizarBadgeEstrelasTopo(false);
 
     var estado = {
       tela: 'mapa', // 'mapa' | 'jogando' | 'fim'
@@ -559,6 +664,11 @@
       acertos: 0,
       erros: 0,
       puladas: 0,
+      errosPorMundo: {},
+      estrelasSessaoPorMundo: {},
+      estrelasSalvasPorMundo: Object.assign({}, regExp.estrelasPorMundo || {}),
+      estrelasDepositadas: false,
+      ultimoResumoEstrelas: null,
       resultados: {},
       mundosConcluidos: {},
       respondido: false,
@@ -753,7 +863,10 @@
         if (desb && !conc && proximoIdx === 0 && idx > 0 && mundoConcluido(0)) {
           proximoIdx = idx;
         }
-        return { desbloqueado: desb, concluido: conc, feitas: feitas, total: total };
+        var estSessao = Number(estado.estrelasSessaoPorMundo[idx]) || 0;
+        var estSalva = Number(estado.estrelasSalvasPorMundo[idx]) || 0;
+        var est = Math.max(estSessao, estSalva);
+        return { desbloqueado: desb, concluido: conc, feitas: feitas, total: total, estrelas: est };
       });
       // Encontra o primeiro mundo desbloqueado ainda não concluído
       var ativo = lista.findIndex(function (s) { return s.desbloqueado && !s.concluido; });
@@ -944,6 +1057,7 @@
       estado.combo = 0;
       estado.cargaFoton = 0;
       estado.erros += 1;
+      estado.errosPorMundo[estado.mundoAtualIdx] = (estado.errosPorMundo[estado.mundoAtualIdx] || 0) + 1;
       $vidasWrap.classList.remove('dano');
       void $vidasWrap.offsetWidth;
       $vidasWrap.classList.add('dano');
@@ -1168,6 +1282,10 @@
       estado.acertos = 0;
       estado.erros = 0;
       estado.puladas = 0;
+      estado.errosPorMundo = {};
+      estado.estrelasSessaoPorMundo = {};
+      estado.estrelasDepositadas = false;
+      estado.ultimoResumoEstrelas = null;
       estado.resultados = {};
       estado.mundosConcluidos = {};
       estado.novasConquistas = [];
@@ -1185,6 +1303,7 @@
       // Se o mundo já foi concluído e o aluno clicou para rejogar, limpa os resultados só deste mundo
       if (mundoConcluido(mIdx)) {
         mundo.missoes.forEach(function (ms) { delete estado.resultados[ms.id]; });
+        estado.errosPorMundo[mIdx] = 0;
       }
 
       var primeiraPendente = mundo.missoes.findIndex(function (ms) { return !estado.resultados[ms.id]; });
@@ -1467,9 +1586,33 @@
       }
     }
 
+    function salvarEstrelaMundo(mIdx, estrelas) {
+      var est = Math.max(1, Math.min(3, Math.round(Number(estrelas) || 1)));
+      estado.estrelasSessaoPorMundo[mIdx] = Math.max(estado.estrelasSessaoPorMundo[mIdx] || 0, est);
+      estado.estrelasSalvasPorMundo[mIdx] = Math.max(estado.estrelasSalvasPorMundo[mIdx] || 0, est);
+
+      var g = lerProgressoGlobal();
+      var prev = g.experimentos[cfg.id] || { recorde: 0, melhorCombo: 0, insigniaNivel: 'none', estrelasPorMundo: {} };
+      prev.estrelasPorMundo = Object.assign({}, prev.estrelasPorMundo || {}, estado.estrelasSalvasPorMundo);
+      g.experimentos[cfg.id] = prev;
+      salvarProgressoGlobal(g);
+
+      // Sincroniza também com a chave oficial do Overworld 6 Mundos (mapa-quantico.js)
+      if (global.MapaQuantico && typeof global.MapaQuantico.resolverMundoPorTema === 'function' && typeof global.MapaQuantico.salvarEstrelaFase === 'function') {
+        var mRef = global.MapaQuantico.resolverMundoPorTema(cfg.temaMapa || cfg.id);
+        var fRef = mRef && mRef.fases && mRef.fases[mIdx];
+        if (fRef && fRef.id) { global.MapaQuantico.salvarEstrelaFase(fRef.id, est); }
+      }
+    }
+
     function finalizarMundoAtual() {
       var idxConcluido = estado.mundoAtualIdx;
       estado.mundosConcluidos[idxConcluido] = true;
+
+      // Estrelas de desempenho nesta fase: 0 erros = 3★, 1 erro = 2★, 2+ erros = 1★
+      var errosNesteMundo = estado.errosPorMundo[idxConcluido] || 0;
+      var estrelasFase = errosNesteMundo === 0 ? 3 : (errosNesteMundo === 1 ? 2 : 1);
+      salvarEstrelaMundo(idxConcluido, estrelasFase);
 
       var ganhouVidaMundo = false;
       if (estado.vidas > 0 && estado.vidas < estado.maxVidas) {
@@ -1514,8 +1657,29 @@
         tituloNivel = 'Insígnia de Bronze · ' + cfg.insignia.nome;
       }
 
+      // Conversão de Estrelas ao final do jogo (depositadas 1 vez por partida)
+      if (!estado.estrelasDepositadas) {
+        var estFases = 0;
+        Object.keys(estado.estrelasSessaoPorMundo).forEach(function (k) {
+          estFases += Number(estado.estrelasSessaoPorMundo[k]) || 0;
+        });
+        var estVidas = Math.max(0, estado.vidas);               // 1 núcleo restante = 1 estrela
+        var estFotons = Math.floor(Math.max(0, estado.fotons) / 3); // 3 fótons = 1 estrela
+        var estTotalPartida = estFases + estVidas + estFotons;
+        var novoSaldo = estTotalPartida > 0 ? adicionarEstrelas(estTotalPartida) : obterEstrelas();
+        estado.estrelasDepositadas = true;
+        estado.ultimoResumoEstrelas = {
+          fases: estFases,
+          vidas: estVidas,
+          fotons: estFotons,
+          total: estTotalPartida,
+          saldo: novoSaldo
+        };
+      }
+      var resEst = estado.ultimoResumoEstrelas || { fases: 0, vidas: 0, fotons: 0, total: 0, saldo: obterEstrelas() };
+
       var g = lerProgressoGlobal();
-      var prev = g.experimentos[cfg.id] || { recorde: 0, melhorCombo: 0, insigniaNivel: 'none' };
+      var prev = g.experimentos[cfg.id] || { recorde: 0, melhorCombo: 0, insigniaNivel: 'none', estrelasPorMundo: {} };
       var ordem = { none: 0, bronze: 1, prata: 2, ouro: 3 };
       var melhorNivel = (ordem[nivel] >= ordem[prev.insigniaNivel || 'none']) ? nivel : prev.insigniaNivel;
       var deltaXP = Math.max(0, estado.pontos - (prev.recorde || 0));
@@ -1525,19 +1689,21 @@
         recorde: Math.max(estado.pontos, prev.recorde || 0),
         melhorCombo: Math.max(estado.maxCombo, prev.melhorCombo || 0),
         insigniaNivel: melhorNivel,
+        estrelasPorMundo: Object.assign({}, prev.estrelasPorMundo || {}, estado.estrelasSalvasPorMundo),
         ultimaTentativa: new Date().toISOString()
       };
       salvarProgressoGlobal(g);
       estado.recorde = g.experimentos[cfg.id].recorde;
       atualizarHUD();
+      atualizarBadgeEstrelasTopo(false);
 
       fotonMontar({
         expressao: venceu ? 'comemorando' : 'pensativo',
         humor: venceu ? 'Expedição concluída!' : 'Bora tentar de novo?',
         titulo: venceu ? 'Parabéns! ' + tituloNivel + '!' : 'Os núcleos sofreram fissão desta vez',
         fala: venceu
-          ? 'Você atravessou os 3 Mundos do Mapa Quântico com ' + estado.pontos + ' XP e combo máximo de ' + estado.maxCombo + ' acertos seguidos! Sua insígnia já está salva no Passaporte do Laboratório.'
-          : 'Cada erro revelou um detalhe importante da física do experimento. Volte ao Mapa Quântico e tente novamente!'
+          ? 'Você atravessou as fases do Mapa Quântico com ' + estado.pontos + ' XP e garantiu +' + resEst.total + ' estrelas para o seu saldo acumulado de ' + resEst.saldo + ' estrelas! Sua insígnia já está salva no navegador.'
+          : 'Cada erro revelou um detalhe importante da física do experimento. ' + (resEst.total > 0 ? 'Mesmo assim você garantiu +' + resEst.total + ' estrelas nesta tentativa. ' : '') + 'Volte ao Mapa Quântico e tente novamente!'
       });
 
       var conquistasHTML = estado.novasConquistas.map(function (cid) {
@@ -1562,6 +1728,18 @@
         '    <div class="mg-resumo-item"><b>' + estado.maxCombo + 'x</b><span>Combo Máx.</span></div>',
         '    <div class="mg-resumo-item"><b>' + estado.vidas + ' / ' + estado.maxVidas + '</b><span>Núcleos</span></div>',
         '  </div>',
+        '  <div class="mg-estrelas-card">',
+        '    <div class="mg-estrelas-card__head">',
+        '      <span class="mg-estrelas-card__titulo">' + iconeEstrelaTopo(18) + ' Recompensa em Estrelas</span>',
+        '      <span class="mg-estrelas-card__saldo">Saldo acumulado: ' + resEst.saldo + ' ★</span>',
+        '    </div>',
+        '    <div class="mg-estrelas-grid">',
+        '      <div class="mg-est-item"><b>+' + resEst.fases + ' ★</b><span>Desempenho nas fases</span></div>',
+        '      <div class="mg-est-item"><b>+' + resEst.vidas + ' ★</b><span>Núcleos (' + estado.vidas + ' × 1★)</span></div>',
+        '      <div class="mg-est-item"><b>+' + resEst.fotons + ' ★</b><span>Fótons (' + estado.fotons + ' ÷ 3)</span></div>',
+        '      <div class="mg-est-item total"><b>+' + resEst.total + ' ★</b><span>Total ganho agora</span></div>',
+        '    </div>',
+        '  </div>',
         (conquistasHTML ? '<div class="mg-conquistas-row">' + conquistasHTML + '</div>' : ''),
         '  <div class="mg-acoes">',
         '    <div style="display:flex;gap:8px;flex-wrap:wrap">',
@@ -1582,6 +1760,7 @@
 
     function baixarRelatorio(tituloNivel) {
       var dataStr = new Date().toLocaleDateString('pt-BR');
+      var resEst = estado.ultimoResumoEstrelas || { fases: 0, vidas: 0, fotons: 0, total: 0, saldo: obterEstrelas() };
       var linhas = [
         'RELATÓRIO DE EXPEDIÇÃO — LABORATÓRIO VIRTUAL DE ESTRUTURA DA MATÉRIA (FCT UNESP)',
         '================================================================================',
@@ -1592,6 +1771,8 @@
         'Acertos: ' + estado.acertos + ' de ' + todasMissoes.length + ' | Erros: ' + estado.erros + ' | Puladas: ' + estado.puladas,
         'Combo Máximo: ' + estado.maxCombo + ' acertos seguidos',
         'Núcleos Restantes: ' + estado.vidas + ' / ' + estado.maxVidas,
+        'Estrelas Ganhas na Partida: +' + resEst.total + ' (Fases: +' + resEst.fases + ' | Núcleos: +' + resEst.vidas + ' | Fótons: +' + resEst.fotons + ')',
+        'Saldo Acumulado de Estrelas: ' + resEst.saldo,
         ''
       ];
       var blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/plain;charset=utf-8;' });
@@ -1615,8 +1796,8 @@
       },
       {
         secao: 'Tour · 2/3', humor: 'Combos!', expressao: 'eureka',
-        titulo: 'Núcleos, Multiplicador e Fótons',
-        texto: 'Você começa com 3 núcleos estáveis: cada erro provoca uma fissão e perder todos aciona o alerta do laboratório. Acertos seguidos aumentam seu multiplicador de XP até 3,0x e a cada 3 acertos seguidos você ganha 1 Fóton de Energia para ativar ajudas e dicas. Concluir um Mundo realiza uma fusão e recupera 1 núcleo, sempre até o limite de 3.',
+        titulo: 'Núcleos, Fótons e Estrelas',
+        texto: 'Você começa com 3 núcleos estáveis: cada erro provoca uma fissão e perder todos aciona o alerta do laboratório. A cada 3 acertos seguidos você ganha 1 Fóton de Energia para ativar ajudas e dicas, e concluir uma fase realiza uma fusão que recupera 1 núcleo. Ao final do jogo, seu desempenho nas fases somado aos recursos restantes vira estrelas acumuladas para a loja: cada núcleo restante vale 1 estrela e cada 3 fótons valem 1 estrela.',
         dom: 'mg-hud', pos: 'pos-abaixo'
       },
       {
@@ -1676,6 +1857,10 @@
   global.MotorMinigame = {
     iniciar: iniciar,
     lerProgressoGlobal: lerProgressoGlobal,
+    obterEstrelas: obterEstrelas,
+    adicionarEstrelas: adicionarEstrelas,
+    gastarEstrelas: gastarEstrelas,
+    atualizarBadgeEstrelasTopo: atualizarBadgeEstrelasTopo,
     CONQUISTAS_CATALOGO: CONQUISTAS_CATALOGO
   };
 })(window);
