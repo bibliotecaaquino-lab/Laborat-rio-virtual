@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tubo de Thomson — Laboratório Virtual de Estrutura da Matéria (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
 
 <!-- Aplica o tema salvo antes da primeira pintura (evita flash de cor) -->
 <script>
@@ -211,6 +213,12 @@ body::after {
   background: var(--bg-card);
   color: var(--accent);
   flex-shrink: 0;
+}
+.topbar__icone img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
 }
 .topbar__texto {
   display: flex;
@@ -1146,12 +1154,7 @@ canvas#canvas {
   <div class="topbar__inner">
     <a class="topbar__marca" href="../../index.html">
       <span class="topbar__icone" aria-hidden="true">
-        <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(30 12 12)"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-30 12 12)"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(90 12 12)"/>
-        </svg>
+        <img src="../../logo_atomo.png" alt="">
       </span>
       <span class="topbar__texto">
         <span class="topbar__nome">Laboratório Virtual de Estrutura da Matéria</span>
@@ -1405,6 +1408,7 @@ canvas#canvas {
         Suas anotações ficam salvas automaticamente neste navegador.
       </span>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn ouro" id="btnBaixarCertificadoSim" type="button" style="display:none;">🏅 Baixar Certificado (PNG)</button>
         <button class="btn primario" id="btnExportarDiario" type="button">
           <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -1498,17 +1502,25 @@ canvas#canvas {
       </div>
     </div>
 
+    <div id="concEstrelasSlot"></div>
+
     <div class="modal-acoes">
       <button class="btn" id="btnFecharConclusao" type="button">Continuar explorando</button>
-      <div class="modal-acoes__dir">
-        <button class="btn ouro" id="btnBaixarDiarioFinal" type="button">Baixar Diário (.txt)</button>
+      <div class="modal-acoes__dir" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="btnBaixarDiarioFinal" type="button">Baixar Diário (.txt)</button>
+        <button class="btn ouro" id="btnBaixarCertificadoFinal" type="button">🏅 Baixar Certificado (PNG)</button>
       </div>
     </div>
   </div>
 </div>
 
 <!-- Componente oficial do Prof. Fóton -->
+<script src="../../banco-estrelas.js"></script>
+<script src="../../sistema-insignias.js"></script>
 <script src="../../prof-foton.js"></script>
+<script src="../../perfil-aluno.js"></script>
+<script src="../../certificado-assets.js"></script>
+<script src="../../certificado-png.js"></script>
 <script src="../../mapa-expedicao.js"></script>
 
 <div class="toast-sim" id="toastSim">Configuração aplicada.</div>
@@ -2703,24 +2715,65 @@ $('btnPedirDica').addEventListener('click', () => {
 });
 $('btnSalvarRegistro').addEventListener('click', () => {
   const et = etapaPorId(etapaAtualId);
-  progresso.notas[et.id] = $('regModalTextarea').value.trim();
+  const nota = $('regModalTextarea').value.trim();
+  if (nota.length < 10) {
+    mostrarToast('Escreva uma breve observação no Diário (mínimo de 10 caracteres) para registrar esta etapa.');
+    $('regModalTextarea').focus();
+    return;
+  }
+  progresso.notas[et.id] = nota;
   progresso.feitas[et.id] = true;
   salvarProgresso();
   fecharRegistro();
   renderizarMapaMissoes();
 
+  const todasConcluidas = ETAPAS.every(e => progresso.feitas[e.id]);
   const idx = ETAPAS.findIndex(e => e.id === et.id);
-  if (idx >= 0 && idx < ETAPAS.length - 1) {
+
+  if (todasConcluidas) {
+    $('concModalAvatar').innerHTML = ProfFoton.avatarSVG('comemorando', 62);
+    const slot = $('concEstrelasSlot');
+    if (window.LabEstrelas && typeof LabEstrelas.concluirSimulacao === 'function') {
+      const res = LabEstrelas.concluirSimulacao('deflexao-eletrons-campos', 3, obterMetaCertificadoSimulacao());
+      if (slot) slot.innerHTML = LabEstrelas.montarBannerConclusaoHTML(res);
+    }
+    atualizarBotaoCertificadoSim();
+    $('conclusaoModal').classList.add('aberto');
+  } else if (idx >= 0 && idx < ETAPAS.length - 1) {
     mostrarToast('Descoberta salva! Avançando para a próxima etapa.');
     abrirExplicacao(ETAPAS[idx + 1].id);
   } else {
-    $('concModalAvatar').innerHTML = ProfFoton.avatarSVG('comemorando', 62);
-    $('conclusaoModal').classList.add('aberto');
+    const pendente = ETAPAS.find(e => !progresso.feitas[e.id]);
+    mostrarToast('Etapa salva! Conclua as etapas pendentes do roteiro para ganhar as 3 estrelas.');
+    if (pendente) abrirExplicacao(pendente.id);
   }
 });
+function obterMetaCertificadoSimulacao() {
+  return {
+    titulo: 'Tubo de Thomson — Deflexão de Elétrons',
+    totalEtapas: MISSOES_META.length,
+    totalAtividades: ETAPAS.length,
+    etapas: MISSOES_META.map(m => ({ titulo: m.titulo, tag: 'Etapa ' + m.id + ' ✓' }))
+  };
+}
+function abrirCertificadoSimulacaoAtual() {
+  if (window.LabEstrelas && typeof LabEstrelas.abrirCertificadoSimulacao === 'function') {
+    LabEstrelas.abrirCertificadoSimulacao('deflexao-eletrons-campos', obterMetaCertificadoSimulacao());
+  }
+}
+function atualizarBotaoCertificadoSim() {
+  const btn = $('btnBaixarCertificadoSim');
+  if (!btn) return;
+  const concluida = ETAPAS.every(e => progresso.feitas[e.id]) ||
+    (window.LabEstrelas && typeof LabEstrelas.simulacaoConcluida === 'function' && LabEstrelas.simulacaoConcluida('deflexao-eletrons-campos'));
+  btn.style.display = concluida ? '' : 'none';
+}
 $('btnFecharConclusao').addEventListener('click', () => $('conclusaoModal').classList.remove('aberto'));
 $('btnBaixarDiarioFinal').addEventListener('click', exportarDiario);
+$('btnBaixarCertificadoFinal').addEventListener('click', abrirCertificadoSimulacaoAtual);
+$('btnBaixarCertificadoSim').addEventListener('click', abrirCertificadoSimulacaoAtual);
 $('btnExportarDiario').addEventListener('click', exportarDiario);
+atualizarBotaoCertificadoSim();
 $('btnLimparRoteiro').addEventListener('click', () => {
   if (!confirm('Limpar todas as marcações e anotações do Diário de Bordo?')) return;
   progresso = { feitas: {}, notas: {} };

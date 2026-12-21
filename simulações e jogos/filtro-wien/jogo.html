@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Desafio do Filtro de Wien — Laboratório Virtual (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
 
 <script>
   (function () {
@@ -182,6 +184,12 @@ body::after {
   background: var(--bg-card);
   color: var(--accent);
   flex-shrink: 0;
+}
+.topbar__icone img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
 }
 .topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
 .topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
@@ -457,12 +465,7 @@ footer {
   <div class="topbar__inner">
     <a class="topbar__marca" href="../../index.html">
       <span class="topbar__icone" aria-hidden="true">
-        <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(30 12 12)"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-30 12 12)"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(90 12 12)"/>
-        </svg>
+        <img src="../../logo_atomo.png" alt="">
       </span>
       <span class="topbar__texto">
         <span class="topbar__nome">Desafio do Filtro de Wien</span>
@@ -519,7 +522,12 @@ footer {
   </footer>
 </main>
 
+<script src="../../banco-estrelas.js"></script>
+<script src="../../sistema-insignias.js"></script>
 <script src="../../prof-foton.js"></script>
+<script src="../../perfil-aluno.js"></script>
+<script src="../../certificado-assets.js"></script>
+<script src="../../certificado-png.js"></script>
 <script src="../../mapa-quantico.js"></script>
 <script src="../../motor-minigame.js"></script>
 
@@ -825,7 +833,7 @@ function montarWienSimulador(container, configInicial) {
 
   function atualizarLeituras(th) {
     $sentido.textContent = st.sentido === -1 ? 'Sentido: Invertido (−y)' : 'Sentido: Padrão (+y)';
-    $modo.textContent = th.compensado ? 'COMPENSAÇÃO ATINGIDA' : 'CAMPOS CRUZADOS E⃗ × B⃗';
+    $modo.textContent = th.compensado ? 'COMPENSAÇÃO ATINGIDA' : 'CAMPOS CRUZADOS E ⊥ B';
     $modo.classList.toggle('ok', th.compensado);
 
     if (st.alvoY !== null) {
@@ -907,7 +915,7 @@ function montarWienSimulador(container, configInicial) {
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(106, Y0PX, 46, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = '#7c889b';
+    ctx.fillStyle = '#94a3b8';
     ctx.font = '11px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.fillText('cátodo', 84, Y0PX + 52);
@@ -917,7 +925,7 @@ function montarWienSimulador(container, configInicial) {
     ctx.fillStyle = '#94a3b8';
     ctx.fillRect(134, Y0PX - 64, 10, 56);
     ctx.fillRect(134, Y0PX + 8,  10, 56);
-    ctx.fillStyle = '#7c889b';
+    ctx.fillStyle = '#94a3b8';
     ctx.textAlign = 'center';
     ctx.fillText('ânodo', 140, Y0PX - 72);
     ctx.fillText('fenda', 140, Y0PX + 80);
@@ -1051,7 +1059,7 @@ function montarWienSimulador(container, configInicial) {
       ctx.lineTo(px(0.6), Y0PX);
       ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(229, 169, 60, 0.55)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
       ctx.lineWidth = 2;
       ctx.setLineDash([7, 7]);
       ctx.beginPath();
@@ -1059,11 +1067,6 @@ function montarWienSimulador(container, configInicial) {
       ctx.lineTo(px(8.6), Y0PX);
       ctx.stroke();
       ctx.setLineDash([]);
-
-      ctx.fillStyle = 'rgba(229, 169, 60, 0.92)';
-      ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('?  Qual será a trajetória resultante do feixe?  ?', px(4.6), Y0PX - 12);
       ctx.restore();
     } else {
       var pts = th.pts;
@@ -1115,6 +1118,39 @@ function montarWienSimulador(container, configInicial) {
     }
 
     desenharBobinaFrontal();
+
+    // Cartão central de previsão (desenhado acima da bobina frontal para máxima legibilidade)
+    if (st.ocultarFeixe) {
+      ctx.save();
+      var msgPrev = 'Qual será a trajetória resultante do feixe?';
+      ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
+      var tw = ctx.measureText(msgPrev).width;
+      var pillW = tw + 40;
+      var pillH = 40;
+      var cxPrev = (xPl1 + xPl2) / 2;
+      var cyPrev = Y0PX;
+      var rx = cxPrev - pillW / 2;
+      var ry = cyPrev - pillH / 2;
+
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 3;
+      retanguloArredondado(ctx, rx, ry, pillW, pillH, 10);
+      ctx.fillStyle = 'rgba(10, 16, 28, 0.95)';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(msgPrev, cxPrev, cyPrev + 0.5);
+      ctx.restore();
+    }
 
     // Cursor de leitura
     if (!st.ocultarFeixe) {
@@ -1254,7 +1290,7 @@ MotorMinigame.iniciar('#minigame-root', {
           id: 'w_m1_1',
           tipo: 'quiz',
           rotuloMapa: '1.1 Equilíbrio',
-          tag: 'Mundo 1 · Etapa 1 · Equilíbrio',
+          tag: 'Mundo 1 · Equilíbrio',
           titulo: 'Com sentido Invertido (−y), Ua = 3,0 kV, d = 8,0 cm e Up = 1,0 kV, ajustamos a corrente nas bobinas para I ≈ 90 mA e o feixe segue em linha reta em y = 0,00 cm. O que ocorre com as forças sobre cada elétron?',
           xpBase: 100,
           falaIntro: 'Vamos abrir o jogo com a primeira descoberta do roteiro: o feixe voltou a ficar perfeitamente reto com os dois campos ligados! O que isso revela sobre a força resultante?',
@@ -1279,7 +1315,7 @@ MotorMinigame.iniciar('#minigame-root', {
           id: 'w_m1_2',
           tipo: 'quiz',
           rotuloMapa: '1.2 Relação I × Up',
-          tag: 'Mundo 1 · Etapa 1 · Proporcionalidade',
+          tag: 'Mundo 1 · Proporcionalidade',
           titulo: 'Mantendo sentido Invertido (−y), Ua = 3,0 kV e d = 8,0 cm fixos, aumentamos a tensão nas placas de Up = 1,0 kV (compensado em 90 mA) para Up = 3,0 kV. Qual deve ser a nova corrente de compensação?',
           xpBase: 110,
           falaIntro: 'Deixamos o capacitor três vezes mais forte sem mexer na tensão de aceleração. Como a corrente das bobinas precisa reagir para segurar o empate?',
@@ -1343,10 +1379,10 @@ MotorMinigame.iniciar('#minigame-root', {
           id: 'w_m1_4',
           tipo: 'previsao',
           rotuloMapa: '1.4 Sentido Padrão',
-          tag: 'Mundo 1 · Etapa 2 · Pegadinha Vetorial',
+          tag: 'Mundo 1 · Pegadinha Vetorial',
           titulo: 'Alteramos o sentido da deflexão magnética para Padrão (+y) com Ua = 3,0 kV, d = 8,0 cm e Up = 1,0 kV, elevando a corrente até I = 250 mA. É possível compensar o feixe?',
           xpBase: 130,
-          falaIntro: 'Atenção à Etapa 2 do roteiro! Trocamos para o sentido Padrão e ligamos 250 mA nas bobinas. O feixe fica reto ou acontece outra coisa?',
+          falaIntro: 'Atenção à pegadinha vetorial! Trocamos para o sentido Padrão e ligamos 250 mA nas bobinas. O feixe fica reto ou acontece outra coisa?',
           montarPreview: function (slot) {
             return montarWienSimulador(slot, {
               sentido: 1,
@@ -1397,7 +1433,7 @@ MotorMinigame.iniciar('#minigame-root', {
           id: 'w_m2_1',
           tipo: 'pratica',
           rotuloMapa: '2.1 Equilíbrio 1 kV',
-          tag: 'Mundo 2 · Etapa 1 · Calibração Inicial',
+          tag: 'Mundo 2 · Calibração Inicial',
           titulo: 'Ajuste manualmente a corrente I nas bobinas de Helmholtz até anular o desvio do feixe (y = 0,00 cm) para Up = 1,0 kV e Ua = 3,0 kV',
           xpBase: 150,
           falaIntro: 'Sua vez no comando do Filtro de Wien! O feixe está curvado para cima pelo campo elétrico. Deslize a corrente I até equilibrar as forças e acertar o eixo central em 0,00 cm.',
@@ -1472,7 +1508,7 @@ MotorMinigame.iniciar('#minigame-root', {
           id: 'w_m2_2',
           tipo: 'pratica',
           rotuloMapa: '2.2 Sentido & 2 kV',
-          tag: 'Mundo 2 · Etapas 1 e 2 · Correção de Polaridade',
+          tag: 'Mundo 2 · Correção de Polaridade',
           titulo: 'Corrija o sentido da deflexão magnética e ajuste a corrente I para compensar o feixe com Up = 2,0 kV e Ua = 3,0 kV',
           xpBase: 170,
           falaIntro: 'Cuidado! Alguém deixou o filtro no sentido Padrão e dobrou a tensão nas placas para 2,0 kV. Corrija o sentido das bobinas e encontre a nova corrente de equilíbrio!',
@@ -1567,7 +1603,7 @@ MotorMinigame.iniciar('#minigame-root', {
           id: 'w_m2_3',
           tipo: 'pratica',
           rotuloMapa: '2.3 Velocidade 4 kV',
-          tag: 'Mundo 2 · Etapa 3 · Seletor de Velocidades',
+          tag: 'Mundo 2 · Seletor de Velocidades',
           titulo: 'A tensão de aceleração subiu de 1,0 kV para Ua = 4,0 kV mantendo Up = 2,0 kV. Recalibre a corrente I para restaurar o equilíbrio retilíneo',
           xpBase: 180,
           falaIntro: 'O filtro estava calibrado em 310 mA para Ua de 1,0 kV, mas agora aceleramos os elétrons com 4,0 kV! Eles ficaram duas vezes mais rápidos. Recalibre a corrente I!',
@@ -1657,10 +1693,10 @@ MotorMinigame.iniciar('#minigame-root', {
           id: 'w_m3_1',
           tipo: 'quiz',
           rotuloMapa: '3.1 Cálculo e/m',
-          tag: 'Mundo 3 · Etapa 3 · Medição de e/m',
+          tag: 'Mundo 3 · Medição de e/m',
           titulo: 'Com Up = 2,0 kV e d = 8,0 cm (E = 25,0 kV/m) e tensão de aceleração Ua = 1,0 kV, o feixe é compensado em I ≈ 310 mA (B ≈ 1,333 mT). Usando e/m = E² / (2·Ua·B²), qual valor se obtém?',
           xpBase: 150,
-          falaIntro: 'Chegamos à Etapa 3 do roteiro! Converta tudo para o Sistema Internacional e confira qual resultado a equação do Filtro de Wien entrega para a carga específica do elétron.',
+          falaIntro: 'Hora do cálculo experimental! Converta tudo para o Sistema Internacional e confira qual resultado a equação do Filtro de Wien entrega para a carga específica do elétron.',
           opcoes: [
             'Aproximadamente $8{,}79 \\times 10^{10}\\text{ C/kg}$, exatamente metade do valor da literatura.',
             'Aproximadamente $1{,}76 \\times 10^{11}\\text{ C/kg}$ (valor de referência $1{,}7588 \\times 10^{11}\\text{ C/kg}$), com velocidade selecionada $v = E/B \\approx 1{,}88 \\times 10^7\\text{ m/s}$.',
@@ -1669,7 +1705,7 @@ MotorMinigame.iniciar('#minigame-root', {
           ],
           correta: 1,
           motivosErro: [
-            'Esse erro ocorre quando se omite ou inverte o fator $2$ no denominador de $e/m = E^2/(2 U_a B^2)$.',
+            'Esse valor é metade do correto porque aplica um fator $2$ extra no denominador, dividindo por $4 U_a B^2$ em vez de $2 U_a B^2$.',
             '',
             'De $\\frac{1}{2}mv^2 = eU_a$ e $v = E/B$ resulta $e/m = E^2/(2 U_a B^2)$, com o fator $2$ no denominador.',
             'No SI, $E = 2{,}50 \\times 10^4\\text{ V/m}$, $U_a = 1{,}00 \\times 10^3\\text{ V}$ e $B = 1{,}333 \\times 10^{-3}\\text{ T}$, o que leva à ordem de $10^{11}\\text{ C/kg}$.'
@@ -1682,10 +1718,10 @@ MotorMinigame.iniciar('#minigame-root', {
           id: 'w_m3_2',
           tipo: 'quiz',
           rotuloMapa: '3.2 Variação de Ua',
-          tag: 'Mundo 3 · Etapa 3 · Múltiplas Velocidades',
+          tag: 'Mundo 3 · Múltiplas Velocidades',
           titulo: 'Mantendo Up = 2,0 kV e d = 8,0 cm fixos, medimos a compensação para Ua = 1,0 kV (310 mA), 2,0 kV (219 mA), 3,0 kV (179 mA) e 4,0 kV (155 mA). Por que a corrente de compensação diminui quando Ua aumenta?',
           xpBase: 160,
-          falaIntro: 'Olhe essa tabela de quatro medições da Etapa 3: quanto maior a tensão de aceleração, menor a corrente nas bobinas para deixar o feixe reto. Qual é a razão física?',
+          falaIntro: 'Olhe essa tabela de quatro medições experimentais: quanto maior a tensão de aceleração, menor a corrente nas bobinas para deixar o feixe reto. Qual é a razão física?',
           opcoes: [
             'Porque aumentar $U_a$ reduz o campo elétrico $E$ entre as placas, exigindo menos força magnética.',
             'Porque o campo das bobinas de Helmholtz enfraquece automaticamente quando $U_a$ cresce.',
@@ -1712,7 +1748,7 @@ MotorMinigame.iniciar('#minigame-root', {
           tag: '★ Chefe Final · Constante da Natureza',
           titulo: 'Desafio Final do Filtro de Wien: comparando os quatro valores de e/m obtidos em Ua = 1,0; 2,0; 3,0 e 4,0 kV e o princípio do seletor de velocidades, qual conclusão física está correta?',
           xpBase: 200,
-          falaIntro: 'Chegamos ao Chefe Final! Junte as evidências das quatro medições da Etapa 3 com a seletividade de velocidades do Filtro de Wien para conquistar a insígnia!',
+          falaIntro: 'Chegamos ao Chefe Final! Junte as evidências das quatro medições experimentais com a seletividade de velocidades do Filtro de Wien para conquistar a insígnia!',
           opcoes: [
             'A razão $e/m \\approx 1{,}76 \\times 10^{11}\\text{ C/kg}$ mantém-se constante por ser uma propriedade intrínseca do elétron independente de $U_a$, $U_p$, $d$ ou $I$; além disso, a condição de passagem retilínea $v = E/B$ seleciona apenas a velocidade, sem depender da carga ou da massa.',
             'A carga específica $e/m$ aumenta proporcionalmente a $U_a$, pois elétrons mais energéticos têm maior razão carga-massa no filtro.',

@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio da Carga Específica do Elétron — Laboratório Virtual (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<style>
+/* ============================================================
+   TOKENS DE COR — PADRONIZADOS COM OS SIMULADORES E MINIGAMES
+   ============================================================ */
+:root, [data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-item: rgba(12, 16, 23, 0.55);
+  --grade-cor: rgba(255, 255, 255, 0.022);
+  --grade-tam: 64px;
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --accent: #6cb4ee;
+  --ouro: #e5a93c;
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+  --accent-soft: rgba(108, 180, 238, 0.12);
+  --accent-borda: rgba(108, 180, 238, 0.34);
+  --ouro-soft: rgba(229, 169, 60, 0.12);
+  --ouro-borda: rgba(229, 169, 60, 0.34);
+  --mag: #c084fc;
+  --mag-soft: rgba(192, 132, 252, 0.11);
+  --mag-borda: rgba(192, 132, 252, 0.34);
+  --ok-bg: rgba(34, 197, 94, 0.09);
+  --ok-borda: rgba(74, 222, 128, 0.32);
+  --ok-txt: #86efac;
+  --err-bg: rgba(239, 68, 68, 0.10);
+  --err-borda: rgba(248, 113, 113, 0.34);
+  --err-txt: #fca5a5;
+  --luz-1: rgba(56, 189, 248, 0.06);
+  --luz-2: rgba(229, 169, 60, 0.04);
+  --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --sombra-modal: 0 24px 60px rgba(0, 0, 0, 0.62);
+}
+
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-item: #f6f4ee;
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --accent: #14539a;
+  --ouro: #b46918;
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
+  --accent-soft: rgba(20, 83, 154, 0.08);
+  --accent-borda: rgba(20, 83, 154, 0.28);
+  --ouro-soft: rgba(180, 105, 24, 0.09);
+  --ouro-borda: rgba(180, 105, 24, 0.30);
+  --mag: #7e22ce;
+  --mag-soft: rgba(126, 34, 206, 0.07);
+  --mag-borda: rgba(126, 34, 206, 0.28);
+  --ok-bg: rgba(21, 128, 61, 0.08);
+  --ok-borda: rgba(21, 128, 61, 0.28);
+  --ok-txt: #166534;
+  --err-bg: rgba(185, 28, 28, 0.06);
+  --err-borda: rgba(185, 28, 28, 0.28);
+  --err-txt: #991b1b;
+  --luz-1: rgba(20, 83, 154, 0.045);
+  --luz-2: rgba(180, 105, 24, 0.035);
+  --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  --sombra-modal: 0 24px 60px rgba(24, 38, 58, 0.22);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--txt);
+  line-height: 1.55;
+  min-height: 100vh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+    radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+}
+.ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.ico-sm { width: 14px; height: 14px; }
+.ico-lg { width: 19px; height: 19px; }
+
+/* TOPBAR INSTITUCIONAL */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.topbar__marca {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--txt);
+  min-width: 0;
+}
+.topbar__icone {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.topbar__icone img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
+}
+.topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
+.topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
+.topbar__inst { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.02em; }
+.topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  white-space: nowrap;
+}
+.btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+.btn-top--destaque { border-color: var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); }
+.btn-top--destaque:hover { border-color: var(--ouro); color: var(--txt); }
+.btn-tema svg { color: var(--ouro); }
+[data-tema="claro"] .btn-tema svg { color: var(--accent); }
+.btn-tema .ico-lua { display: none; }
+.btn-tema .ico-sol { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 14px 24px 48px; }
+
+/* ============================================================
+   VISUALIZAÇÃO DO TUBO DE FEIXE FINO + BOBINAS DE HELMHOLTZ
+   ============================================================ */
+.th-sim-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.tube-card {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: var(--sombra-card);
+}
+.visor-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 2px 6px 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.visor-barra__direita {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.visor-barra__modo {
+  color: var(--accent);
+  font-weight: 600;
+}
+.visor-barra__modo.ok { color: #4ade80; }
+.visor-barra__alvo {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ouro-borda);
+  background: var(--ouro-soft);
+  color: var(--ouro);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+canvas.th-tube-canvas {
+  width: 100%;
+  height: 410px;
+  display: block;
+  border-radius: 10px;
+  background: #04070c;
+  border: 1px solid rgba(226, 232, 240, 0.14);
+}
+
+/* Barra inferior de 5 leituras */
+.readouts-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  border-radius: 12px;
+}
+.ro-card {
+  background: #0f1724;
+  border: 1px solid rgba(226, 232, 240, 0.11);
+  border-radius: 11px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  box-shadow: var(--sombra-card);
+}
+[data-tema="claro"] .ro-card {
+  background: #141c2b;
+  border-color: rgba(24, 38, 58, 0.22);
+}
+.ro-lbl {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ro-lbl.amber { color: #f59e0b; }
+.ro-lbl.lilac { color: #c084fc; }
+.ro-val {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ro-val.cyan { color: #38bdf8; }
+.ro-val.ok { color: #4ade80; }
+
+/* Painel de controles da missão prática */
+.th-ctrl-panel {
+  background: var(--bg-elevado);
+  border: 1px solid var(--borda-forte);
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.th-ctrl-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.th-ctrl-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.th-ctrl-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.th-ctrl-lbl {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--txt);
+}
+.th-ctrl-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ouro);
+}
+.th-ctrl-val.mag { color: var(--mag); }
+.th-ctrl-val.accent { color: var(--accent); }
+
+.th-range {
+  width: 100%;
+  accent-color: var(--ouro);
+  cursor: pointer;
+  height: 6px;
+}
+.th-range.mag { accent-color: var(--mag); }
+.th-range.accent { accent-color: var(--accent); }
+.th-range-limites {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+.th-ctrl-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--borda);
+}
+.th-ctrl-fixos {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+footer {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borda);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .readouts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .topbar__inner { padding: 10px 14px; }
+  .wrap { padding: 12px 14px 36px; }
+  .readouts-grid { grid-template-columns: 1fr 1fr; }
+  canvas.th-tube-canvas { height: 320px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html">
+      <span class="topbar__icone" aria-hidden="true">
+        <img src="../../logo_atomo.png" alt="">
+      </span>
+      <span class="topbar__texto">
+        <span class="topbar__nome">Desafio da Carga Específica (e/m)</span>
+        <span class="topbar__inst">Laboratório Virtual · FCT Unesp</span>
+      </span>
+    </a>
+
+    <nav class="topbar__acoes" aria-label="Navegação do minigame">
+      <button class="btn-top btn-top--destaque" id="mg-btn-tour" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v.01"/>
+          <path d="M11 12h1v4h1"/>
+        </svg>
+        <span>Explicando o jogo</span>
+      </button>
+
+      <button class="btn-top" id="mg-btn-reiniciar" type="button" title="Reiniciar progresso dos mundos">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span>Reiniciar</span>
+      </button>
+
+      <a class="btn-top" href="../../experimentos.html?id=carga-especifica-eletron">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Voltar à teoria</span>
+      </a>
+
+      <button class="btn-top btn-tema" id="btnTema" type="button" aria-label="Alternar tema claro ou escuro" title="Alternar tema claro ou escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Claro</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="minigame-root"></div>
+
+  <footer>
+    <span>Laboratório Virtual de Estrutura da Matéria · Departamento de Física · FCT Unesp</span>
+    <span>Minigame Oficial · Carga Específica do Elétron (e/m)</span>
+  </footer>
+</main>
+
+<script src="../../banco-estrelas.js"></script>
+<script src="../../sistema-insignias.js"></script>
+<script src="../../prof-foton.js"></script>
+<script src="../../perfil-aluno.js"></script>
+<script src="../../certificado-assets.js"></script>
+<script src="../../certificado-png.js"></script>
+<script src="../../mapa-quantico.js"></script>
+<script src="../../motor-minigame.js"></script>
+
+<script>
+/* =========================================================================
+   TEMA CLARO / ESCURO
+   ========================================================================= */
+(function () {
+  var btn = document.getElementById('btnTema');
+  var txt = document.getElementById('txtTema');
+  function aplicar(t) {
+    document.documentElement.dataset.tema = t;
+    try { localStorage.setItem('lab-tema', t); } catch (e) {}
+    if (txt) txt.textContent = t === 'claro' ? 'Escuro' : 'Claro';
+  }
+  aplicar(document.documentElement.dataset.tema || 'escuro');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      aplicar(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro');
+    });
+  }
+})();
+
+/* =========================================================================
+   FÍSICA EXATA DA CARGA ESPECÍFICA DO ELÉTRON (PORTADA 1:1 DO SIMULADOR)
+   ========================================================================= */
+var E_M_REAL  = 1.758820e11;           // C/kg
+var E_CARGA   = 1.602176634e-19;       // C
+var MU0       = 4 * Math.PI * 1e-7;    // T·m/A
+var N_ESPIRAS = 130;                   // espiras por bobina
+var R_BOBINA  = 0.150;                 // m (15,0 cm)
+var K_TEORICO = MU0 * Math.pow(4 / 5, 1.5) * N_ESPIRAS / R_BOBINA; // ≈ 7.7929e-4 T/A
+
+var TUBO_R       = 0.072; // m (7,2 cm)
+var BULBO_PX     = 118;
+var CLIP_PX      = 116;
+var CANHAO_DY    = 94;
+var R_MAX_ORBITA = ((CANHAO_DY + CLIP_PX) / 2) / BULBO_PX * TUBO_R; // ≈ 0.0641 m
+
+function campoB(I) {
+  return K_TEORICO * I;
+}
+function velocidadeEletron(U) {
+  return Math.sqrt(2 * E_M_REAL * Math.max(0, U));
+}
+function raioFisico(U, I) {
+  var B = campoB(I);
+  if (B <= 1e-9) return Infinity;
+  return Math.sqrt(2 * U / E_M_REAL) / B;
+}
+function correnteIdeal(U, r_m) {
+  return Math.sqrt(2 * U / E_M_REAL) / (K_TEORICO * r_m);
+}
+function forcaMagnetica(U, I) {
+  return E_CARGA * velocidadeEletron(U) * campoB(I);
+}
+function fmtBR(n, c) {
+  if (c === undefined) c = 2;
+  return Number(n).toFixed(c).replace('.', ',');
+}
+function fmtSci(n, c) {
+  if (c === undefined) c = 2;
+  if (!isFinite(n) || n === 0) return '0';
+  var exp = Math.floor(Math.log10(Math.abs(n)));
+  var mant = n / Math.pow(10, exp);
+  return fmtBR(mant, c) + ' × 10^' + exp;
+}
+
+/* =========================================================================
+   COMPONENTE VISUAL DO BULBO + BOBINAS DE HELMHOLTZ (ESFERICIDADE 1:1)
+   ========================================================================= */
+function montarBulboSimulador(container, cfg) {
+  var s = {
+    U: cfg.U !== undefined ? cfg.U : 300,
+    I: cfg.I !== undefined ? cfg.I : 0,
+    rCursor: cfg.rCursor !== undefined ? cfg.rCursor : 0.040,
+    alvoR: cfg.alvoR !== undefined ? cfg.alvoR : null, // em cm
+    toleranciaR: cfg.toleranciaR !== undefined ? cfg.toleranciaR : 0.15,
+    ocultarFeixe: !!cfg.ocultarFeixe,
+    sondaAtiva: !!cfg.sondaAtiva
+  };
+
+  container.innerHTML = [
+    '<div class="th-sim-wrap">',
+    '  <div class="tube-card">',
+    '    <div class="visor-barra">',
+    '      <span>Tubo de feixe fino · Bobinas de Helmholtz</span>',
+    '      <div class="visor-barra__direita">',
+    '        <span class="visor-barra__alvo" data-el="alvo" style="display:none"></span>',
+    '        <span class="visor-barra__modo" data-el="modo">B = 0</span>',
+    '      </div>',
+    '    </div>',
+    '    <canvas class="th-tube-canvas" data-el="canvas"></canvas>',
+    '  </div>',
+    '  <div class="readouts-grid">',
+    '    <div class="ro-card"><span class="ro-lbl amber">Tensão U</span><span class="ro-val" data-ro="U">—</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl lilac">Corrente I</span><span class="ro-val" data-ro="I">—</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl lilac">Campo B</span><span class="ro-val" data-ro="B">—</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Raio real r</span><span class="ro-val cyan" data-ro="r">—</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Força F_B</span><span class="ro-val" data-ro="FB">—</span></div>',
+    '  </div>',
+    '</div>'
+  ].join('\n');
+
+  var canvas = container.querySelector('[data-el="canvas"]');
+  var ctx = canvas.getContext('2d');
+  var elModo = container.querySelector('[data-el="modo"]');
+  var elAlvo = container.querySelector('[data-el="alvo"]');
+  var roU = container.querySelector('[data-ro="U"]');
+  var roI = container.querySelector('[data-ro="I"]');
+  var roB = container.querySelector('[data-ro="B"]');
+  var roR = container.querySelector('[data-ro="r"]');
+  var roFB = container.querySelector('[data-ro="FB"]');
+
+  if (s.alvoR !== null) {
+    elAlvo.style.display = '';
+    elAlvo.textContent = 'Alvo: r = ' + fmtBR(s.alvoR, 1) + ' cm (2r = ' + fmtBR(2 * s.alvoR, 1) + ' cm)';
+  }
+
+  var PXM = BULBO_PX / TUBO_R;
+  var fase = 0;
+  var destruido = false;
+  var rafId = null;
+
+  function retanguloArredondado(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function desenharBobinaTraseira(cx, cy, ativa, fracI) {
+    var R = 146;
+    ctx.save();
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = ativa ? '#a855f7' : '#334155';
+    ctx.globalAlpha = ativa ? (0.38 + 0.28 * fracI) : 0.35;
+    if (ativa) {
+      ctx.shadowColor = '#c084fc';
+      ctx.shadowBlur = 10;
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = ativa ? '#d8b4fe' : '#475569';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function desenharBobinaFrontal(cx, cy, ativa, fracI) {
+    var R = 174;
+    ctx.save();
+    if (ativa) {
+      ctx.shadowColor = '#c084fc';
+      ctx.shadowBlur = 14 + 10 * fracI;
+    }
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = ativa ? 'rgba(168, 85, 247, 0.85)' : 'rgba(51, 65, 85, 0.70)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = ativa ? '#f0abfc' : '#64748b';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function configurarHiDPI() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var rect = canvas.getBoundingClientRect();
+    var W = Math.max(320, Math.round(rect.width || 900));
+    var H = Math.max(260, Math.round(rect.height || 410));
+    var tw = Math.round(W * dpr);
+    var th = Math.round(H * dpr);
+    if (canvas.width !== tw || canvas.height !== th) {
+      canvas.width = tw;
+      canvas.height = th;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { W: W, H: H };
+  }
+
+  function atualizarLeituras() {
+    var B = campoB(s.I);
+    var rF = raioFisico(s.U, s.I);
+    var FB = forcaMagnetica(s.U, s.I);
+    var semCampo = s.I < 0.02;
+    var rCm = isFinite(rF) ? rF * 100 : null;
+    var okAlvo = (s.alvoR !== null && rCm !== null && !semCampo && Math.abs(rCm - s.alvoR) <= s.toleranciaR);
+
+    roU.textContent = Math.round(s.U) + ' V';
+    roI.textContent = fmtBR(s.I, 2) + ' A';
+    roB.textContent = fmtBR(B * 1000, 3) + ' mT';
+
+    if (s.ocultarFeixe) {
+      roR.textContent = '???';
+      roFB.textContent = '???';
+      roR.className = 'ro-val cyan';
+      elModo.textContent = 'Previsão oculta';
+      elModo.className = 'visor-barra__modo';
+      return;
+    }
+
+    if (semCampo) {
+      roR.textContent = '∞ (reto)';
+      roFB.textContent = '0 N';
+      roR.className = 'ro-val cyan';
+      elModo.textContent = 'Sem campo magnético';
+      elModo.className = 'visor-barra__modo';
+    } else if (rF > R_MAX_ORBITA) {
+      roR.textContent = fmtBR(rCm, 2) + ' cm (vidro)';
+      roFB.textContent = fmtSci(FB, 2) + ' N';
+      roR.className = 'ro-val';
+      elModo.textContent = 'Colisão com o bulbo';
+      elModo.className = 'visor-barra__modo';
+    } else {
+      roR.textContent = fmtBR(rCm, 2) + ' cm';
+      roFB.textContent = fmtSci(FB, 2) + ' N';
+      roR.className = okAlvo ? 'ro-val ok' : 'ro-val cyan';
+      elModo.textContent = okAlvo ? 'Órbita alinhada ✓' : 'Órbita circular fechada';
+      elModo.className = okAlvo ? 'visor-barra__modo ok' : 'visor-barra__modo';
+    }
+  }
+
+  function desenhar() {
+    var dim = configurarHiDPI();
+    var W = dim.W, H = dim.H;
+    var temCampo = s.I >= 0.02;
+    var fracI = Math.min(1, s.I / 3);
+
+    // ---- fundo (câmara escura — 1:1 com a simulação) ----
+    ctx.clearRect(0, 0, W, H);
+    var g = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, Math.max(W, H) * 0.65);
+    g.addColorStop(0, '#0c1523');
+    g.addColorStop(1, '#04070c');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // Escala isotrópica (1:1 garantido) centrada no canvas, mantendo proporções originais
+    var escala = Math.min(W, H) / 450;
+    var cx = 0, cy = 0;
+    var yCanhao = cy + CANHAO_DY;
+
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(escala, escala);
+
+    // ---- 1. Bobina traseira de Helmholtz ----
+    desenharBobinaTraseira(cx, cy, temCampo, fracI);
+
+    // ---- 2. Símbolos ⊗ representando o campo magnético B entrando na tela ----
+    if (temCampo) {
+      var alphaB = 0.14 + 0.34 * fracI;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(192, 132, 252, ' + alphaB.toFixed(3) + ')';
+      ctx.lineWidth = 1.25;
+      for (var gx = -176; gx <= 176; gx += 44) {
+        for (var gy = -176; gy <= 176; gy += 44) {
+          var d = Math.hypot(gx, gy);
+          if (d > 165 || d < 126) continue;
+          if (gy > 118 && Math.abs(gx) < 76) continue;
+          ctx.beginPath();
+          ctx.arc(gx, gy, 5.2, 0, Math.PI * 2);
+          ctx.moveTo(gx - 3.4, gy - 3.4); ctx.lineTo(gx + 3.4, gy + 3.4);
+          ctx.moveTo(gx + 3.4, gy - 3.4); ctx.lineTo(gx - 3.4, gy + 3.4);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // ---- 3. Bulbo de vidro ----
+    ctx.beginPath(); ctx.arc(cx, cy, BULBO_PX, 0, 2 * Math.PI);
+    ctx.fillStyle = 'rgba(30,62,96,0.35)'; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(140,200,255,0.40)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx - 40, cy - 45, 52, 0, 2 * Math.PI);
+    ctx.fillStyle = 'rgba(160,220,255,0.045)'; ctx.fill();
+
+    // ---- 4. Cursor de medição (linhas tracejadas) + barra superior ----
+    var rpAlvo = s.rCursor * PXM;
+    ctx.save();
+    ctx.setLineDash([7, 5]);
+    ctx.strokeStyle = 'rgba(255,209,102,0.85)';
+    ctx.lineWidth = 1.6;
+    [cx - rpAlvo, cx + rpAlvo].forEach(function (x) {
+      ctx.beginPath(); ctx.moveTo(x, cy - BULBO_PX); ctx.lineTo(x, cy + BULBO_PX); ctx.stroke();
+    });
+    ctx.restore();
+
+    ctx.fillStyle = 'rgba(120,140,165,0.55)';
+    ctx.fillRect(cx - rpAlvo - 16, cy - 112, 2 * rpAlvo + 32, 6);
+
+    // Anel-guia dourado da Sonda do Prof. Fóton (quando ativada no Mundo 2)
+    if (s.sondaAtiva && s.alvoR !== null) {
+      var rAlvoPx = (s.alvoR / 100) * PXM;
+      var yAlvo = yCanhao - rAlvoPx;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, CLIP_PX, 0, 2 * Math.PI); ctx.clip();
+      ctx.setLineDash([7, 5]);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.92)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(cx, yAlvo, rAlvoPx, 0, 2 * Math.PI); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // ---- 5. Feixe de elétrons (tangente ao canhão, 100% recortado dentro do bulbo) ----
+    var rF = raioFisico(s.U, s.I);
+    var fechada = isFinite(rF) && rF <= R_MAX_ORBITA;
+
+    if (!s.ocultarFeixe) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, CLIP_PX, 0, 2 * Math.PI); ctx.clip();
+
+      if (!temCampo || !isFinite(rF)) {
+        // Feixe retilíneo saindo horizontalmente para a esquerda do canhão até o vidro
+        var xWall = cx - Math.sqrt(Math.max(0, CLIP_PX * CLIP_PX - CANHAO_DY * CANHAO_DY));
+        ctx.beginPath();
+        ctx.moveTo(cx, yCanhao);
+        ctx.lineTo(xWall, yCanhao);
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = 'rgba(120,245,205,0.95)';
+        ctx.shadowColor = '#5effd0';
+        ctx.shadowBlur = 16;
+        ctx.stroke();
+
+        ctx.beginPath(); ctx.arc(xWall + 2, yCanhao, 3.6, 0, 2 * Math.PI);
+        ctx.fillStyle = 'rgba(160,255,228,0.85)';
+        ctx.fill();
+
+        var tRet = fase / (2 * Math.PI);
+        var exRet = cx + tRet * (xWall - cx);
+        ctx.beginPath(); ctx.arc(exRet, yCanhao, 4.0, 0, 2 * Math.PI);
+        ctx.fillStyle = '#eafff8';
+        ctx.shadowColor = '#7cffd8'; ctx.shadowBlur = 18;
+        ctx.fill();
+      } else if (fechada) {
+        // Órbita circular fechada tangente ao canhão
+        var rp = rF * PXM;
+        var yOrb = yCanhao - rp;
+
+        ctx.beginPath(); ctx.arc(cx, yOrb, rp, 0, 2 * Math.PI);
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = 'rgba(120,245,205,0.95)';
+        ctx.shadowColor = '#5effd0';
+        ctx.shadowBlur = 16;
+        ctx.stroke();
+
+        var ang = Math.PI / 2 + fase;
+        var ex = cx + rp * Math.cos(ang);
+        var ey = yOrb + rp * Math.sin(ang);
+        ctx.beginPath(); ctx.arc(ex, ey, 4.2, 0, 2 * Math.PI);
+        ctx.fillStyle = '#eafff8';
+        ctx.shadowColor = '#7cffd8'; ctx.shadowBlur = 18;
+        ctx.fill();
+      } else {
+        // Órbita maior que o bulbo: arco físico até colidir com o vidro
+        var rpC = rF * PXM;
+        var yOrbC = yCanhao - rpC;
+        var dy = yOrbC - cy;
+        var sinCol = Math.max(-1, Math.min(1, (CLIP_PX * CLIP_PX - rpC * rpC - dy * dy) / (2 * dy * rpC)));
+        var thetaStart = Math.PI / 2;
+        var thetaEnd = Math.PI - Math.asin(sinCol);
+
+        ctx.beginPath();
+        ctx.arc(cx, yOrbC, rpC, thetaStart, thetaEnd, false);
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = 'rgba(120,245,205,0.95)';
+        ctx.shadowColor = '#5effd0';
+        ctx.shadowBlur = 16;
+        ctx.stroke();
+
+        var hitX = cx + rpC * Math.cos(thetaEnd);
+        var hitY = yOrbC + rpC * Math.sin(thetaEnd);
+        ctx.beginPath(); ctx.arc(hitX, hitY, 3.8, 0, 2 * Math.PI);
+        ctx.fillStyle = 'rgba(160,255,228,0.85)';
+        ctx.fill();
+
+        var tArc = fase / (2 * Math.PI);
+        var angArc = thetaStart + tArc * (thetaEnd - thetaStart);
+        var exArc = cx + rpC * Math.cos(angArc);
+        var eyArc = yOrbC + rpC * Math.sin(angArc);
+        ctx.beginPath(); ctx.arc(exArc, eyArc, 4.2, 0, 2 * Math.PI);
+        ctx.fillStyle = '#eafff8';
+        ctx.shadowColor = '#7cffd8'; ctx.shadowBlur = 18;
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      ctx.restore();
+    } else {
+      // Interrogação suave no centro do bulbo durante missão de previsão
+      ctx.save();
+      ctx.fillStyle = 'rgba(108, 180, 238, 0.28)';
+      ctx.font = '700 58px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', cx, cy - 6);
+      ctx.restore();
+    }
+
+    // ---- 6. Canhão de elétrons (cátodo / ânodo) na base do bulbo ----
+    ctx.save();
+    ctx.fillStyle = '#46586f';
+    ctx.fillRect(cx + 6, yCanhao - 8, 22, 16);
+    ctx.fillRect(cx + 12, yCanhao + 8, 10, 14);
+    ctx.fillStyle = '#7d8ea6';
+    ctx.fillRect(cx - 2, yCanhao - 4, 10, 8);
+    ctx.beginPath(); ctx.arc(cx + 14, yCanhao, 2.5, 0, 2 * Math.PI);
+    ctx.fillStyle = 'rgba(255,176,88,0.9)';
+    ctx.shadowColor = '#ff9c38'; ctx.shadowBlur = 8;
+    ctx.fill();
+    ctx.restore();
+
+    // ---- 7. Bobina frontal de Helmholtz ----
+    desenharBobinaFrontal(cx, cy, temCampo, fracI);
+
+    // ---- 8. Cota do diâmetro 2r (pílula nítida em HiDPI) ----
+    ctx.save();
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.92)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - rpAlvo, cy + 126); ctx.lineTo(cx + rpAlvo, cy + 126);
+    ctx.moveTo(cx - rpAlvo, cy + 122); ctx.lineTo(cx - rpAlvo, cy + 130);
+    ctx.moveTo(cx + rpAlvo, cy + 122); ctx.lineTo(cx + rpAlvo, cy + 130);
+    ctx.stroke();
+    var txtDiam = '2r = ' + (2 * s.rCursor * 100).toFixed(1).replace('.', ',') + ' cm';
+    ctx.font = '600 12.5px "JetBrains Mono", monospace';
+    var tw = ctx.measureText(txtDiam).width + 20;
+    retanguloArredondado(ctx, cx - tw / 2, cy + 133, tw, 24, 7);
+    ctx.fillStyle = 'rgba(11, 18, 32, 0.92)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = '#fbbf24';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txtDiam, cx, cy + 145.5);
+    ctx.restore();
+
+    ctx.restore(); // encerra escala isotrópica do aparato
+
+    // ---- 9. Cartão compacto de leitura (r, U, I) no canto superior direito ----
+    ctx.save();
+    var strR = s.ocultarFeixe ? '???' : ((isFinite(rF) && rF < 5) ? (rF * 100).toFixed(2).replace('.', ',') + ' cm' : '∞ (reto)');
+    var strU = Math.round(s.U) + ' V';
+    var strI = fmtBR(s.I, 2) + ' A';
+    var boxW = 136, boxH = 74, boxX = W - boxW - 12, boxY = 12;
+    retanguloArredondado(ctx, boxX, boxY, boxW, boxH, 9);
+    ctx.fillStyle = 'rgba(11, 18, 32, 0.88)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    var linhasHud = [
+      { lbl: 'r', val: strR, cor: '#38bdf8' },
+      { lbl: 'U', val: strU, cor: '#f8fafc' },
+      { lbl: 'I', val: strI, cor: temCampo ? '#d8b4fe' : '#f8fafc' }
+    ];
+    ctx.textBaseline = 'middle';
+    linhasHud.forEach(function (ln, idx) {
+      var yy = boxY + 17 + idx * 20;
+      ctx.font = '600 11.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(ln.lbl, boxX + 11, yy);
+      ctx.font = '600 12.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = ln.cor;
+      ctx.fillText(ln.val, boxX + boxW - 11, yy);
+    });
+    ctx.restore();
+  }
+
+  function loop() {
+    if (destruido) return;
+    fase = (fase + 0.045) % (2 * Math.PI);
+    desenhar();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  atualizarLeituras();
+  loop();
+
+  return {
+    atualizar: function (patch) {
+      Object.assign(s, patch || {});
+      atualizarLeituras();
+    },
+    raioAtualCm: function () {
+      var rF = raioFisico(s.U, s.I);
+      return isFinite(rF) ? rF * 100 : null;
+    },
+    estadoAtual: function () {
+      return Object.assign({}, s);
+    },
+    destruir: function () {
+      destruido = true;
+      if (rafId) cancelAnimationFrame(rafId);
+    }
+  };
+}
+
+/* =========================================================================
+   INICIALIZAÇÃO DO MINIGAME — 3 MUNDOS · 10 MISSÕES (CARGA ESPECÍFICA e/m)
+   ========================================================================= */
+MotorMinigame.iniciar('#minigame-root', {
+  id: 'carga-especifica',
+  titulo: 'Carga Específica do Elétron (e/m)',
+  subtitulo: 'Domine o tubo de feixe fino com bobinas de Helmholtz, controle a órbita circular dos elétrons e determine a razão carga-massa e/m.',
+  eyebrow: 'Minigame Oficial · Estrutura da Matéria',
+  temaMapa: 'carga-especifica',
+  vidasIniciais: 3,
+  fotonsIniciais: 1,
+  tempoBonusSeg: 35,
+  bloqueioSequencial: true,
+  insignia: {
+    id: 'piloto-helmholtz',
+    nome: 'Piloto de Helmholtz',
+    icone: '🧲',
+    descricao: 'Dominou as bobinas de Helmholtz, o controle das órbitas circulares e a determinação da razão e/m.'
+  },
+  tourPassos: [
+    {
+      secao: 'Tour · 1/4', humor: 'Bem-vindo!', expressao: 'empolgado',
+      titulo: 'Bem-vindo ao Desafio da Carga Específica!',
+      texto: 'Olá! Eu sou o Prof. Fóton. Aqui você enfrenta 3 Mundos inspirados no roteiro oficial da Carga Específica do Elétron: Ação do Campo Magnético, Calibração nas Bobinas de Helmholtz e o Chefe Final da Razão e/m.',
+      pos: 'pos-centro'
+    },
+    {
+      secao: 'Tour · 2/4', humor: 'Combos!', expressao: 'eureka',
+      titulo: 'Núcleos, Fótons e Estrelas',
+      texto: 'Você começa com 3 núcleos estáveis: cada erro provoca uma fissão e perder todos aciona o alerta do laboratório. A cada 3 acertos seguidos você ganha 1 Fóton de Energia para ativar ajudas e dicas, e concluir uma fase realiza uma fusão que recupera 1 núcleo. Ao final do jogo, seu desempenho nas fases somado aos recursos restantes vira estrelas acumuladas para a loja: cada núcleo restante vale 1 estrela e cada 3 fótons valem 1 estrela.',
+      dom: 'mg-hud', pos: 'pos-abaixo'
+    },
+    {
+      secao: 'Tour · 3/4', humor: '3 Portais!', expressao: 'pensativo',
+      titulo: 'Desbloqueie os Mundos no Mapa Quântico',
+      texto: 'Ao concluir o Mundo 1, você volta automaticamente a este mapa para comemorar e desbloquear o Mundo 2. Depois, vença o Mundo 2 para abrir o portal do Mundo 3!',
+      dom: 'mg-mapa-quantico', pos: 'pos-abaixo'
+    },
+    {
+      secao: 'Tour · 4/4', humor: 'Valendo!', expressao: 'comemorando',
+      titulo: 'Clique no Mundo 1 para começar!',
+      texto: 'Todas as missões visuais usam exatamente o mesmo tubo de feixe fino e bobinas de Helmholtz do simulador, com os 5 cartões de leitura em tempo real. Clique no portal do Mundo 1 e boa expedição!',
+      pos: 'pos-centro'
+    }
+  ],
+
+  mundos: [
+    /* =====================================================================
+       MUNDO 1 — AÇÃO DO CAMPO MAGNÉTICO & PREVISÃO (?)
+       ===================================================================== */
+    {
+      id: 'mundo-1',
+      kicker: 'Mundo 1 · Quiz & Previsão',
+      titulo: 'Ação do Campo Magnético & Previsão',
+      subtitulo: 'Feixe livre, força centrípeta, variação da tensão U e força magnética',
+      icone: '?',
+      cor: 'accent',
+      falaConclusao: 'Mandou muito bem no Mundo 1! Você dominou a física da órbita circular dos elétrons nas bobinas de Helmholtz. O portal do <strong>Mundo 2 · Desafios nas Bobinas de Helmholtz</strong> acabou de abrir no Mapa Quântico!',
+      missoes: [
+        {
+          id: 'ce_m1_1',
+          tipo: 'quiz',
+          rotuloMapa: '1.1 Feixe Livre',
+          tag: 'Mundo 1 · Corrente Nula',
+          titulo: 'Ajustamos a tensão de aceleração em U = 300 V e colocamos a corrente nas bobinas de Helmholtz em I = 0,00 A. Por que o feixe de elétrons segue em linha reta horizontal dentro do bulbo?',
+          xpBase: 100,
+          falaIntro: 'Vamos abrir a expedição com a primeira observação do roteiro: com a corrente zerada nas bobinas, o feixe não faz curva nenhuma. Qual é a explicação física exata?',
+          opcoes: [
+            'Porque em $U = 300\\text{ V}$ os elétrons ainda não possuem velocidade suficiente para interagir com o gás hidrogênio.',
+            'Porque sem corrente nas bobinas o campo magnético é nulo ($B = kI = 0$), logo a força magnética de Lorentz também é nula ($F_B = evB = 0$) e o feixe segue em linha reta por inércia.',
+            'Porque o vidro esférico do bulbo cancela o campo magnético das bobinas quando a tensão é de $300\\text{ V}$.',
+            'Porque a força gravitacional equilibra exatamente a força magnética das bobinas desligadas.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'Com $U = 300\\text{ V}$, os elétrons já saem do canhão a $v \\approx 1{,}03 \\times 10^7\\text{ m/s}$ e ionizam o gás normalmente, tornando o feixe visível.',
+            '',
+            'O vidro não blinda o campo magnético; ele simplesmente não existe quando $I = 0\\text{ A}$.',
+            'Não há força magnética com $I = 0$, e o peso do elétron ($\sim 10^{-29}\\text{ N}$) é totalmente desprezível.'
+          ],
+          explicacao: 'Nas bobinas de Helmholtz, o campo magnético é diretamente proporcional à corrente: <b>$B = kI$</b>. Com $I = 0{,}00\\text{ A}$, temos $B = 0\\text{ mT}$ e, portanto, <b>$F_B = evB = 0$</b>. Sem força lateral, os elétrons seguem em movimento retilíneo uniforme até atingir a parede do bulbo.',
+          falaAcerto: 'Isso mesmo! Sem corrente não há campo magnético, e sem força magnética o feixe segue retinho por inércia!',
+          falaErro: 'Lembre-se da relação entre corrente I, campo magnético B e força magnética F_B = e·v·B.'
+        },
+        {
+          id: 'ce_m1_2',
+          tipo: 'quiz',
+          rotuloMapa: '1.2 Força Centrípeta',
+          tag: 'Mundo 1 · Órbita Circular',
+          titulo: 'Mantendo U = 300 V, aumentamos gradualmente a corrente I nas bobinas de Helmholtz até fechar o anel luminoso dentro do bulbo. Qual é a trajetória formada pelos elétrons e qual força atua como resultante centrípeta?',
+          xpBase: 110,
+          falaIntro: 'Ligamos as bobinas e surgiu um campo magnético homogêneo entrando perpendicularmente na tela! O que acontece com o caminho dos elétrons?',
+          opcoes: [
+            'Trajetória parabólica, mantida pela força elétrica entre as espiras das bobinas.',
+            'Trajetória circular uniforme, mantida pela força magnética de Lorentz ($\\vec{F}_L = -e(\\vec{v} \\times \\vec{B})$), que atua sempre perpendicular à velocidade como força resultante centrípeta.',
+            'Trajetória elíptica acelerada, pois o campo magnético realiza trabalho positivo e aumenta a velocidade dos elétrons.',
+            'Trajetória retilínea inclinada, pois a força magnética aponta na mesma direção da velocidade $\\vec{v}$.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'Trajetória parabólica ocorre sob força elétrica constante em direção fixa; aqui a força magnética muda de direção acompanhando $\\vec{v}$.',
+            '',
+            'Como $\\vec{F}_L \\perp \\vec{v}$, a força magnética nunca realiza trabalho e não altera o módulo da velocidade — a órbita é circular uniforme.',
+            'Pelo produto vetorial $\\vec{v} \\times \\vec{B}$, a força magnética é sempre perpendicular à velocidade, nunca paralela.'
+          ],
+          explicacao: 'Como o campo $\\vec{B}$ é homogêneo e perpendicular à velocidade $\\vec{v}$ dos elétrons, a força magnética <b>$F_B = evB$</b> tem módulo constante e aponta sempre para o centro da curva, atuando como <b>força resultante centrípeta</b> ($evB = m_e v^2 / r$) e produzindo uma <b>trajetória circular uniforme</b>.',
+          falaAcerto: 'Perfeito! A força magnética é sempre perpendicular à velocidade, funcionando como uma força centrípeta pura!',
+          falaErro: 'Pense na direção do produto vetorial v × B: uma força de módulo constante sempre perpendicular à velocidade gera qual curva?'
+        },
+        {
+          id: 'ce_m1_3',
+          tipo: 'previsao',
+          rotuloMapa: '1.3 Variação de U',
+          tag: 'Mundo 1 · Previsão no Bulbo',
+          titulo: 'Fixamos a corrente em I = 1,30 A (B ≈ 1,013 mT). Em U = 150 V, o raio da órbita é r ≈ 4,08 cm. Se dobrarmos a tensão de aceleração para U = 300 V mantendo I = 1,30 A, o que acontece com o raio da órbita?',
+          xpBase: 120,
+          falaIntro: 'Olhe o bulbo preparado com I = 1,30 A e tensão dobrada para U = 300 V! Antes de revelar o feixe, preveja o que acontece com o tamanho da órbita circular.',
+          montarPreview: function (slot) {
+            return montarBulboSimulador(slot, {
+              U: 300,
+              I: 1.30,
+              rCursor: 0.040,
+              ocultarFeixe: true
+            });
+          },
+          animarResultado: function (slot, acertou, ctrl) {
+            if (ctrl) ctrl.atualizar({ ocultarFeixe: false });
+          },
+          opcoes: [
+            'O raio aumenta para $r \\approx 5{,}77\\text{ cm}$ (multiplica por $\\sqrt{2}$), pois elétrons mais velozes ($v \\propto \\sqrt{U}$) descrevem órbitas maiores no mesmo campo $B$ ($r = \\frac{1}{B}\\sqrt{\\frac{2U}{e/m_e}}$).',
+            'O raio diminui para a metade ($r \\approx 2{,}04\\text{ cm}$), pois elétrons mais rápidos sofrem curva mais fechada.',
+            'O raio permanece exatamente em $4{,}08\\text{ cm}$, pois a corrente nas bobinas não foi alterada.',
+            'O raio dobra exatamente para $8{,}16\\text{ cm}$, pois $r$ é diretamente proporcional a $U$.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'Na expressão $r = m_e v / (eB)$, o raio é diretamente proporcional à velocidade $v$: elétrons mais rápidos têm mais inércia e fazem uma curva mais aberta.',
+            'Mesmo com $B$ fixo, aumentar $U$ aumenta a velocidade $v$ dos elétrons, alterando o raio da órbita.',
+            'Como $v \\propto \\sqrt{U}$, o raio cresce proporcionalmente à raiz quadrada de $U$ ($4{,}08 \\times \\sqrt{2} \\approx 5{,}77\\text{ cm}$), e não linearmente com $U$.'
+          ],
+          explicacao: 'De $r = \\dfrac{1}{B}\\sqrt{\\dfrac{2U}{e/m_e}}$, com $B = 1{,}013\\text{ mT}$ constante, o raio varia com $\\sqrt{U}$. Ao dobrar $U$ de $150\\text{ V}$ para $300\\text{ V}$, o raio cresce por $\\sqrt{2}$: <b>$r \\approx 4{,}08 \\times 1{,}414 \\approx 5{,}77\\text{ cm}$</b>.',
+          falaAcerto: 'Previsão certeira! Veja o feixe se abrindo bem além do cursor amarelo de 4,0 cm até 5,77 cm!',
+          falaErro: 'Observe o feixe revelado no bulbo: aumentar U acelera os elétrons, e elétrons mais rápidos descrevem uma circunferência maior (r ∝ √U).'
+        },
+        {
+          id: 'ce_m1_4',
+          tipo: 'previsao',
+          rotuloMapa: '1.4 Força Magnética',
+          tag: 'Mundo 1 · Pegadinha da Força',
+          titulo: 'Continuando com a corrente fixa em I = 1,30 A (B ≈ 1,013 mT), aumentamos a tensão de U = 150 V até U = 350 V. O módulo da força magnética F_B sobre cada elétron permanece igual ou muda?',
+          xpBase: 130,
+          falaIntro: 'Atenção à pegadinha clássica! A corrente nas bobinas não mexeu nem um pouquinho — continua em 1,30 A. Será que a força magnética fica igual quando aumentamos U para 350 V?',
+          montarPreview: function (slot) {
+            return montarBulboSimulador(slot, {
+              U: 350,
+              I: 1.30,
+              rCursor: 0.040,
+              ocultarFeixe: true
+            });
+          },
+          animarResultado: function (slot, acertou, ctrl) {
+            if (ctrl) ctrl.atualizar({ ocultarFeixe: false });
+          },
+          opcoes: [
+            'Permanece exatamente igual, pois o campo magnético $B$ depende apenas da corrente $I$ nas bobinas.',
+            'Diminui, porque o raio da órbita ficou maior e o feixe se afastou do centro do bulbo.',
+            'Aumenta (de $1{,}18 \\times 10^{-15}\\text{ N}$ para $1{,}80 \\times 10^{-15}\\text{ N}$), pois embora $B$ esteja fixo, $F_B = evB$ depende da velocidade $v = \\sqrt{2(e/m_e)U}$, que cresce com $U$.',
+            'Zera em $350\\text{ V}$, pois os elétrons escapam do campo magnético homogêneo.'
+          ],
+          correta: 2,
+          motivosErro: [
+            'O campo $B$ de fato permanece constante, mas a força magnética $F_B = evB$ também depende diretamente da velocidade $v$ da partícula!',
+            'Como $F_B = evB$ e $v$ aumentou com $U$, a força magnética fica maior (não menor), mesmo com o raio crescendo.',
+            '',
+            'Em $350\\text{ V}$ e $1{,}30\\text{ A}$, o raio é $r \\approx 6{,}23\\text{ cm}$, ainda dentro do bulbo ($R_{\\text{máx}} \\approx 6{,}41\\text{ cm}$), e a força magnética atinge $1{,}80 \\times 10^{-15}\\text{ N}$.'
+          ],
+          explicacao: 'A força magnética vale <b>$F_B = evB$</b>. Mesmo mantendo $B = 1{,}013\\text{ mT}$ constante, elevar $U$ de $150\\text{ V}$ para $350\\text{ V}$ aumenta a velocidade de $7{,}26 \\times 10^6\\text{ m/s}$ para $1{,}11 \\times 10^7\\text{ m/s}$, fazendo <b>$F_B$ subir de $1{,}18 \\times 10^{-15}\\text{ N}$ para $1{,}80 \\times 10^{-15}\\text{ N}$</b>.',
+          falaAcerto: 'Não caiu na pegadinha! Mesmo com B fixo, o módulo da força magnética cresce porque a velocidade dos elétrons aumentou!',
+          falaErro: 'Cuidado com a fórmula F_B = e·v·B! Mesmo sem mexer em B, aumentar a tensão U aumenta a velocidade v, fazendo F_B crescer.'
+        }
+      ]
+    },
+
+    /* =====================================================================
+       MUNDO 2 — DESAFIOS NAS BOBINAS DE HELMHOLTZ (⚡)
+       ===================================================================== */
+    {
+      id: 'mundo-2',
+      kicker: 'Mundo 2 · Prática no Bulbo',
+      titulo: 'Desafios nas Bobinas de Helmholtz',
+      subtitulo: 'Calibre a corrente I e a tensão U para encaixar a órbita no cursor de referência',
+      icone: '⚡',
+      cor: 'ouro',
+      falaConclusao: 'Calibração de mestre no Mundo 2! Você pilotou as bobinas de Helmholtz com precisão cirúrgica. O portal roxo do <strong>Mundo 3 · Razão Carga-Massa e/m</strong> já está aberto!',
+      missoes: [
+        {
+          id: 'ce_m2_1',
+          tipo: 'pratica',
+          rotuloMapa: '2.1 Órbita 4,0 cm',
+          tag: 'Mundo 2 · Calibração em 300 V',
+          titulo: 'Ajuste manualmente a corrente I nas bobinas de Helmholtz até encaixar a órbita do feixe no cursor de r = 4,0 cm (2r = 8,0 cm) com U = 300 V',
+          xpBase: 150,
+          falaIntro: 'Sua vez no comando das bobinas! O feixe está saindo reto com U = 300 V. Aumente a corrente I até a circunferência verde tangenciar certinho as duas linhas amarelas do cursor em r = 4,0 cm.',
+          dicaSonda: 'Ativei o anel-guia dourado da sonda! Para U = 300 V e r = 4,0 cm, a corrente ideal nas bobinas fica bem perto de 1,87 A.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="ce21-bulbo"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo">',
+              '        <span class="th-ctrl-lbl">Corrente nas bobinas $I$ (A)</span>',
+              '        <span class="th-ctrl-val mag" id="ce21-i-val">0,00 A</span>',
+              '      </div>',
+              '      <input type="range" class="th-range mag" id="ce21-i" min="0" max="3.00" step="0.01" value="0.00">',
+              '      <div class="th-range-limites"><span>0,00 A</span><span>1,50 A</span><span>3,00 A</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Fixos: U = 300 V · Cursor r = 4,0 cm (2r = 8,0 cm)</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="ce21-btn">⚡ Confirmar órbita</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+
+            var bulbo = montarBulboSimulador(slot.querySelector('#ce21-bulbo'), {
+              U: 300, I: 0.00, rCursor: 0.040, alvoR: 4.0, toleranciaR: 0.15
+            });
+            api.registrarCleanup(bulbo.destruir);
+            api.registrarSonda(function () { bulbo.atualizar({ sondaAtiva: true }); });
+
+            var $i = slot.querySelector('#ce21-i');
+            var $val = slot.querySelector('#ce21-i-val');
+            var $btn = slot.querySelector('#ce21-btn');
+
+            $i.addEventListener('input', function () {
+              var corr = parseFloat($i.value);
+              $val.textContent = fmtBR(corr, 2) + ' A';
+              bulbo.atualizar({ I: corr });
+            });
+
+            $btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var corr = parseFloat($i.value);
+              var rCm = bulbo.raioAtualCm();
+              var ok = (rCm !== null && corr >= 0.02 && Math.abs(rCm - 4.0) <= 0.15);
+              if (ok) {
+                $i.disabled = true;
+                $btn.disabled = true;
+                var B_mT = campoB(corr) * 1000;
+                api.registrarResultado(true, {
+                  titulo: 'Órbita alinhada em I = ' + fmtBR(corr, 2) + ' A!',
+                  detalhes: 'Com $I = ' + fmtBR(corr, 2) + '\\text{ A}$ ($B = ' + fmtBR(B_mT, 3) + '\\text{ mT}$), a órbita fechou em $r = ' + fmtBR(rCm, 2) + '\\text{ cm}$, encaixando perfeitamente no cursor de $4{,}0\\text{ cm}$ (valor teórico: $1{,}87\\text{ A}$).',
+                  falaProf: 'Alinhamento cirúrgico! Você fechou a circunferência exatamente nas linhas do cursor amarelo.'
+                });
+              } else {
+                var dica = (rCm === null || rCm > 6.41)
+                  ? 'a órbita ainda está grande demais (ou reta) — aumente a corrente $I$ para fechar o círculo.'
+                  : (rCm > 4.0 ? 'o círculo está maior que o cursor ($r = ' + fmtBR(rCm, 2) + '\\text{ cm}$) — aumente um pouco a corrente $I$.' : 'o círculo ficou apertado demais ($r = ' + fmtBR(rCm, 2) + '\\text{ cm}$) — reduza um pouco a corrente $I$.');
+                api.registrarResultado(false, {
+                  titulo: 'Fissão! Órbita fora do cursor de 4,0 cm (−1 núcleo)',
+                  detalhes: 'Busque $r = 4{,}0\\text{ cm}$: ' + dica,
+                  falaProf: 'Observe se o anel verde está maior ou menor que as linhas amarelas do cursor e ajuste a corrente I!'
+                });
+              }
+            });
+          }
+        },
+        {
+          id: 'ce_m2_2',
+          tipo: 'pratica',
+          rotuloMapa: '2.2 Tensão 200 V',
+          tag: 'Mundo 2 · Redução de Tensão',
+          titulo: 'A tensão de aceleração caiu para U = 200 V e a órbita ficou apertada demais em I = 2,60 A. Reduza a corrente I para realinhar o feixe no cursor de r = 4,0 cm',
+          xpBase: 170,
+          falaIntro: 'Nesta calibração, reduzimos a tensão U de 300 V para 200 V. Agora os elétrons estão mais lentos e a corrente antiga fechou demais a órbita! Recalibre I para voltar aos 4,0 cm.',
+          dicaSonda: 'Sonda ligada! Como U caiu para 200 V, os elétrons têm menor velocidade e exigem menor campo magnético: a corrente de alinhamento cai para perto de 1,53 A.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="ce22-bulbo"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo">',
+              '        <span class="th-ctrl-lbl">Corrente nas bobinas $I$ (A)</span>',
+              '        <span class="th-ctrl-val mag" id="ce22-i-val">2,60 A</span>',
+              '      </div>',
+              '      <input type="range" class="th-range mag" id="ce22-i" min="0" max="3.00" step="0.01" value="2.60">',
+              '      <div class="th-range-limites"><span>0,00 A</span><span>1,50 A</span><span>3,00 A</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Fixos: U = 200 V · Cursor r = 4,0 cm (2r = 8,0 cm)</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="ce22-btn">⚡ Confirmar recalibração</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+
+            var bulbo = montarBulboSimulador(slot.querySelector('#ce22-bulbo'), {
+              U: 200, I: 2.60, rCursor: 0.040, alvoR: 4.0, toleranciaR: 0.15
+            });
+            api.registrarCleanup(bulbo.destruir);
+            api.registrarSonda(function () { bulbo.atualizar({ sondaAtiva: true }); });
+
+            var $i = slot.querySelector('#ce22-i');
+            var $val = slot.querySelector('#ce22-i-val');
+            var $btn = slot.querySelector('#ce22-btn');
+
+            $i.addEventListener('input', function () {
+              var corr = parseFloat($i.value);
+              $val.textContent = fmtBR(corr, 2) + ' A';
+              bulbo.atualizar({ I: corr });
+            });
+
+            $btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var corr = parseFloat($i.value);
+              var rCm = bulbo.raioAtualCm();
+              var ok = (rCm !== null && corr >= 0.02 && Math.abs(rCm - 4.0) <= 0.15);
+              if (ok) {
+                $i.disabled = true;
+                $btn.disabled = true;
+                var B_mT = campoB(corr) * 1000;
+                api.registrarResultado(true, {
+                  titulo: 'Órbita recalibrada em I = ' + fmtBR(corr, 2) + ' A!',
+                  detalhes: 'Com $U = 200\\text{ V}$, os elétrons saem mais lentos e basta $I = ' + fmtBR(corr, 2) + '\\text{ A}$ ($B = ' + fmtBR(B_mT, 3) + '\\text{ mT}$) para manter $r = ' + fmtBR(rCm, 2) + '\\text{ cm}$ (valor teórico: $1{,}53\\text{ A}$).',
+                  falaProf: 'Excelente! Menos tensão significa menos velocidade, e por isso uma corrente menor já segura o mesmo raio de 4,0 cm.'
+                });
+              } else {
+                var dica = (rCm === null || rCm > 4.0)
+                  ? 'o círculo abriu além do cursor — aumente um pouco a corrente $I$.'
+                  : 'o círculo continua menor que $4{,}0\\text{ cm}$ ($r = ' + fmtBR(rCm, 2) + '\\text{ cm}$) — reduza mais a corrente $I$.';
+                api.registrarResultado(false, {
+                  titulo: 'Fissão! Órbita fora do cursor de 4,0 cm (−1 núcleo)',
+                  detalhes: 'Para $U = 200\\text{ V}$ e $r = 4{,}0\\text{ cm}$, ' + dica,
+                  falaProf: 'Continue acompanhando o raio real nos cartões abaixo do tubo até chegar bem perto de 4,00 cm!'
+                });
+              }
+            });
+          }
+        },
+        {
+          id: 'ce_m2_3',
+          tipo: 'pratica',
+          rotuloMapa: '2.3 Órbita 5,0 cm',
+          tag: 'Mundo 2 · Sintonia Dupla (U e I)',
+          titulo: 'Sintonia dupla: ajuste a tensão de aceleração para U = 250 V e calibre a corrente I nas bobinas até formar uma órbita de raio r = 5,0 cm (2r = 10,0 cm)',
+          xpBase: 190,
+          falaIntro: 'Desafio completo de pilotagem! Agora você controla os dois botões ao mesmo tempo: ajuste U para 250 V e encontre a corrente I que expande o feixe até o cursor de 5,0 cm.',
+          dicaSonda: 'Sonda ligada! Primeiro coloque U exatamente em 250 V; em seguida, ajuste a corrente I para perto de 1,37 A até o anel verde encostar no anel-guia dourado de 5,0 cm.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="ce23-bulbo"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo">',
+              '        <span class="th-ctrl-lbl">Tensão de aceleração $U$ (V)</span>',
+              '        <span class="th-ctrl-val" id="ce23-u-val">350 V</span>',
+              '      </div>',
+              '      <input type="range" class="th-range" id="ce23-u" min="150" max="350" step="5" value="350">',
+              '      <div class="th-range-limites"><span>150 V</span><span>250 V</span><span>350 V</span></div>',
+              '    </div>',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo">',
+              '        <span class="th-ctrl-lbl">Corrente nas bobinas $I$ (A)</span>',
+              '        <span class="th-ctrl-val mag" id="ce23-i-val">2,40 A</span>',
+              '      </div>',
+              '      <input type="range" class="th-range mag" id="ce23-i" min="0" max="3.00" step="0.01" value="2.40">',
+              '      <div class="th-range-limites"><span>0,00 A</span><span>1,50 A</span><span>3,00 A</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Meta: U = 250 V · Cursor r = 5,0 cm (2r = 10,0 cm)</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="ce23-btn">⚡ Confirmar sintonia</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+
+            var bulbo = montarBulboSimulador(slot.querySelector('#ce23-bulbo'), {
+              U: 350, I: 2.40, rCursor: 0.050, alvoR: 5.0, toleranciaR: 0.15
+            });
+            api.registrarCleanup(bulbo.destruir);
+            api.registrarSonda(function () { bulbo.atualizar({ sondaAtiva: true }); });
+
+            var $u = slot.querySelector('#ce23-u');
+            var $uVal = slot.querySelector('#ce23-u-val');
+            var $i = slot.querySelector('#ce23-i');
+            var $iVal = slot.querySelector('#ce23-i-val');
+            var $btn = slot.querySelector('#ce23-btn');
+
+            $u.addEventListener('input', function () {
+              var tens = parseFloat($u.value);
+              $uVal.textContent = Math.round(tens) + ' V';
+              bulbo.atualizar({ U: tens });
+            });
+            $i.addEventListener('input', function () {
+              var corr = parseFloat($i.value);
+              $iVal.textContent = fmtBR(corr, 2) + ' A';
+              bulbo.atualizar({ I: corr });
+            });
+
+            $btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var tens = parseFloat($u.value);
+              var corr = parseFloat($i.value);
+              var rCm = bulbo.raioAtualCm();
+              var okU = Math.abs(tens - 250) <= 5;
+              var okR = (rCm !== null && corr >= 0.02 && Math.abs(rCm - 5.0) <= 0.15);
+              if (okU && okR) {
+                $u.disabled = true;
+                $i.disabled = true;
+                $btn.disabled = true;
+                var B_mT = campoB(corr) * 1000;
+                api.registrarResultado(true, {
+                  titulo: 'Sintonia dupla perfeita em U = ' + Math.round(tens) + ' V e I = ' + fmtBR(corr, 2) + ' A!',
+                  detalhes: 'Com $U = ' + Math.round(tens) + '\\text{ V}$ e $I = ' + fmtBR(corr, 2) + '\\text{ A}$ ($B = ' + fmtBR(B_mT, 3) + '\\text{ mT}$), você obteve $r = ' + fmtBR(rCm, 2) + '\\text{ cm}$ (valor teórico: $1{,}37\\text{ A}$).',
+                  falaProf: 'Piloto de Helmholtz em ação! Sintonia impecável dos dois controles.'
+                });
+              } else {
+                var msg = !okU
+                  ? 'a tensão ainda está em $U = ' + Math.round(tens) + '\\text{ V}$ — ajuste-a primeiro para $250\\text{ V}$.'
+                  : 'com $U = 250\\text{ V}$, o raio atual é ' + (rCm === null ? 'infinito' : fmtBR(rCm, 2) + ' cm') + ' — ajuste $I$ até atingir $5{,}0\\text{ cm}$.';
+                api.registrarResultado(false, {
+                  titulo: 'Fissão! Sintonia incompleta (−1 núcleo)',
+                  detalhes: 'Verifique as duas metas: ' + msg,
+                  falaProf: 'Confira primeiro se U está em 250 V e depois ajuste a corrente I até o raio real marcar 5,00 cm!'
+                });
+              }
+            });
+          }
+        }
+      ]
+    },
+
+    /* =====================================================================
+       MUNDO 3 — CHEFE FINAL · RAZÃO CARGA-MASSA e/m (★)
+       ===================================================================== */
+    {
+      id: 'mundo-3',
+      kicker: 'Mundo 3 · Chefe & Razão e/m',
+      titulo: 'Razão Carga-Massa e/m',
+      subtitulo: 'Linearização U × I², coeficiente angular α e determinação de e/mₑ',
+      icone: '★',
+      cor: 'mag',
+      estiloTrilha: 'feixe',
+      missoes: [
+        {
+          id: 'ce_m3_1',
+          tipo: 'quiz',
+          rotuloMapa: '3.1 Reta U × I²',
+          tag: 'Mundo 3 · Linearização',
+          titulo: 'Mantendo o raio do cursor fixo em r = 4,0 cm e coletando pares (U, I) de 300 V até 200 V, o gráfico de U em função de I² forma uma reta passando pela origem (U = α·I²). Por que se obtém uma reta?',
+          xpBase: 150,
+          falaIntro: 'Chegamos à análise de dados! Ao plotar U contra I² em vez de I, os pontos se alinham em uma reta perfeita. Qual é a justificativa física e matemática?',
+          opcoes: [
+            'Porque na equação $U = \\left(\\frac{e}{m_e}\\cdot\\frac{1}{2}r^2 k^2\\right)I^2$, os fatores $e/m_e$, $r$ e $k$ permanecem constantes durante a coleta, tornando o coeficiente angular $\\alpha$ constante e $U$ diretamente proporcional a $I^2$.',
+            'Porque o gráfico de qualquer grandeza elétrica sempre forma uma reta quando usamos bobinas de Helmholtz.',
+            'Porque o raio $r$ diminui linearmente com a corrente $I$ enquanto coletamos a tabela.',
+            'Porque a tensão $U$ é inversamente proporcional a $I^2$, o que gera uma reta crescente passando pela origem.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'Se plotássemos $U$ contra $I$ (sem elevar ao quadrado), obteríamos uma parábola, e não uma reta.',
+            'Durante a coleta de dados, o raio $r = 4{,}0\\text{ cm}$ é mantido rigorosamente fixo!',
+            'Uma relação inversamente proporcional geraria uma hipérbole decrescente, nunca uma reta pela origem.'
+          ],
+          explicacao: 'Combinando $r = \\frac{1}{B}\\sqrt{\\frac{2U}{e/m_e}}$ com $B = kI$ e isolando $U$, obtemos <b>$U = \\left(\\frac{e}{m_e}\\cdot\\frac{1}{2}r^2 k^2\\right)I^2 = \\alpha I^2$</b>. Como $e/m_e$, $r$ e $k$ são constantes na coleta, $\\alpha$ é constante e o gráfico $U \\times I^2$ é uma reta pela origem.',
+          falaAcerto: 'Análise impecável! Linearizar U contra I² transforma a parábola em uma reta cujo coeficiente angular guarda o valor de e/m!',
+          falaErro: 'Olhe a equação U = ((e/m)·(1/2)·r²·k²)·I²: quais termos ficam fixos durante toda a coleta de dados?'
+        },
+        {
+          id: 'ce_m3_2',
+          tipo: 'quiz',
+          rotuloMapa: '3.2 Cálculo e/m',
+          tag: 'Mundo 3 · Coeficiente Angular α',
+          titulo: 'Com r = 4,0 cm = 0,040 m e k = 0,7793 mT/A = 7,793 × 10⁻⁴ T/A, o ajuste linear do gráfico U × I² fornece α = 85,45 V/A². Usando e/mₑ = 2α / (r² · k²), qual valor se obtém?',
+          xpBase: 170,
+          falaIntro: 'Hora de fazer a conta histórica! Coloque r e k no Sistema Internacional, substitua α = 85,45 V/A² e encontre a razão carga-massa do elétron.',
+          opcoes: [
+            'Aproximadamente $8{,}79 \\times 10^{10}\\text{ C/kg}$ (metade do valor documentado).',
+            'Aproximadamente $1{,}76 \\times 10^{11}\\text{ C/kg}$ (concordando com o valor documentado $1{,}7588 \\times 10^{11}\\text{ C/kg}$).',
+            'Aproximadamente $3{,}52 \\times 10^{11}\\text{ C/kg}$ (o dobro do valor documentado).',
+            'Aproximadamente $1{,}76 \\times 10^{7}\\text{ C/kg}$, mantendo $r$ em centímetros e $k$ em $\\text{mT/A}$.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'Esse valor aparece quando se esquece o fator $2$ no numerador de $e/m_e = 2\\alpha / (r^2 k^2)$.',
+            '',
+            'Esse valor é o dobro do real por multiplicar por $4$ em vez de $2$ no numerador.',
+            'É obrigatório converter para o SI: $r = 0{,}040\\text{ m}$ e $k = 7{,}793 \\times 10^{-4}\\text{ T/A}$.'
+          ],
+          explicacao: 'No Sistema Internacional: $r^2 = (0{,}040)^2 = 1{,}60 \\times 10^{-3}\\text{ m}^2$ e $k^2 = (7{,}793 \\times 10^{-4})^2 = 6{,}073 \\times 10^{-7}\\text{ T}^2/\\text{A}^2$. Logo, $\\dfrac{e}{m_e} = \\dfrac{2 \\times 85{,}45}{(1{,}60 \\times 10^{-3})(6{,}073 \\times 10^{-7})} \\approx$ <b>$1{,}76 \\times 10^{11}\\text{ C/kg}$</b>.',
+          falaAcerto: 'Cálculo na mosca! Você reproduziu com precisão a constante fundamental e/mₑ no Sistema Internacional!',
+          falaErro: 'Confira a conversão para o SI (r em metros e k em T/A) e não esqueça o fator 2 no numerador: 2α / (r²·k²).'
+        },
+        {
+          id: 'ce_m3_3',
+          tipo: 'quiz',
+          chefe: true,
+          icone: '★',
+          rotuloMapa: '★ Chefe e/m',
+          tag: '★ Chefe Final · Piloto de Helmholtz',
+          titulo: 'Desafio Final da Carga Específica: ao manter r = 4,0 cm fixo e reduzir U de 300 V para 200 V, como varia a corrente I necessária — e o que acontece com e/mₑ se refizermos o experimento com outro raio (ex.: r = 5,0 cm)?',
+          xpBase: 200,
+          falaIntro: 'Chegamos ao Chefe Final! Reúna tudo o que você descobriu sobre a variação da corrente na coleta e sobre a natureza da razão e/mₑ para conquistar a insígnia Piloto de Helmholtz!',
+          opcoes: [
+            'A corrente $I$ diminui conforme $U$ diminui (de $\\approx 1{,}87\\text{ A}$ para $\\approx 1{,}53\\text{ A}$), pois elétrons mais lentos exigem menor campo $B$ para manter o mesmo raio; já a razão $e/m_e \\approx 1{,}76 \\times 10^{11}\\text{ C/kg}$ permanece constante para qualquer raio $r$, por ser uma propriedade intrínseca do elétron.',
+            'A corrente $I$ aumenta conforme $U$ diminui, pois elétrons mais lentos precisam de um campo magnético mais forte para curvar.',
+            'A corrente $I$ diminui com $U$, mas a razão $e/m_e$ aumenta proporcionalmente ao quadrado do raio $r$ escolhido.',
+            'Tanto a corrente $I$ quanto o coeficiente angular $\\alpha$ permanecem invariáveis quando mudamos $U$ ou $r$.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'Elétrons mais lentos têm menor quantidade de movimento ($m_e v$) e são curvados com mais facilidade, exigindo menor campo $B$ e menor corrente $I$.',
+            'Mudar o raio $r$ altera o coeficiente angular $\\alpha = \\frac{1}{2}(e/m_e)r^2 k^2$, mas ao dividir $2\\alpha$ por $r^2 k^2$ o fator $r^2$ se cancela e $e/m_e$ permanece rigorosamente constante.',
+            'Ao mudar $r$, $\\alpha$ muda com $r^2$; e ao reduzir $U$, $I$ reduz proporcionalmente a $\\sqrt{U}$.'
+          ],
+          explicacao: 'Reduzir $U$ reduz a velocidade dos elétrons ($v \\propto \\sqrt{U}$), de modo que um campo magnético menor ($I \\propto \\sqrt{U}$) já garante a força centrípeta para manter $r = 4{,}0\\text{ cm}$. Já a razão <b>$e/m_e \\approx 1{,}7588 \\times 10^{11}\\text{ C/kg}$ é uma propriedade intrínseca do elétron</b> e não muda quando alteramos $r$, $U$ ou $I$.',
+          falaAcerto: 'VITÓRIA TOTAL! Você dominou os 3 Mundos da Carga Específica do Elétron e conquistou a insígnia oficial Piloto de Helmholtz!',
+          falaErro: 'Revise os dois pontos: elétrons mais lentos exigem menos campo B (menor I) para manter o mesmo raio, e e/mₑ é uma constante intrínseca do elétron!'
+        }
+      ]
+    }
+  ]
+});
+</script>
+</body>
+</html>

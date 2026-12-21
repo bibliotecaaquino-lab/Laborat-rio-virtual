@@ -3,7 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lei de Stefan-Boltzmann — Simulação Interativa (v3.2)</title>
+<title>Lei de Stefan-Boltzmann — Laboratório Virtual de Estrutura da Matéria (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
+
+<!-- Aplica o tema salvo antes da primeira pintura (evita flash de cor) -->
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
+</script>
+
+<!-- Tipografia editorial (Google Fonts) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <!-- Configuração e carregamento do MathJax para renderização de fórmulas físicas -->
 <script>
@@ -15,43 +34,228 @@
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
 <style>
-  :root {
-    --bg: #0b0f14;
-    --panel: #131a22;
-    --panel-2: #1a232e;
-    --border: #263140;
-    --text: #e6edf3;
-    --muted: #8b98a8;
-    --accent: #ff9d3c;
-    --accent-2: #4fc3f7;
-    --danger: #ff5c5c;
-    --ok: #4ade80;
+  :root, [data-tema="escuro"] {
+    --bg: #0c1017;
+    --bg-elevado: #121822;
+    --bg-card: #141b26;
+    --bg-card-hover: #192230;
+    --bg-topbar: rgba(12, 16, 23, 0.86);
+    --bg-item: rgba(12, 16, 23, 0.55);
+    --grade-cor: rgba(255, 255, 255, 0.022);
+    --grade-tam: 64px;
+    --borda: rgba(226, 232, 240, 0.09);
+    --borda-forte: rgba(226, 232, 240, 0.18);
+    --txt: #f1efe9;
+    --txt-2: #b6c0cf;
+    --muted: #7c889b;
+    --accent: #6cb4ee;
+    --ouro: #e5a93c;
+    --btn-pri-bg: #f1efe9;
+    --btn-pri-txt: #0c1017;
+
+    --accent-soft: rgba(108, 180, 238, 0.12);
+    --accent-borda: rgba(108, 180, 238, 0.34);
+    --ouro-soft: rgba(229, 169, 60, 0.12);
+    --ouro-borda: rgba(229, 169, 60, 0.34);
+    --ok-txt: #86efac;
+    --err-txt: #fca5a5;
+    --err-bg: rgba(239, 68, 68, 0.10);
+    --err-borda: rgba(248, 113, 113, 0.32);
+    --luz-1: rgba(108, 180, 238, 0.055);
+    --luz-2: rgba(229, 169, 60, 0.04);
+    --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+
+    --panel: var(--bg-card);
+    --panel-2: var(--bg-item);
+    --border: var(--borda);
+    --text: var(--txt);
+    --accent-2: var(--accent);
+    --danger: var(--err-txt);
+    --ok: var(--ok-txt);
   }
 
-  * { box-sizing: border-box; }
+  [data-tema="claro"] {
+    --bg: #f6f4ee;
+    --bg-elevado: #fbfaf6;
+    --bg-card: #fffdf9;
+    --bg-card-hover: #ffffff;
+    --bg-topbar: rgba(246, 244, 238, 0.88);
+    --bg-item: #f6f4ee;
+    --grade-cor: rgba(20, 50, 90, 0.045);
+    --grade-tam: 48px;
+    --borda: rgba(24, 38, 58, 0.11);
+    --borda-forte: rgba(24, 38, 58, 0.22);
+    --txt: #18202c;
+    --txt-2: #465366;
+    --muted: #6c788b;
+    --accent: #14539a;
+    --ouro: #b46918;
+    --btn-pri-bg: #18202c;
+    --btn-pri-txt: #fffdf9;
+
+    --accent-soft: rgba(20, 83, 154, 0.08);
+    --accent-borda: rgba(20, 83, 154, 0.28);
+    --ouro-soft: rgba(180, 105, 24, 0.09);
+    --ouro-borda: rgba(180, 105, 24, 0.30);
+    --ok-txt: #166534;
+    --err-txt: #991b1b;
+    --err-bg: rgba(185, 28, 28, 0.06);
+    --err-borda: rgba(185, 28, 28, 0.26);
+    --luz-1: rgba(20, 83, 154, 0.045);
+    --luz-2: rgba(180, 105, 24, 0.035);
+    --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+
+    --panel: var(--bg-card);
+    --panel-2: var(--bg-item);
+    --border: var(--borda);
+    --text: var(--txt);
+    --accent-2: var(--accent);
+    --danger: var(--err-txt);
+    --ok: var(--ok-txt);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
 
   body {
-    margin: 0;
-    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--txt);
+    line-height: 1.6;
+    min-height: 100vh;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  header {
-    padding: 20px 24px 8px;
-    max-width: 1600px;
-    margin: 0 auto;
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    background-image:
+      linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+    background-size: var(--grade-tam) var(--grade-tam);
   }
-  header h1 { margin: 0 0 4px; font-size: 1.45rem; letter-spacing: -0.3px; }
-  header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+      radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+  }
+
+  .ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+  .ico-sm { width: 14px; height: 14px; }
+
+  /* ===================== TOPBAR INSTITUCIONAL ===================== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: var(--bg-topbar);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--borda);
+  }
+  .topbar__inner {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topbar__marca {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--txt);
+    min-width: 0;
+  }
+  .topbar__icone {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--borda-forte);
+    background: var(--bg-card);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .topbar__icone img { width: 26px; height: 26px; object-fit: contain; display: block; }
+  .topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
+  .topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
+  .topbar__inst { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.02em; }
+  .topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--borda);
+    background: var(--bg-card);
+    color: var(--txt-2);
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+    white-space: nowrap;
+  }
+  .btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+  .btn-tema .ico-lua { display: none; }
+  .btn-tema .ico-sol { display: inline-block; }
+  [data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+  [data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+  /* ===================== CABEÇALHO EDITORIAL ===================== */
+  .exp-header {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 24px 28px 12px;
+  }
+  .exp-header__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ouro);
+    margin-bottom: 8px;
+  }
+  .exp-header h1 {
+    margin: 0 0 6px;
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--txt);
+  }
+  .exp-header h1 em { font-style: italic; color: var(--accent); }
+  .exp-header__sub { margin: 0; color: var(--txt-2); font-size: 0.92rem; max-width: 78ch; }
 
   .app {
     display: grid;
     grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1.25fr);
     gap: 16px;
-    padding: 16px 24px;
-    max-width: 1600px;
+    padding: 14px 28px 18px;
+    max-width: 1520px;
     margin: 0 auto;
   }
   @media (max-width: 1250px) {
@@ -59,49 +263,53 @@
     .graph-panel { grid-column: 1 / -1; }
   }
   @media (max-width: 780px) {
-    .app { grid-template-columns: 1fr; padding: 12px; }
+    .app { grid-template-columns: 1fr; padding: 12px 16px; }
+    .exp-header, .topbar__inner { padding-left: 16px; padding-right: 16px; }
     .graph-panel { grid-column: auto; }
   }
 
   .panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
     padding: 16px;
+    box-shadow: var(--sombra-card);
   }
 
   .panel h2 {
     margin: 0 0 12px;
-    font-size: 0.95rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.76rem;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--muted);
-    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 500;
   }
 
   .control-group { margin-bottom: 16px; }
   .control-group label {
     display: block;
     font-size: 0.82rem;
-    color: var(--muted);
+    color: var(--txt-2);
     margin-bottom: 2px;
   }
   .control-group .value {
     display: block;
-    color: var(--accent);
-    font-weight: 600;
-    font-size: 0.88rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: var(--ouro);
+    font-weight: 500;
+    font-size: 0.86rem;
     font-variant-numeric: tabular-nums;
     margin-bottom: 6px;
   }
-  .control-group.amb .value { color: var(--accent-2); }
+  .control-group.amb .value { color: var(--accent); }
 
   input[type="range"] {
     width: 100%;
-    accent-color: var(--accent);
+    accent-color: var(--ouro);
     height: 24px;
   }
-  input[type="range"].cool { accent-color: var(--accent-2); }
+  input[type="range"].cool { accent-color: var(--accent); }
 
   .btn-row {
     display: grid;
@@ -111,38 +319,38 @@
   }
   .btn-row.full { grid-template-columns: 1fr; }
 
-  button {
-    background: var(--panel-2);
-    color: var(--text);
-    border: 1px solid var(--border);
+  .panel button {
+    background: var(--bg-item);
+    color: var(--txt);
+    border: 1px solid var(--borda-forte);
     border-radius: 8px;
-    padding: 9px 10px;
+    padding: 8px 10px;
     font-size: 0.82rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
     font-family: inherit;
   }
-  button:hover:not(:disabled) {
-    background: #24303e;
-    border-color: #3a4a5e;
+  .panel button:hover:not(:disabled) {
+    background: var(--bg-card-hover);
+    border-color: var(--accent-borda);
   }
-  button:active:not(:disabled) { transform: translateY(1px); }
-  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .panel button:active:not(:disabled) { transform: translateY(1px); }
+  .panel button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  button.primary { border-color: var(--accent); color: var(--accent); }
-  button.primary:hover:not(:disabled) { background: rgba(255,157,60,0.12); }
-  button.cool { border-color: var(--accent-2); color: var(--accent-2); }
-  button.cool:hover:not(:disabled) { background: rgba(79,195,247,0.12); }
-  button.danger { border-color: var(--danger); color: var(--danger); }
-  button.danger:hover:not(:disabled) { background: rgba(255,92,92,0.12); }
+  .panel button.primary { background: var(--btn-pri-bg); border-color: var(--btn-pri-bg); color: var(--btn-pri-txt); font-weight: 600; }
+  .panel button.primary:hover:not(:disabled) { opacity: 0.92; }
+  .panel button.cool { border-color: var(--accent-borda); color: var(--accent); background: var(--accent-soft); }
+  .panel button.cool:hover:not(:disabled) { border-color: var(--accent); }
+  .panel button.danger { border-color: var(--err-borda); color: var(--err-txt); background: var(--err-bg); }
+  .panel button.danger:hover:not(:disabled) { filter: brightness(1.06); }
 
   .checkbox-row {
     display: flex;
     align-items: center;
     gap: 8px;
     font-size: 0.82rem;
-    color: var(--muted);
+    color: var(--txt-2);
     margin-bottom: 8px;
     cursor: pointer;
   }
@@ -150,9 +358,9 @@
 
   select {
     width: 100%;
-    background: var(--panel-2);
-    color: var(--text);
-    border: 1px solid var(--border);
+    background: var(--bg-item);
+    color: var(--txt);
+    border: 1px solid var(--borda-forte);
     border-radius: 8px;
     padding: 8px;
     font-size: 0.82rem;
@@ -165,8 +373,9 @@
     width: 100%;
     aspect-ratio: 2 / 1;
     display: block;
-    border-radius: 8px;
+    border-radius: 10px;
     background: #0d1117;
+    border: 1px solid var(--borda);
   }
 
   .readouts {
@@ -175,59 +384,64 @@
     gap: 8px;
   }
   .readout {
-    background: var(--panel-2);
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
     border-radius: 8px;
     padding: 8px 10px;
     min-width: 0;
   }
   .readout .label {
     display: block;
-    font-size: 0.68rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.66rem;
     color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.05em;
   }
   .readout .value {
     display: block;
-    font-size: 1rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.96rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--text);
+    color: var(--txt);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .readout .value.accent { color: var(--accent); }
-  .readout .value.accent-2 { color: var(--accent-2); }
+  .readout .value.accent { color: var(--ouro); }
+  .readout .value.accent-2 { color: var(--accent); }
 
   .status-bar {
     display: flex;
     align-items: center;
     gap: 8px;
     font-size: 0.8rem;
-    color: var(--muted);
-    background: var(--panel-2);
+    color: var(--txt-2);
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
     border-radius: 8px;
     padding: 8px 10px;
   }
   .status-bar #valStatus { flex: 1; }
   .status-bar #sweepTime {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
-    color: var(--accent);
+    color: var(--ouro);
     font-weight: 600;
   }
   .dot {
-    width: 9px; height: 9px; border-radius: 50%;
-    background: #555; flex-shrink: 0;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--muted); flex-shrink: 0;
   }
-  .dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-  .dot.heat { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-  .dot.cool { background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); }
+  .dot.on { background: var(--ok-txt); }
+  .dot.heat { background: var(--ouro); }
+  .dot.cool { background: var(--accent); }
 
   .sweep-track {
     display: none;
     height: 4px;
-    background: var(--panel-2);
+    background: var(--borda);
     border-radius: 2px;
     overflow: hidden;
     margin-top: 4px;
@@ -236,15 +450,16 @@
   .sweep-fill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, #ff9d3c, #ffd166);
+    background: var(--ouro);
     border-radius: 2px;
     transition: width 0.15s linear;
   }
-  .sweep-fill.cool { background: linear-gradient(90deg, #4fc3f7, #80d8ff); }
+  .sweep-fill.cool { background: var(--accent); }
 
   .intensity-track {
     height: 8px;
-    background: var(--panel-2);
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
     border-radius: 4px;
     overflow: hidden;
     margin-top: 6px;
@@ -252,7 +467,7 @@
   .intensity-fill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, #7a2a00, #ff6a00, #ffd166);
+    background: linear-gradient(90deg, #7a2a00, #d97706, #e5a93c);
     border-radius: 4px;
     transition: width 0.2s ease;
   }
@@ -263,20 +478,21 @@
     gap: 10px;
     justify-content: space-between;
     font-size: 0.8rem;
-    color: var(--muted);
-    background: var(--panel-2);
+    color: var(--txt-2);
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
     border-radius: 8px;
     padding: 8px 12px;
     margin-bottom: 8px;
   }
-  .graph-meta span strong { color: var(--text); font-variant-numeric: tabular-nums; }
+  .graph-meta span strong { color: var(--txt); font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 
   #plot { width: 100%; height: 390px; }
 
   /* Tabela de valores coletados abaixo do gráfico */
   .table-box {
     margin-top: 14px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--borda);
     padding-top: 12px;
   }
   .table-header {
@@ -288,36 +504,38 @@
   }
   .table-header h3 {
     margin: 0;
-    font-size: 0.85rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.76rem;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.08em;
     color: var(--muted);
   }
   .table-wrap {
     max-height: 220px;
     overflow: auto;
-    border: 1px solid var(--border);
+    border: 1px solid var(--borda);
     border-radius: 8px;
-    background: var(--panel-2);
+    background: var(--bg-item);
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.78rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.76rem;
     font-variant-numeric: tabular-nums;
   }
   th, td {
     padding: 6px 8px;
     text-align: left;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid var(--borda);
     white-space: nowrap;
   }
   th {
     position: sticky;
     top: 0;
-    background: #101720;
-    color: var(--muted);
-    font-weight: 600;
+    background: var(--bg-elevado);
+    color: var(--accent);
+    font-weight: 500;
     z-index: 1;
   }
   tr:last-child td { border-bottom: none; }
@@ -325,49 +543,52 @@
     text-align: center;
     color: var(--muted);
     padding: 16px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   }
   .btn-del {
     padding: 2px 7px;
     font-size: 0.72rem;
     border-radius: 5px;
     background: transparent;
-    border-color: rgba(255,92,92,0.35);
-    color: #fca5a5;
+    border-color: var(--err-borda);
+    color: var(--err-txt);
   }
   .btn-del:hover {
-    background: rgba(255,92,92,0.16);
-    border-color: var(--danger);
+    background: var(--err-bg);
+    border-color: var(--err-txt);
   }
 
   .theory, .tasks {
-    max-width: 1600px;
+    max-width: 1520px;
     margin: 0 auto 16px;
-    padding: 0 24px;
+    padding: 0 28px;
   }
   @media (max-width: 780px) {
-    .theory, .tasks { padding: 0 12px; }
+    .theory, .tasks { padding: 0 16px; }
   }
   .theory .panel, .tasks .panel { padding: 22px 26px; }
   .theory h3 {
     margin: 18px 0 8px;
-    font-size: 1rem;
-    color: var(--accent);
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 600;
+    font-size: 1.12rem;
+    color: var(--txt);
   }
   .theory h3:first-child { margin-top: 0; }
-  .theory p { margin: 8px 0; color: #c9d4df; font-size: 0.92rem; }
-  .theory ul { color: #c9d4df; font-size: 0.92rem; padding-left: 22px; }
+  .theory p { margin: 8px 0; color: var(--txt-2); font-size: 0.92rem; }
+  .theory ul { color: var(--txt-2); font-size: 0.92rem; padding-left: 22px; }
   .theory li { margin: 4px 0; }
   .eq {
-    background: var(--panel-2);
+    background: var(--bg-item);
     border-left: 3px solid var(--accent);
     padding: 10px 16px;
-    border-radius: 6px;
+    border-radius: 0 8px 8px 0;
     margin: 12px 0;
     overflow-x: auto;
     font-size: 1.05rem;
   }
 
-  .tasks ol { color: #c9d4df; font-size: 0.92rem; padding-left: 22px; }
+  .tasks ol { color: var(--txt-2); font-size: 0.92rem; padding-left: 22px; }
   .tasks li { margin: 10px 0; }
 
   #toast {
@@ -375,9 +596,9 @@
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%) translateY(20px);
-    background: var(--panel-2);
-    border: 1px solid var(--accent);
-    color: var(--text);
+    background: var(--bg-card);
+    border: 1px solid var(--ouro-borda);
+    color: var(--txt);
     padding: 10px 20px;
     border-radius: 8px;
     font-size: 0.85rem;
@@ -387,6 +608,7 @@
     z-index: 100;
     max-width: 90vw;
     text-align: center;
+    box-shadow: var(--sombra-card);
   }
   #toast.show {
     opacity: 1;
@@ -395,7 +617,7 @@
 
   .flash { animation: flash 0.5s ease; }
   @keyframes flash {
-    0% { background: rgba(255,157,60,0.55); }
+    0% { background: var(--ouro-soft); }
     100% { background: transparent; }
   }
 
@@ -405,14 +627,59 @@
     font-size: 0.78rem;
     padding: 20px;
   }
+  @media (max-width: 640px) { .btn-top__txt-hide { display: none; } }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Lei de Stefan-Boltzmann</h1>
-  <p>Medição da intensidade radiante de um “corpo negro” em função da temperatura — simulação didática</p>
+<!-- ============================ TOPBAR ============================ -->
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html">
+      <span class="topbar__icone" aria-hidden="true">
+        <img src="../../logo_atomo.png" alt="">
+      </span>
+      <span class="topbar__texto">
+        <span class="topbar__nome">Laboratório Virtual de Estrutura da Matéria</span>
+        <span class="topbar__inst">FCT Unesp · Presidente Prudente</span>
+      </span>
+    </a>
+
+    <div class="topbar__acoes">
+      <a class="btn-top" href="../../experimentos.html?id=lei-stefan-boltzmann">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span class="btn-top__txt-hide">Voltar à teoria</span>
+      </a>
+
+      <button class="btn-top btn-tema" id="btnTema" type="button" aria-label="Alternar tema claro ou escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Claro</span>
+      </button>
+    </div>
+  </div>
 </header>
+
+<!-- ============================ CABEÇALHO EDITORIAL ============================ -->
+<section class="exp-header">
+  <div class="exp-header__kicker">
+    <span>Radiação Térmica</span>
+    <span>·</span>
+    <span>Licenciatura em Física · Física Moderna</span>
+  </div>
+  <h1>Lei de <em>Stefan-Boltzmann</em></h1>
+  <p class="exp-header__sub">
+    Medição da intensidade radiante de um corpo negro em função da temperatura absoluta T com termopilha de Moll.
+  </p>
+</section>
 
 <main class="app">
 
@@ -1052,30 +1319,31 @@
       hoverinfo: 'skip'
     });
 
+    const claro = document.documentElement.dataset.tema === 'claro';
     const layout = {
       uirevision: 'keep', // CORREÇÃO 13: Preserva zoom/pan definido pelo usuário ao re-renderizar
       paper_bgcolor: 'transparent',
-      plot_bgcolor: 'rgba(0,0,0,0.18)',
-      font: { color: '#e6edf3', size: 12, family: 'Segoe UI, system-ui, sans-serif' },
+      plot_bgcolor: claro ? 'rgba(246,244,238,0.6)' : 'rgba(12,16,23,0.45)',
+      font: { color: claro ? '#18202c' : '#f1efe9', size: 12, family: 'Plus Jakarta Sans, system-ui, sans-serif' },
       margin: { l: 62, r: 20, t: 54, b: 52 },
       xaxis: {
         title: mode === 'T4' ? 'T⁴ − T₀⁴ (×10¹⁰ K⁴)' : 'Temperatura do forno T (K)',
-        gridcolor: 'rgba(255,255,255,0.08)',
-        zerolinecolor: 'rgba(255,255,255,0.2)',
-        color: '#8b98a8'
+        gridcolor: claro ? 'rgba(24,38,58,0.10)' : 'rgba(226,232,240,0.09)',
+        zerolinecolor: claro ? 'rgba(24,38,58,0.28)' : 'rgba(226,232,240,0.22)',
+        color: claro ? '#465366' : '#b6c0cf'
       },
       yaxis: {
         title: 'Tensão U (mV)',
-        gridcolor: 'rgba(255,255,255,0.08)',
-        zerolinecolor: 'rgba(255,255,255,0.2)',
-        color: '#8b98a8'
+        gridcolor: claro ? 'rgba(24,38,58,0.10)' : 'rgba(226,232,240,0.09)',
+        zerolinecolor: claro ? 'rgba(24,38,58,0.28)' : 'rgba(226,232,240,0.22)',
+        color: claro ? '#465366' : '#b6c0cf'
       },
       // CORREÇÃO 3: Linha de referência horizontal em y = 0
       shapes: [{
         type: 'line',
         xref: 'paper', x0: 0, x1: 1,
         yref: 'y', y0: 0, y1: 0,
-        line: { color: 'rgba(255,255,255,0.2)', width: 1, dash: 'dot' }
+        line: { color: claro ? 'rgba(24,38,58,0.25)' : 'rgba(226,232,240,0.22)', width: 1, dash: 'dot' }
       }],
       legend: {
         orientation: 'h',
@@ -1739,6 +2007,27 @@
     if (plotInitialized) Plotly.Plots.resize(el.plot);
   });
 
+  function obterTema() { return document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro'; }
+  function atualizarRotuloTema() {
+    const txt = document.getElementById('txtTema');
+    if (txt) txt.textContent = obterTema() === 'claro' ? 'Escuro' : 'Claro';
+  }
+  function aplicarTema(tema, salvar) {
+    const valido = (tema === 'claro' || tema === 'escuro') ? tema : 'escuro';
+    document.documentElement.dataset.tema = valido;
+    if (salvar) { try { localStorage.setItem('lab-tema', valido); } catch (e) {} }
+    atualizarRotuloTema();
+    updatePlot();
+  }
+  const btnTema = document.getElementById('btnTema');
+  if (btnTema) btnTema.addEventListener('click', () => aplicarTema(obterTema() === 'claro' ? 'escuro' : 'claro', true));
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      aplicarTema(e.newValue, false);
+    }
+  });
+  atualizarRotuloTema();
+
   function init() {
     state.displayU = U_measured(state.T, state.T0);
     renderTable();
@@ -1754,5 +2043,7 @@
   }
 })();
 </script>
+<script src="../../banco-estrelas.js"></script>
+<script src="../../sistema-insignias.js"></script>
 </body>
 </html>

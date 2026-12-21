@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Desafio do Tubo de Thomson — Laboratório Virtual (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
 
 <script>
   (function () {
@@ -182,6 +184,12 @@ body::after {
   background: var(--bg-card);
   color: var(--accent);
   flex-shrink: 0;
+}
+.topbar__icone img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
 }
 .topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
 .topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
@@ -457,12 +465,7 @@ footer {
   <div class="topbar__inner">
     <a class="topbar__marca" href="../../index.html">
       <span class="topbar__icone" aria-hidden="true">
-        <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(30 12 12)"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-30 12 12)"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(90 12 12)"/>
-        </svg>
+        <img src="../../logo_atomo.png" alt="">
       </span>
       <span class="topbar__texto">
         <span class="topbar__nome">Desafio do Tubo de Thomson</span>
@@ -519,7 +522,12 @@ footer {
   </footer>
 </main>
 
+<script src="../../banco-estrelas.js"></script>
+<script src="../../sistema-insignias.js"></script>
 <script src="../../prof-foton.js"></script>
+<script src="../../perfil-aluno.js"></script>
+<script src="../../certificado-assets.js"></script>
+<script src="../../certificado-png.js"></script>
 <script src="../../mapa-quantico.js"></script>
 <script src="../../motor-minigame.js"></script>
 
@@ -883,7 +891,7 @@ function montarTuboSimulador(container, configInicial) {
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(106, Y0PX, 46, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = '#7c889b';
+    ctx.fillStyle = '#94a3b8';
     ctx.font = '11px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.fillText('cátodo', 84, Y0PX + 52);
@@ -893,7 +901,7 @@ function montarTuboSimulador(container, configInicial) {
     ctx.fillStyle = '#94a3b8';
     ctx.fillRect(134, Y0PX - 64, 10, 56);
     ctx.fillRect(134, Y0PX + 8,  10, 56);
-    ctx.fillStyle = '#7c889b';
+    ctx.fillStyle = '#94a3b8';
     ctx.textAlign = 'center';
     ctx.fillText('ânodo', 140, Y0PX - 72);
     ctx.fillText('fenda', 140, Y0PX + 80);
@@ -1028,7 +1036,7 @@ function montarTuboSimulador(container, configInicial) {
       ctx.lineTo(px(0.6), Y0PX);
       ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(229, 169, 60, 0.55)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
       ctx.lineWidth = 2;
       ctx.setLineDash([7, 7]);
       ctx.beginPath();
@@ -1036,11 +1044,6 @@ function montarTuboSimulador(container, configInicial) {
       ctx.lineTo(px(8.6), Y0PX);
       ctx.stroke();
       ctx.setLineDash([]);
-
-      ctx.fillStyle = 'rgba(229, 169, 60, 0.92)';
-      ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('?  Qual será a trajetória do feixe?  ?', px(4.6), Y0PX - 12);
       ctx.restore();
     } else {
       var pts = th.pts;
@@ -1093,6 +1096,39 @@ function montarTuboSimulador(container, configInicial) {
     }
 
     desenharBobinaFrontal();
+
+    // Cartão central de previsão (desenhado acima da bobina frontal para máxima legibilidade)
+    if (st.ocultarFeixe) {
+      ctx.save();
+      var msgPrev = 'Qual será a trajetória do feixe?';
+      ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
+      var tw = ctx.measureText(msgPrev).width;
+      var pillW = tw + 40;
+      var pillH = 40;
+      var cxPrev = (xPl1 + xPl2) / 2;
+      var cyPrev = Y0PX;
+      var rx = cxPrev - pillW / 2;
+      var ry = cyPrev - pillH / 2;
+
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 3;
+      retanguloArredondado(ctx, rx, ry, pillW, pillH, 10);
+      ctx.fillStyle = 'rgba(10, 16, 28, 0.95)';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(msgPrev, cxPrev, cyPrev + 0.5);
+      ctx.restore();
+    }
 
     // Cursor de leitura
     if (!st.ocultarFeixe) {
