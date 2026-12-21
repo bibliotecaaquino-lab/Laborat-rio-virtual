@@ -218,76 +218,98 @@ const EXPERIMENTOS = [
     data: "2025",
     autor: "Lab. Estrutura da Matéria",
     simulacao: "simulações e jogos/carga especifica do eletron/index.html",
-    jogo:      "",
+    jogo:      "simulações e jogos/carga especifica do eletron/jogo.html",
     teoria: String.raw`
+      <h3>Objetivos do experimento</h3>
+      <ul>
+        <li>Estudar a deflexão de elétrons em um campo magnético homogêneo formando uma órbita circular no tubo de feixe fino.</li>
+        <li>Determinar a relação entre a corrente nas bobinas de Helmholtz ($I$) e a tensão de aceleração ($U$) para um raio de órbita constante ($r$).</li>
+        <li>Determinar experimentalmente a carga específica do elétron ($e/m_e$) a partir da linearização $U \times I^2$ e comparar com o valor de referência.</li>
+      </ul>
+
       <h3>Explicação física</h3>
       <p>
-        Os elétrons são emitidos por <strong>efeito termiônico</strong> pelo cátodo do tubo de feixe fino e
-        acelerados por uma diferença de potencial $U$. A energia cinética adquirida é:
+        A massa do elétron ($m_e$) é difícil de ser medida diretamente em laboratório. Por isso, é muito
+        mais prático determinar primeiro a sua <strong>carga específica</strong> ($e/m_e$) — a razão entre a
+        carga elementar $e$ e a massa $m_e$ — a partir da qual se obtém $m_e$ conhecida a carga $e$.
       </p>
 
-      <div class="eq">$$e\,U=\frac{1}{2}m_e v^{2} \qquad (V)$$</div>
-
+      <h4>1. Emissão termiônica, aceleração e força de Lorentz</h4>
       <p>
-        Ao penetrar perpendicularmente em um campo magnético homogêneo $\vec B$ (gerado pelas
-        bobinas de Helmholtz), o elétron sofre a <strong>força de Lorentz</strong>:
+        No tubo de feixe fino, os elétrons são emitidos por um cátodo aquecido (<strong>efeito termiônico</strong>)
+        e acelerados até o ânodo por uma diferença de potencial $U$. Desprezando a velocidade inicial, a
+        energia cinética adquirida é:
+      </p>
+      <div class="eq">$$e\,U = \frac{1}{2}\,m_e\,v^2 \quad\Longrightarrow\quad v = \sqrt{\frac{2\,e\,U}{m_e}}$$</div>
+      <p>
+        Ao penetrar em uma região de campo magnético homogêneo $\vec B$ (gerado pelo par de bobinas de
+        Helmholtz), cada elétron sofre a ação da <strong>força de Lorentz</strong>:
+      </p>
+      <div class="eq">$$\vec F_L = -e\left(\vec v \times \vec B\right)$$</div>
+      <p>
+        Quando o feixe entra perpendicularmente ao campo ($\vec v \perp \vec B$), o módulo da força vale
+        $F = e\,v\,B$. Como $\vec F_L$ é sempre perpendicular à velocidade, ela não realiza trabalho (o
+        módulo de $v$ permanece constante) e atua como <strong>força centrípeta</strong>, curvando o feixe em
+        uma órbita circular de raio $r$:
+      </p>
+      <div class="eq">$$e\,v\,B = m_e\,\frac{v^2}{r} \quad\Longrightarrow\quad \frac{e}{m_e} = \frac{v}{r\,B}$$</div>
+
+      <h4>2. Raio da órbita e equação central de $e/m_e$</h4>
+      <p>
+        Eliminando a velocidade $v$ entre o balanço de energia cinética e a condição centrípeta, obtém-se
+        tanto a expressão para o raio da órbita quanto a equação central do experimento:
+      </p>
+      <div class="eq">$$r = \frac{1}{B}\sqrt{\frac{2\,U}{e/m_e}} \qquad\Longleftrightarrow\qquad \boxed{\;\frac{e}{m_e} = \frac{2\,U}{(r\,B)^2}\;}$$</div>
+      <p>
+        Observe que, mantendo $U$ constante, aumentar o campo magnético $B$ reduz o raio $r$ da órbita
+        ($r \propto 1/B$); já mantendo $B$ constante, aumentar a tensão de aceleração $U$ amplia o raio
+        ($r \propto \sqrt{U}$). Se o eixo das bobinas não estiver perpendicular à velocidade inicial, surge
+        uma componente de velocidade paralela a $\vec B$ e a trajetória torna-se <strong>helicoidal</strong>.
       </p>
 
-      <div class="eq">$$F=e\,v\,B \qquad (II)$$</div>
-
+      <h4>3. Campo magnético das bobinas de Helmholtz</h4>
       <p>
-        Como essa força é perpendicular à velocidade, ela atua como força centrípeta e faz o
-        elétron descrever uma órbita circular de raio $r$:
+        Um par de bobinas idênticas de raio $R$ e $n$ espiras cada, montadas coaxialmente a uma distância
+        igual ao próprio raio ($d = R$), gera em sua região central um campo magnético praticamente uniforme
+        e proporcional à corrente $I$ que as percorre em série:
       </p>
-
-      <div class="eq">$$F=m_e\frac{v^{2}}{r} \qquad (III)\;\;\Longrightarrow\;\;
-      \frac{e}{m_e}=\frac{v}{r\,B} \qquad (IV)$$</div>
-
-      <p>Eliminando a velocidade $v$ entre (IV) e (V) obtém-se a equação central do experimento:</p>
-
-      <div class="eq">$$\boxed{\;\frac{e}{m_e}=\frac{2\,U}{\left(r\,B\right)^{2}}\;}\qquad (VI)$$</div>
-
-      <p>O campo magnético das bobinas de Helmholtz é proporcional à corrente $I$ que as percorre:</p>
-
-      <div class="eq">$$B=k\,I \qquad (VII),\qquad
-      k=\mu_0\left(\frac{4}{5}\right)^{3/2}\frac{n}{R} \qquad (IX)$$</div>
-
+      <div class="eq">$$B = k\,I, \qquad k = \mu_0\left(\frac{4}{5}\right)^{3/2}\frac{n}{R}$$</div>
       <p>
-        com $\mu_0=4\pi\times10^{-7}\ \mathrm{Vs/(Am)}$, $n=130$ espiras por bobina e
-        $R=150\ \mathrm{mm}$. Substituindo (VII) em (VI), com $r$ constante, obtém-se uma
-        <strong>reta que passa pela origem</strong> quando se traça $U$ em função de $I^{2}$:
+        Com $\mu_0 = 4\pi\times 10^{-7}\ \text{T}\cdot\text{m/A}$, $n = 130$ espiras por bobina e
+        $R = 150\ \text{mm} = 0{,}150\ \text{m}$, o fator de proporcionalidade teórico vale:
       </p>
+      <div class="eq">$$k \approx 0{,}7793\ \text{mT/A} \approx 0{,}78\ \text{mT/A}$$</div>
 
-      <div class="eq">$$U=\frac{e}{m_e}\cdot\frac{1}{2}\,r^{2}k^{2}\,I^{2}
-      =\alpha\,I^{2}\qquad (VIII)$$</div>
-
-      <p>Portanto, medindo o coeficiente angular $\alpha$ do gráfico $U \times I^{2}$:</p>
-
-      <div class="eq">$$\frac{e}{m_e}=\frac{2\,\alpha}{r^{2}\,k^{2}}$$</div>
-
+      <h4>4. Linearização $U \times I^2$ e visualização do feixe</h4>
       <p>
-        O tubo contém hidrogênio a baixa pressão: os elétrons excitam as moléculas de gás, que
-        emitem luz. Assim a trajetória fica <strong>visível indiretamente</strong> e o raio pode ser medido
-        com o dispositivo de cursor.
+        Substituindo $B = k\,I$ na equação central e mantendo o raio $r$ fixo, obtém-se uma
+        <strong>relação linear que passa pela origem</strong> entre a tensão de aceleração $U$ e o quadrado
+        da corrente $I^2$:
+      </p>
+      <div class="eq">$$U = \left(\frac{e}{m_e}\cdot\frac{1}{2}\,r^2\,k^2\right) I^2 = \alpha\,I^2$$</div>
+      <p>
+        Medindo o coeficiente angular $\alpha$ da reta ajustada no gráfico $U \times I^2$, calcula-se a
+        carga específica do elétron por:
+      </p>
+      <div class="eq">$$\frac{e}{m_e} = \frac{2\,\alpha}{r^2\,k^2}$$</div>
+      <p>
+        O bulbo do tubo de feixe fino contém <strong>gás hidrogênio a baixa pressão</strong>: ao colidir com
+        as moléculas de gás, os elétrons as excitam e provocam emissão luminosa ao longo do trajeto. Assim, a
+        órbita torna-se <strong>visível indiretamente</strong> em câmara escura, permitindo medir seu diâmetro
+        $2r$ (e portanto o raio $r$) com o cursor de medição.
       </p>
 
       <div class="destaque">
-        Valor de referência (literatura): $\;e/m_e = 1{,}76\times10^{11}\ \text{C/kg}$.
+        Valor de referência (literatura): $\;e/m_e = 1{,}7588\times 10^{11}\ \text{C/kg}\;(\approx 1{,}76\times 10^{11}\ \text{C/kg})$.
       </div>
 
-      <hr class="teoria-sep">
-
-      <h3>Tarefas e questões para o aluno</h3>
-      <ol class="tarefas">
-        <li>Mantenha o raio fixo em $r=4{,}0$ cm. Varie $U$ de 300 V até 200 V em passos de 10 V e, para cada valor, ajuste a corrente $I$ até o feixe coincidir com o cursor. Registre todos os pontos e esboce o gráfico $U \times I^{2}$.</li>
-        <li>O gráfico obtido é uma reta? Ela passa pela origem? O que isso significa fisicamente?</li>
-        <li>Determine o coeficiente angular $\alpha$ e calcule $e/m$ usando $\dfrac{e}{m_e}=\dfrac{2\alpha}{r^{2}k^{2}}$. Compare com o valor documentado $1{,}76\times10^{11}\ \mathrm{C/kg}$ e calcule o erro relativo.</li>
-        <li>Repita a análise usando o valor <strong>calibrado</strong> $k=0{,}67$ mT/A e o valor <strong>teórico</strong> $k=0{,}78$ mT/A. Qual deles fornece o resultado mais próximo do valor documentado? Por quê?</li>
-        <li>O que acontece com o raio da órbita se você <strong>aumentar</strong> a corrente nas bobinas mantendo $U$ constante? E se aumentar $U$ mantendo $I$ constante? Explique usando $r=\dfrac{1}{B}\sqrt{\dfrac{2U}{e/m_e}}$.</li>
-        <li>Por que é mais fácil medir a carga específica $e/m_e$ do que a massa do elétron separadamente?</li>
-        <li>Se a órbita observada fosse <strong>helicoidal</strong> em vez de circular, qual seria a causa experimental provável e como corrigi-la?</li>
-        <li>Estime a incerteza de sua medida: refaça uma das medições três vezes e discuta a dispersão dos valores de $e/m$ obtidos.</li>
-      </ol>
+      <h4>5. Sobre esta simulação</h4>
+      <ul>
+        <li>Os cálculos utilizam as constantes físicas reais ($e/m_e = 1{,}75882\times 10^{11}\ \text{C/kg}$ e $\mu_0$) e o fator teórico das bobinas de Helmholtz ($k = 0{,}7793\ \text{mT/A}$).</li>
+        <li>O feixe emerge horizontalmente do canhão de elétrons na base do bulbo: com corrente nula ($I = 0$) segue em linha reta até o vidro; com campo magnético ativo, curva-se em sentido horário ($\vec B$ entrando na tela) em órbita tangente ao canhão.</li>
+        <li>Quando o raio físico calculado excede o limite geométrico interno do bulbo, o simulador exibe o arco real até o ponto de colisão com a parede de vidro.</li>
+        <li>As bobinas de Helmholtz ficam destacadas em tom lilás luminoso quando energizadas, exibindo os símbolos $\otimes$ de campo magnético entrando na tela.</li>
+      </ul>
     `
   },
 

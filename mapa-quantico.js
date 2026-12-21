@@ -92,9 +92,9 @@
       descricao: "Simulação didática com tubo de feixe fino e bobinas de Helmholtz: ajuste a tensão de aceleração U e a corrente I para medir o raio da órbita circular e determinar e/m.",
       tags: ["carga específica", "e/m", "elétron"],
       fases: [
-        { id: "mundo04-fase1", codigo: "4-1", titulo: "Slot de Jogo 1 · Em preparação", desc: "Espaço reservado para o primeiro jogo deste mundo.", emblema: "feixe", jogoUrl: null },
-        { id: "mundo04-fase2", codigo: "4-2", titulo: "Slot de Jogo 2 · Em preparação", desc: "Espaço reservado para o segundo jogo deste mundo.", emblema: "bobina", jogoUrl: null },
-        { id: "mundo04-fase3", codigo: "4-3", titulo: "Slot de Jogo 3 · Em preparação", desc: "Espaço reservado para o terceiro jogo deste mundo.", emblema: "orbita", jogoUrl: null }
+        { id: "mundo04-fase1", codigo: "4-1", titulo: "Ação do Campo Magnético & Previsão", desc: "Feixe livre, força centrípeta, variação da tensão U e força magnética no bulbo.", emblema: "feixe", jogoUrl: "simulações e jogos/carga especifica do eletron/jogo.html" },
+        { id: "mundo04-fase2", codigo: "4-2", titulo: "Desafios nas Bobinas de Helmholtz", desc: "Calibração prática da corrente I e tensão U para encaixar a órbita no cursor.", emblema: "bobina", jogoUrl: "simulações e jogos/carga especifica do eletron/jogo.html" },
+        { id: "mundo04-fase3", codigo: "4-3", titulo: "Chefe Final · Razão Carga-Massa e/m", desc: "Linearização U × I², coeficiente angular α e determinação de e/mₑ.", emblema: "orbita", jogoUrl: "simulações e jogos/carga especifica do eletron/jogo.html" }
       ]
     },
     {
