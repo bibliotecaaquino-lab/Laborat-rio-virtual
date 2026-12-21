@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mural de Insígnias · Laboratório Virtual de Estrutura da Matéria</title>
+<link rel="icon" type="image/png" href="logo_atomo.png">
+<link rel="apple-touch-icon" href="logo_atomo.png">
+
+<script>
+  (function () {
+    try {
+      var salvo = localStorage.getItem('lab-tema');
+      if (salvo === 'claro' || salvo === 'escuro') {
+        document.documentElement.dataset.tema = salvo;
+      }
+    } catch (_) {}
+  })();
+</script>
+
+<style>
+/* ==========================================================================
+   TOKENS VISUAIS — Museu de Física Quântica (Escuro Editorial & Claro Caderno)
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+:root,
+[data-tema="escuro"] {
+  --bg: #080b11;
+  --bg-parede: #0d121c;
+  --bg-elevado: #121926;
+  --bg-card: #131a26;
+  --bg-topbar: rgba(8, 11, 17, 0.90);
+  --bg-item: rgba(9, 13, 21, 0.68);
+  --bg-placa: linear-gradient(180deg, #1b2433, #111722);
+
+  --grade-cor: rgba(148, 184, 232, 0.032);
+  --grade-tam: 56px;
+
+  --borda: rgba(226, 232, 240, 0.10);
+  --borda-forte: rgba(226, 232, 240, 0.22);
+
+  --txt: #f3f0e8;
+  --txt-2: #b8c2d1;
+  --muted: #7d899d;
+
+  --accent: #6cb4ee;
+  --accent-suave: rgba(108, 180, 238, 0.12);
+  --ouro: #e5a93c;
+  --ouro-suave: rgba(229, 169, 60, 0.12);
+
+  --cor-comum: #6cb4ee;
+  --bg-comum: rgba(108, 180, 238, 0.10);
+  --borda-comum: rgba(108, 180, 238, 0.36);
+
+  --cor-raro: #e5a93c;
+  --bg-raro: rgba(229, 169, 60, 0.13);
+  --borda-raro: rgba(229, 169, 60, 0.48);
+
+  --cor-lendario: #c084fc;
+  --bg-lendario: rgba(168, 85, 247, 0.14);
+  --borda-lendario: rgba(192, 132, 252, 0.50);
+
+  --cor-mistico: #38f2d4;
+  --borda-mistico: rgba(56, 242, 212, 0.56);
+
+  --vitrine-comum: linear-gradient(180deg, #121a28 0%, #0d131e 100%);
+  --vitrine-raro: radial-gradient(circle at 50% 0%, rgba(229,169,60,0.16), transparent 58%), linear-gradient(180deg, #1b1712 0%, #120f0c 100%);
+  --vitrine-lendario: radial-gradient(circle at 50% 0%, rgba(168,85,247,0.22), transparent 60%), linear-gradient(180deg, #1a1229 0%, #0e0b1a 100%);
+  --vitrine-mistico: radial-gradient(circle at 50% 0%, rgba(56,242,212,0.20), transparent 55%), radial-gradient(circle at 85% 90%, rgba(168,85,247,0.18), transparent 55%), linear-gradient(160deg, #0b1922 0%, #131127 52%, #19130c 100%);
+
+  --sombra-vitrine: 0 12px 30px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --sombra-hover: 0 22px 44px -18px rgba(0, 0, 0, 0.92);
+
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, ui-monospace, monospace;
+}
+
+[data-tema="claro"] {
+  --bg: #f3efe6;
+  --bg-parede: #ece6d9;
+  --bg-elevado: #fbf9f3;
+  --bg-card: #fffdf8;
+  --bg-topbar: rgba(243, 239, 230, 0.92);
+  --bg-item: #f0ebe0;
+  --bg-placa: linear-gradient(180deg, #f8f4ea, #ece5d5);
+
+  --grade-cor: rgba(24, 52, 92, 0.05);
+  --grade-tam: 48px;
+
+  --borda: rgba(24, 38, 58, 0.13);
+  --borda-forte: rgba(24, 38, 58, 0.26);
+
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #687588;
+
+  --accent: #14539a;
+  --accent-suave: rgba(20, 83, 154, 0.09);
+  --ouro: #a85e10;
+  --ouro-suave: rgba(180, 105, 24, 0.10);
+
+  --cor-comum: #14539a;
+  --bg-comum: rgba(20, 83, 154, 0.09);
+  --borda-comum: rgba(20, 83, 154, 0.30);
+
+  --cor-raro: #9a5409;
+  --bg-raro: rgba(180, 105, 24, 0.11);
+  --borda-raro: rgba(180, 105, 24, 0.42);
+
+  --cor-lendario: #7e22ce;
+  --bg-lendario: rgba(126, 34, 206, 0.10);
+  --borda-lendario: rgba(126, 34, 206, 0.40);
+
+  --cor-mistico: #0f766e;
+  --borda-mistico: rgba(15, 118, 110, 0.48);
+
+  --vitrine-comum: linear-gradient(180deg, #fffefb 0%, #f5f7fb 100%);
+  --vitrine-raro: radial-gradient(circle at 50% 0%, rgba(217,154,43,0.16), transparent 60%), linear-gradient(180deg, #fffdf6 0%, #f9f1df 100%);
+  --vitrine-lendario: radial-gradient(circle at 50% 0%, rgba(147,51,234,0.14), transparent 62%), linear-gradient(180deg, #fcf9ff 0%, #f3ebfc 100%);
+  --vitrine-mistico: radial-gradient(circle at 50% 0%, rgba(20,184,166,0.16), transparent 55%), radial-gradient(circle at 85% 90%, rgba(147,51,234,0.12), transparent 55%), linear-gradient(160deg, #f3fcfb 0%, #f6f2fd 52%, #fdf8ec 100%);
+
+  --sombra-vitrine: 0 8px 22px -12px rgba(24, 32, 44, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --sombra-hover: 0 18px 34px -14px rgba(24, 32, 44, 0.25);
+}
+
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  color: var(--txt);
+  background: var(--bg);
+  min-height: 100vh;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+  pointer-events: none;
+  z-index: -2;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(720px circle at 50% -6%, rgba(56, 242, 212, 0.08), transparent 58%),
+    radial-gradient(560px circle at 12% 24%, rgba(108, 180, 238, 0.07), transparent 60%),
+    radial-gradient(560px circle at 88% 36%, rgba(168, 85, 247, 0.07), transparent 60%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ==========================================================================
+   ANIMAÇÕES QUÂNTICAS & FEIXE CATÓDICO
+   ========================================================================== */
+@keyframes shimmerSweep {
+  0% { transform: translateX(-160%) skewX(-24deg); opacity: 0; }
+  12% { opacity: 0.75; }
+  42% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+  100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+}
+@keyframes auraPulseLendaria {
+  0%, 100% { opacity: 0.45; transform: scale(0.96); }
+  50% { opacity: 0.88; transform: scale(1.07); }
+}
+@keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes spinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes floatMote {
+  0% { transform: translateY(14px) scale(0.6); opacity: 0; }
+  25% { opacity: 0.9; }
+  80% { opacity: 0.65; }
+  100% { transform: translateY(-38px) scale(1.1); opacity: 0; }
+}
+@keyframes auroraBorder {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes levitarMistico {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes feixeCatodo {
+  0% { transform: translateX(-110%); opacity: 0; }
+  15% { opacity: 0.95; }
+  85% { opacity: 0.85; }
+  100% { transform: translateX(260%); opacity: 0; }
+}
+@keyframes pulsoCatodo {
+  0%, 100% { box-shadow: 0 0 6px rgba(56, 189, 248, 0.55); opacity: 0.85; }
+  50% { box-shadow: 0 0 14px rgba(125, 211, 252, 0.95); opacity: 1; }
+}
+
+/* ==========================================================================
+   TOPBAR
+   ========================================================================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--txt);
+  text-decoration: none;
+}
+.topbar__logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--borda-forte);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.topbar__logo img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.topbar__title {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+.topbar__acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt);
+  font-family: var(--font-sans);
+  font-size: 0.81rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.2s ease;
+}
+.btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+
+/* Botão de alternância de tema (padrão index.html) */
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.18s, border-color 0.18s, background 0.18s, transform 0.16s;
+}
+.btn-tema:hover {
+  color: var(--txt);
+  border-color: var(--txt-2);
+  background: var(--bg-elevado);
+}
+.btn-tema:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 2px;
+}
+.btn-tema svg {
+  width: 15px;
+  height: 15px;
+  color: var(--ouro);
+  flex-shrink: 0;
+}
+[data-tema="claro"] .btn-tema svg {
+  color: var(--accent);
+}
+.btn-tema .ico-lua { display: none; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+[data-tema="claro"] .btn-tema .ico-lua { display: block; }
+
+/* ==========================================================================
+   PORTAL DO MUSEU & BARRA DE PROGRESSO CATÓDICA
+   ========================================================================== */
+.wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 30px 24px 86px;
+}
+
+.museu-portal {
+  position: relative;
+  background: var(--bg-parede);
+  border: 1px solid var(--borda-forte);
+  border-radius: 22px;
+  padding: 28px 30px;
+  margin-bottom: 30px;
+  box-shadow: var(--sombra-vitrine);
+  overflow: hidden;
+}
+.museu-portal::before {
+  content: "";
+  position: absolute;
+  top: -120px;
+  right: -80px;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  border: 1px dashed rgba(229, 169, 60, 0.18);
+  pointer-events: none;
+}
+.museu-portal::after {
+  content: "";
+  position: absolute;
+  top: -70px;
+  right: -30px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 1px solid rgba(108, 180, 238, 0.14);
+  pointer-events: none;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.35fr 0.95fr;
+  gap: 24px;
+  align-items: stretch;
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 880px) { .hero { grid-template-columns: 1fr; } }
+
+.hero__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  font-weight: 700;
+}
+.hero__h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.6vw, 2.7rem);
+  line-height: 1.08;
+  margin: 8px 0 10px;
+  font-weight: 600;
+}
+.hero__desc {
+  color: var(--txt-2);
+  font-size: 0.94rem;
+  margin: 0 0 18px;
+  max-width: 60ch;
+}
+
+.progresso-box {
+  padding-top: 14px;
+  border-top: 1px solid var(--borda);
+}
+.progresso-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+.progresso-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--cor-comum);
+}
+.barra-catodo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.catodo-emissor {
+  position: relative;
+  width: 24px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 5px 2px 2px 5px;
+  background: linear-gradient(180deg, #475569 0%, #1e293b 52%, #0f172a 100%);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #bae6fd;
+  z-index: 2;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.catodo-emissor::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 9px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #e0f2fe, #38bdf8);
+  animation: pulsoCatodo 2s ease-in-out infinite;
+}
+.barra {
+  flex: 1;
+  height: 12px;
+  margin-left: -2px;
+  border-radius: 0 999px 999px 0;
+  background: var(--bg-item);
+  border: 1px solid var(--borda-comum);
+  border-left: none;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+.barra__fill {
+  height: 100%;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(90deg, #163d7a 0%, #1d5fd1 38%, #38bdf8 80%, #bae6fd 100%);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
+.barra__fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent 0%, rgba(186, 230, 253, 0.25) 35%, rgba(255, 255, 255, 0.85) 75%, transparent 100%);
+  animation: feixeCatodo 2.2s cubic-bezier(0.35, 0, 0.65, 1) infinite;
+}
+.barra__fill::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px #7dd3fc, 0 0 18px #38bdf8;
+}
+
+.resumo-raridades {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+@media (max-width: 560px) { .resumo-raridades { grid-template-columns: repeat(2, 1fr); } }
+
+.stat-pill {
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+.stat-pill__lbl {
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stat-pill__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.stat-pill__val {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+.foton-card {
+  background: var(--bg-card);
+  border: 1px solid var(--borda-raro);
+  border-radius: 16px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.foton-card__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.foton-card__avatar {
+  flex-shrink: 0;
+  width: 78px;
+  height: 78px;
+  border-radius: 14px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda-raro);
+  display: grid;
+  place-items: center;
+}
+.foton-card__nome {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ouro);
+  font-weight: 700;
+}
+.foton-card__fala {
+  font-size: 0.89rem;
+  color: var(--txt);
+  margin: 4px 0 0;
+  font-style: italic;
+}
+.foton-card__dica {
+  font-size: 0.79rem;
+  color: var(--txt-2);
+  background: var(--bg-item);
+  border: 1px dashed var(--borda-forte);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+/* ==========================================================================
+   FILTROS & ALAS DO MUSEU
+   ========================================================================== */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+.filtros__grupo { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  font-size: 0.81rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.chip:hover { border-color: var(--borda-forte); color: var(--txt); }
+.chip.ativo { background: var(--accent-suave); border-color: var(--accent); color: var(--txt); }
+.chip[data-filtro="raro"].ativo { background: var(--bg-raro); border-color: var(--cor-raro); color: var(--cor-raro); }
+.chip[data-filtro="lendario"].ativo { background: var(--bg-lendario); border-color: var(--cor-lendario); color: var(--cor-lendario); }
+.chip[data-filtro="mistico"].ativo { background: rgba(56,242,212,0.14); border-color: var(--cor-mistico); color: var(--cor-mistico); }
+
+.ala-museu {
+  position: relative;
+  border-radius: 22px;
+  padding: 26px 24px 28px;
+  margin-bottom: 34px;
+  border: 1px solid var(--borda);
+  background: var(--bg-parede);
+  box-shadow: var(--sombra-vitrine);
+  overflow: hidden;
+}
+.ala-museu::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 140px;
+  pointer-events: none;
+  opacity: 0.65;
+}
+.ala-mistico {
+  border: 1px solid transparent;
+  background:
+    var(--vitrine-mistico) padding-box,
+    linear-gradient(120deg, #38f2d4, #a855f7, #facc15, #38f2d4) border-box;
+  background-size: 100% 100%, 260% 260%;
+  animation: auroraBorder 8s ease infinite;
+}
+.ala-mistico::before { background: radial-gradient(ellipse at 50% 0%, rgba(56, 242, 212, 0.28), transparent 72%); }
+.ala-lendario {
+  border-color: var(--borda-lendario);
+  background: radial-gradient(ellipse at 50% 0%, rgba(168, 85, 247, 0.14), transparent 55%), var(--bg-parede);
+}
+.ala-lendario::before { background: radial-gradient(ellipse at 50% 0%, rgba(192, 132, 252, 0.24), transparent 70%); }
+.ala-raro {
+  border-color: var(--borda-raro);
+  background: radial-gradient(ellipse at 50% 0%, rgba(229, 169, 60, 0.11), transparent 55%), var(--bg-parede);
+}
+.ala-raro::before { background: radial-gradient(ellipse at 50% 0%, rgba(229, 169, 60, 0.20), transparent 70%); }
+.ala-comum { border-color: var(--borda-comum); }
+.ala-comum::before { background: radial-gradient(ellipse at 50% 0%, rgba(108, 180, 238, 0.16), transparent 70%); }
+.ala-futuro { border-style: dashed; border-color: var(--borda-forte); }
+
+.ala-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--borda);
+}
+.ala-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.ala-mistico .ala-kicker { color: var(--cor-mistico); }
+.ala-lendario .ala-kicker { color: var(--cor-lendario); }
+.ala-raro .ala-kicker { color: var(--cor-raro); }
+.ala-comum .ala-kicker { color: var(--cor-comum); }
+.ala-futuro .ala-kicker { color: var(--muted); }
+
+.ala-titulo {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.15;
+}
+.ala-sub { font-size: 0.84rem; color: var(--txt-2); margin: 4px 0 0; }
+.ala-contador {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  color: var(--txt-2);
+}
+
+/* Mística */
+.mistico-palco {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 220px 1fr auto;
+  gap: 28px;
+  align-items: center;
+  padding: 12px 10px 6px;
+}
+@media (max-width: 820px) {
+  .mistico-palco { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+}
+.mistico-orbita-box {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  display: grid;
+  place-items: center;
+}
+.mistico-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(56, 242, 212, 0.55);
+  animation: spinSlow 24s linear infinite;
+  pointer-events: none;
+}
+.mistico-ring::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38f2d4;
+  box-shadow: 0 0 12px #38f2d4, 0 0 22px #38f2d4;
+}
+.mistico-ring--2 {
+  inset: 14px;
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  animation: spinReverse 16s linear infinite;
+}
+.mistico-ring--2::after {
+  background: #facc15;
+  box-shadow: 0 0 12px #facc15, 0 0 22px #facc15;
+}
+.mistico-aura {
+  position: absolute;
+  inset: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56,242,212,0.34), rgba(168,85,247,0.22) 55%, transparent 74%);
+  filter: blur(12px);
+  animation: auraPulseLendaria 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.mistico-brasao-float {
+  position: relative;
+  z-index: 2;
+  animation: levitarMistico 4.2s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px rgba(56, 242, 212, 0.42));
+}
+.mistico-palco.bloqueada .mistico-brasao-float,
+.mistico-palco.bloqueada .mistico-ring,
+.mistico-palco.bloqueada .mistico-aura {
+  filter: grayscale(1) opacity(0.32);
+  animation: none;
+}
+.mistico-info__titulo {
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+  margin: 6px 0 8px;
+  line-height: 1.15;
+}
+.mistico-info__desc { color: var(--txt-2); font-size: 0.94rem; margin: 0 0 14px; max-width: 58ch; }
+.placa-museu {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  background: var(--bg-placa);
+  border: 1px solid var(--borda-forte);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--txt-2);
+}
+
+.particulas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.mote {
+  position: absolute;
+  border-radius: 50%;
+  animation: floatMote var(--dur, 5s) ease-in-out infinite;
+  animation-delay: var(--del, 0s);
+}
+
+/* Grades e Vitrines */
+.grade { position: relative; z-index: 2; display: grid; gap: 18px; }
+.grade--lendario { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.grade--raro { grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); }
+.grade--comum { grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); }
+.grade--futuro { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+.vitrine {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+.vitrine:not(.bloqueada):not(.vitrine--futuro) { cursor: pointer; }
+.vitrine:not(.vitrine--futuro):hover { transform: translateY(-4px); box-shadow: var(--sombra-hover); }
+.vitrine.bloqueada { opacity: 0.68; }
+.vitrine.bloqueada .brasao-wrap { filter: grayscale(1) brightness(0.62); opacity: 0.48; }
+.vitrine.bloqueada .shimmer-layer,
+.vitrine.bloqueada .aura-lendaria,
+.vitrine.bloqueada .particulas { display: none; }
+
+.vitrine--lendario {
+  background: var(--vitrine-lendario);
+  border: 1.5px solid var(--borda-lendario);
+  border-radius: 18px;
+  padding: 20px 18px 16px;
+  box-shadow: 0 14px 32px -18px rgba(168, 85, 247, 0.55), inset 0 1px 0 rgba(233, 213, 255, 0.24);
+}
+.vitrine--lendario::before,
+.vitrine--lendario::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(250, 204, 21, 0.65);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 3;
+}
+.vitrine--lendario::before { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+.vitrine--lendario::after { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+.shimmer-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.shimmer-layer::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 46%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.14), rgba(233, 213, 255, 0.24), transparent);
+  animation: shimmerSweep 5.8s ease-in-out infinite;
+  animation-delay: var(--shimmer-delay, 0s);
+}
+.aura-lendaria {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.42), rgba(250, 204, 21, 0.16) 55%, transparent 74%);
+  filter: blur(10px);
+  animation: auraPulseLendaria 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.vitrine--lendario .brasao-wrap { filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.42)); }
+
+.vitrine--raro {
+  background: var(--vitrine-raro);
+  border: 1.5px solid var(--borda-raro);
+  border-radius: 16px;
+  padding: 18px 18px 15px;
+  box-shadow: 0 10px 24px -16px rgba(229, 169, 60, 0.42), inset 0 0 0 4px rgba(229, 169, 60, 0.05);
+}
+.medalhao-suporte {
+  width: 122px;
+  height: 122px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(229,169,60,0.18), rgba(0,0,0,0.22) 70%);
+  border: 1px solid rgba(229, 169, 60, 0.36);
+  display: grid;
+  place-items: center;
+  margin: 6px 0 4px;
+  box-shadow: inset 0 4px 12px rgba(0,0,0,0.45);
+}
+.placa-latao {
+  width: 100%;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(229,169,60,0.16), rgba(180,105,24,0.08));
+  border: 1px solid var(--borda-raro);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ouro);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vitrine--comum {
+  background: var(--vitrine-comum);
+  border: 1px solid var(--borda-comum);
+  border-radius: 12px;
+  padding: 16px 15px 14px;
+  box-shadow: var(--sombra-vitrine);
+}
+.vitrine--comum::before,
+.vitrine--comum::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--borda-comum);
+}
+.vitrine--comum::before { left: 10px; }
+.vitrine--comum::after { right: 10px; }
+
+.vitrine--futuro {
+  background: transparent;
+  border: 1.5px dashed var(--borda-forte);
+  border-radius: 14px;
+  padding: 18px 16px;
+  opacity: 0.65;
+}
+
+.vitrine__topo {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  position: relative;
+  z-index: 4;
+}
+.cod-catalogo { font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); letter-spacing: 0.06em; }
+.pill-raridade {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.pill-comum { background: var(--bg-comum); color: var(--cor-comum); border: 1px solid var(--borda-comum); }
+.pill-raro { background: var(--bg-raro); color: var(--cor-raro); border: 1px solid var(--borda-raro); }
+.pill-lendario { background: var(--bg-lendario); color: var(--cor-lendario); border: 1px solid var(--borda-lendario); }
+.pill-mistico { background: rgba(56,242,212,0.15); color: var(--cor-mistico); border: 1px solid var(--borda-mistico); }
+.pill-futuro { background: var(--bg-item); color: var(--muted); border: 1px solid var(--borda); }
+
+.brasao-wrap {
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  margin: 8px 0 6px;
+  position: relative;
+  z-index: 2;
+  transition: transform 0.25s ease;
+}
+.vitrine:not(.vitrine--futuro):hover .brasao-wrap { transform: scale(1.06); }
+
+.vitrine__nome {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.08rem;
+  line-height: 1.22;
+  margin: 4px 0 2px;
+  position: relative;
+  z-index: 4;
+}
+.vitrine--comum .vitrine__nome { font-family: var(--font-sans); font-size: 0.96rem; font-weight: 700; }
+.vitrine__tema { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); position: relative; z-index: 4; }
+.vitrine__req { font-size: 0.8rem; color: var(--txt-2); margin: 8px 0 10px; line-height: 1.44; flex-grow: 1; position: relative; z-index: 4; }
+.vitrine__rodape {
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--borda);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  position: relative;
+  z-index: 4;
+}
+.status-ok { color: #34d399; font-family: var(--font-mono); font-weight: 600; }
+[data-tema="claro"] .status-ok { color: #15803d; }
+.status-lock { color: var(--muted); font-family: var(--font-mono); }
+.data-conquista { font-family: var(--font-mono); font-size: 0.67rem; color: var(--muted); }
+
+/* Central de Certificados (Certificado Geral + Reemissão Individual) */
+.cert-central {
+  position: relative;
+  background: var(--bg-parede);
+  border: 1px solid var(--borda-raro);
+  border-radius: 22px;
+  padding: 24px 26px;
+  margin-bottom: 28px;
+  box-shadow: var(--sombra-vitrine);
+}
+.cert-central__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--borda);
+}
+.cert-central__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  font-weight: 700;
+}
+.cert-central__titulo {
+  font-family: var(--font-serif);
+  font-size: 1.48rem;
+  font-weight: 600;
+  margin: 4px 0 4px;
+  line-height: 1.15;
+}
+.cert-central__desc {
+  font-size: 0.85rem;
+  color: var(--txt-2);
+  margin: 0;
+  max-width: 64ch;
+}
+.btn-ouro-cert {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 11px;
+  border: 1px solid rgba(246, 224, 168, 0.55);
+  background: linear-gradient(135deg, #e5a93c, #d49222);
+  color: #141008;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px -12px rgba(229, 169, 60, 0.75);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.btn-ouro-cert:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+.btn-ouro-cert:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
+.cert-lista-titulo {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--txt-2);
+  margin: 16px 0 12px;
+}
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+.cert-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.cert-item:hover { border-color: var(--borda-raro); transform: translateY(-1px); }
+.cert-item__ico {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.cert-item__info { flex: 1; min-width: 0; }
+.cert-item__tipo {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  font-weight: 700;
+}
+.cert-item__nome {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--txt);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cert-item__meta {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.btn-reemitir {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-raro);
+  background: var(--ouro-suave);
+  color: var(--ouro);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.btn-reemitir:hover { transform: translateY(-1px); background: rgba(229, 169, 60, 0.22); }
+.cert-vazio {
+  font-size: 0.84rem;
+  color: var(--muted);
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--bg-item);
+  border: 1px dashed var(--borda-forte);
+}
+.btn-cert-mini {
+  margin-top: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-raro);
+  background: var(--ouro-suave);
+  color: var(--ouro);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  z-index: 5;
+  transition: background 0.15s ease;
+}
+.btn-cert-mini:hover { background: rgba(229, 169, 60, 0.24); }
+.cert-central--compacta { padding: 18px 24px; }
+.cert-central--compacta .cert-central__topo { padding-bottom: 0; border-bottom: none; }
+.cert-central--rodape { margin-top: 8px; margin-bottom: 0; }
+.cert-acoes-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.link-cert-ind {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 11px 16px; border-radius: 11px;
+  border: 1.5px solid rgba(108, 180, 238, 0.46);
+  background: rgba(108, 180, 238, 0.13);
+  color: #e6f2ff;
+  font-size: 0.86rem; font-weight: 700;
+  text-decoration: none; white-space: nowrap;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.link-cert-ind:hover { transform: translateY(-1px); background: rgba(108, 180, 238, 0.22); border-color: #6cb4ee; }
+[data-tema="claro"] .link-cert-ind {
+  border-color: rgba(20, 83, 154, 0.42);
+  background: rgba(20, 83, 154, 0.09);
+  color: #0f3f7a;
+}
+[data-tema="claro"] .link-cert-ind:hover { background: rgba(20, 83, 154, 0.16); border-color: #14539a; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__brand" href="index.html">
+      <span class="topbar__logo"><img src="logo_atomo.png" alt="Logo Lab. Estrutura da Matéria"></span>
+      <span class="topbar__title">Mural de Insígnias · Lab. Estrutura da Matéria</span>
+    </a>
+    <div class="topbar__acoes">
+      <a class="btn" href="index.html">← Voltar ao Laboratório</a>
+      <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro/escuro">
+        <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2"/><path d="M12 20v2"/>
+          <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+          <path d="M2 12h2"/><path d="M20 12h2"/>
+          <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+        <svg class="ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+        <span id="btn-tema-texto" class="btn-tema__texto">Claro</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="museu-portal">
+    <div class="hero">
+      <div>
+        <div class="hero__kicker">Acervo Permanente · FCT Unesp · Física Moderna</div>
+        <h1 class="hero__h1">Mural de Insígnias do Museu Quântico</h1>
+        <p class="hero__desc">
+          Conclua simulações guiadas e minigames para iluminar as alas do museu. Cada insígnia conquistada fica
+          salva neste navegador e pronta para ser vinculada ao seu certificado.
+        </p>
+
+        <div class="progresso-box">
+          <div class="progresso-top">
+            <span>Acervo desbloqueado</span>
+            <span class="progresso-num" id="txtProgresso">0 / 0 (0%)</span>
+          </div>
+          <div class="barra-catodo-wrap" title="Feixe catódico de progresso do acervo">
+            <div class="catodo-emissor" aria-hidden="true">−</div>
+            <div class="barra"><div class="barra__fill" id="barraFill" style="width: 0%"></div></div>
+          </div>
+          <div class="resumo-raridades" id="resumoRaridades"></div>
+        </div>
+      </div>
+
+      <aside class="foton-card">
+        <div class="foton-card__head">
+          <div class="foton-card__avatar" id="fotonHeroAvatar"></div>
+          <div>
+            <div class="foton-card__nome">Prof. Fóton · Curador do Museu</div>
+            <p class="foton-card__fala" id="fotonFalaHero">
+              "Bem-vindo ao nosso museu! Cada experimento concluído acende uma nova vitrine na sua coleção."
+            </p>
+          </div>
+        </div>
+        <div class="foton-card__dica">
+          Clique em qualquer insígnia já conquistada para rever a entrega oficial do Prof. Fóton.
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="cert-central cert-central--compacta" id="centralCertificados" aria-label="Certificado Geral do Laboratório"></section>
+
+  <section class="filtros" aria-label="Filtros das alas do museu">
+    <div class="filtros__grupo" id="filtrosRaridade">
+      <button class="chip ativo" data-filtro="todas" type="button">Todas as Alas</button>
+      <button class="chip" data-filtro="mistico" type="button">Ala Mística</button>
+      <button class="chip" data-filtro="lendario" type="button">Ala Lendária</button>
+      <button class="chip" data-filtro="raro" type="button">Ala Rara</button>
+      <button class="chip" data-filtro="comum" type="button">Ala Comum</button>
+      <button class="chip" data-filtro="futuro" type="button">Em Preparação (+3)</button>
+    </div>
+    <div class="filtros__grupo" id="filtrosStatus">
+      <button class="chip ativo" data-status="todas" type="button">Todos os estados</button>
+      <button class="chip" data-status="desbloqueada" type="button">Conquistadas</button>
+      <button class="chip" data-status="bloqueada" type="button">Bloqueadas</button>
+    </div>
+  </section>
+
+  <div id="conteudoMural"></div>
+
+  <section class="cert-central cert-central--rodape" id="certificadosIndividuais" aria-label="Reemissão de Certificados Individuais"></section>
+</main>
+
+<script src="banco-estrelas.js"></script>
+<script src="prof-foton.js"></script>
+<script src="sistema-insignias.js"></script>
+<script src="perfil-aluno.js"></script>
+<script src="certificado-assets.js"></script>
+<script src="certificado-png.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var filtroRaridade = 'todas';
+  var filtroStatus = 'todas';
+
+  function formatarData(iso) {
+    if (!iso) return '';
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function gerarParticulasHTML(qtd, cores) {
+    var out = '';
+    for (var i = 0; i < qtd; i++) {
+      var left = (8 + ((i * 19) % 84)) + '%';
+      var top = (35 + ((i * 23) % 55)) + '%';
+      var tam = (3 + (i % 3)) + 'px';
+      var cor = cores[i % cores.length];
+      var dur = (3.8 + (i % 4) * 0.9).toFixed(1) + 's';
+      var del = (i * 0.65).toFixed(2) + 's';
+      out += '<span class="mote" style="left:' + left + ';top:' + top + ';width:' + tam + ';height:' + tam + ';background:' + cor + ';box-shadow:0 0 8px ' + cor + ';--dur:' + dur + ';--del:' + del + '"></span>';
+    }
+    return out;
+  }
+
+  function atualizarFotonHero(desb, total) {
+    var avatarBox = document.getElementById('fotonHeroAvatar');
+    var falaEl = document.getElementById('fotonFalaHero');
+    var expr = desb === total && total > 0 ? 'eureka' : (desb > 0 ? 'comemorando' : 'empolgado');
+    if (window.ProfFoton && typeof window.ProfFoton.avatarSVG === 'function') {
+      avatarBox.innerHTML = window.ProfFoton.avatarSVG(expr, 70);
+    }
+    if (desb === total && total > 0) {
+      falaEl.textContent = '"Magnífico! Todas as alas do museu estão iluminadas. Você concluiu o acervo inteiro!"';
+    } else if (desb > 0) {
+      falaEl.textContent = '"Ótimo avanço! Você já acendeu ' + desb + ' de ' + total + ' vitrines do Museu Quântico. Continue explorando!"';
+    } else {
+      falaEl.textContent = '"Conclua sua primeira simulação guiada ou minigame para receber a primeira insígnia oficial do laboratório!"';
+    }
+  }
+
+  function renderizar() {
+    if (!window.LabInsignias) return;
+    window.LabInsignias.sincronizar(true);
+
+    var catalogo = window.LabInsignias.listarCatalogoCompleto();
+    var ativas = catalogo.filter(function (i) { return i.raridade !== 'futuro'; });
+    var desb = ativas.filter(function (i) { return i.desbloqueada; }).length;
+    var pct = ativas.length ? Math.round((desb / ativas.length) * 100) : 0;
+
+    document.getElementById('txtProgresso').textContent = desb + ' / ' + ativas.length + ' (' + pct + '%)';
+    document.getElementById('barraFill').style.width = pct + '%';
+    atualizarFotonHero(desb, ativas.length);
+
+    var grupos = [
+      { key: 'mistico', nome: 'Mística', cor: 'var(--cor-mistico)' },
+      { key: 'lendario', nome: 'Lendárias', cor: 'var(--cor-lendario)' },
+      { key: 'raro', nome: 'Raras', cor: 'var(--cor-raro)' },
+      { key: 'comum', nome: 'Comuns', cor: 'var(--cor-comum)' }
+    ];
+    document.getElementById('resumoRaridades').innerHTML = grupos.map(function (g) {
+      var tot = ativas.filter(function (i) { return i.raridade === g.key; });
+      var ok = tot.filter(function (i) { return i.desbloqueada; }).length;
+      return (
+        '<div class="stat-pill">' +
+        '  <div class="stat-pill__lbl"><span class="stat-pill__dot" style="background:' + g.cor + '"></span>' + g.nome + '</div>' +
+        '  <div class="stat-pill__val">' + ok + ' / ' + tot.length + '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    function filtrar(rar) {
+      return catalogo.filter(function (i) {
+        if (i.raridade !== rar) return false;
+        if (rar === 'futuro') return true;
+        if (filtroStatus === 'desbloqueada') return i.desbloqueada;
+        if (filtroStatus === 'bloqueada') return !i.desbloqueada;
+        return true;
+      });
+    }
+
+    var html = '';
+
+    // ALA IV — MÍSTICA
+    if (filtroRaridade === 'todas' || filtroRaridade === 'mistico') {
+      var mItens = filtrar('mistico');
+      if (mItens.length) {
+        var m = mItens[0];
+        html +=
+          '<section class="ala-museu ala-mistico">' +
+          '  <div class="particulas">' + (m.desbloqueada ? gerarParticulasHTML(14, ['#38f2d4', '#c084fc', '#fde047']) : '') + '</div>' +
+          '  <div class="ala-header">' +
+          '    <div><div class="ala-kicker">Ala IV · Câmara Quântica Central</div><h2 class="ala-titulo">Honraria Mística</h2><p class="ala-sub">O coração do museu — despertado ao completar todo o acervo ativo.</p></div>' +
+          '    <span class="ala-contador">' + (m.desbloqueada ? '1 / 1 Conquistada' : '0 / 1 Bloqueada') + '</span>' +
+          '  </div>' +
+          '  <div class="mistico-palco ' + (m.desbloqueada ? '' : 'bloqueada') + '" data-ver="' + m.id + '">' +
+          '    <div class="mistico-orbita-box"><div class="mistico-ring"></div><div class="mistico-ring mistico-ring--2"></div><div class="mistico-aura"></div><div class="mistico-brasao-float">' + window.LabInsignias.gerarBrasaoSVG('mistico', m.icone, null, 142) + '</div></div>' +
+          '    <div>' +
+          '      <span class="pill-raridade pill-mistico">✦ Insígnia Mística</span>' +
+          '      <h3 class="mistico-info__titulo">' + m.nome + '</h3>' +
+          '      <p class="mistico-info__desc">' + m.requisito + '</p>' +
+          '      <div class="placa-museu"><span>' + m.cod + '</span><span>•</span><span>' + (m.desbloqueada ? '✓ Conquistada em ' + formatarData(m.desbloqueadaEm) : '🔒 Aguardando conclusão total') + '</span></div>' +
+          '    </div>' +
+          '  </div>' +
+          '</section>';
+      }
+    }
+
+    // ALA III — LENDÁRIAS
+    if (filtroRaridade === 'todas' || filtroRaridade === 'lendario') {
+      var lItens = filtrar('lendario');
+      if (lItens.length) {
+        var lOk = lItens.filter(function (i) { return i.desbloqueada; }).length;
+        html +=
+          '<section class="ala-museu ala-lendario">' +
+          '  <div class="ala-header">' +
+          '    <div><div class="ala-kicker">Ala III · Galeria das Relíquias Quânticas</div><h2 class="ala-titulo">Insígnias Lendárias</h2><p class="ala-sub">Vitrines de alta energia reservadas a feitos excepcionais de precisão, combo e constância.</p></div>' +
+          '    <span class="ala-contador">' + lOk + ' / ' + lItens.length + ' Conquistadas</span>' +
+          '  </div>' +
+          '  <div class="grade grade--lendario">' +
+          lItens.map(function (item, idx) {
+            return (
+              '<article class="vitrine vitrine--lendario ' + (item.desbloqueada ? '' : 'bloqueada') + '" data-ver="' + item.id + '" style="--shimmer-delay:' + (idx * 0.85).toFixed(2) + 's">' +
+              '  <div class="shimmer-layer"></div>' +
+              '  <div class="particulas">' + (item.desbloqueada ? gerarParticulasHTML(5, ['#c084fc', '#fde047', '#f472b6']) : '') + '</div>' +
+              '  <div class="vitrine__topo"><span class="pill-raridade pill-lendario">Lendária</span><span class="cod-catalogo">' + item.cod + '</span></div>' +
+              '  <div class="brasao-wrap"><div class="aura-lendaria"></div>' + window.LabInsignias.gerarBrasaoSVG('lendario', item.icone, null, 110) + '</div>' +
+              '  <h3 class="vitrine__nome">' + item.nome + '</h3>' +
+              '  <div class="vitrine__tema">' + item.tema + '</div>' +
+              '  <p class="vitrine__req">' + item.requisito + '</p>' +
+              '  <div class="vitrine__rodape"><span class="' + (item.desbloqueada ? 'status-ok' : 'status-lock') + '">' + (item.desbloqueada ? '✓ Conquistada' : '🔒 Bloqueada') + '</span><span class="data-conquista">' + formatarData(item.desbloqueadaEm) + '</span></div>' +
+              '</article>'
+            );
+          }).join('') +
+          '  </div>' +
+          '</section>';
+      }
+    }
+
+    // ALA II — RARAS
+    if (filtroRaridade === 'todas' || filtroRaridade === 'raro') {
+      var rItens = filtrar('raro');
+      if (rItens.length) {
+        var rOk = rItens.filter(function (i) { return i.desbloqueada; }).length;
+        html +=
+          '<section class="ala-museu ala-raro">' +
+          '  <div class="ala-header">' +
+          '    <div><div class="ala-kicker">Ala II · Estante de Latão & Maestria</div><h2 class="ala-titulo">Insígnias Raras</h2><p class="ala-sub">Medalhões dourados forjados ao concluir a simulação guiada e o minigame do mesmo tema.</p></div>' +
+          '    <span class="ala-contador">' + rOk + ' / ' + rItens.length + ' Conquistadas</span>' +
+          '  </div>' +
+          '  <div class="grade grade--raro">' +
+          rItens.map(function (item) {
+            return (
+              '<article class="vitrine vitrine--raro ' + (item.desbloqueada ? '' : 'bloqueada') + '" data-ver="' + item.id + '">' +
+              '  <div class="vitrine__topo"><span class="pill-raridade pill-raro">Rara</span><span class="cod-catalogo">' + item.cod + '</span></div>' +
+              '  <div class="medalhao-suporte"><div class="brasao-wrap" style="margin:0">' + window.LabInsignias.gerarBrasaoSVG('raro', item.icone, null, 104) + '</div></div>' +
+              '  <h3 class="vitrine__nome">' + item.nome + '</h3>' +
+              '  <div class="vitrine__tema">' + item.tema + '</div>' +
+              '  <p class="vitrine__req">' + item.requisito + '</p>' +
+              '  <div class="placa-latao"><span>' + (item.desbloqueada ? '✓ Par Completo' : '🔒 Incompleto') + '</span><span>' + formatarData(item.desbloqueadaEm) + '</span></div>' +
+              '</article>'
+            );
+          }).join('') +
+          '  </div>' +
+          '</section>';
+      }
+    }
+
+    // ALA I — COMUNS
+    if (filtroRaridade === 'todas' || filtroRaridade === 'comum') {
+      var cItens = filtrar('comum');
+      if (cItens.length) {
+        var cOk = cItens.filter(function (i) { return i.desbloqueada; }).length;
+        html +=
+          '<section class="ala-museu ala-comum">' +
+          '  <div class="ala-header">' +
+          '    <div><div class="ala-kicker">Ala I · Arquivo da Bancada Experimental</div><h2 class="ala-titulo">Insígnias Comuns</h2><p class="ala-sub">Placas técnicas conquistadas a cada simulação guiada ou minigame finalizado.</p></div>' +
+          '    <span class="ala-contador">' + cOk + ' / ' + cItens.length + ' Conquistadas</span>' +
+          '  </div>' +
+          '  <div class="grade grade--comum">' +
+          cItens.map(function (item) {
+            var btnReemitirVitrine = item.desbloqueada
+              ? '<button class="btn-cert-mini" type="button" data-reemitir-insignia="' + item.id + '">🏅 Reemitir Certificado (PNG)</button>'
+              : '';
+            return (
+              '<article class="vitrine vitrine--comum ' + (item.desbloqueada ? '' : 'bloqueada') + '" data-ver="' + item.id + '">' +
+              '  <div class="vitrine__topo"><span class="pill-raridade pill-comum">' + (item.subtipo === 'jogo' ? 'Comum · Jogo' : 'Comum · Sim') + '</span><span class="cod-catalogo">' + item.cod + '</span></div>' +
+              '  <div class="brasao-wrap">' + window.LabInsignias.gerarBrasaoSVG('comum', item.icone, item.subtipo, 102) + '</div>' +
+              '  <h3 class="vitrine__nome">' + item.nome + '</h3>' +
+              '  <div class="vitrine__tema">' + item.tema + '</div>' +
+              '  <p class="vitrine__req">' + item.requisito + '</p>' +
+              '  <div class="vitrine__rodape"><span class="' + (item.desbloqueada ? 'status-ok' : 'status-lock') + '">' + (item.desbloqueada ? '✓ Conquistada' : '🔒 Bloqueada') + '</span><span class="data-conquista">' + formatarData(item.desbloqueadaEm) + '</span></div>' +
+              btnReemitirVitrine +
+              '</article>'
+            );
+          }).join('') +
+          '  </div>' +
+          '</section>';
+      }
+    }
+
+    // EXPANSÃO FUTURA (+3)
+    if (filtroRaridade === 'todas' || filtroRaridade === 'futuro') {
+      var fItens = filtrar('futuro');
+      if (fItens.length) {
+        html +=
+          '<section class="ala-museu ala-futuro">' +
+          '  <div class="ala-header">' +
+          '    <div><div class="ala-kicker">Expansão Programada · Catálogo Editável</div><h2 class="ala-titulo">Vitrines em Preparação</h2><p class="ala-sub">Espaços reservados para os próximos experimentos e minigames do laboratório.</p></div>' +
+          '    <span class="ala-contador">' + fItens.length + ' Slots Reservados</span>' +
+          '  </div>' +
+          '  <div class="grade grade--futuro">' +
+          fItens.map(function (item) {
+            return (
+              '<article class="vitrine vitrine--futuro">' +
+              '  <div class="vitrine__topo"><span class="pill-raridade pill-futuro">Em breve</span><span class="cod-catalogo">' + item.cod + '</span></div>' +
+              '  <div class="brasao-wrap">' + window.LabInsignias.gerarBrasaoSVG('futuro', 'futuro', null, 100) + '</div>' +
+              '  <h3 class="vitrine__nome">' + item.nome + '</h3>' +
+              '  <div class="vitrine__tema">' + item.tema + '</div>' +
+              '  <p class="vitrine__req">' + item.requisito + '</p>' +
+              '</article>'
+            );
+          }).join('') +
+          '  </div>' +
+          '</section>';
+      }
+    }
+
+    document.getElementById('conteudoMural').innerHTML = html || '<p style="color:var(--muted)">Nenhuma vitrine corresponde a esse filtro.</p>';
+    renderizarCentralCertificados(ativas, desb, pct);
+  }
+
+  /* ==========================================================================
+     CENTRAL DE CERTIFICADOS (GERAL + REEMISSÃO INDIVIDUAL SOB DEMANDA)
+     ========================================================================== */
+  function coletarAtividadesConcluidas() {
+    var dados = (window.LabEstrelas && typeof window.LabEstrelas.obterDados === 'function')
+      ? window.LabEstrelas.obterDados()
+      : { simulacoesConcluidas: {}, experimentos: {}, estrelasSaldo: 0 };
+    var catalogo = window.LabInsignias ? window.LabInsignias.listarCatalogoCompleto() : [];
+    var temas = (window.LabInsignias && Array.isArray(window.LabInsignias.TEMAS)) ? window.LabInsignias.TEMAS : [];
+    var lista = [];
+    var vistosSim = {};
+    var vistosJogo = {};
+
+    // 1. Simulações guiadas concluídas
+    var sims = dados.simulacoesConcluidas || {};
+    Object.keys(sims).forEach(function (simId) {
+      var reg = sims[simId];
+      if (!reg) return;
+      var tema = temas.find(function (t) {
+        return t.id === simId || (Array.isArray(t.simIds) && t.simIds.indexOf(simId) !== -1);
+      }) || null;
+      var chaveDedup = tema ? tema.id : simId;
+      if (vistosSim[chaveDedup]) return;
+      vistosSim[chaveDedup] = true;
+
+      var insignia = tema ? catalogo.find(function (i) { return i.id === tema.id + '_sim'; }) : null;
+      lista.push({
+        tipo: 'simulacao',
+        id: simId,
+        temaId: tema ? tema.id : simId,
+        titulo: reg.titulo || (tema ? tema.nome : simId),
+        insigniaId: insignia ? insignia.id : null,
+        insigniaNome: insignia ? insignia.nome : 'Simulação Concluída',
+        icone: tema ? tema.icone : 'thomson',
+        metaTexto: '+' + (reg.estrelas || 3) + ' ★' + (reg.concluidaEm ? ' · ' + formatarData(reg.concluidaEm) : ''),
+        tagResumo: 'Simulação ✓',
+        dataIso: reg.ultimaConclusaoEm || reg.concluidaEm || null,
+        reg: reg
+      });
+    });
+
+    // 2. Minigames concluídos
+    var exps = dados.experimentos || {};
+    Object.keys(exps).forEach(function (jogoId) {
+      var reg = exps[jogoId];
+      if (!reg) return;
+      var concluiu = Boolean(reg.concluido || reg.venceu || (reg.insigniaNivel && reg.insigniaNivel !== 'none'));
+      if (!concluiu) return;
+      var tema = temas.find(function (t) {
+        return t.id === jogoId || (Array.isArray(t.jogoIds) && t.jogoIds.indexOf(jogoId) !== -1);
+      }) || null;
+      var chaveDedup = tema ? tema.id : jogoId;
+      if (vistosJogo[chaveDedup]) return;
+      vistosJogo[chaveDedup] = true;
+
+      var insignia = tema ? catalogo.find(function (i) { return i.id === tema.id + '_jogo'; }) : null;
+      var xp = Number(reg.recorde || reg.ultimoPontos || 0) || 0;
+      var est = Number(reg.estrelasGanhas || 0) || 0;
+      lista.push({
+        tipo: 'jogo',
+        id: jogoId,
+        temaId: tema ? tema.id : jogoId,
+        titulo: reg.titulo || (tema ? ('Minigame · ' + tema.nome) : jogoId),
+        insigniaId: insignia ? insignia.id : null,
+        insigniaNome: insignia ? insignia.nome : (reg.tituloNivel || 'Expedição Concluída'),
+        icone: tema ? tema.icone : 'thomson',
+        metaTexto: (xp > 0 ? xp + ' XP' : 'Concluído') + (est > 0 ? ' · +' + est + ' ★' : '') + (reg.ultimaTentativa ? ' · ' + formatarData(reg.ultimaTentativa) : ''),
+        tagResumo: xp > 0 ? ('Jogo · ' + xp + ' XP') : 'Jogo ✓',
+        dataIso: reg.ultimaTentativa || null,
+        reg: reg
+      });
+    });
+
+    return { lista: lista, dados: dados };
+  }
+
+  function renderizarCentralCertificados(ativas, desb, pct) {
+    var boxTopo = document.getElementById('centralCertificados');
+    var boxInd = document.getElementById('certificadosIndividuais');
+    if (!boxTopo) return;
+    var coleta = coletarAtividadesConcluidas();
+    var lista = coleta.lista;
+    var temAtividade = lista.length > 0 || desb > 0;
+
+    var atalhoInd = lista.length > 0
+      ? '<a class="link-cert-ind" href="#certificadosIndividuais">Ver certificados individuais (' + lista.length + ')</a>'
+      : '';
+
+    boxTopo.innerHTML =
+      '<div class="cert-central__topo">' +
+      '  <div>' +
+      '    <div class="cert-central__kicker">Emissão Sob Demanda · PNG em Alta Resolução</div>' +
+      '    <h2 class="cert-central__titulo">Certificado Geral do Laboratório</h2>' +
+      '  </div>' +
+      '  <div class="cert-acoes-topo">' +
+      atalhoInd +
+      '    <button class="btn-ouro-cert" id="btnEmitirCertGeral" type="button" ' + (temAtividade ? '' : 'disabled') + '>🏅 Emitir Certificado Geral (PNG)</button>' +
+      '  </div>' +
+      '</div>';
+
+    var btnGeral = document.getElementById('btnEmitirCertGeral');
+    if (btnGeral && temAtividade) {
+      btnGeral.addEventListener('click', function () {
+        emitirCertificadoGeral(ativas, desb, pct);
+      });
+    }
+
+    if (boxInd) {
+      var cardsHTML = lista.length
+        ? '<div class="cert-grid">' + lista.map(function (it) {
+            var svg = window.LabInsignias
+              ? window.LabInsignias.gerarBrasaoSVG('comum', it.icone, it.tipo === 'jogo' ? 'jogo' : 'sim', 46)
+              : '🏅';
+            return (
+              '<div class="cert-item">' +
+              '  <div class="cert-item__ico" aria-hidden="true">' + svg + '</div>' +
+              '  <div class="cert-item__info">' +
+              '    <div class="cert-item__tipo">' + (it.tipo === 'jogo' ? 'Minigame' : 'Simulação Guiada') + '</div>' +
+              '    <div class="cert-item__nome" title="' + it.titulo + '">' + it.titulo + '</div>' +
+              '    <div class="cert-item__meta">' + it.metaTexto + '</div>' +
+              '  </div>' +
+              '  <button class="btn-reemitir" type="button" data-reemitir-tipo="' + it.tipo + '" data-reemitir-id="' + it.id + '">🏅 Reemitir</button>' +
+              '</div>'
+            );
+          }).join('') + '</div>'
+        : '<div class="cert-vazio">Conclua uma simulação guiada ou um minigame para liberar aqui a reemissão dos certificados individuais.</div>';
+
+      boxInd.innerHTML =
+        '<div class="cert-central__topo">' +
+        '  <div>' +
+        '    <div class="cert-central__kicker">Histórico de Conquistas · Reemissão Sob Demanda</div>' +
+        '    <h2 class="cert-central__titulo">Certificados Individuais Disponíveis (' + lista.length + ')</h2>' +
+        '  </div>' +
+        '</div>' +
+        '<div style="margin-top:16px">' + cardsHTML + '</div>';
+    }
+  }
+
+  function emitirCertificadoGeral(ativas, desb, pct) {
+    if (!window.LabCertificado || typeof window.LabCertificado.abrirModal !== 'function') return;
+    var coleta = coletarAtividadesConcluidas();
+    var lista = coleta.lista;
+    var dados = coleta.dados;
+    var simsCount = lista.filter(function (x) { return x.tipo === 'simulacao'; }).length;
+    var jogosCount = lista.filter(function (x) { return x.tipo === 'jogo'; }).length;
+    var saldoEstrelas = Number(dados.estrelasSaldo || 0) || 0;
+
+    // Maior insígnia conquistada na ordem: Mística > Lendária > Rara > Comum
+    var peso = { mistico: 1, lendario: 2, raro: 3, comum: 4 };
+    var desbLista = (ativas || []).filter(function (i) { return i.desbloqueada; }).slice();
+    desbLista.sort(function (a, b) { return (peso[a.raridade] || 99) - (peso[b.raridade] || 99); });
+    var maior = desbLista[0] || null;
+
+    var estrelasNivel = Math.max(1, Math.min(5, Math.ceil(((pct || 1) / 100) * 5)));
+    var itensResumo = lista.slice(0, 6).map(function (it) {
+      return { titulo: it.titulo, tag: it.tagResumo };
+    });
+
+    var contagemPartes = [];
+    if (simsCount > 0) contagemPartes.push(simsCount + (simsCount === 1 ? ' simulação' : ' simulações'));
+    if (jogosCount > 0) contagemPartes.push(jogosCount + (jogosCount === 1 ? ' jogo' : ' jogos'));
+    var contagemTexto = contagemPartes.length
+      ? (contagemPartes.join(' • ') + ' concluídos')
+      : (desb + ' insígnias conquistadas');
+
+    window.LabCertificado.abrirModal({
+      tipo: 'geral',
+      id: 'geral-laboratorio',
+      insigniaId: maior ? maior.id : null,
+      selo: 'CERTIFICADO GERAL DO LABORATÓRIO',
+      frase: 'registrou seu progresso acumulado no',
+      tituloAtividade: 'Laboratório Virtual de Estrutura da Matéria',
+      metricas: [
+        { label: 'ATIVIDADES CONCLUÍDAS', valor: lista.length + (lista.length === 1 ? ' atividade' : ' atividades'), destaque: 'azul' },
+        { label: 'PROGRESSO NO LABORATÓRIO', estrelasGanhas: estrelasNivel, estrelasTotal: 5, valor: (pct || 0) + '% · ' + saldoEstrelas + ' ★', destaque: 'ouro' },
+        { label: 'MAIOR INSÍGNIA DO MURAL', valor: maior ? maior.nome : 'Acervo em construção', insigniaId: maior ? maior.id : null, destaque: 'ouro', serif: true }
+      ],
+      tituloResumo: 'ATIVIDADES CONCLUÍDAS NO LABORATÓRIO',
+      contagemTexto: contagemTexto,
+      itens: itensResumo,
+      expressaoFoton: 'eureka'
+    });
+  }
+
+  function reemitirCertificadoIndividual(tipo, id) {
+    if (tipo === 'simulacao') {
+      if (window.LabEstrelas && typeof window.LabEstrelas.abrirCertificadoSimulacao === 'function') {
+        window.LabEstrelas.abrirCertificadoSimulacao(id);
+      }
+      return;
+    }
+    if (tipo === 'jogo' && window.LabCertificado && typeof window.LabCertificado.abrirModal === 'function') {
+      var coleta = coletarAtividadesConcluidas();
+      var item = coleta.lista.find(function (x) { return x.tipo === 'jogo' && x.id === id; });
+      if (!item) return;
+      var reg = item.reg || {};
+      var xp = Number(reg.recorde || reg.ultimoPontos || 0) || 0;
+      var estrelasDesempenho = Number(reg.estrelasNivel != null ? reg.estrelasNivel : 3) || 3;
+      var estGanhas = Number(reg.estrelasGanhas || 0) || 0;
+      var saldo = Number((coleta.dados && coleta.dados.estrelasSaldo) || 0) || 0;
+
+      var itensResumo = [];
+      if (reg.totalMissoes) {
+        itensResumo.push({ titulo: 'Acertos na expedição', tag: (reg.acertos || 0) + ' / ' + reg.totalMissoes });
+      }
+      if (reg.estrelasFasesMax) {
+        itensResumo.push({ titulo: 'Estrelas nas fases do Mapa Quântico', tag: (reg.estrelasFases || 0) + ' / ' + reg.estrelasFasesMax + ' ★' });
+      }
+      if (reg.melhorCombo) {
+        itensResumo.push({ titulo: 'Maior sequência de acertos (combo)', tag: reg.melhorCombo + 'x' });
+      }
+      itensResumo.push({ titulo: 'Saldo acumulado no laboratório', tag: saldo + ' ★' });
+      if (Array.isArray(reg.conquistas)) {
+        reg.conquistas.slice(0, 2).forEach(function (nomeConq) {
+          itensResumo.push({ titulo: 'Conquista: ' + nomeConq, tag: 'Desbloqueada' });
+        });
+      }
+
+      window.LabCertificado.abrirModal({
+        tipo: 'jogo',
+        id: item.id,
+        insigniaId: item.insigniaId,
+        selo: 'CERTIFICADO DE DESEMPENHO',
+        frase: 'concluiu o jogo',
+        tituloAtividade: item.titulo,
+        metricas: [
+          { label: 'RECORDE NA EXPEDIÇÃO', valor: xp + ' XP', destaque: 'azul' },
+          { label: 'ESTRELAS GANHAS', estrelasGanhas: estrelasDesempenho, estrelasTotal: 3, valor: (estGanhas > 0 ? '+' + estGanhas + ' ★' : estrelasDesempenho + '/3 ★'), destaque: 'ouro' },
+          { label: 'INSÍGNIA DO MURAL', valor: item.insigniaNome, insigniaId: item.insigniaId, destaque: 'ouro', serif: true }
+        ],
+        tituloResumo: 'RESUMO DA EXPEDIÇÃO E CONQUISTAS',
+        contagemTexto: reg.totalMissoes ? ((reg.acertos || 0) + ' de ' + reg.totalMissoes + ' acertos') : 'Expedição concluída',
+        itens: itensResumo,
+        dataIso: item.dataIso,
+        expressaoFoton: 'comemorando'
+      });
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var btnReemitir = e.target.closest('[data-reemitir-tipo]');
+    if (btnReemitir) {
+      e.stopPropagation();
+      reemitirCertificadoIndividual(btnReemitir.dataset.reemitirTipo, btnReemitir.dataset.reemitirId);
+      return;
+    }
+
+    var btnMini = e.target.closest('[data-reemitir-insignia]');
+    if (btnMini) {
+      e.stopPropagation();
+      var insId = btnMini.dataset.reemitirInsignia;
+      var coleta = coletarAtividadesConcluidas();
+      var alvoAtiv = coleta.lista.find(function (x) { return x.insigniaId === insId; });
+      if (alvoAtiv) {
+        reemitirCertificadoIndividual(alvoAtiv.tipo, alvoAtiv.id);
+      } else if (insId.slice(-4) === '_sim') {
+        reemitirCertificadoIndividual('simulacao', insId.slice(0, -4));
+      } else if (insId.slice(-5) === '_jogo') {
+        reemitirCertificadoIndividual('jogo', insId.slice(0, -5));
+      }
+      return;
+    }
+
+    var alvo = e.target.closest('[data-ver]');
+    if (!alvo || !window.LabInsignias) return;
+    var item = window.LabInsignias.listarCatalogoCompleto().find(function (i) { return i.id === alvo.dataset.ver; });
+    if (item && item.desbloqueada) {
+      window.LabInsignias.exibirEntrega(item);
+    }
+  });
+
+  document.getElementById('filtrosRaridade').addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    document.querySelectorAll('#filtrosRaridade .chip').forEach(function (c) { c.classList.remove('ativo'); });
+    chip.classList.add('ativo');
+    filtroRaridade = chip.dataset.filtro;
+    renderizar();
+  });
+
+  document.getElementById('filtrosStatus').addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    document.querySelectorAll('#filtrosStatus .chip').forEach(function (c) { c.classList.remove('ativo'); });
+    chip.classList.add('ativo');
+    filtroStatus = chip.dataset.status;
+    renderizar();
+  });
+
+  var btnTemaEl = document.getElementById('btn-tema');
+  var btnTemaTextoEl = document.getElementById('btn-tema-texto');
+  function atualizarRotuloTema() {
+    var claro = document.documentElement.dataset.tema === 'claro';
+    if (btnTemaTextoEl) btnTemaTextoEl.textContent = claro ? 'Escuro' : 'Claro';
+    if (btnTemaEl) btnTemaEl.setAttribute('aria-label', claro ? 'Mudar para tema escuro' : 'Mudar para tema claro');
+  }
+  atualizarRotuloTema();
+  if (btnTemaEl) {
+    btnTemaEl.addEventListener('click', function () {
+      var proximo = document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro';
+      document.documentElement.dataset.tema = proximo;
+      try { localStorage.setItem('lab-tema', proximo); } catch (_) {}
+      atualizarRotuloTema();
+    });
+  }
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'lab_minigames_v1') renderizar();
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      document.documentElement.dataset.tema = e.newValue;
+      atualizarRotuloTema();
+    }
+  });
+  window.addEventListener('lab-insignias-atualizadas', renderizar);
+  window.addEventListener('lab-perfil-alterado', renderizar);
+
+  renderizar();
+})();
+</script>
+</body>
+</html>

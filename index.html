@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Laboratório Virtual de Estrutura da Matéria · FCT Unesp</title>
+<link rel="icon" type="image/png" href="logo_atomo.png">
+<link rel="apple-touch-icon" href="logo_atomo.png">
 <meta name="description" content="Laboratório Virtual de Estrutura da Matéria — iniciativa dos alunos de Licenciatura em Física da FCT Unesp (Presidente Prudente).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -222,6 +224,12 @@ body::after {
 }
 [data-tema="claro"] .topbar__icone {
   color: var(--accent);
+}
+.topbar__icone img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
 }
 
 .topbar__nome {
@@ -1417,18 +1425,14 @@ body::after {
   <div class="topbar__inner">
     <a class="topbar__marca" href="#topo">
       <span class="topbar__icone" aria-hidden="true">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
-          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/>
-          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/>
-          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"/>
-        </svg>
+        <img src="logo_atomo.png" alt="">
       </span>
       <span class="topbar__nome">Lab. Virtual · Estrutura da Matéria</span>
     </a>
 
     <nav class="topbar__nav" aria-label="Navegação principal">
       <a class="topbar__link" href="#experimentos">Experimentos</a>
+      <a class="topbar__link" href="mural-insignias.html">Mural de Insígnias</a>
       <a class="topbar__link" href="#sobre">Sobre e Equipe</a>
     </nav>
 
@@ -1745,6 +1749,10 @@ body::after {
   </div>
 </footer>
 
+<script src="banco-estrelas.js"></script>
+<script src="prof-foton.js"></script>
+<script src="sistema-insignias.js"></script>
+<script src="perfil-aluno.js"></script>
 <script src="dados.js"></script>
 <script src="figura1.js"></script>
 <script>

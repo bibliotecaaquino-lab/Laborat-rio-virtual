@@ -543,7 +543,7 @@
       badge = document.createElement('div');
       badge.id = 'mg-banco-estrelas';
       badge.className = 'mg-top-estrelas';
-      badge.setAttribute('title', 'Estrelas acumuladas em todos os jogos');
+      badge.setAttribute('title', 'Estrelas acumuladas nos jogos e simulações guiadas');
       badge.setAttribute('aria-label', 'Estrelas acumuladas: ' + saldo);
       badge.innerHTML = '<span class="mg-top-estrelas__ico">' + iconeEstrelaTopo(19) + '</span><span id="mg-banco-estrelas-val">' + saldo + '</span>';
       nav.insertBefore(badge, nav.firstChild);
@@ -560,10 +560,16 @@
   }
 
   function obterEstrelas() {
+    if (global.LabEstrelas && typeof global.LabEstrelas.obterSaldo === 'function') {
+      return global.LabEstrelas.obterSaldo();
+    }
     return lerProgressoGlobal().estrelasSaldo || 0;
   }
 
   function adicionarEstrelas(qtd) {
+    if (global.LabEstrelas && typeof global.LabEstrelas.adicionar === 'function') {
+      return global.LabEstrelas.adicionar(qtd, 'minigame');
+    }
     var n = Math.max(0, Math.floor(Number(qtd) || 0));
     if (n <= 0) return obterEstrelas();
     var g = lerProgressoGlobal();
@@ -575,10 +581,14 @@
   }
 
   function gastarEstrelas(qtd) {
+    if (global.LabEstrelas && typeof global.LabEstrelas.gastar === 'function') {
+      return global.LabEstrelas.gastar(qtd, 'minigame');
+    }
     var n = Math.max(0, Math.floor(Number(qtd) || 0));
     var g = lerProgressoGlobal();
     if ((g.estrelasSaldo || 0) < n) return false;
     g.estrelasSaldo -= n;
+    g.estrelasGastasTotal = (g.estrelasGastasTotal || 0) + n;
     salvarProgressoGlobal(g);
     atualizarBadgeEstrelasTopo(false);
     return true;
@@ -1643,18 +1653,9 @@
       estado.tela = 'fim';
 
       var venceu = estado.vidas > 0 && mundoConcluido(cfg.mundos.length - 1);
-      var nivel = 'none';
-      var tituloNivel = 'Tentativa registrada';
-      if (venceu && estado.vidas === estado.maxVidas) {
-        nivel = 'ouro';
-        tituloNivel = 'Insígnia de Ouro · ' + cfg.insignia.nome;
+      var semErros = Boolean(venceu && estado.vidas === estado.maxVidas);
+      if (semErros) {
         desbloquearConquista('ouro-perfeito');
-      } else if (venceu && estado.vidas >= 2) {
-        nivel = 'prata';
-        tituloNivel = 'Insígnia de Prata · ' + cfg.insignia.nome;
-      } else if (venceu) {
-        nivel = 'bronze';
-        tituloNivel = 'Insígnia de Bronze · ' + cfg.insignia.nome;
       }
 
       // Conversão de Estrelas ao final do jogo (depositadas 1 vez por partida)
@@ -1677,32 +1678,98 @@
         };
       }
       var resEst = estado.ultimoResumoEstrelas || { fases: 0, vidas: 0, fotons: 0, total: 0, saldo: obterEstrelas() };
+      var maxEstrelasFases = Math.max(1, cfg.mundos.length * 3);
+      var estrelasDesempenho = 0;
+      if (resEst.fases >= maxEstrelasFases) estrelasDesempenho = 3;
+      else if (resEst.fases >= Math.ceil(maxEstrelasFases * 0.6)) estrelasDesempenho = 2;
+      else if (resEst.total > 0) estrelasDesempenho = 1;
 
       var g = lerProgressoGlobal();
       var prev = g.experimentos[cfg.id] || { recorde: 0, melhorCombo: 0, insigniaNivel: 'none', estrelasPorMundo: {} };
-      var ordem = { none: 0, bronze: 1, prata: 2, ouro: 3 };
-      var melhorNivel = (ordem[nivel] >= ordem[prev.insigniaNivel || 'none']) ? nivel : prev.insigniaNivel;
       var deltaXP = Math.max(0, estado.pontos - (prev.recorde || 0));
 
       g.xpTotal = (g.xpTotal || 0) + deltaXP;
+      var conquistasNomes = estado.novasConquistas.map(function (cid) {
+        var c = CONQUISTAS_CATALOGO[cid];
+        return c ? c.nome : '';
+      }).filter(Boolean);
       g.experimentos[cfg.id] = {
+        titulo: cfg.titulo,
+        tituloNivel: venceu ? cfg.insignia.nome : 'Tentativa registrada',
         recorde: Math.max(estado.pontos, prev.recorde || 0),
+        ultimoPontos: estado.pontos,
+        acertos: estado.acertos,
+        totalMissoes: todasMissoes.length,
+        vidas: estado.vidas,
+        maxVidas: estado.maxVidas,
+        estrelasGanhas: resEst.total,
+        estrelasFases: resEst.fases,
+        estrelasFasesMax: maxEstrelasFases,
+        estrelasNivel: estrelasDesempenho,
+        concluido: Boolean(venceu || prev.concluido),
+        venceu: Boolean(venceu),
+        semErros: Boolean(semErros || prev.semErros),
+        conquistas: conquistasNomes,
         melhorCombo: Math.max(estado.maxCombo, prev.melhorCombo || 0),
-        insigniaNivel: melhorNivel,
+        insigniaNivel: (venceu || prev.concluido || (prev.insigniaNivel && prev.insigniaNivel !== 'none')) ? 'concluido' : 'none',
         estrelasPorMundo: Object.assign({}, prev.estrelasPorMundo || {}, estado.estrelasSalvasPorMundo),
         ultimaTentativa: new Date().toISOString()
       };
       salvarProgressoGlobal(g);
+      if (global.LabPerfil && typeof global.LabPerfil.salvarSnapshotAtual === 'function') {
+        global.LabPerfil.salvarSnapshotAtual();
+      }
       estado.recorde = g.experimentos[cfg.id].recorde;
       atualizarHUD();
       atualizarBadgeEstrelasTopo(false);
 
+      if (global.LabInsignias && typeof global.LabInsignias.registrarJogo === 'function') {
+        global.LabInsignias.registrarJogo(cfg.id, {
+          venceu: venceu,
+          semErros: semErros,
+          melhorCombo: estado.maxCombo,
+          estrelasGanhas: resEst.total,
+          estrelasPorMundo: g.experimentos[cfg.id].estrelasPorMundo
+        });
+      }
+
+      // Busca a insígnia oficial do Mural vinculada a este jogo (ex.: thomson_jogo -> "Mestre da Deflexão")
+      // Ganha ao concluir o minigame, independentemente do número de acertos
+      var insigniaJogoMural = null;
+      if (global.LabInsignias && typeof global.LabInsignias.listarCatalogoCompleto === 'function') {
+        var temas = Array.isArray(global.LabInsignias.TEMAS) ? global.LabInsignias.TEMAS : [];
+        var temaMatch = temas.find(function (t) {
+          return t.id === cfg.id || (Array.isArray(t.jogoIds) && t.jogoIds.indexOf(cfg.id) !== -1);
+        });
+        if (temaMatch) {
+          var cat = global.LabInsignias.listarCatalogoCompleto();
+          insigniaJogoMural = cat.find(function (i) { return i.id === temaMatch.id + '_jogo'; }) || null;
+        }
+      }
+
+      var nomeInsigniaExibicao = venceu
+        ? (insigniaJogoMural ? insigniaJogoMural.nome : cfg.insignia.nome)
+        : 'Tentativa registrada';
+      var descInsigniaExibicao = venceu
+        ? (insigniaJogoMural && insigniaJogoMural.requisito ? insigniaJogoMural.requisito : cfg.insignia.descricao)
+        : ('Conclua todas as fases para conquistar a insígnia ' + (insigniaJogoMural ? '"' + insigniaJogoMural.nome + '"' : 'deste jogo') + ' no Mural.');
+      var iconeInsigniaHTML = (venceu && insigniaJogoMural && global.LabInsignias && typeof global.LabInsignias.gerarBrasaoSVG === 'function')
+        ? global.LabInsignias.gerarBrasaoSVG(insigniaJogoMural.raridade, insigniaJogoMural.icone, insigniaJogoMural.subtipo, 64)
+        : (venceu ? cfg.insignia.icone : '🔬');
+
+      // Atualiza o nome oficial da insígnia no registro salvo para reemissão no Mural
+      g.experimentos[cfg.id].tituloNivel = nomeInsigniaExibicao;
+      salvarProgressoGlobal(g);
+      if (global.LabPerfil && typeof global.LabPerfil.salvarSnapshotAtual === 'function') {
+        global.LabPerfil.salvarSnapshotAtual();
+      }
+
       fotonMontar({
         expressao: venceu ? 'comemorando' : 'pensativo',
         humor: venceu ? 'Expedição concluída!' : 'Bora tentar de novo?',
-        titulo: venceu ? 'Parabéns! ' + tituloNivel + '!' : 'Os núcleos sofreram fissão desta vez',
+        titulo: venceu ? 'Parabéns! Insígnia ' + nomeInsigniaExibicao + '!' : 'Os núcleos sofreram fissão desta vez',
         fala: venceu
-          ? 'Você atravessou as fases do Mapa Quântico com ' + estado.pontos + ' XP e garantiu +' + resEst.total + ' estrelas para o seu saldo acumulado de ' + resEst.saldo + ' estrelas! Sua insígnia já está salva no navegador.'
+          ? 'Você concluiu o minigame com ' + estado.pontos + ' XP, conquistou a insígnia ' + nomeInsigniaExibicao + ' para o seu Mural e garantiu +' + resEst.total + ' estrelas (saldo total: ' + resEst.saldo + ' ★)! Agora você já pode baixar seu Certificado em PNG.'
           : 'Cada erro revelou um detalhe importante da física do experimento. ' + (resEst.total > 0 ? 'Mesmo assim você garantiu +' + resEst.total + ' estrelas nesta tentativa. ' : '') + 'Volte ao Mapa Quântico e tente novamente!'
       });
 
@@ -1716,10 +1783,14 @@
         '  <span class="mg-eyebrow ouro">Resumo da Expedição</span>',
         '  <h1>' + (venceu ? 'Expedição Concluída!' : 'Fim da Tentativa') + '</h1>',
         '  <div class="mg-insignia-box">',
-        '    <div class="mg-insignia-ico" aria-hidden="true">' + (venceu ? cfg.insignia.icone : '🔬') + '</div>',
-        '    <div>',
-        '      <strong style="display:block;font-size:1rem;color:var(--txt)">' + tituloNivel + '</strong>',
-        '      <span style="font-size:0.84rem;color:var(--txt-2)">' + cfg.insignia.descricao + '</span>',
+        '    <div class="mg-insignia-ico" aria-hidden="true" style="width:68px;height:68px;display:grid;place-items:center;flex-shrink:0">' + iconeInsigniaHTML + '</div>',
+        '    <div style="flex:1;min-width:0">',
+        '      <strong style="display:block;font-size:1.08rem;color:var(--txt)">' + nomeInsigniaExibicao + '</strong>',
+        '      <span style="font-size:0.84rem;color:var(--txt-2)">' + descInsigniaExibicao + '</span>',
+        '    </div>',
+        '    <div style="text-align:right;flex-shrink:0;padding:6px 12px;border-radius:10px;border:1px solid var(--ouro-borda,rgba(229,169,60,.45));background:var(--ouro-soft,rgba(229,169,60,.12))">',
+        '      <b style="display:block;font-family:\'JetBrains Mono\',monospace;font-size:1.08rem;color:var(--ouro,#e5a93c)">+' + resEst.total + ' ★</b>',
+        '      <span style="font-size:0.7rem;color:var(--txt-2);text-transform:uppercase;letter-spacing:0.05em">Estrelas</span>',
         '    </div>',
         '  </div>',
         '  <div class="mg-resumo-grid">',
@@ -1744,9 +1815,9 @@
         '  <div class="mg-acoes">',
         '    <div style="display:flex;gap:8px;flex-wrap:wrap">',
         '      <button type="button" class="mg-btn mg-btn-sec" id="mg-btn-mapa-fim">🧭 Voltar ao Mapa Quântico</button>',
-        '      <button type="button" class="mg-btn mg-btn-sec" id="mg-btn-relatorio">📄 Baixar Relatório</button>',
+        '      <button type="button" class="mg-btn mg-btn-pri" id="mg-btn-relatorio" style="background:linear-gradient(135deg,#e5a93c,#d49222);color:#141008;border-color:rgba(246,224,168,.5)">🏅 Baixar Certificado (PNG)</button>',
         '    </div>',
-        '    <button type="button" class="mg-btn mg-btn-pri" id="mg-btn-rejogar">↻ Jogar tudo novamente</button>',
+        '    <button type="button" class="mg-btn mg-btn-sec" id="mg-btn-rejogar">↻ Jogar tudo novamente</button>',
         '  </div>',
         '</div>'
       ].join('\n');
@@ -1754,11 +1825,81 @@
       $palco.querySelector('#mg-btn-mapa-fim').addEventListener('click', function () { mostrarMapa(); });
       $palco.querySelector('#mg-btn-rejogar').addEventListener('click', reiniciarTudo);
       $palco.querySelector('#mg-btn-relatorio').addEventListener('click', function () {
-        baixarRelatorio(tituloNivel);
+        abrirCertificadoJogo(nomeInsigniaExibicao, estrelasDesempenho, venceu, venceu && insigniaJogoMural ? insigniaJogoMural.id : null);
       });
     }
 
-    function baixarRelatorio(tituloNivel) {
+    function garantirScriptsCertificado(callback) {
+      if (global.LabCertificado && global.LAB_CERT_ASSETS) {
+        callback();
+        return;
+      }
+      // Descobre automaticamente o prefixo do caminho de motor-minigame.js para futuros minigames
+      var base = '';
+      var scripts = document.getElementsByTagName('script');
+      for (var i = 0; i < scripts.length; i++) {
+        var src = scripts[i].getAttribute('src') || '';
+        if (src.indexOf('motor-minigame.js') !== -1) {
+          base = src.replace(/motor-minigame\.js.*$/, '');
+          break;
+        }
+      }
+      var fila = [];
+      if (!global.LAB_CERT_ASSETS) fila.push(base + 'certificado-assets.js');
+      if (!global.LabCertificado) fila.push(base + 'certificado-png.js');
+
+      function carregarProximo() {
+        if (!fila.length) { callback(); return; }
+        var s = document.createElement('script');
+        s.src = fila.shift();
+        s.onload = carregarProximo;
+        s.onerror = carregarProximo;
+        document.head.appendChild(s);
+      }
+      carregarProximo();
+    }
+
+    function abrirCertificadoJogo(tituloInsignia, estrelasDesempenho, venceu, insigniaIdMural) {
+      garantirScriptsCertificado(function () {
+        var resEst = estado.ultimoResumoEstrelas || { fases: 0, vidas: 0, fotons: 0, total: 0, saldo: obterEstrelas() };
+        var maxEstrelasFases = Math.max(1, cfg.mundos.length * 3);
+        if (global.LabCertificado && typeof global.LabCertificado.abrirModal === 'function') {
+          var itensResumo = [
+            { titulo: 'Acertos nas missões da expedição', tag: estado.acertos + ' / ' + todasMissoes.length },
+            { titulo: 'Estrelas nas fases do Mapa Quântico', tag: resEst.fases + ' / ' + maxEstrelasFases + ' ★' },
+            { titulo: 'Maior sequência de acertos (combo)', tag: estado.maxCombo + 'x' },
+            { titulo: 'Saldo acumulado no laboratório', tag: resEst.saldo + ' ★' }
+          ];
+          estado.novasConquistas.slice(0, 2).forEach(function (cid) {
+            var c = CONQUISTAS_CATALOGO[cid];
+            if (c) itensResumo.push({ titulo: 'Conquista: ' + c.nome, tag: 'Desbloqueada' });
+          });
+
+          global.LabCertificado.abrirModal({
+            tipo: 'jogo',
+            id: cfg.id,
+            insigniaId: venceu ? (insigniaIdMural || null) : null,
+            selo: venceu ? 'CERTIFICADO DE DESEMPENHO' : 'RELATÓRIO DE EXPEDIÇÃO',
+            frase: venceu ? 'concluiu o jogo' : 'participou do jogo',
+            tituloAtividade: cfg.titulo,
+            metricas: [
+              { label: 'PONTUAÇÃO NA EXPEDIÇÃO', valor: estado.pontos + ' XP', destaque: 'azul' },
+              { label: 'ESTRELAS GANHAS', estrelasGanhas: Number(estrelasDesempenho) || 0, estrelasTotal: 3, valor: '+' + resEst.total + ' ★', destaque: 'ouro' },
+              { label: 'INSÍGNIA DO MURAL', valor: tituloInsignia, insigniaId: venceu ? (insigniaIdMural || null) : null, destaque: 'ouro', serif: true }
+            ],
+            tituloResumo: 'RESUMO DA EXPEDIÇÃO E CONQUISTAS',
+            contagemTexto: estado.acertos + ' de ' + todasMissoes.length + ' acertos',
+            itens: itensResumo,
+            expressaoFoton: venceu ? 'comemorando' : 'pensativo'
+          });
+          return;
+        }
+        // Fallback defensivo caso certificado-png.js não esteja acessível
+        baixarRelatorioTxtFallback(tituloInsignia);
+      });
+    }
+
+    function baixarRelatorioTxtFallback(tituloNivel) {
       var dataStr = new Date().toLocaleDateString('pt-BR');
       var resEst = estado.ultimoResumoEstrelas || { fases: 0, vidas: 0, fotons: 0, total: 0, saldo: obterEstrelas() };
       var linhas = [
