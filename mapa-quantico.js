@@ -982,6 +982,8 @@
       return "<span>#" + escaparHTML(t) + "</span>";
     }).join("");
 
+    var modoLivre = !!opt.modoLivre;
+
     function montarFasesHTML() {
       return listaMundos.map(function (m, idx) {
         var st = estadoMundos[idx] || { desbloqueado: idx === 0, concluido: false, feitas: 0, total: (m.missoes || []).length, estrelas: 0 };
@@ -998,11 +1000,11 @@
 
         var statusCls = conc ? "ok" : (desb ? "" : "lock");
         var statusTxt = conc
-          ? "✓ Concluído · " + feitas + "/" + totalMs
+          ? (modoLivre ? "✓ Liberado · Modo Livre" : "✓ Concluído · " + feitas + "/" + totalMs)
           : (desb ? "Liberado · " + feitas + "/" + totalMs : "Bloqueado");
         var ctaTxt = !desb
           ? pixelCadeadoSVG(15) + " Conclua a fase " + mundoBase.numero + "-" + idx
-          : (conc ? "↻ Rejogar fase →" : "▶ Jogar fase " + codigo + " →");
+          : (modoLivre ? "↻ Rejogar fase (+★) →" : (conc ? "↻ Rejogar fase →" : "▶ Jogar fase " + codigo + " →"));
 
         return (
           '<article class="mq-fase-card ' +
@@ -1027,8 +1029,8 @@
       '<section class="mq-shell" id="mg-mapa-quantico" aria-label="Mapa Quântico de Fases">',
       '  <div class="mq-topbar">',
       '    <div class="mq-topbar__info">',
-      '      <span class="mq-topbar__kicker">🧭 ' + escaparHTML(mundoBase.rotulo + " · " + (opt.titulo || mundoBase.titulo)) + "</span>",
-      '      <span class="mq-topbar__hint">Use ← / → para mover o Prof. Fóton</span>',
+      '      <span class="mq-topbar__kicker">🧭 ' + escaparHTML(mundoBase.rotulo + " · " + (opt.titulo || mundoBase.titulo)) + (modoLivre ? ' · 🔓 Modo Livre' : '') + "</span>",
+      '      <span class="mq-topbar__hint">' + (modoLivre ? 'Todas as fases liberadas · ganhe estrelas ao concluir' : 'Use ← / → para mover o Prof. Fóton') + "</span>",
       "    </div>",
       '    <div class="mq-topbar__acoes">',
       '      <div class="mq-star-hud" title="Estrelas conquistadas neste jogo" aria-live="polite">',

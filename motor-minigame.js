@@ -528,6 +528,9 @@
 
   function iconeEstrelaTopo(tamanho) {
     var s = tamanho || 19;
+    if (global.LabEstrelas && typeof global.LabEstrelas.iconeEstrela === 'function') {
+      return global.LabEstrelas.iconeEstrela(s);
+    }
     if (global.MapaQuantico && typeof global.MapaQuantico.pixelStarSVG === 'function') {
       return global.MapaQuantico.pixelStarSVG(true, s);
     }
@@ -659,8 +662,12 @@
 
     atualizarBadgeEstrelasTopo(false);
 
+    var jaConcluiuAntes = Boolean(regExp.concluido || (regExp.insigniaNivel && regExp.insigniaNivel !== 'none'));
+
     var estado = {
       tela: 'mapa', // 'mapa' | 'jogando' | 'fim'
+      jogoJaConcluido: jaConcluiuAntes,
+      rejogarFase: false,
       mundoAtualIdx: 0,
       subIdx: 0,
       vidas: cfg.vidasIniciais,
@@ -852,6 +859,7 @@
     }
 
     function mundoConcluido(mIdx) {
+      if (estado.jogoJaConcluido) return true;
       if (estado.mundosConcluidos[mIdx]) return true;
       var m = cfg.mundos[mIdx];
       if (!m || !m.missoes || !m.missoes.length) return false;
@@ -859,17 +867,18 @@
     }
 
     function mundoDesbloqueado(mIdx) {
-      if (!cfg.bloqueioSequencial || mIdx === 0) return true;
+      if (estado.jogoJaConcluido || !cfg.bloqueioSequencial || mIdx === 0) return true;
       return mundoConcluido(mIdx - 1);
     }
 
     function calcularEstadoMundos() {
       var proximoIdx = 0;
       var lista = cfg.mundos.map(function (m, idx) {
-        var feitas = (m.missoes || []).filter(function (ms) { return !!estado.resultados[ms.id]; }).length;
         var total = (m.missoes || []).length;
+        var feitas = (m.missoes || []).filter(function (ms) { return !!estado.resultados[ms.id]; }).length;
         var conc = mundoConcluido(idx);
         var desb = mundoDesbloqueado(idx);
+        if (conc && feitas === 0) feitas = total;
         if (desb && !conc && proximoIdx === 0 && idx > 0 && mundoConcluido(0)) {
           proximoIdx = idx;
         }
@@ -880,7 +889,7 @@
       });
       // Encontra o primeiro mundo desbloqueado ainda não concluído
       var ativo = lista.findIndex(function (s) { return s.desbloqueado && !s.concluido; });
-      if (ativo === -1) ativo = Math.max(0, cfg.mundos.length - 1);
+      if (ativo === -1) ativo = estado.jogoJaConcluido ? 0 : Math.max(0, cfg.mundos.length - 1);
       return { lista: lista, ativoIdx: ativo };
     }
 
@@ -1047,18 +1056,24 @@
         '  <h2>Ops! O experimento saiu de controle!</h2>' +
         '  <p>Infelizmente os três núcleos sofreram fissão e o experimento deu errado desta vez! Respire fundo, porque na ciência errar faz parte da descoberta. Vamos recalibrar o laboratório e tentar de novo?</p>' +
         '  <div class="mg-contencao-acoes">' +
-        '    <button type="button" class="mg-btn mg-btn-pri" id="mg-contencao-reiniciar">↺ Recalibrar e Tentar de Novo</button>' +
-        '    <button type="button" class="mg-btn mg-btn-sec" id="mg-contencao-resumo">📊 Ver Resumo da Tentativa</button>' +
+        '    <button type="button" class="mg-btn mg-btn-pri" id="mg-contencao-reiniciar">' + (estado.rejogarFase ? '↺ Tentar esta Fase de Novo' : '↺ Recalibrar e Tentar de Novo') + '</button>' +
+        '    <button type="button" class="mg-btn mg-btn-sec" id="mg-contencao-resumo">' + (estado.rejogarFase ? '🧭 Voltar ao Mapa Quântico' : '📊 Ver Resumo da Tentativa') + '</button>' +
         '  </div>' +
         '</div>';
       document.body.appendChild(overlay);
       overlay.querySelector('#mg-contencao-reiniciar').addEventListener('click', function () {
         fecharAlertaContencao();
-        reiniciarTudo();
+        if (estado.rejogarFase) entrarNoMundo(estado.mundoAtualIdx);
+        else reiniciarTudo();
       });
       overlay.querySelector('#mg-contencao-resumo').addEventListener('click', function () {
         fecharAlertaContencao();
-        mostrarFim();
+        if (estado.rejogarFase) {
+          estado.rejogarFase = false;
+          mostrarMapa();
+        } else {
+          mostrarFim();
+        }
       });
     }
 
@@ -1233,7 +1248,17 @@
       var infoMundos = calcularEstadoMundos();
       var recemDesb = typeof opts.recemDesbloqueadoIdx === 'number' ? opts.recemDesbloqueadoIdx : -1;
 
-      if (opts.mundoConcluidoIdx !== undefined && opts.mundoConcluidoIdx >= 0) {
+      if (opts.modoLivreConcluido && opts.mundoConcluidoIdx !== undefined && opts.mundoConcluidoIdx >= 0) {
+        var mLivre = cfg.mundos[opts.mundoConcluidoIdx];
+        var estG = opts.estrelasGanhasFase || 1;
+        var saldoA = typeof opts.saldoAtual === 'number' ? opts.saldoAtual : obterEstrelas();
+        fotonMontar({
+          expressao: 'comemorando',
+          humor: '+' + estG + ' ★ na fase!',
+          titulo: 'Fase concluída no Modo Livre!',
+          fala: 'Mandou bem em <strong>' + mLivre.titulo + '</strong>! Você ganhou <strong>+' + estG + ' ' + (estG === 1 ? 'estrela' : 'estrelas') + '</strong> (saldo atual: <strong>' + saldoA + ' ★</strong>). Como você já conquistou o certificado deste jogo, pode escolher qualquer fase abaixo para continuar praticando e somando estrelas!'
+        });
+      } else if (opts.mundoConcluidoIdx !== undefined && opts.mundoConcluidoIdx >= 0) {
         var mConc = cfg.mundos[opts.mundoConcluidoIdx];
         var mProx = cfg.mundos[opts.mundoConcluidoIdx + 1];
         var falaBase = mConc.falaConclusao || (mProx
@@ -1247,15 +1272,15 @@
           fala: falaBase + avisoVida
         });
       } else {
-        var todosFeitos = infoMundos.lista.every(function (s) { return s.concluido; });
+        var todosFeitos = estado.jogoJaConcluido || infoMundos.lista.every(function (s) { return s.concluido; });
         fotonMontar({
           expressao: todosFeitos ? 'comemorando' : 'empolgado',
-          humor: todosFeitos ? 'Expedição completa!' : 'Mapa Quântico!',
+          humor: todosFeitos ? 'Modo Livre liberado!' : 'Mapa Quântico!',
           titulo: todosFeitos
-            ? 'Todos os Mundos do ' + cfg.titulo + ' concluídos!'
+            ? 'Todas as fases de ' + cfg.titulo + ' estão liberadas!'
             : 'Bem-vindo ao Mapa Quântico do ' + cfg.titulo + '!',
           fala: todosFeitos
-            ? 'Você desbloqueou e venceu os 3 Mundos! Pode rejogar qualquer portal abaixo ou abrir seu resumo final.'
+            ? 'Você já concluiu este jogo! Todas as fases estão abertas no <strong>Modo Livre</strong>: escolha qualquer portal abaixo para praticar e ganhar mais estrelas (sem gerar um novo certificado).'
             : 'Escolha o portal liberado no Mapa Quântico abaixo para iniciar sua jornada. Conclua o <strong>Mundo 1</strong> para desbloquear o <strong>Mundo 2</strong> e avance até o <strong>Mundo 3</strong>!'
         });
       }
@@ -1267,8 +1292,9 @@
           subtitulo: cfg.subtitulo,
           mundos: cfg.mundos,
           estadoMundos: infoMundos.lista,
-          mundoAtivoIdx: recemDesb >= 0 ? recemDesb : infoMundos.ativoIdx,
+          mundoAtivoIdx: opts.modoLivreConcluido && opts.mundoConcluidoIdx >= 0 ? opts.mundoConcluidoIdx : (recemDesb >= 0 ? recemDesb : infoMundos.ativoIdx),
           recemDesbloqueadoIdx: recemDesb,
+          modoLivre: estado.jogoJaConcluido,
           urlSimulador: cfg.urlSimulador,
           aoEntrarMundo: entrarNoMundo,
           aoReiniciar: reiniciarTudo
@@ -1283,6 +1309,7 @@
     }
 
     function reiniciarTudo() {
+      estado.rejogarFase = false;
       estado.vidas = cfg.vidasIniciais;
       estado.pontos = 0;
       estado.combo = 0;
@@ -1304,16 +1331,28 @@
 
     function entrarNoMundo(mIdx) {
       if (!mundoDesbloqueado(mIdx)) return;
-      if (estado.vidas === 0) {
-        estado.vidas = cfg.vidasIniciais;
-      }
       var mundo = cfg.mundos[mIdx];
       if (!mundo || !mundo.missoes || !mundo.missoes.length) return;
 
-      // Se o mundo já foi concluído e o aluno clicou para rejogar, limpa os resultados só deste mundo
-      if (mundoConcluido(mIdx)) {
+      if (estado.jogoJaConcluido) {
+        // Modo Livre pós-conclusão: joga a fase avulsa com núcleos cheios e sem gerar novo certificado
+        estado.rejogarFase = true;
+        estado.vidas = cfg.vidasIniciais;
+        estado.combo = 0;
+        estado.cargaFoton = 0;
+        estado.fotons = Math.max(estado.fotons, cfg.fotonsIniciais);
         mundo.missoes.forEach(function (ms) { delete estado.resultados[ms.id]; });
         estado.errosPorMundo[mIdx] = 0;
+      } else {
+        estado.rejogarFase = false;
+        if (estado.vidas === 0) {
+          estado.vidas = cfg.vidasIniciais;
+        }
+        // Se o mundo já foi concluído na mesma sessão e o aluno clicou para rejogar, limpa os resultados só deste mundo
+        if (mundoConcluido(mIdx)) {
+          mundo.missoes.forEach(function (ms) { delete estado.resultados[ms.id]; });
+          estado.errosPorMundo[mIdx] = 0;
+        }
       }
 
       var primeiraPendente = mundo.missoes.findIndex(function (ms) { return !estado.resultados[ms.id]; });
@@ -1345,6 +1384,7 @@
       var mundo = cfg.mundos[estado.mundoAtualIdx];
       var ehUltimaDoMundo = estado.subIdx >= mundo.missoes.length - 1;
       if (!ehUltimaDoMundo) return 'Próxima missão →';
+      if (estado.rejogarFase) return 'Concluir Fase → Mapa Quântico';
       var ehUltimoMundo = estado.mundoAtualIdx >= cfg.mundos.length - 1;
       if (ehUltimoMundo) return 'Ver Insígnia Final →';
       return 'Concluir Mundo ' + (estado.mundoAtualIdx + 1) + ' → Mapa Quântico';
@@ -1480,7 +1520,7 @@
               titulo: '',
               fala: m.falaErro || 'Veja a explicação logo abaixo, pois esse detalhe faz toda diferença no experimento!'
             });
-            if (estado.vidas === 0) $prox.textContent = 'Ver resumo →';
+            if (estado.vidas === 0) $prox.textContent = estado.rejogarFase ? 'Voltar ao Mapa Quântico →' : 'Ver resumo →';
           }
 
           atualizarEstadoPowerups();
@@ -1568,7 +1608,7 @@
               estado.respondido = true;
               pararTimer();
               estado.resultados[m.id] = 'err';
-              $prox.textContent = 'Ver resumo →';
+              $prox.textContent = estado.rejogarFase ? 'Voltar ao Mapa Quântico →' : 'Ver resumo →';
               $prox.disabled = false;
               atualizarEstadoPowerups();
             }
@@ -1584,7 +1624,12 @@
 
     function avancarNaTrilha() {
       if (estado.vidas === 0) {
-        mostrarFim();
+        if (estado.rejogarFase) {
+          estado.rejogarFase = false;
+          mostrarMapa();
+        } else {
+          mostrarFim();
+        }
         return;
       }
       var mundo = cfg.mundos[estado.mundoAtualIdx];
@@ -1624,6 +1669,33 @@
       var estrelasFase = errosNesteMundo === 0 ? 3 : (errosNesteMundo === 1 ? 2 : 1);
       salvarEstrelaMundo(idxConcluido, estrelasFase);
 
+      // Modo Livre (jogo já concluído): credita estrelas sempre ao concluir a fase e volta ao Mapa Quântico, sem gerar novo certificado
+      if (estado.rejogarFase) {
+        var novoSaldo = adicionarEstrelas(estrelasFase);
+        var gRej = lerProgressoGlobal();
+        var prevRej = gRej.experimentos[cfg.id];
+        if (prevRej) {
+          prevRej.estrelasPorMundo = Object.assign({}, prevRej.estrelasPorMundo || {}, estado.estrelasSalvasPorMundo);
+          if (estado.pontos > (prevRej.recorde || 0)) {
+            prevRej.recorde = estado.pontos;
+            estado.recorde = estado.pontos;
+          }
+          salvarProgressoGlobal(gRej);
+          if (global.LabPerfil && typeof global.LabPerfil.salvarSnapshotAtual === 'function') {
+            global.LabPerfil.salvarSnapshotAtual();
+          }
+        }
+        estado.rejogarFase = false;
+        atualizarHUD();
+        mostrarMapa({
+          mundoConcluidoIdx: idxConcluido,
+          modoLivreConcluido: true,
+          estrelasGanhasFase: estrelasFase,
+          saldoAtual: novoSaldo
+        });
+        return;
+      }
+
       var ganhouVidaMundo = false;
       if (estado.vidas > 0 && estado.vidas < estado.maxVidas) {
         estado.vidas = Math.min(estado.maxVidas, estado.vidas + 1);
@@ -1653,6 +1725,7 @@
       estado.tela = 'fim';
 
       var venceu = estado.vidas > 0 && mundoConcluido(cfg.mundos.length - 1);
+      if (venceu) estado.jogoJaConcluido = true;
       var semErros = Boolean(venceu && estado.vidas === estado.maxVidas);
       if (semErros) {
         desbloquearConquista('ouro-perfeito');

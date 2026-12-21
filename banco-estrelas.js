@@ -20,10 +20,33 @@
   var STORAGE_KEY = 'lab_minigames_v1';
   var STYLE_ID = 'lab-banco-estrelas-styles';
 
-  var SVG_ESTRELA =
-    '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-    '<path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/>' +
-    '</svg>';
+  function gerarEstrelaPixelSVG(tamanho) {
+    var tam = typeof tamanho === 'number' && tamanho > 0 ? tamanho : 19;
+    var matriz = [
+      '.....O.....',
+      '....OGO....',
+      '....OWO....',
+      '.OOOGGGOOO.',
+      'OGGWWWWGGGO',
+      '.OGGWGGAO..',
+      '..OGGAAO...',
+      '.OGGOOGGO..',
+      '.OGOO.OGO..',
+      '.OO.....OO.'
+    ];
+    var pal = { O: '#451a03', G: '#fbbf24', W: '#fffbeb', A: '#d97706' };
+    var rects = '';
+    for (var y = 0; y < matriz.length; y++) {
+      for (var x = 0; x < matriz[y].length; x++) {
+        var ch = matriz[y][x];
+        if (ch !== '.') {
+          rects += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + pal[ch] + '"/>';
+        }
+      }
+    }
+    var h = Math.round((tam * 10) / 11);
+    return '<svg class="mq-px-star cheia" width="' + tam + '" height="' + h + '" viewBox="0 0 11 10" shape-rendering="crispEdges" aria-hidden="true">' + rects + '</svg>';
+  }
 
   function criarEstadoPadrao() {
     return {
@@ -92,19 +115,19 @@
     style.id = STYLE_ID;
     style.textContent = [
       '.mg-top-estrelas {',
-      '  display: inline-flex; align-items: center; justify-content: center; gap: 6px;',
-      '  padding: 6px 11px; border-radius: 8px;',
-      '  border: 1px solid var(--ouro-borda, rgba(229,169,60,0.36));',
+      '  display: inline-flex; align-items: center; justify-content: center; gap: 7px;',
+      '  padding: 6px 12px; border-radius: 8px;',
+      '  border: 1.5px solid var(--ouro-borda, rgba(229,169,60,0.42));',
       '  background: var(--ouro-soft, rgba(229,169,60,0.12));',
       '  color: var(--ouro, #e5a93c);',
       '  font-family: "JetBrains Mono", ui-monospace, monospace;',
-      '  font-size: 0.84rem; font-weight: 700; font-variant-numeric: tabular-nums;',
+      '  font-size: 0.86rem; font-weight: 800; font-variant-numeric: tabular-nums;',
       '  line-height: 1; white-space: nowrap; user-select: none; flex-shrink: 0;',
       '  transition: transform 0.2s ease, box-shadow 0.2s ease;',
       '}',
       '.mg-top-estrelas__ico { display: inline-flex; align-items: center; }',
-      '.mg-top-estrelas svg { display: block; width: 16px; height: 16px; flex-shrink: 0; }',
-      '.mg-top-estrelas.mg-pop { transform: scale(1.08); box-shadow: 0 0 14px rgba(229,169,60,0.38); }',
+      '.mg-top-estrelas svg { display: block; flex-shrink: 0; }',
+      '.mg-top-estrelas.mg-pop { transform: scale(1.08); box-shadow: 0 0 16px rgba(251,191,36,0.45); }',
       '.sim-estrelas-banner {',
       '  display: flex; align-items: center; gap: 10px;',
       '  margin: 14px 0 4px; padding: 11px 14px; border-radius: 10px;',
@@ -113,18 +136,18 @@
       '  color: var(--txt, #f1efe9); font-size: 0.86rem; line-height: 1.45;',
       '}',
       '.sim-estrelas-banner__ico { color: var(--ouro, #e5a93c); display: inline-flex; flex-shrink: 0; }',
-      '.sim-estrelas-banner__ico svg { width: 20px; height: 20px; display: block; }',
+      '.sim-estrelas-banner__ico svg { display: block; flex-shrink: 0; }',
       '.sim-estrelas-banner strong { color: var(--ouro, #e5a93c); font-family: "JetBrains Mono", ui-monospace, monospace; }'
     ].join('\n');
     document.head.appendChild(style);
   }
 
   function iconeEstrela(tamanho) {
-    var s = tamanho || 16;
+    var s = tamanho || 19;
     if (global.MapaQuantico && typeof global.MapaQuantico.pixelStarSVG === 'function') {
       return global.MapaQuantico.pixelStarSVG(true, s);
     }
-    return SVG_ESTRELA.replace('width="17" height="17"', 'width="' + s + '" height="' + s + '"');
+    return gerarEstrelaPixelSVG(s);
   }
 
   function atualizarBadge(pulsar) {
@@ -145,7 +168,7 @@
       badge.setAttribute('title', 'Estrelas acumuladas nos jogos e simulações guiadas');
       badge.setAttribute('aria-label', 'Saldo de estrelas: ' + saldo);
       badge.innerHTML =
-        '<span class="mg-top-estrelas__ico">' + iconeEstrela(16) + '</span>' +
+        '<span class="mg-top-estrelas__ico">' + iconeEstrela(19) + '</span>' +
         '<span id="mg-banco-estrelas-val">' + saldo + '</span>';
 
       if (containerAcoes) {
@@ -469,6 +492,7 @@
     equiparDecalque: equiparDecalque,
     obterDecalqueEquipado: obterDecalqueEquipado,
     atualizarBadge: atualizarBadge,
+    iconeEstrela: iconeEstrela,
     montarBannerConclusaoHTML: montarBannerConclusaoHTML
   };
 })(window);

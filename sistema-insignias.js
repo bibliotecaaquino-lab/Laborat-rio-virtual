@@ -575,7 +575,7 @@
         tema: t.nome + ' · Par Completo',
         raridade: 'raro',
         icone: t.icone,
-        requisito: 'Conclua a simulação guiada E o minigame de ' + t.nome + '.',
+        requisito: 'Conclua a simulação guiada e o minigame de ' + t.nome + '.',
         falaFoton: t.raroFala
       });
       lista.push({
