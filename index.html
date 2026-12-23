@@ -1074,18 +1074,24 @@ body::after {
 }
 
 .equipe__avatar {
-  width: 30px;
-  height: 30px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 500;
-  background: var(--accent-suave);
+  background: var(--bg-card);
   border: 1px solid var(--accent-borda);
   color: var(--accent);
   flex-shrink: 0;
+  overflow: hidden;
+}
+.equipe__avatar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .equipe__responsavel-wrap {
@@ -1114,9 +1120,9 @@ body::after {
 }
 
 .equipe__avatar--prof {
-  width: 36px;
-  height: 36px;
-  background: var(--ouro-suave);
+  width: 42px;
+  height: 42px;
+  background: var(--bg-card);
   border-color: var(--ouro-borda);
   color: var(--ouro);
 }
@@ -1207,23 +1213,183 @@ body::after {
 }
 
 .modal__avatar {
-  width: 48px;
-  height: 48px;
+  width: 66px;
+  height: 66px;
   border-radius: 50%;
   display: grid;
   place-items: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s ease, box-shadow 0.22s ease, border-color 0.22s ease;
   font-family: var(--font-mono);
   font-size: 0.92rem;
   font-weight: 500;
-  background: var(--accent-suave);
+  background: var(--bg-card);
   border: 1px solid var(--accent-borda);
   color: var(--accent);
   flex-shrink: 0;
 }
+.modal__avatar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 .modal__avatar--prof {
-  background: var(--ouro-suave);
+  background: var(--bg-card);
   border-color: var(--ouro-borda);
   color: var(--ouro);
+}
+@keyframes avatarSutilPulso {
+  0% { transform: scale(1) rotate(0deg); }
+  35% { transform: scale(1.08) rotate(-4deg); }
+  70% { transform: scale(1.05) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.modal__avatar--pulso {
+  animation: avatarSutilPulso 0.28s ease;
+}
+
+/* ===================== MODAL DE DESBLOQUEIO LENDÁRIO ===================== */
+.lend-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 420;
+  background: rgba(5, 8, 15, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+}
+.lend-backdrop.aberto {
+  opacity: 1;
+  pointer-events: auto;
+}
+.lend-modal {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(251, 191, 36, 0.58);
+  background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.18), transparent 58%), var(--bg-elevado);
+  box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.88), 0 0 36px rgba(251, 191, 36, 0.22);
+  padding: 28px 26px 24px;
+  text-align: center;
+  overflow: hidden;
+  transform: translateY(16px) scale(0.95);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lend-backdrop.aberto .lend-modal {
+  transform: translateY(0) scale(1);
+}
+.lend-particulas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.lend-mote {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: lendMoteFloat 2.8s ease-in-out infinite;
+}
+@keyframes lendMoteFloat {
+  0% { transform: translateY(10px) scale(0.6); opacity: 0; }
+  30% { opacity: 0.9; }
+  80% { opacity: 0.65; }
+  100% { transform: translateY(-34px) scale(1.1); opacity: 0; }
+}
+.lend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.14);
+  color: var(--ouro);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  position: relative;
+  z-index: 1;
+}
+.lend-retrato {
+  width: 152px;
+  height: 152px;
+  margin: 14px auto 10px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(251, 191, 36, 0.45);
+  background: radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.16), rgba(10, 14, 24, 0.72) 72%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 0 32px rgba(251, 191, 36, 0.26);
+  position: relative;
+  z-index: 1;
+}
+.lend-titulo {
+  margin: 4px 0 2px;
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: var(--txt);
+  position: relative;
+  z-index: 1;
+}
+.lend-sub {
+  margin: 0 0 14px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--muted);
+  position: relative;
+  z-index: 1;
+}
+.lend-fala {
+  margin: 0 0 18px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: var(--bg-item);
+  color: var(--txt-2);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  font-style: italic;
+  position: relative;
+  z-index: 1;
+}
+.lend-acoes {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+.lend-acoes .btn {
+  flex: 1 1 150px;
+  justify-content: center;
+}
+.btn--lendario-eq {
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  color: #141008;
+  border-color: rgba(253, 224, 71, 0.65);
+  font-weight: 700;
+}
+.btn--lendario-eq:hover {
+  filter: brightness(1.06);
+}
+.btn--lendario-eq.equipado {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.45);
 }
 
 .modal__tag {
@@ -1433,6 +1599,7 @@ body::after {
     <nav class="topbar__nav" aria-label="Navegação principal">
       <a class="topbar__link" href="#experimentos">Experimentos</a>
       <a class="topbar__link" href="mural-insignias.html">Mural de Insígnias</a>
+      <a class="topbar__link" href="loja-prof-foton.html">Loja do Fóton</a>
       <a class="topbar__link" href="#sobre">Sobre e Equipe</a>
     </nav>
 
@@ -1730,6 +1897,27 @@ body::after {
   </div>
 </div>
 
+<!-- ===================== MODAL DE DESBLOQUEIO LENDÁRIO ===================== -->
+<div id="modal-lendario" class="lend-backdrop" role="dialog" aria-modal="true" aria-labelledby="lend-titulo" hidden>
+  <div class="lend-modal">
+    <button type="button" id="lend-fechar" class="modal__fechar" aria-label="Fechar janela">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+      </svg>
+    </button>
+    <div id="lend-particulas" class="lend-particulas" aria-hidden="true"></div>
+    <span id="lend-pill" class="lend-pill">✦ Lendário Desbloqueado ✦</span>
+    <div id="lend-retrato" class="lend-retrato"></div>
+    <h3 id="lend-titulo" class="lend-titulo"></h3>
+    <p id="lend-sub" class="lend-sub"></p>
+    <p id="lend-fala" class="lend-fala"></p>
+    <div class="lend-acoes">
+      <button type="button" id="lend-btn-equipar" class="btn btn--lendario-eq">Equipar agora</button>
+      <a class="btn btn--secundario" href="loja-prof-foton.html">Abrir na Loja</a>
+    </div>
+  </div>
+</div>
+
 <!-- Para adicionar novos experimentos, edite o array EXPERIMENTOS no arquivo dados.js -->
 <footer class="rodape">
   <div class="rodape__inner">
@@ -1750,6 +1938,7 @@ body::after {
 </footer>
 
 <script src="banco-estrelas.js"></script>
+<script src="foton-visual.js"></script>
 <script src="prof-foton.js"></script>
 <script src="sistema-insignias.js"></script>
 <script src="perfil-aluno.js"></script>
@@ -2024,18 +2213,236 @@ body::after {
     const $lattes   = document.getElementById("modal-lattes");
     const $enviar   = document.getElementById("modal-enviar-email");
 
+    const LENDARIOS_EQUIPE = {
+      luiz: {
+        conjuntoId: "dev_supertucano",
+        fala: "“Olhei pro céu, vi duas luzes piscando e já sei: é um A-29 Super Tucano! A partir de agora o laboratório vai decolar com você!”"
+      },
+      carlos: {
+        conjuntoId: "dev_fusca",
+        fala: "“O Fusca verde-abacate pegou de primeira e a camisa 25 tá em quadra! Entre uma cortada no vôlei e a Física, você acaba de me desbloquear!”"
+      },
+      juliana: {
+        conjuntoId: "dev_skate",
+        fala: "“Skate nas costas, raciocínio afiado e zero paciência pra conta errada! Se você clicou até aqui, mereceu esse lendário!”"
+      },
+      vinicius: {
+        conjuntoId: "dev_militar87",
+        fala: "“Sentido! Soldado 87 se apresentando no laboratório! Radar ligado, disciplina em dia e pronto para cumprir todas as missões de Física Moderna!”"
+      },
+      pablo: {
+        conjuntoId: "dev_camera_biz",
+        fala: "“Cheguei de Biz cinza direto de Santos, e juro que hoje não passei no pronto-socorro! Você achou o lendário mais improvável do laboratório!”"
+      }
+    };
+
+    const PERFIS_PADRAO_EQUIPE = {
+      agda: { perfil: "feminino", equipados: { roupa: "jaleco_classico", cabelo: "cabelo_fem_padrao", oculos: "oculos_classico" } },
+      constantino: { perfil: "classico", equipados: { roupa: "jaleco_classico", chapeu: "bone_classico", oculos: "oculos_classico" } }
+    };
+
+    function renderAvatarMembro(id, tamanho, expressao) {
+      if (!window.FotonVisual || typeof window.FotonVisual.renderProfessorFoton !== "function") return null;
+      const lendInfo = LENDARIOS_EQUIPE[id];
+      if (lendInfo && Array.isArray(window.FotonVisual.CONJUNTOS)) {
+        const cj = window.FotonVisual.CONJUNTOS.find(c => c.id === lendInfo.conjuntoId);
+        if (cj) {
+          const eq = { chapeu: null, oculos: null, roupa: "jaleco_classico" };
+          cj.pecas.forEach(p => { eq[p.slot] = p.id; });
+          return window.FotonVisual.renderProfessorFoton({
+            equipados: eq,
+            perfil: cj.perfilSugerido || "classico",
+            expressao: expressao || "neutro"
+          }, tamanho, { quadrado: true });
+        }
+      }
+      const padrao = PERFIS_PADRAO_EQUIPE[id];
+      if (padrao) {
+        return window.FotonVisual.renderProfessorFoton({
+          equipados: padrao.equipados,
+          perfil: padrao.perfil,
+          expressao: expressao || "neutro"
+        }, tamanho, { quadrado: true });
+      }
+      return null;
+    }
+
+    // Popula os mini-avatares coloridos do Prof. Fóton ao lado de cada nome na lista Equipe
+    document.querySelectorAll("[data-membro]").forEach(btn => {
+      const id = btn.dataset.membro;
+      const spanAv = btn.querySelector(".equipe__avatar");
+      if (!spanAv) return;
+      const tam = spanAv.classList.contains("equipe__avatar--prof") ? 42 : 38;
+      const svg = renderAvatarMembro(id, tam, "neutro");
+      if (svg) spanAv.innerHTML = svg;
+    });
+
+    const $lendBackdrop = document.getElementById("modal-lendario");
+    const $lendFechar   = document.getElementById("lend-fechar");
+    const $lendPart     = document.getElementById("lend-particulas");
+    const $lendPill     = document.getElementById("lend-pill");
+    const $lendRetrato  = document.getElementById("lend-retrato");
+    const $lendTitulo   = document.getElementById("lend-titulo");
+    const $lendSub      = document.getElementById("lend-sub");
+    const $lendFala     = document.getElementById("lend-fala");
+    const $lendEquipar  = document.getElementById("lend-btn-equipar");
+
+    let membroAtualId = null;
+    let conjuntoModalLendario = null;
+    let cliquesAvatar = 0;
+    let timerResetCliques = null;
     let emailAtual = "";
     let ultimoFoco = null;
     let timerCopiado = null;
+
+    const CLIQUES_PARA_DESBLOQUEAR = 10;
+    const JANELA_CLIQUES_MS = 3000;
+    const STORAGE_KEY_LOJA = "lab_minigames_v1";
+
+    function resetarContagemCliques() {
+      cliquesAvatar = 0;
+      clearTimeout(timerResetCliques);
+      $avatar.style.boxShadow = "";
+      $avatar.style.borderColor = "";
+    }
+
+    function lerDadosLoja() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LOJA);
+        const parsed = raw ? JSON.parse(raw) : {};
+        if (!parsed.loja || typeof parsed.loja !== "object") parsed.loja = {};
+        if (!Array.isArray(parsed.loja.itensComprados)) parsed.loja.itensComprados = [];
+        if (!parsed.loja.equipados || typeof parsed.loja.equipados !== "object") parsed.loja.equipados = {};
+        if (!Array.isArray(parsed.loja.historico)) parsed.loja.historico = [];
+        return parsed;
+      } catch (_) {
+        return { loja: { itensComprados: [], equipados: {}, historico: [] } };
+      }
+    }
+
+    function salvarDadosLoja(dados) {
+      try { localStorage.setItem(STORAGE_KEY_LOJA, JSON.stringify(dados)); } catch (_) {}
+      if (window.LabPerfil && typeof window.LabPerfil.salvarSnapshotAtual === "function") {
+        window.LabPerfil.salvarSnapshotAtual();
+      }
+    }
+
+    function desbloquearConjuntoLendario(membroId) {
+      const lendInfo = LENDARIOS_EQUIPE[membroId];
+      const pessoa = EQUIPE[membroId];
+      if (!lendInfo || !pessoa || !window.FotonVisual) return;
+      const cj = (window.FotonVisual.CONJUNTOS || []).find(c => c.id === lendInfo.conjuntoId);
+      if (!cj) return;
+
+      const dados = lerDadosLoja();
+      let jaTinhaTodos = true;
+      cj.pecas.forEach(p => {
+        if (dados.loja.itensComprados.indexOf(p.id) === -1) {
+          dados.loja.itensComprados.push(p.id);
+          jaTinhaTodos = false;
+        }
+      });
+      if (!jaTinhaTodos) {
+        dados.loja.historico.push({
+          itemId: "conjunto:" + cj.id,
+          custo: 0,
+          origem: "easter-egg-equipe",
+          data: new Date().toISOString()
+        });
+        salvarDadosLoja(dados);
+      }
+
+      abrirModalLendario(membroId, cj, lendInfo, jaTinhaTodos);
+    }
+
+    function equiparConjuntoLendario(cj) {
+      if (!cj || !window.FotonVisual) return;
+      const dados = lerDadosLoja();
+      const baseEq = Object.assign({}, window.FotonVisual.EQUIPADOS_PADRAO || {}, {
+        chapeu: null, oculos: null, barba: null, maquiagem: null,
+        pescoco: null, costas: null, pet: null, extra: null, efeito: null,
+        roupa: "jaleco_classico"
+      });
+      cj.pecas.forEach(p => { baseEq[p.slot] = p.id; });
+      dados.loja.equipados = baseEq;
+      dados.loja.perfil = cj.perfilSugerido || "classico";
+      salvarDadosLoja(dados);
+      if (typeof window.FotonVisual.notificarAlteracao === "function") {
+        window.FotonVisual.notificarAlteracao();
+      }
+    }
+
+    function abrirModalLendario(membroId, cj, lendInfo, jaTinha) {
+      conjuntoModalLendario = cj;
+      fecharModal();
+
+      $lendPill.textContent = jaTinha ? "✦ Lendário já Conquistado ✦" : "✦ Lendário Desbloqueado ✦";
+      $lendTitulo.textContent = cj.nome;
+      $lendSub.textContent = "Homenagem a " + EQUIPE[membroId].nome;
+      $lendFala.textContent = lendInfo.fala;
+
+      const svgGrande = renderAvatarMembro(membroId, 148, "comemorando");
+      $lendRetrato.innerHTML = svgGrande || "";
+
+      if ($lendPart) {
+        const cores = ["#fbbf24", "#fde047", "#f59e0b", "#6cb4ee"];
+        let motes = "";
+        for (let i = 0; i < 14; i++) {
+          const l = (6 + ((i * 19) % 88)) + "%";
+          const t = (24 + ((i * 23) % 66)) + "%";
+          const s = (3 + (i % 3)) + "px";
+          const c = cores[i % cores.length];
+          motes += `<span class="lend-mote" style="left:${l};top:${t};width:${s};height:${s};background:${c};box-shadow:0 0 8px ${c};animation-delay:${(i * 0.35).toFixed(2)}s"></span>`;
+        }
+        $lendPart.innerHTML = motes;
+      }
+
+      $lendEquipar.textContent = "Equipar agora";
+      $lendEquipar.classList.remove("equipado");
+      $lendEquipar.disabled = false;
+
+      $lendBackdrop.hidden = false;
+      requestAnimationFrame(() => $lendBackdrop.classList.add("aberto"));
+      document.body.style.overflow = "hidden";
+    }
+
+    function fecharModalLendario() {
+      if (!$lendBackdrop || $lendBackdrop.hidden) return;
+      $lendBackdrop.classList.remove("aberto");
+      document.body.style.overflow = "";
+      setTimeout(() => { $lendBackdrop.hidden = true; }, 220);
+    }
+
+    if ($lendEquipar) {
+      $lendEquipar.addEventListener("click", () => {
+        if (!conjuntoModalLendario) return;
+        equiparConjuntoLendario(conjuntoModalLendario);
+        $lendEquipar.textContent = "✓ Equipado no site!";
+        $lendEquipar.classList.add("equipado");
+      });
+    }
+    if ($lendFechar) $lendFechar.addEventListener("click", fecharModalLendario);
+    if ($lendBackdrop) {
+      $lendBackdrop.addEventListener("click", ev => {
+        if (ev.target === $lendBackdrop) fecharModalLendario();
+      });
+    }
 
     function abrirModal(id) {
       const pessoa = EQUIPE[id];
       if (!pessoa) return;
 
       ultimoFoco = document.activeElement;
+      membroAtualId = id;
       emailAtual = pessoa.email;
+      resetarContagemCliques();
 
-      $avatar.textContent = pessoa.iniciais;
+      const svgModal = renderAvatarMembro(id, 66, "neutro");
+      if (svgModal) {
+        $avatar.innerHTML = svgModal;
+      } else {
+        $avatar.textContent = pessoa.iniciais;
+      }
       $avatar.classList.toggle("modal__avatar--prof", pessoa.prof);
       $tag.textContent = pessoa.tag;
       $nome.textContent = pessoa.nome;
@@ -2057,15 +2464,49 @@ body::after {
 
     function fecharModal() {
       if ($backdrop.hidden) return;
+      resetarContagemCliques();
       $backdrop.classList.remove("aberto");
       document.body.style.overflow = "";
       setTimeout(() => {
         $backdrop.hidden = true;
-        if (ultimoFoco && typeof ultimoFoco.focus === "function") {
+        if (ultimoFoco && typeof ultimoFoco.focus === "function" && (!$lendBackdrop || $lendBackdrop.hidden)) {
           ultimoFoco.focus();
         }
       }, 200);
     }
+
+    function conjuntoLendarioJaDesbloqueado(membroId) {
+      const lendInfo = LENDARIOS_EQUIPE[membroId];
+      if (!lendInfo || !window.FotonVisual || !Array.isArray(window.FotonVisual.CONJUNTOS)) return false;
+      const cj = window.FotonVisual.CONJUNTOS.find(c => c.id === lendInfo.conjuntoId);
+      if (!cj || !Array.isArray(cj.pecas) || !cj.pecas.length) return false;
+      const comprados = lerDadosLoja().loja.itensComprados;
+      return cj.pecas.every(p => comprados.indexOf(p.id) !== -1);
+    }
+
+    $avatar.addEventListener("click", () => {
+      if (!membroAtualId || !LENDARIOS_EQUIPE[membroAtualId]) return;
+      if (conjuntoLendarioJaDesbloqueado(membroAtualId)) return;
+      cliquesAvatar += 1;
+      clearTimeout(timerResetCliques);
+      timerResetCliques = setTimeout(resetarContagemCliques, JANELA_CLIQUES_MS);
+
+      // Cliques 6 a 9: feedback tátil sutil e enigmático (sem revelar a regra)
+      if (cliquesAvatar >= 6 && cliquesAvatar < CLIQUES_PARA_DESBLOQUEAR) {
+        $avatar.classList.remove("modal__avatar--pulso");
+        void $avatar.offsetWidth;
+        $avatar.classList.add("modal__avatar--pulso");
+        const intensidade = (cliquesAvatar - 5) * 0.16;
+        $avatar.style.borderColor = "rgba(251, 191, 36, " + Math.min(0.9, 0.35 + intensidade).toFixed(2) + ")";
+        $avatar.style.boxShadow = "0 0 " + (8 + (cliquesAvatar - 5) * 5) + "px rgba(251, 191, 36, " + Math.min(0.7, intensidade).toFixed(2) + ")";
+      }
+
+      if (cliquesAvatar >= CLIQUES_PARA_DESBLOQUEAR) {
+        const alvo = membroAtualId;
+        resetarContagemCliques();
+        desbloquearConjuntoLendario(alvo);
+      }
+    });
 
     document.querySelectorAll("[data-membro]").forEach(btn => {
       btn.addEventListener("click", () => abrirModal(btn.dataset.membro));
@@ -2078,7 +2519,10 @@ body::after {
     });
 
     document.addEventListener("keydown", ev => {
-      if (ev.key === "Escape" && !$backdrop.hidden) fecharModal();
+      if (ev.key === "Escape") {
+        if ($lendBackdrop && !$lendBackdrop.hidden) fecharModalLendario();
+        else if (!$backdrop.hidden) fecharModal();
+      }
     });
 
     $copiar.addEventListener("click", () => {

@@ -19,6 +19,16 @@
 
   var STORAGE_KEY = 'lab_minigames_v1';
   var STYLE_ID = 'lab-banco-estrelas-styles';
+  var ESCALA_RICA = {
+    SIMULACAO_ESTRELAS: 20,
+    MULTIPLICADOR_MINIGAME: 5,
+    BONUS_INSIGNIA: {
+      comum: 10,
+      raro: 20,
+      lendario: 40,
+      mistico: 100
+    }
+  };
 
   function gerarEstrelaPixelSVG(tamanho) {
     var tam = typeof tamanho === 'number' && tamanho > 0 ? tamanho : 19;
@@ -256,7 +266,9 @@
   }
 
   function concluirSimulacao(simId, qtdEstrelas, meta) {
-    var n = Math.max(1, Math.floor(Number(qtdEstrelas) || 3));
+    var qtdInformada = Math.floor(Number(qtdEstrelas) || 0);
+    var n = qtdInformada > 3 ? qtdInformada : ESCALA_RICA.SIMULACAO_ESTRELAS;
+    var estrelasVisuais = qtdInformada >= 1 && qtdInformada <= 3 ? qtdInformada : 3;
     var dados = lerDados();
     if (!simId) {
       return { concedido: false, jaConcluida: false, ganhas: 0, saldo: dados.estrelasSaldo };
@@ -285,6 +297,7 @@
 
     dados.simulacoesConcluidas[simId] = Object.assign({
       estrelas: n,
+      estrelasVisuais: estrelasVisuais,
       concluidaEm: agora
     }, metaNorm || {});
     dados.estrelasSaldo += n;
@@ -340,7 +353,8 @@
     var opts = opcoes || {};
     var dados = lerDados();
     var reg = (dados.simulacoesConcluidas && simId && dados.simulacoesConcluidas[simId]) || {};
-    var estrelas = Number(opts.estrelas != null ? opts.estrelas : (reg.estrelas || 3)) || 3;
+    var estrelas = Number(opts.estrelas != null ? opts.estrelas : (reg.estrelas || ESCALA_RICA.SIMULACAO_ESTRELAS)) || ESCALA_RICA.SIMULACAO_ESTRELAS;
+    var estrelasVisuais = Number(reg.estrelasVisuais || (estrelas <= 3 ? estrelas : 3)) || 3;
 
     var insigniaSim = null;
     var temaMatch = null;
@@ -389,7 +403,7 @@
         tituloAtividade: titulo,
         metricas: [
           { label: 'ROTEIRO EXPERIMENTAL', valor: valorRoteiro, destaque: 'azul' },
-          { label: 'ESTRELAS GANHAS', estrelasGanhas: estrelas, estrelasTotal: 3, valor: '+' + estrelas + ' ★', destaque: 'ouro' },
+          { label: 'ESTRELAS GANHAS', estrelasGanhas: estrelasVisuais, estrelasTotal: 3, valor: '+' + estrelas + ' ★', destaque: 'ouro' },
           { label: 'INSÍGNIA DO MURAL', valor: nomeInsignia, insigniaId: insigniaId, destaque: 'ouro', serif: true }
         ],
         tituloResumo: 'ETAPAS DO ROTEIRO EXPERIMENTAL',
@@ -456,7 +470,7 @@
     if (!resultado) return '';
     var texto = resultado.concedido
       ? '<strong>+' + resultado.ganhas + ' estrelas</strong> adicionadas ao seu banco! Saldo total: <strong>' + resultado.saldo + '</strong>.'
-      : 'Você já resgatou as <strong>3 estrelas</strong> desta simulação guiada. Saldo atual: <strong>' + resultado.saldo + '</strong>.';
+      : 'Você já resgatou as <strong>' + ESCALA_RICA.SIMULACAO_ESTRELAS + ' estrelas</strong> desta simulação guiada. Saldo atual: <strong>' + resultado.saldo + '</strong>.';
     return (
       '<div class="sim-estrelas-banner" role="status">' +
       '  <span class="sim-estrelas-banner__ico">' + iconeEstrela(20) + '</span>' +
@@ -480,6 +494,7 @@
 
   global.LabEstrelas = {
     STORAGE_KEY: STORAGE_KEY,
+    ESCALA_RICA: ESCALA_RICA,
     obterDados: lerDados,
     obterSaldo: obterSaldo,
     adicionar: adicionar,

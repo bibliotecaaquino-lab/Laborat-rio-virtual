@@ -22,6 +22,10 @@
       tamanho = expressao;
       expressao = 'neutro';
     }
+    // Delega ao motor compartilhado da Loja (FotonVisual) quando disponível
+    if (global.FotonVisual && typeof global.FotonVisual.renderDoUsuario === 'function') {
+      return global.FotonVisual.renderDoUsuario(expressao || 'neutro', tamanho || 66, { quadrado: true });
+    }
 
     uidCounter += 1;
     const auraId       = `pfAura_${uidCounter}`;
@@ -642,7 +646,7 @@
   function criarHTMLCard({ humor = 'Guia', titulo = '', fala = '', expressao = 'neutro' } = {}) {
     return `
       <div class="pf-card">
-        <div class="pf-avatar">${gerarAvatarSVG(expressao, 66)}</div>
+        <div class="pf-avatar" data-pf-exp="${expressao}" data-pf-tam="66">${gerarAvatarSVG(expressao, 66)}</div>
         <div class="pf-corpo">
           <div class="pf-nome">
             <span>Prof. Fóton</span>
@@ -674,7 +678,11 @@
 
     if (opcoes.expressao !== undefined) {
       const elAvatar = card.querySelector('.pf-avatar');
-      if (elAvatar) elAvatar.innerHTML = gerarAvatarSVG(opcoes.expressao, 66);
+      if (elAvatar) {
+        elAvatar.dataset.pfExp = opcoes.expressao;
+        elAvatar.dataset.pfTam = '66';
+        elAvatar.innerHTML = gerarAvatarSVG(opcoes.expressao, 66);
+      }
     }
     if (opcoes.humor !== undefined) {
       const elHumor = card.querySelector('.pf-humor');
@@ -773,7 +781,7 @@
         <div class="pf-tour-prog-fill" id="pfTourProgFill"></div>
       </div>
       <div class="pf-card">
-        <div class="pf-avatar">${gerarAvatarSVG('neutro', 66)}</div>
+        <div class="pf-avatar" data-pf-exp="neutro" data-pf-tam="66">${gerarAvatarSVG('neutro', 66)}</div>
         <div class="pf-corpo">
           <div class="pf-nome">
             <span>Prof. Fóton</span>
@@ -858,7 +866,10 @@
 
     const tourAvatar = document.querySelector('#pfTourPopup .pf-avatar');
     if (tourAvatar) {
-      tourAvatar.innerHTML = gerarAvatarSVG(passo.expressao || 'neutro', 66);
+      const expPasso = passo.expressao || 'neutro';
+      tourAvatar.dataset.pfExp = expPasso;
+      tourAvatar.dataset.pfTam = '66';
+      tourAvatar.innerHTML = gerarAvatarSVG(expPasso, 66);
     }
 
     document.getElementById('pfBtnVoltar').disabled = (tourEstado.indice === 0);
@@ -984,12 +995,26 @@
     }
   }
 
+  function atualizarAvataresAtivos() {
+    document.querySelectorAll('.pf-avatar[data-pf-exp]').forEach((el) => {
+      const exp = el.dataset.pfExp || 'neutro';
+      const tam = Number(el.dataset.pfTam) || 66;
+      el.innerHTML = gerarAvatarSVG(exp, tam);
+    });
+  }
+
+  global.addEventListener('lab-visual-foton-alterado', atualizarAvataresAtivos);
+  global.addEventListener('storage', (e) => {
+    if (e.key === 'lab_minigames_v1') atualizarAvataresAtivos();
+  });
+
   // Inicializa estilos assim que o script carregar
   injetarEstilos();
 
   // Expõe API global
   global.ProfFoton = {
     avatarSVG: gerarAvatarSVG,
+    atualizarAvatares: atualizarAvataresAtivos,
     montarCard,
     falar,
     iniciarTour,

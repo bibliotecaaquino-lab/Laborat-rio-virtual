@@ -1517,6 +1517,7 @@ canvas#canvas {
 <!-- Componente oficial do Prof. Fóton -->
 <script src="../../banco-estrelas.js"></script>
 <script src="../../sistema-insignias.js"></script>
+<script src="../../foton-visual.js"></script>
 <script src="../../prof-foton.js"></script>
 <script src="../../perfil-aluno.js"></script>
 <script src="../../certificado-assets.js"></script>
@@ -2716,12 +2717,13 @@ $('btnPedirDica').addEventListener('click', () => {
 $('btnSalvarRegistro').addEventListener('click', () => {
   const et = etapaPorId(etapaAtualId);
   const nota = $('regModalTextarea').value.trim();
-  if (nota.length < 10) {
+  const ehDev = Boolean(window.LabPerfil && typeof window.LabPerfil.ehModoDev === 'function' && window.LabPerfil.ehModoDev());
+  if (!ehDev && nota.length < 10) {
     mostrarToast('Escreva uma breve observação no Diário (mínimo de 10 caracteres) para registrar esta etapa.');
     $('regModalTextarea').focus();
     return;
   }
-  progresso.notas[et.id] = nota;
+  progresso.notas[et.id] = nota || 'Registro rápido (Modo Desenvolvedor)';
   progresso.feitas[et.id] = true;
   salvarProgresso();
   fecharRegistro();

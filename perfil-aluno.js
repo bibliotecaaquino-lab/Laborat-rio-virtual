@@ -18,7 +18,14 @@
 
   var REGISTRY_KEY = 'lab_perfis_v1';
   var SKIP_SESSION_KEY = 'lab_perfil_boas_vindas_pulado';
+  var DEV_SECRET_CODE = '@#LoginSecreto#@';
+  var DEV_DISPLAY_NAME = 'Grande Mestre';
+  var DEV_WELCOME_KEY = 'lab_dev_welcome_pendente';
   var STYLE_ID = 'lab-perfil-styles-v1';
+
+  function ehCodigoDev(texto) {
+    return String(texto || '').trim() === DEV_SECRET_CODE;
+  }
 
   // Chaves de progresso isoladas por perfil (além de detecção automática por prefixo/padrão)
   var CHAVES_FIXAS_PROGRESSO = [
@@ -175,9 +182,15 @@
       id: p.id,
       nome: p.nome,
       cor: p.cor || escolherCor(p.nome),
+      devMode: Boolean(p.devMode || ehCodigoDev(p.nome)),
       criadoEm: p.criadoEm,
       ultimoAcesso: p.ultimoAcesso
     };
+  }
+
+  function ehModoDev() {
+    var p = obterAtivo();
+    return Boolean(p && p.devMode);
   }
 
   function obterNomeAtivo() {
@@ -195,6 +208,7 @@
         id: p.id,
         nome: p.nome,
         cor: p.cor || escolherCor(p.nome),
+        devMode: Boolean(p.devMode || ehCodigoDev(p.nome)),
         ativo: reg.ativoId === p.id,
         criadoEm: p.criadoEm,
         ultimoAcesso: p.ultimoAcesso,
@@ -210,6 +224,8 @@
   function criarPerfil(nome, opcoes) {
     var limpo = String(nome || '').trim().replace(/\s+/g, ' ');
     if (!limpo) return null;
+    var ativouDev = ehCodigoDev(limpo);
+    var nomeFinal = ativouDev ? DEV_DISPLAY_NAME : limpo;
     var cfg = Object.assign({ preservarAtual: false, recarregar: true }, opcoes || {});
     var reg = lerRegistro();
     var tinhaPerfis = Object.keys(reg.perfis).length > 0;
@@ -230,8 +246,9 @@
     var agora = new Date().toISOString();
     reg.perfis[id] = {
       id: id,
-      nome: limpo,
-      cor: escolherCor(limpo + id),
+      nome: nomeFinal,
+      cor: ativouDev ? '#e5a93c' : escolherCor(nomeFinal + id),
+      devMode: ativouDev,
       criadoEm: agora,
       ultimoAcesso: agora,
       dados: capturarSnapshotAtual()
@@ -242,6 +259,16 @@
     try { sessionStorage.removeItem(SKIP_SESSION_KEY); } catch (_) {}
     atualizarChipCabecalho();
     dispararEvento('perfil-criado', reg.perfis[id]);
+
+    if (ativouDev) {
+      if (cfg.recarregar && tinhaPerfis) {
+        try { sessionStorage.setItem(DEV_WELCOME_KEY, '1'); } catch (_) {}
+        global.location.reload();
+      } else {
+        setTimeout(function () { abrirBoasVindasDev(true); }, 120);
+      }
+      return obterAtivo();
+    }
 
     if (cfg.recarregar && tinhaPerfis) {
       global.location.reload();
@@ -279,10 +306,18 @@
     if (!limpo) return false;
     var reg = lerRegistro();
     if (!reg.perfis[id]) return false;
-    reg.perfis[id].nome = limpo;
+    var ativouDev = ehCodigoDev(limpo);
+    reg.perfis[id].nome = ativouDev ? DEV_DISPLAY_NAME : limpo;
+    if (ativouDev) {
+      reg.perfis[id].devMode = true;
+      reg.perfis[id].cor = '#e5a93c';
+    }
     salvarRegistro(reg);
     atualizarChipCabecalho();
     dispararEvento('perfil-renomeado', reg.perfis[id]);
+    if (ativouDev && reg.ativoId === id) {
+      setTimeout(function () { abrirBoasVindasDev(true); }, 120);
+    }
     return true;
   }
 
@@ -455,16 +490,58 @@
     if (!btn) return;
     var ativo = obterAtivo();
     if (ativo) {
+      var seloDev = ativo.devMode
+        ? '<span style="padding:2px 6px;border-radius:999px;background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.55);color:#fbbf24;font-family:JetBrains Mono,monospace;font-size:.62rem;font-weight:700;letter-spacing:.06em">DEV</span>'
+        : '';
       btn.innerHTML =
-        '<span class="lp-chip__avatar" style="background:' + esc(ativo.cor) + '">' + esc(iniciais(ativo.nome)) + '</span>' +
-        '<span class="lp-chip__nome">' + esc(primeiroNome(ativo.nome)) + '</span>' +
+        '<span class="lp-chip__avatar" style="background:' + esc(ativo.cor) + '">' + (ativo.devMode ? '✦' : esc(iniciais(ativo.nome))) + '</span>' +
+        '<span class="lp-chip__nome">' + esc(ativo.devMode ? DEV_DISPLAY_NAME : primeiroNome(ativo.nome)) + '</span>' +
+        seloDev +
         '<span class="lp-chip__seta" aria-hidden="true">▾</span>';
-      btn.title = 'Perfil ativo: ' + ativo.nome + ' — Clique para trocar ou gerenciar perfis';
+      btn.title = ativo.devMode
+        ? 'Modo Desenvolvedor ativo (Grande Mestre) — Clique para gerenciar ou trocar de perfil'
+        : 'Perfil ativo: ' + ativo.nome + ' — Clique para trocar ou gerenciar perfis';
     } else {
       btn.innerHTML =
         '<span class="lp-chip__avatar" style="background:#334155">👤</span>' +
         '<span class="lp-chip__nome">Criar perfil</span>';
       btn.title = 'Criar ou escolher seu perfil no laboratório';
+    }
+  }
+
+  function abrirBoasVindasDev(recarregarAoFechar) {
+    injetarEstilos();
+    var bd = garantirBackdrop();
+    var avatarHTML = (global.FotonVisual && typeof global.FotonVisual.renderDoUsuario === 'function')
+      ? global.FotonVisual.renderDoUsuario('comemorando', 74, { quadrado: true })
+      : (global.ProfFoton && typeof global.ProfFoton.avatarSVG === 'function' ? global.ProfFoton.avatarSVG('comemorando', 74) : '⚛️');
+    bd.innerHTML = [
+      '<div class="lp-modal" style="border-color:rgba(251,191,36,.65);box-shadow:0 28px 64px -16px rgba(0,0,0,.9),0 0 40px rgba(251,191,36,.22)">',
+      '  <div class="lp-foton-head">',
+      '    <div class="lp-foton-frame" style="border-color:rgba(251,191,36,.65)">' + avatarHTML + '</div>',
+      '    <div>',
+      '      <div class="lp-eyebrow" style="color:#fbbf24">✦ Modo Desenvolvedor Ativado</div>',
+      '      <h2 class="lp-titulo" style="font-size:1.18rem;line-height:1.25">Seja bem vindo grande mestre, sentimos sua falta o site é todo seu!</h2>',
+      '    </div>',
+      '  </div>',
+      '  <p class="lp-texto">Todas as ferramentas de avaliação e teste foram liberadas apenas neste perfil.</p>',
+      '  <div style="margin:12px 0 18px;padding:12px 14px;border-radius:12px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.09);font-size:.83rem;line-height:1.58;color:inherit">',
+      '    <div>• <strong>Loja do Fóton</strong>: todos os itens, conjuntos, Lendários e botão de teste Místico liberados.</div>',
+      '    <div>• <strong>Minigames</strong>: vidas infinitas, todas as fases abertas e botão <strong>👁 Gabarito</strong> com justificativas.</div>',
+      '    <div>• <strong>Simulações &amp; Mural</strong>: registro livre sem mínimo de 10 caracteres e botões rápidos de teste no Mural.</div>',
+      '  </div>',
+      '  <div style="display:flex;justify-content:flex-end">',
+      '    <button type="button" class="lp-btn lp-btn--pri" id="lp-btn-dev-ok" style="background:linear-gradient(135deg,#fbbf24,#d97706);color:#141008;border:none;font-weight:700">Explorar como Grande Mestre →</button>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
+    bd.classList.add('aberto');
+    var okBtn = document.getElementById('lp-btn-dev-ok');
+    if (okBtn) {
+      okBtn.addEventListener('click', function () {
+        fecharModais();
+        if (recarregarAoFechar) global.location.reload();
+      });
     }
   }
 
@@ -585,7 +662,9 @@
         return;
       }
       criarPerfil(nome, { preservarAtual: true, recarregar: false });
-      fecharModais();
+      if (!ehCodigoDev(nome)) {
+        fecharModais();
+      }
     });
   }
 
@@ -779,6 +858,12 @@
     // Se já houver perfil ativo, mantém snapshot sincronizado
     if (reg.ativoId && reg.perfis[reg.ativoId]) {
       salvarSnapshotAtual();
+      var devPend = false;
+      try { devPend = sessionStorage.getItem(DEV_WELCOME_KEY) === '1'; } catch (_) {}
+      if (devPend && ehModoDev()) {
+        try { sessionStorage.removeItem(DEV_WELCOME_KEY); } catch (_) {}
+        setTimeout(function () { abrirBoasVindasDev(false); }, 280);
+      }
     } else if (totalPerfis === 0 && ehPaginaInicial()) {
       var pulou = false;
       try { pulou = sessionStorage.getItem(SKIP_SESSION_KEY) === '1'; } catch (_) {}
@@ -815,6 +900,7 @@
     REGISTRY_KEY: REGISTRY_KEY,
     obterAtivo: obterAtivo,
     obterNomeAtivo: obterNomeAtivo,
+    ehModoDev: ehModoDev,
     listarPerfis: listarPerfis,
     salvarSnapshotAtual: salvarSnapshotAtual,
     criarPerfil: criarPerfil,
@@ -823,6 +909,7 @@
     excluirPerfil: excluirPerfil,
     limparTudoMaquina: limparTudoMaquina,
     abrirBoasVindas: abrirBoasVindas,
+    abrirBoasVindasDev: abrirBoasVindasDev,
     abrirGerenciador: abrirGerenciador
   };
 })(window);

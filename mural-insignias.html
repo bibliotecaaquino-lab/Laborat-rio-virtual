@@ -1156,6 +1156,7 @@ body::after {
     </a>
     <div class="topbar__acoes">
       <a class="btn" href="index.html">← Voltar ao Laboratório</a>
+      <a class="btn" href="loja-prof-foton.html">Loja do Fóton</a>
       <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro/escuro">
         <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4"/>
@@ -1232,12 +1233,14 @@ body::after {
     </div>
   </section>
 
+  <div id="dev-mural-acoes" style="display:none;margin:0 0 18px;padding:12px 16px;border-radius:14px;border:1px dashed rgba(251,191,36,.55);background:rgba(251,191,36,.08);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;"></div>
   <div id="conteudoMural"></div>
 
   <section class="cert-central cert-central--rodape" id="certificadosIndividuais" aria-label="Reemissão de Certificados Individuais"></section>
 </main>
 
 <script src="banco-estrelas.js"></script>
+<script src="foton-visual.js"></script>
 <script src="prof-foton.js"></script>
 <script src="sistema-insignias.js"></script>
 <script src="perfil-aluno.js"></script>
@@ -1794,9 +1797,84 @@ body::after {
       atualizarRotuloTema();
     }
   });
-  window.addEventListener('lab-insignias-atualizadas', renderizar);
-  window.addEventListener('lab-perfil-alterado', renderizar);
+  function montarBarraDevMural() {
+    var bar = document.getElementById('dev-mural-acoes');
+    if (!bar) return;
+    var ehDev = Boolean(window.LabPerfil && typeof window.LabPerfil.ehModoDev === 'function' && window.LabPerfil.ehModoDev());
+    if (!ehDev) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+    bar.style.display = 'flex';
+    bar.innerHTML =
+      '<span style="font-family:var(--font-mono);font-size:.76rem;color:var(--ouro);font-weight:700">✦ MODO DESENVOLVEDOR · Testes do Mural</span>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '  <button type="button" class="btn" id="dev-btn-testar-ins-mistica" style="border-color:rgba(56,242,212,.65);color:var(--cor-mistico)">✦ Testar Insígnia Mística (DEV)</button>' +
+      '  <button type="button" class="btn" id="dev-btn-testar-combo" style="border-color:rgba(192,132,252,.65);color:#c084fc">✦ Testar Combo Duplo (DEV)</button>' +
+      '  <button type="button" class="btn" id="dev-btn-liberar-todas" style="border-color:rgba(251,191,36,.6);color:var(--ouro)">✦ Liberar todas (DEV)</button>' +
+      '  <button type="button" class="btn" id="dev-btn-limpar-ins" style="border-color:rgba(248,113,113,.5);color:#f87171">↻ Limpar insígnias (DEV)</button>' +
+      '</div>';
+    var btnTestIns = document.getElementById('dev-btn-testar-ins-mistica');
+    if (btnTestIns) {
+      btnTestIns.addEventListener('click', function () {
+        if (window.LabInsignias && typeof window.LabInsignias.abrirAnimacaoInsigniaMistica === 'function') {
+          window.LabInsignias.abrirAnimacaoInsigniaMistica();
+        }
+      });
+    }
+    var btnTestCombo = document.getElementById('dev-btn-testar-combo');
+    if (btnTestCombo) {
+      btnTestCombo.addEventListener('click', function () {
+        if (window.LabInsignias && typeof window.LabInsignias.testarComboMistico === 'function') {
+          window.LabInsignias.testarComboMistico();
+        }
+      });
+    }
+    var btnLib = document.getElementById('dev-btn-liberar-todas');
+    if (btnLib) {
+      btnLib.addEventListener('click', function () {
+        if (!window.LabInsignias) return;
+        try {
+          var raw = localStorage.getItem('lab_minigames_v1');
+          var d = raw ? JSON.parse(raw) : {};
+          if (!d.insignias || typeof d.insignias !== 'object') d.insignias = {};
+          var agora = new Date().toISOString();
+          window.LabInsignias.listarCatalogoCompleto().forEach(function (c) {
+            if (c.raridade === 'futuro') return;
+            if (!d.insignias[c.id]) {
+              d.insignias[c.id] = { desbloqueadaEm: agora, raridade: c.raridade, temaId: c.temaId || null, origem: 'dev-mural' };
+            }
+          });
+          localStorage.setItem('lab_minigames_v1', JSON.stringify(d));
+        } catch (_) {}
+        window.LabInsignias.sincronizar(false);
+        if (window.LabPerfil && typeof window.LabPerfil.salvarSnapshotAtual === 'function') window.LabPerfil.salvarSnapshotAtual();
+        renderizar();
+      });
+    }
+    var btnLimp = document.getElementById('dev-btn-limpar-ins');
+    if (btnLimp) {
+      btnLimp.addEventListener('click', function () {
+        try {
+          var raw = localStorage.getItem('lab_minigames_v1');
+          var d = raw ? JSON.parse(raw) : {};
+          d.insignias = {};
+          if (d.loja) {
+            d.loja.misticoConquistado = false;
+            delete d.loja.misticoDesbloqueadoEm;
+            if (Array.isArray(d.loja.itensComprados)) {
+              d.loja.itensComprados = d.loja.itensComprados.filter(function (id) { return String(id).indexOf('set_schrodinger_') !== 0; });
+            }
+          }
+          localStorage.setItem('lab_minigames_v1', JSON.stringify(d));
+        } catch (_) {}
+        if (window.LabPerfil && typeof window.LabPerfil.salvarSnapshotAtual === 'function') window.LabPerfil.salvarSnapshotAtual();
+        renderizar();
+      });
+    }
+  }
 
+  window.addEventListener('lab-insignias-atualizadas', renderizar);
+  window.addEventListener('lab-perfil-alterado', function () { montarBarraDevMural(); renderizar(); });
+
+  montarBarraDevMural();
   renderizar();
 })();
 </script>

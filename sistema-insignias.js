@@ -231,11 +231,11 @@
       nome: 'Colecionador de Fótons',
       tema: 'Espectro Completo',
       icone: 'estrela',
-      requisito: 'Acumule 30 ou mais estrelas no banco total do laboratório.',
+      requisito: 'Acumule 250 ou mais estrelas no banco total do laboratório.',
       falaFoton: 'Seu banco de estrelas brilha como um espectro de emissão completo!',
       condicao: function (dados) {
         var ganhas = Math.max(Number(dados.estrelasGanhasTotal) || 0, Number(dados.estrelasSaldo) || 0);
-        return ganhas >= 30;
+        return ganhas >= 250;
       }
     },
     {
@@ -621,18 +621,36 @@
     return lista;
   }
 
+  function obterBonusEstrelasInsignia(raridade) {
+    var mapa = (global.LabEstrelas && global.LabEstrelas.ESCALA_RICA && global.LabEstrelas.ESCALA_RICA.BONUS_INSIGNIA) || {
+      comum: 10,
+      raro: 20,
+      lendario: 40,
+      mistico: 100
+    };
+    return Number(mapa[raridade]) || 0;
+  }
+
   function concederSeNova(dados, catalogoPorId, id, origem, novas) {
     if (!dados.insignias[id] && catalogoPorId[id]) {
       var item = catalogoPorId[id];
       var agora = new Date().toISOString();
+      var bonusEstrelas = obterBonusEstrelasInsignia(item.raridade);
       dados.insignias[id] = {
         desbloqueadaEm: agora,
         raridade: item.raridade,
         temaId: item.temaId || null,
-        origem: origem || 'automatico'
+        origem: origem || 'automatico',
+        bonusEstrelas: bonusEstrelas
       };
-      novas.push(Object.assign({}, item, { desbloqueada: true, desbloqueadaEm: agora }));
+      novas.push(Object.assign({}, item, {
+        desbloqueada: true,
+        desbloqueadaEm: agora,
+        bonusEstrelas: bonusEstrelas
+      }));
+      return bonusEstrelas;
     }
+    return 0;
   }
 
   function avaliarTodas(ctx, opcoes) {
@@ -643,6 +661,7 @@
     catalogo.forEach(function (c) { porId[c.id] = c; });
 
     var novas = [];
+    var bonusTotal = 0;
     var ativos = obterTemasAtivos();
 
     // 1. Comuns e Raras de cada tema ativo
@@ -650,10 +669,10 @@
     ativos.forEach(function (t) {
       var simOk = temaSimConcluida(dados, t);
       var jogoOk = temaJogoConcluido(dados, t);
-      if (simOk) concederSeNova(dados, porId, t.id + '_sim', 'sim:' + t.id, novas);
-      if (jogoOk) concederSeNova(dados, porId, t.id + '_jogo', 'jogo:' + t.id, novas);
+      if (simOk) bonusTotal += concederSeNova(dados, porId, t.id + '_sim', 'sim:' + t.id, novas);
+      if (jogoOk) bonusTotal += concederSeNova(dados, porId, t.id + '_jogo', 'jogo:' + t.id, novas);
       if (simOk && jogoOk) {
-        concederSeNova(dados, porId, t.id + '_raro', 'par:' + t.id, novas);
+        bonusTotal += concederSeNova(dados, porId, t.id + '_raro', 'par:' + t.id, novas);
       } else {
         todosCompletos = false;
       }
@@ -664,7 +683,7 @@
       if (!dados.insignias[l.id]) {
         try {
           if (l.condicao(dados, ctx || {})) {
-            concederSeNova(dados, porId, l.id, 'lendaria', novas);
+            bonusTotal += concederSeNova(dados, porId, l.id, 'lendaria', novas);
           }
         } catch (e) {}
       }
@@ -672,21 +691,62 @@
 
     // 3. Mística (100% dos temas ativos concluídos)
     if (todosCompletos) {
-      concederSeNova(dados, porId, INSIGNIA_MISTICA.id, 'mistica', novas);
+      bonusTotal += concederSeNova(dados, porId, INSIGNIA_MISTICA.id, 'mistica', novas);
     }
 
     if (novas.length > 0) {
+      if (bonusTotal > 0) {
+        dados.estrelasSaldo = Math.max(0, Math.floor(Number(dados.estrelasSaldo) || 0)) + bonusTotal;
+        dados.estrelasGanhasTotal = Math.max(0, Math.floor(Number(dados.estrelasGanhasTotal) || 0)) + bonusTotal;
+        // Reavalia apenas lend_estrelas uma vez caso o próprio bônus de insígnias tenha cruzado a meta de 250★
+        if (!dados.insignias.lend_estrelas) {
+          var lendEst = LENDARIAS.find(function (l) { return l.id === 'lend_estrelas'; });
+          if (lendEst && lendEst.condicao(dados, ctx || {})) {
+            var bonusExtra = concederSeNova(dados, porId, lendEst.id, 'lendaria', novas);
+            if (bonusExtra > 0) {
+              dados.estrelasSaldo += bonusExtra;
+              dados.estrelasGanhasTotal += bonusExtra;
+              bonusTotal += bonusExtra;
+            }
+          }
+        }
+      }
       salvarDados(dados);
+      if (global.LabPerfil && typeof global.LabPerfil.salvarSnapshotAtual === 'function') {
+        global.LabPerfil.salvarSnapshotAtual();
+      }
+      if (bonusTotal > 0) {
+        if (global.LabEstrelas && typeof global.LabEstrelas.atualizarBadge === 'function') {
+          global.LabEstrelas.atualizarBadge(true);
+        }
+        try {
+          global.dispatchEvent(new CustomEvent('lab-estrelas-alterado', {
+            detail: { saldo: dados.estrelasSaldo, delta: bonusTotal, origem: 'insignias' }
+          }));
+        } catch (e) {}
+      }
       // Ordena da Comum até a Mística para a fila do Prof. Fóton criar clímax
       var peso = { comum: 1, raro: 2, lendario: 3, mistico: 4 };
       novas.sort(function (a, b) { return (peso[a.raridade] || 0) - (peso[b.raridade] || 0); });
 
       try {
-        global.dispatchEvent(new CustomEvent('lab-insignias-atualizadas', { detail: { novas: novas } }));
+        global.dispatchEvent(new CustomEvent('lab-insignias-atualizadas', { detail: { novas: novas, bonusEstrelas: bonusTotal } }));
       } catch (e) {}
 
+      // Verifica se todas as insígnias do catálogo ativo foram conquistadas -> Prof. Fóton Místico (Erwin Schrödinger)
+      var desbloqueouMisticoAgora = false;
+      if (!misticoJaConquistado(dados) && verificarTodasInsigniasConquistadas(dados, catalogo)) {
+        desbloqueouMisticoAgora = concederMisticoSeNovo(dados, 'todas-insignias');
+      }
+
       if (!opts.silencioso) {
+        if (desbloqueouMisticoAgora) misticoPendenteAnimacao = true;
         exibirFilaEntrega(novas);
+      }
+    } else if (!misticoJaConquistado(dados) && verificarTodasInsigniasConquistadas(dados, catalogo)) {
+      var desbExtra = concederMisticoSeNovo(dados, 'todas-insignias');
+      if (desbExtra && !opts.silencioso) {
+        abrirAnimacaoMistica();
       }
     }
 
@@ -698,7 +758,8 @@
     if (tema) {
       var dados = lerDados();
       if (!dados.simulacoesConcluidas[simId]) {
-        dados.simulacoesConcluidas[simId] = { estrelas: 3, concluidaEm: new Date().toISOString() };
+        var estSim = (global.LabEstrelas && global.LabEstrelas.ESCALA_RICA && global.LabEstrelas.ESCALA_RICA.SIMULACAO_ESTRELAS) || 20;
+        dados.simulacoesConcluidas[simId] = { estrelas: estSim, estrelasVisuais: 3, concluidaEm: new Date().toISOString() };
         salvarDados(dados);
       }
     }
@@ -916,6 +977,10 @@
       exibindoModal = false;
       var bd = document.getElementById('li-modal-backdrop');
       if (bd) bd.classList.remove('aberto');
+      if (misticoPendenteAnimacao) {
+        misticoPendenteAnimacao = false;
+        setTimeout(abrirAnimacaoMistica, 260);
+      }
       return;
     }
 
@@ -923,6 +988,16 @@
     injetarEstilosModal();
 
     var item = filaEntrega.shift();
+    if (item && item.raridade === 'mistico') {
+      var bdPrev = document.getElementById('li-modal-backdrop');
+      if (bdPrev) bdPrev.classList.remove('aberto');
+      abrirAnimacaoInsigniaMistica(item, {
+        onClose: function () {
+          setTimeout(mostrarProximaDaFila, 240);
+        }
+      });
+      return;
+    }
     var restantes = filaEntrega.length;
 
     var backdrop = document.getElementById('li-modal-backdrop');
@@ -948,7 +1023,10 @@
       '    <div style="flex-shrink:0">' + avatarFotonParaEntrega(item.raridade) + '</div>' +
       '    <div class="li-foton-txt"><strong>Prof. Fóton entrega uma insígnia!</strong><span>' + (item.falaFoton || 'Parabéns pela conquista no laboratório!') + '</span></div>' +
       '  </div>' +
-      '  <span class="li-pill li-pill--' + item.raridade + '">' + rotuloRaridade(item.raridade) + '</span>' +
+      '  <div style="display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap">' +
+      '    <span class="li-pill li-pill--' + item.raridade + '">' + rotuloRaridade(item.raridade) + '</span>' +
+      (item.bonusEstrelas > 0 ? '<span class="li-pill" style="background:rgba(251,191,36,.16);color:#fbbf24;border:1px solid rgba(251,191,36,.42)">+' + item.bonusEstrelas + ' ★ Bônus</span>' : '') +
+      '  </div>' +
       '  <div class="li-brasao">' + gerarBrasaoSVG(item.raridade, item.icone, item.subtipo, 134) + '</div>' +
       '  <h3 class="li-titulo">' + item.nome + '</h3>' +
       '  <p class="li-desc">' + (item.requisito || '') + '</p>' +
@@ -970,11 +1048,746 @@
   }
 
   /* ==========================================================================
+     6B. PROF. FÓTON MÍSTICO (ERWIN SCHRÖDINGER) — REGRA DINÂMICA & ANIMAÇÃO
+     ========================================================================== */
+  var MISTICO_PECAS = [
+    'set_schrodinger_cabelo',
+    'set_schrodinger_roupa',
+    'set_schrodinger_gato',
+    'set_schrodinger_boss_aura',
+    'oculos_redondo'
+  ];
+  var MISTICO_EQUIPADOS = {
+    chapeu: null,
+    cabelo: 'set_schrodinger_cabelo',
+    oculos: 'oculos_redondo',
+    barba: null,
+    maquiagem: null,
+    roupa: 'set_schrodinger_roupa',
+    pescoco: null,
+    costas: null,
+    pet: 'set_schrodinger_gato',
+    extra: null,
+    efeito: 'set_schrodinger_boss_aura'
+  };
+  var misticoPendenteAnimacao = false;
+  var misticoRafId = null;
+
+  function verificarTodasInsigniasConquistadas(dados, catalogo) {
+    if (!Array.isArray(catalogo) || !catalogo.length) return false;
+    var ativas = catalogo.filter(function (c) { return c.raridade !== 'futuro'; });
+    if (!ativas.length) return false;
+    var ins = (dados && dados.insignias) || {};
+    return ativas.every(function (c) { return Boolean(ins[c.id]); });
+  }
+
+  function misticoJaConquistado(dados) {
+    var d = dados || lerDados();
+    if (!d.loja || typeof d.loja !== 'object') return false;
+    if (d.loja.misticoConquistado) return true;
+    var comp = Array.isArray(d.loja.itensComprados) ? d.loja.itensComprados : [];
+    return comp.indexOf('set_schrodinger_gato') !== -1 && comp.indexOf('set_schrodinger_boss_aura') !== -1;
+  }
+
+  function concederMisticoSeNovo(dados, origem) {
+    var d = dados || lerDados();
+    if (!d.loja || typeof d.loja !== 'object') d.loja = {};
+    if (!Array.isArray(d.loja.itensComprados)) d.loja.itensComprados = [];
+    if (!Array.isArray(d.loja.historico)) d.loja.historico = [];
+    var jaTinha = misticoJaConquistado(d);
+    MISTICO_PECAS.forEach(function (pid) {
+      if (d.loja.itensComprados.indexOf(pid) === -1) d.loja.itensComprados.push(pid);
+    });
+    d.loja.misticoConquistado = true;
+    if (!d.loja.misticoDesbloqueadoEm) d.loja.misticoDesbloqueadoEm = new Date().toISOString();
+    if (!jaTinha) {
+      d.loja.historico.push({
+        itemId: 'mistico:schrodinger',
+        custo: 0,
+        origem: origem || 'todas-insignias',
+        data: new Date().toISOString()
+      });
+    }
+    salvarDados(d);
+    if (global.LabPerfil && typeof global.LabPerfil.salvarSnapshotAtual === 'function') {
+      global.LabPerfil.salvarSnapshotAtual();
+    }
+    try {
+      global.dispatchEvent(new CustomEvent('lab-mistico-desbloqueado', { detail: { origem: origem || 'todas-insignias', novo: !jaTinha } }));
+    } catch (e) {}
+    return !jaTinha;
+  }
+
+  function equiparMisticoSchrodinger() {
+    var d = lerDados();
+    if (!misticoJaConquistado(d)) return false;
+    if (!d.loja || typeof d.loja !== 'object') d.loja = {};
+    var baseEq = (global.FotonVisual && global.FotonVisual.EQUIPADOS_PADRAO)
+      ? Object.assign({}, global.FotonVisual.EQUIPADOS_PADRAO, MISTICO_EQUIPADOS)
+      : Object.assign({}, MISTICO_EQUIPADOS);
+    d.loja.equipados = baseEq;
+    d.loja.perfil = 'classico';
+    salvarDados(d);
+    if (global.LabPerfil && typeof global.LabPerfil.salvarSnapshotAtual === 'function') {
+      global.LabPerfil.salvarSnapshotAtual();
+    }
+    if (global.FotonVisual && typeof global.FotonVisual.notificarAlteracao === 'function') {
+      global.FotonVisual.notificarAlteracao();
+    }
+    return true;
+  }
+
+  function injetarEstilosMistico() {
+    if (document.getElementById('li-mistico-styles')) return;
+    var css = [
+      '.lm-overlay{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 45%,#140b24 0%,#060913 58%,#020308 100%);display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .42s ease;overflow:hidden;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#f8fafc}',
+      '.lm-overlay.aberto{opacity:1;pointer-events:auto}',
+      '.lm-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}',
+      '.lm-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fffbeb 0%,#fbbf24 28%,#ff6b00 58%,transparent 85%);opacity:0;pointer-events:none;transition:opacity .18s ease}',
+      '.lm-flash.ativo{opacity:.95}',
+      '.lm-eq-float{position:absolute;font-family:"JetBrains Mono",monospace;font-size:.82rem;letter-spacing:.08em;color:rgba(56,242,212,.38);pointer-events:none;user-select:none;animation:lmDrift 6s ease-in-out infinite}',
+      '@keyframes lmDrift{0%,100%{transform:translateY(0) scale(1);opacity:.28}50%{transform:translateY(-14px) scale(1.06);opacity:.62}}',
+      '.lm-ato1{position:relative;z-index:2;text-align:center;max-width:460px;transition:opacity .35s ease,transform .35s ease}',
+      '.lm-ato1.saindo{opacity:0;transform:scale(1.18);pointer-events:none}',
+      '.lm-kicker{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;border:1px solid rgba(56,242,212,.5);background:rgba(56,242,212,.12);color:#38f2d4;font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}',
+      '.lm-caixa-btn{position:relative;display:inline-grid;place-items:center;width:210px;height:210px;border:none;background:transparent;cursor:pointer;padding:0;outline:none;animation:lmLevitar 2.8s ease-in-out infinite}',
+      '.lm-caixa-btn:hover .lm-caixa-svg{transform:scale(1.07)}',
+      '.lm-caixa-btn.colapsando{animation:lmTremer .42s linear infinite}',
+      '.lm-caixa-svg{width:190px;height:190px;filter:drop-shadow(0 0 28px rgba(255,138,0,.55)) drop-shadow(0 0 14px rgba(56,242,212,.45));transition:transform .24s ease}',
+      '@keyframes lmLevitar{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}',
+      '@keyframes lmTremer{0%{transform:translate(0,0) scale(1.05)}25%{transform:translate(-5px,3px) scale(1.1)}50%{transform:translate(5px,-4px) scale(1.12)}75%{transform:translate(-4px,-3px) scale(1.09)}100%{transform:translate(4px,4px) scale(1.06)}}',
+      '.lm-prompt{margin:18px 0 6px;font-family:"Newsreader",Georgia,serif;font-size:1.55rem;font-weight:600;color:#fef3c7;text-shadow:0 0 24px rgba(251,191,36,.35)}',
+      '.lm-sub{margin:0;font-size:.88rem;color:#cbd5e1;opacity:.9}',
+      '.lm-gato-ghost{position:absolute;z-index:3;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .22s ease,transform .45s cubic-bezier(.22,1,.36,1)}',
+      '.lm-gato-ghost.visivel{opacity:1;transform:scale(1.12)}',
+      '.lm-gato-badge{padding:10px 22px;border-radius:999px;border:1.5px solid rgba(56,242,212,.75);background:rgba(6,14,26,.85);color:#38f2d4;font-family:"JetBrains Mono",monospace;font-size:1rem;font-weight:700;letter-spacing:.12em;box-shadow:0 0 40px rgba(56,242,212,.55),0 0 24px rgba(255,107,0,.4)}',
+      '.lm-card{position:relative;z-index:4;width:100%;max-width:490px;border-radius:24px;padding:30px 28px 26px;text-align:center;border:1.5px solid rgba(255,138,0,.78);background:radial-gradient(circle at 50% 0%,rgba(255,107,0,.26),transparent 54%),radial-gradient(circle at 85% 92%,rgba(56,242,212,.16),transparent 50%),linear-gradient(170deg,#140f24 0%,#0b1020 55%,#140c08 100%);box-shadow:0 34px 80px -16px rgba(0,0,0,.95),0 0 55px rgba(255,107,0,.32),inset 0 1px 0 rgba(255,255,255,.12);opacity:0;transform:translateY(28px) scale(.86);pointer-events:none;transition:opacity .55s ease,transform .62s cubic-bezier(.18,1,.32,1)}',
+      '.lm-card.visivel{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}',
+      '.lm-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;border:1px solid rgba(255,138,0,.8);background:linear-gradient(90deg,rgba(255,107,0,.28),rgba(251,191,36,.26));color:#fef08a;font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}',
+      '.lm-halo-wrap{position:relative;width:186px;height:186px;margin:16px auto 12px;display:grid;place-items:center}',
+      '.lm-halo-ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(251,191,36,.65);box-shadow:0 0 36px rgba(255,107,0,.42),inset 0 0 28px rgba(56,242,212,.25);animation:lmSpin 14s linear infinite}',
+      '.lm-halo-ring--2{inset:10px;border:1.5px solid rgba(56,242,212,.55);border-left-color:transparent;border-right-color:transparent;animation:lmSpinRev 8s linear infinite}',
+      '@keyframes lmSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}',
+      '@keyframes lmSpinRev{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}',
+      '.lm-retrato{position:relative;z-index:1;width:154px;height:154px;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(255,138,0,.25),rgba(10,13,26,.9) 74%);border:2px solid rgba(251,191,36,.72);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 36px rgba(255,107,0,.48)}',
+      '.lm-titulo{margin:4px 0 2px;font-family:"Newsreader",Georgia,serif;font-size:1.78rem;font-weight:600;background:linear-gradient(90deg,#fef08a,#fbbf24,#ff8a00,#38f2d4);-webkit-background-clip:text;background-clip:text;color:transparent}',
+      '.lm-cargo{margin:0 0 14px;font-family:"JetBrains Mono",monospace;font-size:.73rem;color:#94a3b8;letter-spacing:.06em;text-transform:uppercase}',
+      '.lm-fala{margin:0 0 20px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,138,0,.36);background:rgba(8,12,24,.72);color:#e2e8f0;font-size:.92rem;line-height:1.52;font-style:italic}',
+      '.lm-acoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}',
+      '.lm-btn{appearance:none;border-radius:11px;padding:10px 18px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:.86rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .16s ease,filter .16s ease}',
+      '.lm-btn:hover{transform:translateY(-1px)}',
+      '.lm-btn--pri{flex:1.3 1 180px;border:1px solid rgba(254,240,138,.75);background:linear-gradient(135deg,#ff7b00,#fbbf24);color:#140c04;box-shadow:0 10px 26px -8px rgba(255,123,0,.65)}',
+      '.lm-btn--pri.equipado{background:rgba(52,211,153,.18);color:#34d399;border-color:rgba(52,211,153,.55);box-shadow:none}',
+      '.lm-btn--sec{flex:0.8 1 120px;border:1px solid rgba(226,232,240,.22);background:rgba(255,255,255,.06);color:#e2e8f0}'
+    ].join('\n');
+    var st = document.createElement('style');
+    st.id = 'li-mistico-styles';
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+
+  function fecharAnimacaoMistica() {
+    if (misticoRafId) {
+      cancelAnimationFrame(misticoRafId);
+      misticoRafId = null;
+    }
+    var ov = document.getElementById('li-mistico-overlay');
+    if (!ov) return;
+    ov.classList.remove('aberto');
+    setTimeout(function () {
+      if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    }, 360);
+  }
+
+  function abrirAnimacaoMistica() {
+    injetarEstilosMistico();
+    var antigo = document.getElementById('li-mistico-overlay');
+    if (antigo && antigo.parentNode) antigo.parentNode.removeChild(antigo);
+    if (misticoRafId) { cancelAnimationFrame(misticoRafId); misticoRafId = null; }
+
+    var retratoHTML = (global.FotonVisual && typeof global.FotonVisual.renderProfessorFoton === 'function')
+      ? global.FotonVisual.renderProfessorFoton({ equipados: MISTICO_EQUIPADOS, perfil: 'classico', expressao: 'comemorando' }, 150, { quadrado: true })
+      : '<span style="font-size:3rem">⚛️</span>';
+
+    var caixaSVG =
+      '<svg class="lm-caixa-svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">' +
+      '  <defs>' +
+      '    <linearGradient id="lmBoxTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38f2d4"/><stop offset="55%" stop-color="#6366f1"/><stop offset="100%" stop-color="#ff8a00"/></linearGradient>' +
+      '    <linearGradient id="lmBoxLeft" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>' +
+      '    <linearGradient id="lmBoxRight" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#312e81"/><stop offset="100%" stop-color="#1e1326"/></linearGradient>' +
+      '  </defs>' +
+      '  <ellipse cx="100" cy="100" rx="86" ry="30" stroke="rgba(56,242,212,0.55)" stroke-width="1.6" transform="rotate(-24 100 100)"/>' +
+      '  <ellipse cx="100" cy="100" rx="86" ry="30" stroke="rgba(255,138,0,0.6)" stroke-width="1.6" transform="rotate(24 100 100)"/>' +
+      '  <polygon points="100,32 162,64 100,96 38,64" fill="url(#lmBoxTop)" stroke="#fef08a" stroke-width="2"/>' +
+      '  <polygon points="38,64 100,96 100,164 38,132" fill="url(#lmBoxLeft)" stroke="#38f2d4" stroke-width="1.8"/>' +
+      '  <polygon points="162,64 100,96 100,164 162,132" fill="url(#lmBoxRight)" stroke="#ff8a00" stroke-width="1.8"/>' +
+      '  <text x="100" y="71" text-anchor="middle" fill="#090d1a" font-family="Georgia,serif" font-size="22" font-weight="700">|ψ⟩</text>' +
+      '  <circle cx="69" cy="116" r="10" fill="rgba(56,242,212,0.18)" stroke="#38f2d4" stroke-width="1.5"/>' +
+      '  <circle cx="131" cy="116" r="10" fill="rgba(255,138,0,0.2)" stroke="#fbbf24" stroke-width="1.5"/>' +
+      '</svg>';
+
+    var ov = document.createElement('div');
+    ov.id = 'li-mistico-overlay';
+    ov.className = 'lm-overlay';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML =
+      '<canvas id="li-mistico-canvas" class="lm-canvas"></canvas>' +
+      '<div id="lm-flash" class="lm-flash"></div>' +
+      '<span class="lm-eq-float" style="top:12%;left:10%">iℏ ∂ψ/∂t = Ĥψ</span>' +
+      '<span class="lm-eq-float" style="top:18%;right:11%;animation-delay:1.2s">|ψ⟩ = α|Vivo⟩ + β|Morto⟩</span>' +
+      '<span class="lm-eq-float" style="bottom:14%;left:13%;animation-delay:2.1s">∫ |ψ(x,t)|² dx = 1</span>' +
+      '<span class="lm-eq-float" style="bottom:18%;right:12%;animation-delay:.7s">Δx · Δp ≥ ℏ/2</span>' +
+      '<div id="lm-ato1" class="lm-ato1">' +
+      '  <div class="lm-kicker">✦ Superposição Quântica Detectada ✦</div>' +
+      '  <div><button type="button" id="lm-caixa-btn" class="lm-caixa-btn" aria-label="Abrir a Caixa Quântica de Schrödinger">' + caixaSVG + '</button></div>' +
+      '  <h2 class="lm-prompt">A Caixa de Schrödinger aguarda observação</h2>' +
+      '  <p class="lm-sub">Clique na caixa para colapsar a função de onda</p>' +
+      '</div>' +
+      '<div id="lm-gato-ghost" class="lm-gato-ghost" aria-hidden="true"><span class="lm-gato-badge">|ψ⟩ → COLAPSO QUÂNTICO</span></div>' +
+      '<div id="lm-card" class="lm-card">' +
+      '  <span class="lm-pill">✦ Raridade Mística · Mestre do Laboratório ✦</span>' +
+      '  <div class="lm-halo-wrap">' +
+      '    <div class="lm-halo-ring"></div>' +
+      '    <div class="lm-halo-ring lm-halo-ring--2"></div>' +
+      '    <div class="lm-retrato">' + retratoHTML + '</div>' +
+      '  </div>' +
+      '  <h3 class="lm-titulo">Erwin Schrödinger</h3>' +
+      '  <p class="lm-cargo">Prof. Fóton Místico · Edição Única</p>' +
+      '  <p class="lm-fala">“A caixa foi aberta e a função de onda colapsou no único estado possível: você dominou cada experimento e desafio do laboratório!”</p>' +
+      '  <div class="lm-acoes">' +
+      '    <button type="button" id="lm-btn-equipar" class="lm-btn lm-btn--pri">Equipar Erwin Schrödinger</button>' +
+      '    <button type="button" id="lm-btn-fechar" class="lm-btn lm-btn--sec">Fechar</button>' +
+      '  </div>' +
+      '</div>';
+
+    document.body.appendChild(ov);
+    requestAnimationFrame(function () { ov.classList.add('aberto'); });
+
+    // Motor <canvas> — Onda estacionária (Ato 1) -> Colapso + Shockwaves + Explosão de Partículas (Ato 2/3)
+    var canvas = document.getElementById('li-mistico-canvas');
+    var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+    var W = 0, H = 0, t = 0, fase = 'superposicao', colapsoT = 0;
+    var ondasChoque = [];
+    var faiscas = [];
+    var estrelasFundo = [];
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    for (var s = 0; s < 70; s++) {
+      estrelasFundo.push({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.6, p: Math.random() * 6.28 });
+    }
+
+    function dispararExplosaoCanvas() {
+      var cx = W / 2, cy = H / 2;
+      var coresRing = ['#fbbf24', '#ff6b00', '#38f2d4', '#c084fc'];
+      for (var r = 0; r < 4; r++) {
+        ondasChoque.push({ x: cx, y: cy, radius: 12, maxR: Math.max(W, H) * (0.58 + r * 0.14), alpha: 0.95, cor: coresRing[r], delay: r * 5, width: 4 - r * 0.6 });
+      }
+      var coresSp = ['#fef08a', '#fbbf24', '#ff6b00', '#38f2d4', '#c084fc'];
+      for (var i = 0; i < 105; i++) {
+        var ang = Math.random() * Math.PI * 2;
+        var vel = 2.4 + Math.random() * 11.5;
+        faiscas.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * vel,
+          vy: Math.sin(ang) * vel,
+          r: 1.4 + Math.random() * 3.2,
+          cor: coresSp[i % coresSp.length],
+          life: 1,
+          decay: 0.008 + Math.random() * 0.012
+        });
+      }
+    }
+
+    function loopCanvas() {
+      if (!ctx) return;
+      t += 0.045;
+      ctx.clearRect(0, 0, W, H);
+
+      for (var s = 0; s < estrelasFundo.length; s++) {
+        var st = estrelasFundo[s];
+        var al = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.3 + st.p));
+        ctx.fillStyle = 'rgba(226,232,240,' + al.toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      var ampFactor = fase === 'superposicao' ? 1 : Math.max(0, 1 - colapsoT * 0.045);
+      if (ampFactor > 0.01) {
+        var ondasCfg = [
+          { cor: 'rgba(56,242,212,0.55)', freq: 0.012, amp: 52, vel: 1.5, lw: 2.2 },
+          { cor: 'rgba(192,132,252,0.48)', freq: 0.018, amp: 36, vel: -1.1, lw: 1.8 },
+          { cor: 'rgba(255,138,0,0.62)', freq: 0.009, amp: 66, vel: 0.9, lw: 2.6 }
+        ];
+        ondasCfg.forEach(function (o) {
+          ctx.beginPath();
+          ctx.strokeStyle = o.cor;
+          ctx.lineWidth = o.lw;
+          for (var x = 0; x <= W; x += 6) {
+            var norm = (x - W / 2) / (W * 0.38);
+            var envelope = Math.exp(-norm * norm * (fase === 'superposicao' ? 0.85 : (0.85 + colapsoT * 0.6)));
+            var y = H / 2 + Math.sin(x * o.freq + t * o.vel) * o.amp * envelope * ampFactor;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+      }
+
+      if (fase !== 'superposicao') colapsoT += 1;
+
+      for (var r = ondasChoque.length - 1; r >= 0; r--) {
+        var rg = ondasChoque[r];
+        if (rg.delay > 0) { rg.delay--; continue; }
+        rg.radius += (rg.maxR - rg.radius) * 0.095 + 4;
+        rg.alpha *= 0.94;
+        ctx.save();
+        ctx.strokeStyle = rg.cor;
+        ctx.globalAlpha = Math.max(0, rg.alpha);
+        ctx.lineWidth = rg.width;
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rg.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        if (rg.alpha < 0.02) ondasChoque.splice(r, 1);
+      }
+
+      for (var i = faiscas.length - 1; i >= 0; i--) {
+        var p = faiscas[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.972;
+        p.vy *= 0.972;
+        p.life -= p.decay;
+        if (p.life <= 0) { faiscas.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.cor;
+        ctx.shadowColor = p.cor;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      misticoRafId = requestAnimationFrame(loopCanvas);
+    }
+    misticoRafId = requestAnimationFrame(loopCanvas);
+
+    var btnCaixa = document.getElementById('lm-caixa-btn');
+    var ato1 = document.getElementById('lm-ato1');
+    var flashEl = document.getElementById('lm-flash');
+    var ghostEl = document.getElementById('lm-gato-ghost');
+    var cardEl = document.getElementById('lm-card');
+    var jaColapsou = false;
+
+    function iniciarColapso() {
+      if (jaColapsou) return;
+      jaColapsou = true;
+      if (btnCaixa) btnCaixa.classList.add('colapsando');
+
+      setTimeout(function () {
+        fase = 'colapso';
+        if (ato1) ato1.classList.add('saindo');
+        if (flashEl) flashEl.classList.add('ativo');
+        dispararExplosaoCanvas();
+
+        setTimeout(function () {
+          if (flashEl) flashEl.classList.remove('ativo');
+          if (ghostEl) ghostEl.classList.add('visivel');
+        }, 210);
+
+        setTimeout(function () {
+          if (ghostEl) ghostEl.classList.remove('visivel');
+          if (ato1) ato1.style.display = 'none';
+          if (cardEl) cardEl.classList.add('visivel');
+        }, 820);
+      }, 420);
+    }
+
+    if (btnCaixa) btnCaixa.addEventListener('click', iniciarColapso);
+
+    var btnEq = document.getElementById('lm-btn-equipar');
+    if (btnEq) {
+      btnEq.addEventListener('click', function () {
+        equiparMisticoSchrodinger();
+        btnEq.textContent = '✓ Equipado no site!';
+        btnEq.classList.add('equipado');
+      });
+    }
+    var btnFechar = document.getElementById('lm-btn-fechar');
+    if (btnFechar) btnFechar.addEventListener('click', fecharAnimacaoMistica);
+  }
+
+  /* ==========================================================================
+     6C. INSÍGNIA MÍSTICA (FÓTON SUPREMO) — ANIMAÇÃO FUSÃO ESPECTRAL (3 ATOS)
+     ========================================================================== */
+  var insMisticaRafId = null;
+
+  function injetarEstilosInsigniaMistica() {
+    if (document.getElementById('li-ins-mistica-styles')) return;
+    var css = [
+      '.lim-overlay{position:fixed;inset:0;z-index:99998;background:radial-gradient(circle at 50% 44%,#0b1a36 0%,#050b18 56%,#02040a 100%);display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .42s ease;overflow:hidden;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#f8fafc}',
+      '.lim-overlay.aberto{opacity:1;pointer-events:auto}',
+      '.lim-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}',
+      '.lim-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#ffffff 0%,#99f6e4 24%,#c084fc 54%,transparent 85%);opacity:0;pointer-events:none;transition:opacity .18s ease}',
+      '.lim-flash.ativo{opacity:.96}',
+      '.lim-formula{position:absolute;font-family:"JetBrains Mono",monospace;font-size:.8rem;letter-spacing:.08em;color:rgba(192,132,252,.36);pointer-events:none;user-select:none;animation:limDrift 6.4s ease-in-out infinite}',
+      '@keyframes limDrift{0%,100%{transform:translateY(0) scale(1);opacity:.26}50%{transform:translateY(-13px) scale(1.05);opacity:.62}}',
+      '.lim-ato1{position:relative;z-index:2;text-align:center;max-width:480px;transition:opacity .35s ease,transform .35s ease}',
+      '.lim-ato1.saindo{opacity:0;transform:scale(1.16);pointer-events:none}',
+      '.lim-kicker{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;border:1px solid rgba(56,242,212,.55);background:rgba(56,242,212,.12);color:#5eead4;font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}',
+      '.lim-prisma-btn{position:relative;display:inline-grid;place-items:center;width:214px;height:214px;border:none;background:transparent;cursor:pointer;padding:0;outline:none;animation:limLevitar 3s ease-in-out infinite}',
+      '.lim-prisma-btn:hover .lim-prisma-svg{transform:scale(1.07)}',
+      '.lim-prisma-btn.fundindo{animation:limPulsoForte .36s linear infinite}',
+      '.lim-prisma-svg{width:194px;height:194px;filter:drop-shadow(0 0 28px rgba(56,242,212,.6)) drop-shadow(0 0 18px rgba(192,132,252,.5));transition:transform .24s ease}',
+      '@keyframes limLevitar{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}',
+      '@keyframes limPulsoForte{0%{transform:scale(1.04) rotate(0deg)}50%{transform:scale(1.16) rotate(4deg)}100%{transform:scale(1.06) rotate(-4deg)}}',
+      '.lim-prompt{margin:16px 0 6px;font-family:"Newsreader",Georgia,serif;font-size:1.58rem;font-weight:600;color:#ecfeff;text-shadow:0 0 24px rgba(56,242,212,.4)}',
+      '.lim-sub{margin:0;font-size:.89rem;color:#cbd5e1;opacity:.92}',
+      '.lim-banner-fusao{position:absolute;z-index:3;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transform:scale(.62);transition:opacity .22s ease,transform .46s cubic-bezier(.22,1,.36,1)}',
+      '.lim-banner-fusao.visivel{opacity:1;transform:scale(1.1)}',
+      '.lim-banner-pill{padding:11px 24px;border-radius:999px;border:1.5px solid rgba(192,132,252,.8);background:rgba(6,12,28,.88);color:#5eead4;font-family:"JetBrains Mono",monospace;font-size:.96rem;font-weight:700;letter-spacing:.12em;box-shadow:0 0 42px rgba(56,242,212,.55),0 0 26px rgba(192,132,252,.45)}',
+      '.lim-card{position:relative;z-index:4;width:100%;max-width:500px;border-radius:24px;padding:28px 26px 24px;text-align:center;border:1.5px solid rgba(56,242,212,.72);background:radial-gradient(circle at 50% 0%,rgba(56,242,212,.22),transparent 54%),radial-gradient(circle at 86% 92%,rgba(192,132,252,.2),transparent 52%),linear-gradient(170deg,#0c152d 0%,#090e1f 55%,#140c24 100%);box-shadow:0 34px 80px -16px rgba(0,0,0,.95),0 0 58px rgba(56,242,212,.28),0 0 34px rgba(192,132,252,.22),inset 0 1px 0 rgba(255,255,255,.14);opacity:0;transform:translateY(28px) scale(.86);pointer-events:none;transition:opacity .55s ease,transform .62s cubic-bezier(.18,1,.32,1)}',
+      '.lim-card.visivel{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}',
+      '.lim-pills{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}',
+      '.lim-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;border:1px solid rgba(56,242,212,.75);background:linear-gradient(90deg,rgba(56,242,212,.2),rgba(192,132,252,.24));color:#99f6e4;font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}',
+      '.lim-pill--bonus{border-color:rgba(253,224,71,.58);background:rgba(253,224,71,.14);color:#fef08a}',
+      '.lim-halo-wrap{position:relative;width:190px;height:190px;margin:16px auto 12px;display:grid;place-items:center}',
+      '.lim-halo-ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(56,242,212,.68);box-shadow:0 0 36px rgba(56,242,212,.38),inset 0 0 28px rgba(192,132,252,.24);animation:limSpin 15s linear infinite}',
+      '.lim-halo-ring--2{inset:10px;border:1.5px solid rgba(192,132,252,.65);border-left-color:transparent;border-right-color:transparent;animation:limSpinRev 9s linear infinite}',
+      '@keyframes limSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}',
+      '@keyframes limSpinRev{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}',
+      '.lim-brasao{position:relative;z-index:1;display:grid;place-items:center;filter:drop-shadow(0 0 22px rgba(56,242,212,.52)) drop-shadow(0 0 14px rgba(192,132,252,.38));animation:limLevitar 3.6s ease-in-out infinite}',
+      '.lim-titulo{margin:4px 0 4px;font-family:"Newsreader",Georgia,serif;font-size:1.68rem;line-height:1.18;font-weight:600;background:linear-gradient(90deg,#5eead4,#c084fc,#fde047,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}',
+      '.lim-subtitulo{margin:0 0 14px;font-family:"JetBrains Mono",monospace;font-size:.73rem;color:#94a3b8;letter-spacing:.05em;text-transform:uppercase}',
+      '.lim-foton-box{display:flex;align-items:center;gap:12px;text-align:left;margin:0 0 18px;padding:12px 14px;border-radius:14px;border:1px solid rgba(56,242,212,.3);background:rgba(7,13,28,.75)}',
+      '.lim-foton-av{flex-shrink:0}',
+      '.lim-foton-txt{font-size:.86rem;line-height:1.48;color:#e2e8f0}',
+      '.lim-foton-txt strong{display:block;font-size:.76rem;color:#5eead4;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}',
+      '.lim-acoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}',
+      '.lim-btn{appearance:none;border-radius:11px;padding:10px 18px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:.86rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .16s ease}',
+      '.lim-btn:hover{transform:translateY(-1px)}',
+      '.lim-btn--pri{flex:1.3 1 190px;border:1px solid rgba(153,246,228,.75);background:linear-gradient(135deg,#2dd4bf,#a855f7);color:#041019;box-shadow:0 10px 26px -8px rgba(56,242,212,.55)}',
+      '.lim-btn--sec{flex:0.8 1 120px;border:1px solid rgba(226,232,240,.24);background:rgba(255,255,255,.06);color:#e2e8f0}'
+    ].join('\n');
+    var st = document.createElement('style');
+    st.id = 'li-ins-mistica-styles';
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+
+  function fecharAnimacaoInsigniaMistica(onClose) {
+    if (insMisticaRafId) {
+      cancelAnimationFrame(insMisticaRafId);
+      insMisticaRafId = null;
+    }
+    var ov = document.getElementById('li-ins-mistica-overlay');
+    if (ov) {
+      ov.classList.remove('aberto');
+      setTimeout(function () {
+        if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+        if (typeof onClose === 'function') onClose();
+      }, 360);
+    } else if (typeof onClose === 'function') {
+      onClose();
+    }
+  }
+
+  function abrirAnimacaoInsigniaMistica(item, opcoes) {
+    var opts = opcoes || {};
+    var ins = item || Object.assign({}, INSIGNIA_MISTICA, { bonusEstrelas: obterBonusEstrelasInsignia('mistico') });
+    injetarEstilosInsigniaMistica();
+
+    var antigo = document.getElementById('li-ins-mistica-overlay');
+    if (antigo && antigo.parentNode) antigo.parentNode.removeChild(antigo);
+    if (insMisticaRafId) { cancelAnimationFrame(insMisticaRafId); insMisticaRafId = null; }
+
+    var temasAtivos = obterTemasAtivos();
+    var totalTemas = temasAtivos.length;
+    var ehNoMural = (global.location && global.location.pathname && global.location.pathname.indexOf('mural-insignias') !== -1);
+
+    var prismaSVG =
+      '<svg class="lim-prisma-svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">' +
+      '  <defs>' +
+      '    <radialGradient id="limCoreBg" cx="50%" cy="50%" r="54%"><stop offset="0%" stop-color="#115e59"/><stop offset="55%" stop-color="#2e1065"/><stop offset="100%" stop-color="#060b18"/></radialGradient>' +
+      '    <linearGradient id="limRingGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38f2d4"/><stop offset="50%" stop-color="#c084fc"/><stop offset="100%" stop-color="#fde047"/></linearGradient>' +
+      '  </defs>' +
+      '  <ellipse cx="100" cy="100" rx="88" ry="30" stroke="rgba(56,242,212,0.58)" stroke-width="1.6" transform="rotate(-30 100 100)"/>' +
+      '  <ellipse cx="100" cy="100" rx="88" ry="30" stroke="rgba(192,132,252,0.58)" stroke-width="1.6" transform="rotate(30 100 100)"/>' +
+      '  <ellipse cx="100" cy="100" rx="88" ry="30" stroke="rgba(253,224,71,0.45)" stroke-width="1.4" transform="rotate(90 100 100)"/>' +
+      '  <polygon points="100,26 164,63 164,137 100,174 36,137 36,63" fill="url(#limCoreBg)" stroke="url(#limRingGrad)" stroke-width="3.6"/>' +
+      '  <polygon points="100,44 148,72 148,128 100,156 52,128 52,72" fill="none" stroke="rgba(153,246,228,0.5)" stroke-width="1.4" stroke-dasharray="4 3"/>' +
+      '  <text x="100" y="109" text-anchor="middle" fill="#ecfeff" font-family="Georgia,serif" font-size="30" font-weight="700">Ω</text>' +
+      '</svg>';
+
+    var bonusPill = ins.bonusEstrelas > 0
+      ? '<span class="lim-pill lim-pill--bonus">+' + ins.bonusEstrelas + ' ★ Bônus</span>'
+      : '';
+
+    var ov = document.createElement('div');
+    ov.id = 'li-ins-mistica-overlay';
+    ov.className = 'lim-overlay';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML =
+      '<canvas id="li-ins-mistica-canvas" class="lim-canvas"></canvas>' +
+      '<div id="lim-flash" class="lim-flash"></div>' +
+      '<span class="lim-formula" style="top:11%;left:9%">E = hν</span>' +
+      '<span class="lim-formula" style="top:16%;right:10%;animation-delay:1.1s">v = E / B</span>' +
+      '<span class="lim-formula" style="bottom:15%;left:11%;animation-delay:2.0s">2d = mλ</span>' +
+      '<span class="lim-formula" style="bottom:18%;right:10%;animation-delay:.6s">P = σAT⁴</span>' +
+      '<div id="lim-ato1" class="lim-ato1">' +
+      '  <div class="lim-kicker">✦ Convergência do Laboratório · ' + totalTemas + '/' + totalTemas + ' Temas ✦</div>' +
+      '  <div><button type="button" id="lim-prisma-btn" class="lim-prisma-btn" aria-label="Forjar a Insígnia Mística">' + prismaSVG + '</button></div>' +
+      '  <h2 class="lim-prompt">Todos os experimentos convergiram</h2>' +
+      '  <p class="lim-sub">Clique no núcleo hexagonal para forjar a Insígnia Mística</p>' +
+      '</div>' +
+      '<div id="lim-banner-fusao" class="lim-banner-fusao" aria-hidden="true"><span class="lim-banner-pill">✦ FUSÃO ESPECTRAL · FÓTON SUPREMO ✦</span></div>' +
+      '<div id="lim-card" class="lim-card">' +
+      '  <div class="lim-pills"><span class="lim-pill">✦ Insígnia Mística · ' + (ins.cod || 'ACERVO · Ω-01') + '</span>' + bonusPill + '</div>' +
+      '  <div class="lim-halo-wrap">' +
+      '    <div class="lim-halo-ring"></div>' +
+      '    <div class="lim-halo-ring lim-halo-ring--2"></div>' +
+      '    <div class="lim-brasao">' + gerarBrasaoSVG('mistico', 'mistico', null, 148) + '</div>' +
+      '  </div>' +
+      '  <h3 class="lim-titulo">' + (ins.nome || INSIGNIA_MISTICA.nome) + '</h3>' +
+      '  <p class="lim-subtitulo">Todas as ' + totalTemas + ' simulações guiadas e ' + totalTemas + ' minigames ativos dominados</p>' +
+      '  <div class="lim-foton-box">' +
+      '    <div class="lim-foton-av">' + avatarFotonParaEntrega('mistico') + '</div>' +
+      '    <div class="lim-foton-txt"><strong>Prof. Fóton · Honraria Máxima</strong><span>' + (ins.falaFoton || INSIGNIA_MISTICA.falaFoton) + '</span></div>' +
+      '  </div>' +
+      '  <div class="lim-acoes">' +
+      (ehNoMural ? '' : '<a class="lim-btn lim-btn--sec" href="' + caminhoMuralRelativo() + '">Ver no Mural</a>') +
+      '    <button type="button" id="lim-btn-fechar" class="lim-btn lim-btn--pri">Guardar no Museu Quântico</button>' +
+      '  </div>' +
+      '</div>';
+
+    document.body.appendChild(ov);
+    requestAnimationFrame(function () { ov.classList.add('aberto'); });
+
+    // Motor <canvas> — N orbes dos experimentos ativos em órbita -> Espiral de Fusão -> Ondas de Interferência & Fótons
+    var canvas = document.getElementById('li-ins-mistica-canvas');
+    var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+    var W = 0, H = 0, t = 0, fase = 'orbita', espiralP = 0;
+    var coresEspectro = ['#38f2d4', '#c084fc', '#fde047', '#38bdf8', '#f472b6', '#34d399'];
+    var orbes = [];
+    var qtdOrbes = Math.max(6, totalTemas);
+    for (var o = 0; o < qtdOrbes; o++) {
+      orbes.push({
+        ang: (Math.PI * 2 * o) / qtdOrbes,
+        vel: 0.012 + (o % 3) * 0.003,
+        rxFator: 0.27 + (o % 2) * 0.07,
+        ryFator: 0.16 + ((o + 1) % 3) * 0.05,
+        inclinacao: (o * Math.PI) / qtdOrbes,
+        cor: coresEspectro[o % coresEspectro.length],
+        trilha: []
+      });
+    }
+    var aneisInterferencia = [];
+    var fotons = [];
+
+    function redimensionar() {
+      if (!canvas) return;
+      W = canvas.width = global.innerWidth || 1280;
+      H = canvas.height = global.innerHeight || 720;
+    }
+    redimensionar();
+
+    function dispararFusaoCanvas() {
+      var cx = W / 2, cy = H / 2;
+      aneisInterferencia = [
+        { r: 16, maxR: Math.max(W, H) * 0.78, alpha: 0.96, cor: '#38f2d4', lw: 5 },
+        { r: 6, maxR: Math.max(W, H) * 0.66, alpha: 0.88, cor: '#c084fc', lw: 3.5 },
+        { r: 2, maxR: Math.max(W, H) * 0.54, alpha: 0.82, cor: '#fde047', lw: 2.5 }
+      ];
+      for (var i = 0; i < 150; i++) {
+        var ang = Math.random() * Math.PI * 2;
+        var spd = 2.4 + Math.random() * 11.5;
+        fotons.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 1.4 + Math.random() * 3.4,
+          life: 1,
+          decay: 0.007 + Math.random() * 0.012,
+          cor: coresEspectro[i % coresEspectro.length]
+        });
+      }
+    }
+
+    function loopCanvas() {
+      if (!ctx) return;
+      t += 0.02;
+      ctx.clearRect(0, 0, W, H);
+      var cx = W / 2, cy = H / 2;
+      var escala = Math.min(W, H);
+
+      // Grade sutil de interferência espectral ao fundo
+      ctx.save();
+      ctx.globalAlpha = fase === 'orbita' ? 0.14 : 0.08;
+      for (var r = 1; r <= 4; r++) {
+        ctx.strokeStyle = r % 2 === 0 ? '#c084fc' : '#38f2d4';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * escala * 0.12 + Math.sin(t * 2 + r) * 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Orbes dos experimentos ativos
+      if (fase === 'orbita' || fase === 'espiral') {
+        if (fase === 'espiral') espiralP = Math.min(1, espiralP + 0.032);
+        var encolhe = fase === 'espiral' ? (1 - espiralP * espiralP) : 1;
+        var acel = fase === 'espiral' ? (1 + espiralP * 7.5) : 1;
+
+        for (var i = 0; i < orbes.length; i++) {
+          var ob = orbes[i];
+          ob.ang += ob.vel * acel;
+          var lx = Math.cos(ob.ang) * escala * ob.rxFator * encolhe;
+          var ly = Math.sin(ob.ang) * escala * ob.ryFator * encolhe;
+          var cosI = Math.cos(ob.inclinacao), sinI = Math.sin(ob.inclinacao);
+          var px = cx + lx * cosI - ly * sinI;
+          var py = cy + lx * sinI + ly * cosI;
+
+          ob.trilha.push({ x: px, y: py });
+          if (ob.trilha.length > 18) ob.trilha.shift();
+
+          // Rastro luminoso
+          if (ob.trilha.length > 1) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(ob.trilha[0].x, ob.trilha[0].y);
+            for (var k = 1; k < ob.trilha.length; k++) {
+              ctx.lineTo(ob.trilha[k].x, ob.trilha[k].y);
+            }
+            ctx.strokeStyle = ob.cor;
+            ctx.lineWidth = fase === 'espiral' ? 3 : 2;
+            ctx.globalAlpha = 0.45;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Núcleo do orbe
+          ctx.save();
+          ctx.fillStyle = ob.cor;
+          ctx.shadowColor = ob.cor;
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.arc(px, py, fase === 'espiral' ? 6.5 : 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Anéis de interferência pós-fusão
+      for (var a = aneisInterferencia.length - 1; a >= 0; a--) {
+        var an = aneisInterferencia[a];
+        an.r += (an.maxR - an.r) * 0.08 + 7;
+        an.alpha *= 0.945;
+        if (an.alpha < 0.015) { aneisInterferencia.splice(a, 1); continue; }
+        ctx.save();
+        ctx.strokeStyle = an.cor;
+        ctx.globalAlpha = an.alpha;
+        ctx.lineWidth = an.lw;
+        ctx.shadowColor = an.cor;
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(cx, cy, an.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Fótons da explosão e brilho ambiente no Ato 3
+      if (fase === 'revelado' && Math.random() < 0.35) {
+        fotons.push({
+          x: cx + (Math.random() - 0.5) * 320,
+          y: cy + 160 + Math.random() * 80,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: -(0.7 + Math.random() * 1.4),
+          r: 1.3 + Math.random() * 2.2,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.008,
+          cor: coresEspectro[Math.floor(Math.random() * coresEspectro.length)]
+        });
+      }
+
+      for (var f = fotons.length - 1; f >= 0; f--) {
+        var p = fotons[f];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (fase !== 'revelado') { p.vx *= 0.97; p.vy *= 0.97; }
+        p.life -= p.decay;
+        if (p.life <= 0) { fotons.splice(f, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.cor;
+        ctx.shadowColor = p.cor;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      insMisticaRafId = requestAnimationFrame(loopCanvas);
+    }
+    insMisticaRafId = requestAnimationFrame(loopCanvas);
+
+    var btnPrisma = document.getElementById('lim-prisma-btn');
+    var ato1 = document.getElementById('lim-ato1');
+    var flashEl = document.getElementById('lim-flash');
+    var bannerEl = document.getElementById('lim-banner-fusao');
+    var cardEl = document.getElementById('lim-card');
+    var jaFundiu = false;
+
+    function iniciarFusao() {
+      if (jaFundiu) return;
+      jaFundiu = true;
+      fase = 'espiral';
+      if (btnPrisma) btnPrisma.classList.add('fundindo');
+
+      setTimeout(function () {
+        fase = 'revelado';
+        if (ato1) ato1.classList.add('saindo');
+        if (flashEl) flashEl.classList.add('ativo');
+        dispararFusaoCanvas();
+
+        setTimeout(function () {
+          if (flashEl) flashEl.classList.remove('ativo');
+          if (bannerEl) bannerEl.classList.add('visivel');
+        }, 220);
+
+        setTimeout(function () {
+          if (bannerEl) bannerEl.classList.remove('visivel');
+          if (ato1) ato1.style.display = 'none';
+          if (cardEl) cardEl.classList.add('visivel');
+        }, 880);
+      }, 580);
+    }
+
+    if (btnPrisma) btnPrisma.addEventListener('click', iniciarFusao);
+    var btnFechar = document.getElementById('lim-btn-fechar');
+    if (btnFechar) {
+      btnFechar.addEventListener('click', function () {
+        fecharAnimacaoInsigniaMistica(opts.onClose);
+      });
+    }
+  }
+
+  /* ==========================================================================
      7. ESCUTA AUTOMÁTICA DO BANCO DE ESTRELAS & SINCRONIZAÇÃO INICIAL
      ========================================================================== */
   global.addEventListener('lab-estrelas-alterado', function (e) {
     var detalhe = (e && e.detail) || {};
     var origem = String(detalhe.origem || '');
+    if (origem === 'insignias') return;
     if (origem.indexOf('simulacao:') === 0) {
       var simId = origem.slice('simulacao:'.length);
       avaliarTodas({ tipo: 'simulacao', simId: simId });
@@ -1009,6 +1822,30 @@
     gerarBrasaoSVG: gerarBrasaoSVG,
     carregarImagemBrasao: carregarImagemBrasao,
     desenharFaixaNoCanvas: desenharFaixaNoCanvas,
-    exibirEntrega: function (item) { if (item) exibirFilaEntrega([item]); }
+    exibirEntrega: function (item) { if (item) exibirFilaEntrega([item]); },
+    misticoConquistado: function () { return misticoJaConquistado(lerDados()); },
+    equiparMistico: equiparMisticoSchrodinger,
+    conquistarMistico: function (origem) {
+      concederMisticoSeNovo(lerDados(), origem || 'teste-loja');
+      abrirAnimacaoMistica();
+    },
+    abrirAnimacaoMistica: abrirAnimacaoMistica,
+    abrirAnimacaoInsigniaMistica: function (opcoes) {
+      var opts = opcoes || {};
+      var item = Object.assign({}, INSIGNIA_MISTICA, {
+        bonusEstrelas: obterBonusEstrelasInsignia('mistico')
+      });
+      abrirAnimacaoInsigniaMistica(item, opts);
+    },
+    testarComboMistico: function () {
+      var item = Object.assign({}, INSIGNIA_MISTICA, {
+        bonusEstrelas: obterBonusEstrelasInsignia('mistico')
+      });
+      abrirAnimacaoInsigniaMistica(item, {
+        onClose: function () {
+          setTimeout(abrirAnimacaoMistica, 260);
+        }
+      });
+    }
   };
 })(window);

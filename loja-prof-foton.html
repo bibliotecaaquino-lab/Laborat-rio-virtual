@@ -1,0 +1,3099 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loja do Professor Fóton · Laboratório Virtual de Estrutura da Matéria</title>
+<meta name="description" content="Loja oficial de acessórios, conjuntos históricos de cientistas e provador interativo do Professor Fóton — FCT Unesp.">
+<link rel="icon" type="image/png" href="logo_atomo.png">
+<link rel="apple-touch-icon" href="logo_atomo.png">
+
+<script>
+  (function () {
+    try {
+      var salvo = localStorage.getItem('lab-tema');
+      if (salvo === 'claro' || salvo === 'escuro') {
+        document.documentElement.dataset.tema = salvo;
+      }
+    } catch (_) {}
+  })();
+</script>
+
+<style>
+/* ============================================================================
+   1. DESIGN TOKENS — IDENTIDADE VISUAL FCT UNESP (ESCURO EDITORIAL & CLARO)
+   ============================================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+:root,
+[data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.88);
+  --bg-input: rgba(20, 27, 38, 0.84);
+  --bg-item: rgba(12, 16, 23, 0.56);
+  --bg-stage: radial-gradient(circle at 50% 38%, #182336 0%, #0d131e 65%, #080b11 100%);
+
+  --grade-cor: rgba(255, 255, 255, 0.024);
+  --grade-tam: 56px;
+  --luz-1: rgba(108, 180, 238, 0.075);
+  --luz-2: rgba(229, 169, 60, 0.05);
+
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --accent: #6cb4ee;
+  --accent-suave: rgba(108, 180, 238, 0.12);
+  --accent-borda: rgba(108, 180, 238, 0.34);
+
+  --ouro: #e5a93c;
+  --ouro-vivo: #fbbf24;
+  --ouro-suave: rgba(229, 169, 60, 0.13);
+  --ouro-borda: rgba(229, 169, 60, 0.42);
+
+  /* Raridades oficiais: Comum (branco), Raro (azul), Épico (roxo), Lendário (dourado) */
+  --rar-comum: #f8fafc;
+  --rar-comum-borda: rgba(248, 250, 252, 0.36);
+  --rar-comum-bg: rgba(248, 250, 252, 0.08);
+  --rar-comum-txt: #f8fafc;
+  --rar-comum-glow: rgba(248, 250, 252, 0.18);
+
+  --rar-raro: #38bdf8;
+  --rar-raro-borda: rgba(56, 189, 248, 0.52);
+  --rar-raro-bg: rgba(56, 189, 248, 0.12);
+  --rar-raro-txt: #7dd3fc;
+  --rar-raro-glow: rgba(56, 189, 248, 0.28);
+
+  --rar-epico: #a855f7;
+  --rar-epico-borda: rgba(192, 132, 252, 0.62);
+  --rar-epico-bg: rgba(168, 85, 247, 0.15);
+  --rar-epico-txt: #d8b4fe;
+  --rar-epico-glow: rgba(168, 85, 247, 0.34);
+
+  --rar-lendario: #fbbf24;
+  --rar-lendario-borda: rgba(251, 191, 36, 0.78);
+  --rar-lendario-bg: rgba(251, 191, 36, 0.15);
+  --rar-lendario-txt: #fde68a;
+  --rar-lendario-glow: rgba(251, 191, 36, 0.42);
+
+  --rar-mistica: #ff6b00;
+  --rar-mistica-borda: rgba(255, 138, 0, 0.88);
+  --rar-mistica-bg: linear-gradient(90deg, rgba(255, 107, 0, 0.28), rgba(251, 191, 36, 0.25));
+  --rar-mistica-txt: #fef08a;
+
+  --ok: #34d399;
+  --ok-bg: rgba(52, 211, 153, 0.13);
+  --ok-borda: rgba(52, 211, 153, 0.4);
+  --err: #f87171;
+  --err-bg: rgba(248, 113, 113, 0.12);
+  --err-borda: rgba(248, 113, 113, 0.38);
+
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+  --sombra-card: 0 8px 24px -14px rgba(0, 0, 0, 0.72);
+  --sombra-hover: 0 16px 34px -16px rgba(0, 0, 0, 0.85);
+
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
+}
+
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.9);
+  --bg-input: #fffdf9;
+  --bg-item: #f1ede4;
+  --bg-stage: radial-gradient(circle at 50% 38%, #1e2d44 0%, #131c2b 65%, #0c111a 100%);
+
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+  --luz-1: rgba(20, 83, 154, 0.06);
+  --luz-2: rgba(180, 105, 24, 0.05);
+
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --accent: #14539a;
+  --accent-suave: rgba(20, 83, 154, 0.09);
+  --accent-borda: rgba(20, 83, 154, 0.28);
+
+  --ouro: #b46918;
+  --ouro-vivo: #d97706;
+  --ouro-suave: rgba(180, 105, 24, 0.1);
+  --ouro-borda: rgba(180, 105, 24, 0.36);
+
+  --rar-comum: #64748b;
+  --rar-comum-borda: rgba(100, 116, 139, 0.42);
+  --rar-comum-bg: #f1f5f9;
+  --rar-comum-txt: #334155;
+  --rar-comum-glow: rgba(100, 116, 139, 0.16);
+
+  --rar-raro: #0284c7;
+  --rar-raro-borda: rgba(2, 132, 199, 0.5);
+  --rar-raro-bg: rgba(2, 132, 199, 0.1);
+  --rar-raro-txt: #0369a1;
+  --rar-raro-glow: rgba(2, 132, 199, 0.2);
+
+  --rar-epico: #7e22ce;
+  --rar-epico-borda: rgba(126, 34, 206, 0.52);
+  --rar-epico-bg: rgba(126, 34, 206, 0.1);
+  --rar-epico-txt: #7e22ce;
+  --rar-epico-glow: rgba(126, 34, 206, 0.22);
+
+  --rar-lendario: #b45309;
+  --rar-lendario-borda: rgba(217, 119, 6, 0.72);
+  --rar-lendario-bg: rgba(245, 158, 11, 0.14);
+  --rar-lendario-txt: #92400e;
+  --rar-lendario-glow: rgba(245, 158, 11, 0.28);
+
+  --ok: #059669;
+  --ok-bg: rgba(5, 150, 105, 0.1);
+  --ok-borda: rgba(5, 150, 105, 0.35);
+  --err: #dc2626;
+  --err-bg: rgba(220, 38, 38, 0.08);
+  --err-borda: rgba(220, 38, 38, 0.3);
+
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
+  --sombra-card: 0 3px 12px rgba(24, 32, 44, 0.06);
+  --sombra-hover: 0 12px 26px -10px rgba(24, 32, 44, 0.16);
+}
+
+html { scroll-behavior: smooth; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  color: var(--txt);
+  background: var(--bg);
+  min-height: 100vh;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Grade milimetrada e iluminação de laboratório */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+  pointer-events: none;
+  z-index: -2;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 80% 10%, var(--luz-1), transparent 46%),
+    radial-gradient(circle at 12% 86%, var(--luz-2), transparent 46%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ============================================================================
+   2. TOPBAR — SINCRONIZADA COM O SITE ORIGINAL E BANCO DE ESTRELAS
+   ============================================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--txt);
+  text-decoration: none;
+}
+.topbar__logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--borda-forte);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.topbar__logo img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.topbar__title {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+.topbar__acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Badge oficial de estrelas (mesmo padrão do banco-estrelas.js) */
+.mg-top-estrelas {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--ouro-borda);
+  background: var(--ouro-suave);
+  color: var(--ouro);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  user-select: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.mg-top-estrelas.mg-pop {
+  transform: scale(1.08);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+}
+.mg-top-estrelas__label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--txt-2);
+  font-family: var(--font-sans);
+}
+
+.btn-top {
+  appearance: none;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt);
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-family: var(--font-sans);
+  font-size: 0.81rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.btn-top:hover {
+  border-color: var(--accent);
+  background: var(--bg-card-hover);
+  transform: translateY(-1px);
+}
+
+/* Botão de alternância de tema (padrão Mural de Insígnias / index.html) */
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.18s, border-color 0.18s, background 0.18s, transform 0.16s;
+}
+.btn-tema:hover {
+  color: var(--txt);
+  border-color: var(--txt-2);
+  background: var(--bg-elevado);
+}
+.btn-tema:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 2px;
+}
+.btn-tema svg {
+  width: 15px;
+  height: 15px;
+  color: var(--ouro);
+  flex-shrink: 0;
+}
+[data-tema="claro"] .btn-tema svg {
+  color: var(--accent);
+}
+.btn-tema .ico-lua { display: none; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+[data-tema="claro"] .btn-tema .ico-lua { display: block; }
+.btn-top--ouro {
+  border-color: var(--ouro-borda);
+  color: var(--ouro);
+  background: var(--ouro-suave);
+}
+.btn-top--ouro:hover {
+  border-color: var(--ouro-vivo);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
+}
+
+/* ============================================================================
+   3. CONTAINER PRINCIPAL & CABEÇALHO DA LOJA
+   ============================================================================ */
+.pagina {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 24px 22px 64px;
+}
+
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+  background: var(--accent-suave);
+  border: 1px solid var(--accent-borda);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.hero__titulo {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+.hero__desc {
+  margin: 0;
+  color: var(--txt-2);
+  font-size: 0.94rem;
+  max-width: 660px;
+}
+.hero__stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.stat-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 11px;
+  padding: 9px 14px;
+  min-width: 120px;
+}
+.stat-pill__lbl {
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+}
+.stat-pill__val {
+  font-size: 1.08rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--txt);
+  margin-top: 2px;
+}
+
+/* ============================================================================
+   4. DESTAQUE MÍSTICO — CHEFE FINAL: O PARADOXO DE SCHRÖDINGER (PALETA INSÍGNIA MÍSTICA)
+   ============================================================================ */
+.boss-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(56, 242, 212, 0.22), transparent 55%),
+    radial-gradient(circle at 85% 88%, rgba(168, 85, 247, 0.22), transparent 55%),
+    radial-gradient(circle at 60% 10%, rgba(250, 204, 21, 0.10), transparent 45%),
+    linear-gradient(160deg, #0b1922 0%, #131127 52%, #19130c 100%);
+  border: 1.5px solid rgba(56, 242, 212, 0.56);
+  box-shadow:
+    0 0 0 1px rgba(192, 132, 252, 0.18) inset,
+    0 18px 48px -18px rgba(56, 242, 212, 0.36),
+    0 0 36px -8px rgba(168, 85, 247, 0.28);
+  color: #ecfeff;
+  user-select: none;
+}
+.boss-banner::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(115deg, transparent 22%, rgba(56, 242, 212, 0.16) 48%, rgba(192, 132, 252, 0.20) 54%, transparent 78%);
+  background-size: 240% 100%;
+  animation: bossShimmer 6.5s linear infinite;
+  pointer-events: none;
+}
+@keyframes bossShimmer {
+  0% { background-position: 180% 0; }
+  100% { background-position: -80% 0; }
+}
+#boss-sparks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.boss-banner__grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: center;
+}
+.boss-banner__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #38f2d4;
+  background: rgba(56, 242, 212, 0.12);
+  border: 1px solid rgba(56, 242, 212, 0.52);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 11px;
+  box-shadow: 0 0 18px rgba(56, 242, 212, 0.24);
+}
+.boss-banner__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38f2d4;
+  box-shadow: 0 0 10px #38f2d4, 0 0 18px #c084fc;
+  animation: pulseBoss 1.6s ease-in-out infinite;
+}
+@keyframes pulseBoss {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.6; }
+}
+.boss-banner__titulo {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.38rem, 2.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg, #ecfeff 0%, #38f2d4 38%, #c084fc 74%, #facc15 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 28px rgba(56, 242, 212, 0.20);
+}
+.boss-banner__desc {
+  margin: 0 0 14px;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  max-width: 680px;
+  line-height: 1.55;
+}
+.boss-banner__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.boss-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #cffafe;
+  background: rgba(11, 25, 34, 0.78);
+  border: 1px solid rgba(56, 242, 212, 0.40);
+  padding: 5px 10px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.boss-banner__visual {
+  position: relative;
+  width: 224px;
+  height: 204px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 48%, rgba(251, 146, 60, 0.32), rgba(251, 191, 36, 0.12) 45%, rgba(10, 6, 12, 0.92) 78%);
+  border: 1.5px solid rgba(251, 191, 36, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  box-shadow: 0 0 36px rgba(255, 107, 0, 0.34) inset, 0 0 30px rgba(251, 191, 36, 0.24);
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.boss-banner__visual svg {
+  display: block;
+  margin-bottom: -2px;
+}
+.boss-banner__eq {
+  position: absolute;
+  top: 7px;
+  left: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #fde68a;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+  letter-spacing: 0.03em;
+  z-index: 3;
+  pointer-events: none;
+}
+.boss-banner__mistica-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #08131a;
+  background: linear-gradient(90deg, #38f2d4, #c084fc, #facc15);
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 0 18px rgba(56, 242, 212, 0.50);
+  margin-left: 8px;
+}
+.boss-banner__status {
+  position: absolute;
+  bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fde68a;
+  background: rgba(15, 8, 5, 0.86);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  padding: 3px 9px;
+  border-radius: 999px;
+  z-index: 3;
+}
+
+/* ============================================================================
+   5. DUAS CAIXAS SELECIONÁVEIS (ACESSÓRIOS AVULSOS vs. CONJUNTOS DE CIENTISTAS)
+   ============================================================================ */
+.seletor-caixas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.caixa-aba {
+  position: relative;
+  text-align: left;
+  width: 100%;
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1.5px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  box-shadow: var(--sombra-card);
+  font-family: var(--font-sans);
+}
+.caixa-aba:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-borda);
+  background: var(--bg-card-hover);
+  box-shadow: var(--sombra-hover);
+}
+.caixa-aba.ativa {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--accent-suave) 100%);
+  box-shadow: 0 0 0 1px var(--accent-borda), 0 14px 32px -18px rgba(108, 180, 238, 0.48);
+}
+.caixa-aba--conjuntos.ativa {
+  border-color: var(--ouro-vivo);
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--ouro-suave) 100%);
+  box-shadow: 0 0 0 1px var(--ouro-borda), 0 14px 32px -18px rgba(251, 191, 36, 0.42);
+}
+.caixa-aba__icone {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda-forte);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.caixa-aba__corpo { flex: 1; min-width: 0; }
+.caixa-aba__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.caixa-aba.ativa .caixa-aba__kicker { color: var(--accent); }
+.caixa-aba--conjuntos.ativa .caixa-aba__kicker { color: var(--ouro); }
+.caixa-aba__titulo {
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.caixa-aba__desc {
+  font-size: 0.83rem;
+  color: var(--txt-2);
+  margin: 0;
+}
+.caixa-aba__badge {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda-forte);
+  color: var(--txt-2);
+  white-space: nowrap;
+}
+.caixa-aba.ativa .caixa-aba__badge {
+  background: var(--accent);
+  color: #0c1017;
+  border-color: transparent;
+}
+.caixa-aba--conjuntos.ativa .caixa-aba__badge {
+  background: var(--ouro-vivo);
+  color: #0c1017;
+  border-color: transparent;
+}
+
+/* ============================================================================
+   6. LAYOUT PRINCIPAL: PROVADOR INTERATIVO (ESQUERDA) + VITRINE (DIREITA)
+   ============================================================================ */
+.loja-layout {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+/* Provador (sticky no desktop) */
+.provador {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 92px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda-forte) transparent;
+  background: var(--bg-card);
+  border: 1px solid var(--borda-forte);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: var(--sombra-card);
+}
+.provador::-webkit-scrollbar { width: 6px; }
+.provador::-webkit-scrollbar-track { background: transparent; }
+.provador::-webkit-scrollbar-thumb { background: var(--borda-forte); border-radius: 999px; }
+.provador__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.provador__titulo {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 600;
+}
+.provador__sub {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.provador__palco {
+  position: relative;
+  border-radius: 15px;
+  background: var(--bg-stage);
+  border: 1px solid rgba(108, 180, 238, 0.25);
+  padding: 14px 12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 274px;
+  overflow: hidden;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+}
+.provador__palco::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(108, 180, 238, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+.provador__svg-wrap {
+  position: relative;
+  z-index: 2;
+  width: 240px;
+  height: 256px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.provador__svg-wrap svg {
+  display: block;
+  margin-bottom: -2px;
+  transition: transform 0.25s ease;
+}
+.provador__svg-wrap.reagindo svg {
+  animation: lrAvatarPop 0.55s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.provador__balao {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 8;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #f8fafc;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.32;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.provador__balao.visivel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.boss-banner__visual-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 224px;
+}
+.boss-balao {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0;
+  max-height: 0;
+  padding: 0 11px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid transparent;
+  color: #f8fafc;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.22s ease, transform 0.22s ease, max-height 0.24s ease, margin-top 0.24s ease, padding 0.24s ease, border-color 0.22s ease;
+}
+.boss-balao.visivel {
+  margin-top: 10px;
+  max-height: 120px;
+  padding: 8px 11px;
+  border-color: rgba(56, 242, 212, 0.65);
+  opacity: 1;
+  transform: translateY(0);
+}
+@keyframes lrAvatarPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.045) translateY(-3px); }
+  70% { transform: scale(0.99); }
+  100% { transform: scale(1); }
+}
+/* --- REAÇÃO MÍSTICA: GATO DE SCHRÖDINGER (COLAPSO 50/50) --- */
+.sch-cat-vivo,
+.sch-cat-fantasma {
+  display: none;
+}
+.colapso-vivo .sch-cat-super,
+.colapso-fantasma .sch-cat-super {
+  display: none;
+}
+.colapso-vivo .sch-cat-vivo {
+  display: inline;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: gatoVivoJump 0.65s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+.colapso-fantasma .sch-cat-fantasma {
+  display: inline;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: gatoFantasmaFloat 2.4s ease-in-out;
+}
+@keyframes gatoVivoJump {
+  0% { transform: translateY(8px) scale(0.88); opacity: 0.6; }
+  45% { transform: translateY(-7px) scale(1.08); opacity: 1; }
+  75% { transform: translateY(1px) scale(0.98); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes gatoFantasmaFloat {
+  0% { transform: translateY(4px) scale(0.92); opacity: 0.25; }
+  25% { transform: translateY(-9px) scale(1.03); opacity: 0.95; }
+  60% { transform: translateY(-13px) translateX(2px) scale(1.02); opacity: 0.85; }
+  100% { transform: translateY(-6px) scale(0.98); opacity: 0.78; }
+}
+/* --- ALAS POR RARIDADE (ESTILO MURAL DE INSÍGNIAS) --- */
+.resumo-raridades-loja {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.rar-stat-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  font-size: 0.76rem;
+}
+.rar-stat-pill__lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--texto);
+}
+.rar-stat-pill__val {
+  font-family: var(--mono, monospace);
+  font-weight: 700;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.ala-loja {
+  margin-bottom: 22px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--borda);
+  background: var(--painel);
+}
+.ala-loja--lendario {
+  border-color: rgba(251, 191, 36, 0.36);
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.08) 0%, var(--painel) 42%);
+}
+.ala-loja--epico {
+  border-color: rgba(192, 132, 252, 0.34);
+  background: linear-gradient(180deg, rgba(192, 132, 252, 0.08) 0%, var(--painel) 42%);
+}
+.ala-loja--raro {
+  border-color: rgba(56, 189, 248, 0.32);
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.07) 0%, var(--painel) 42%);
+}
+.ala-loja--comum {
+  border-color: rgba(148, 163, 184, 0.28);
+}
+.ala-loja__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--borda);
+}
+.ala-loja__kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.ala-loja--lendario .ala-loja__kicker { color: var(--rar-lendario); }
+.ala-loja--epico .ala-loja__kicker { color: var(--rar-epico); }
+.ala-loja--raro .ala-loja__kicker { color: var(--rar-raro); }
+.ala-loja--comum .ala-loja__kicker { color: var(--muted); }
+.ala-loja__titulo {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--texto);
+}
+.ala-loja__sub {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.ala-loja__contador {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px solid var(--borda);
+  color: var(--texto);
+}
+.btn--conquista {
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde047;
+  cursor: default;
+}
+@media (max-width: 720px) {
+  .resumo-raridades-loja { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ala-loja__head { flex-direction: column; align-items: flex-start; }
+}
+@keyframes lrRadarSpin {
+  0% { transform: rotate(0deg); opacity: 0.22; }
+  35% { opacity: 0.65; }
+  100% { transform: rotate(360deg); opacity: 0.12; }
+}
+@keyframes lrPulseGlow {
+  0%, 100% { opacity: 0.35; }
+  25%, 70% { opacity: 1; }
+}
+@keyframes lrPlaneGlide {
+  0% { transform: translate(174px, 52px) rotate(-14deg); }
+  35% { transform: translate(181px, 44px) rotate(-24deg) scale(1.08); }
+  70% { transform: translate(168px, 49px) rotate(-8deg) scale(1.04); }
+  100% { transform: translate(174px, 52px) rotate(-14deg); }
+}
+@keyframes lrSkatePop {
+  0% { transform: translate(132px, 146px) rotate(38deg); }
+  30% { transform: translate(136px, 134px) rotate(45deg) scale(1.05); }
+  65% { transform: translate(131px, 149px) rotate(36deg); }
+  100% { transform: translate(132px, 146px) rotate(38deg); }
+}
+@keyframes lrHeadlightBlink {
+  0%, 100% { opacity: 0.32; transform: scale(1); }
+  20%, 55% { opacity: 1; transform: scale(1.38); }
+  38%, 75% { opacity: 0.25; transform: scale(0.95); }
+}
+@keyframes lrEcgPulse {
+  0% { stroke-dashoffset: 90; opacity: 0.4; }
+  50% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -90; opacity: 0.85; }
+}
+.reagindo .lr-radar {
+  transform-origin: 110px 112px;
+  animation: lrRadarSpin 1.7s cubic-bezier(0.35, 0, 0.25, 1);
+}
+.reagindo .lr-radio,
+.reagindo .lr-lens-glint,
+.reagindo .lr-stars,
+.reagindo .lr-cross-glow {
+  animation: lrPulseGlow 1.5s ease-in-out;
+}
+.reagindo .lr-plane {
+  animation: lrPlaneGlide 1.9s ease-in-out;
+}
+.reagindo .lr-skate {
+  animation: lrSkatePop 1.35s ease-out;
+}
+.reagindo .lr-headlight {
+  transform-origin: 203px 175px;
+  animation: lrHeadlightBlink 1.5s ease-in-out;
+}
+.reagindo .lr-ecg {
+  stroke-dasharray: 90;
+  animation: lrEcgPulse 1.6s ease-in-out;
+}
+
+.provador__faixa-prova {
+  display: none;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(108, 180, 238, 0.13);
+  border: 1px solid var(--accent-borda);
+  font-size: 0.8rem;
+}
+.provador__faixa-prova.visivel { display: block; }
+.provador__faixa-prova-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.provador__faixa-prova strong { color: var(--accent); }
+.provador__faixa-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.provador__bloco {
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid var(--borda);
+}
+.provador__bloco-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mini-chip {
+  appearance: none;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-item);
+  color: var(--txt-2);
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: all 0.15s ease;
+}
+.mini-chip:hover { border-color: var(--accent-borda); color: var(--txt); }
+.mini-chip.ativo {
+  background: var(--accent-suave);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.pele-row,
+.cor-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.pele-swatch,
+.cor-swatch {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--borda-forte);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.22);
+}
+.pele-swatch:hover,
+.cor-swatch:hover { transform: scale(1.1); border-color: var(--accent-borda); }
+.pele-swatch.ativo,
+.cor-swatch.ativo {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--accent);
+  transform: scale(1.08);
+}
+
+.equipados-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 170px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.equipado-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  font-size: 0.77rem;
+}
+.equipado-item__slot {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.equipado-item__rm {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+.equipado-item__rm:hover { color: var(--err); background: var(--err-bg); }
+
+/* ============================================================================
+   7. BARRA DE FILTROS & CONTROLES DA VITRINE
+   ============================================================================ */
+.filtros-painel {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 15px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.filtros-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.filtros-grupo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.filtro-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 2px;
+}
+.filtro-btn {
+  appearance: none;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-item);
+  color: var(--txt-2);
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+}
+.filtro-btn:hover { border-color: var(--accent-borda); color: var(--txt); }
+.filtro-btn.ativo {
+  background: var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
+  border-color: transparent;
+}
+.filtro-btn--grupo {
+  border-style: dashed;
+  border-color: var(--accent-borda);
+}
+.filtros-categorias-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 10px;
+  border-top: 1px solid var(--borda);
+}
+.filtros-cat-linha {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.filtro-lbl--sec {
+  min-width: 112px;
+}
+.dot-rar {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-rar--comum { background: var(--rar-comum); }
+.dot-rar--raro { background: var(--rar-raro); }
+.dot-rar--epico { background: var(--rar-epico); }
+.dot-rar--lendario { background: var(--rar-lendario); box-shadow: 0 0 8px var(--rar-lendario); }
+
+.busca-input {
+  background: var(--bg-input);
+  border: 1px solid var(--borda-forte);
+  color: var(--txt);
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  min-width: 210px;
+  outline: none;
+}
+.busca-input:focus { border-color: var(--accent); }
+
+/* ============================================================================
+   8. CARDS DE ACESSÓRIOS AVULSOS (SOMENTE IMAGEM INDIVIDUAL DO ACESSÓRIO)
+   ============================================================================ */
+.grid-acessorios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 15px;
+}
+.item-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1.5px solid var(--borda);
+  border-radius: 15px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: var(--sombra-card);
+  overflow: hidden;
+}
+.item-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sombra-hover);
+}
+.item-card[data-rar="comum"] { border-color: var(--rar-comum-borda); }
+.item-card[data-rar="raro"] { border-color: var(--rar-raro-borda); box-shadow: 0 8px 24px -16px var(--rar-raro-glow); }
+.item-card[data-rar="epico"] { border-color: var(--rar-epico-borda); box-shadow: 0 8px 26px -14px var(--rar-epico-glow); }
+.item-card[data-rar="lendario"] {
+  border-color: var(--rar-lendario-borda);
+  box-shadow: 0 10px 30px -12px var(--rar-lendario-glow);
+}
+.item-card[data-rar="lendario"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, transparent 30%, rgba(251, 191, 36, 0.12) 50%, transparent 70%);
+  pointer-events: none;
+}
+.item-card.equipado {
+  box-shadow: 0 0 0 1.5px var(--ok), var(--sombra-hover);
+}
+
+.item-card__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.rar-pill {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.rar-pill--comum { color: var(--rar-comum-txt); background: var(--rar-comum-bg); border-color: var(--rar-comum-borda); }
+.rar-pill--raro { color: var(--rar-raro-txt); background: var(--rar-raro-bg); border-color: var(--rar-raro-borda); }
+.rar-pill--epico { color: var(--rar-epico-txt); background: var(--rar-epico-bg); border-color: var(--rar-epico-borda); }
+.rar-pill--lendario { color: var(--rar-lendario-txt); background: var(--rar-lendario-bg); border-color: var(--rar-lendario-borda); }
+
+.cat-tag {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+.item-card__vitrine {
+  position: relative;
+  height: 122px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.06), rgba(10, 14, 22, 0.68));
+  border: 1px solid var(--borda);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+[data-tema="claro"] .item-card__vitrine {
+  background: radial-gradient(circle at 50% 45%, #23324a, #121a28);
+}
+.item-card[data-rar="raro"] .item-card__vitrine {
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.2), #0d1421 75%);
+}
+.item-card[data-rar="epico"] .item-card__vitrine {
+  background: radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.24), #120d1f 75%);
+}
+.item-card[data-rar="lendario"] .item-card__vitrine {
+  background: radial-gradient(circle at 50% 45%, rgba(251, 191, 36, 0.28), #18120a 75%);
+}
+.item-card__status-selo {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+.selo-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-borda); }
+.selo-eq { background: #10b981; color: #052e16; }
+
+.item-card__nome {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.item-card__desc {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--txt-2);
+  flex: 1;
+}
+.item-card__rodape {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+.preco-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ouro);
+}
+.preco-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.acoes-par {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.btn {
+  appearance: none;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-family: var(--font-sans);
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-item);
+  color: var(--txt);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.16s ease;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent); }
+.btn--provar { color: var(--accent); border-color: var(--accent-borda); background: var(--accent-suave); }
+.btn--provar.ativo { background: var(--accent); color: #0c1017; }
+.btn--comprar { background: var(--ouro-vivo); color: #1c1104; border-color: transparent; }
+.btn--comprar:hover:not(:disabled) { filter: brightness(1.07); }
+.btn--comprar:disabled {
+  background: var(--bg-item);
+  color: var(--muted);
+  border-color: var(--borda);
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+.btn--equipar { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-borda); }
+.btn--equipado { background: var(--ok); color: #052e16; border-color: transparent; }
+.btn--full { grid-column: 1 / -1; }
+
+/* ============================================================================
+   9. ABA 2 — CONJUNTOS DE CIENTISTAS HISTÓRICOS
+   ============================================================================ */
+.grid-conjuntos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 18px;
+}
+.set-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1.5px solid var(--borda-forte);
+  border-radius: 17px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--sombra-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.set-card:hover { transform: translateY(-2px); box-shadow: var(--sombra-hover); }
+.set-card[data-rar="raro"] { border-color: var(--rar-raro-borda); }
+.set-card[data-rar="epico"] { border-color: var(--rar-epico-borda); }
+.set-card[data-rar="lendario"] {
+  border-color: var(--rar-lendario-borda);
+  background: linear-gradient(160deg, var(--bg-card) 55%, rgba(251, 191, 36, 0.08) 100%);
+  box-shadow: 0 12px 34px -16px var(--rar-lendario-glow);
+}
+
+.set-card__head {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+.set-card__retrato {
+  width: 112px;
+  height: 124px;
+  border-radius: 13px;
+  background: var(--bg-stage);
+  border: 1px solid var(--borda-forte);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.set-card__meta { min-width: 0; }
+.set-card__epoca {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.set-card__nome {
+  margin: 4px 0 3px;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.set-card__foco {
+  margin: 0;
+  font-size: 0.79rem;
+  color: var(--txt-2);
+}
+
+.progresso-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.progresso-topo {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--txt-2);
+}
+.progresso-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  overflow: hidden;
+}
+.progresso-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--ouro-vivo));
+  transition: width 0.35s ease;
+}
+
+.set-pecas {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.set-peca {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+}
+.set-peca.possui { border-color: var(--ok-borda); }
+.set-peca__info { min-width: 0; }
+.set-peca__nome {
+  font-size: 0.81rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.set-peca__slot {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.set-peca__btns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-mini {
+  appearance: none;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt);
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-sans);
+}
+.btn-mini:hover:not(:disabled) { border-color: var(--accent); }
+.btn-mini--buy { background: var(--ouro-vivo); color: #1c1104; border-color: transparent; }
+.btn-mini--buy:disabled { background: var(--bg-card); color: var(--muted); opacity: 0.65; cursor: not-allowed; }
+.btn-mini--eq { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-borda); }
+.btn-mini--eq.on { background: var(--ok); color: #052e16; }
+
+.set-card__rodape {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* ============================================================================
+   10. TOAST DE NOTIFICAÇÃO & ESTADO VAZIO
+   ============================================================================ */
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 300;
+  background: var(--bg-elevado);
+  color: var(--txt);
+  border: 1px solid var(--borda-forte);
+  border-left: 4px solid var(--ouro-vivo);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.75);
+  transform: translateY(18px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  max-width: 340px;
+}
+.toast.visivel { opacity: 1; transform: translateY(0); }
+.toast.erro { border-left-color: var(--err); }
+.toast.ok { border-left-color: var(--ok); }
+
+.vazio {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 42px 20px;
+  border-radius: 14px;
+  border: 1px dashed var(--borda-forte);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ============================================================================
+   11. RESPONSIVIDADE
+   ============================================================================ */
+@media (max-width: 1020px) {
+  .loja-layout { grid-template-columns: 1fr; }
+  .provador { position: static; max-height: none; overflow-y: visible; }
+  .boss-banner__grid { grid-template-columns: 1fr; }
+  .boss-banner__visual-col { width: 100%; }
+  .boss-banner__visual { width: 100%; height: 156px; }
+}
+@media (max-width: 720px) {
+  .seletor-caixas { grid-template-columns: 1fr; }
+  .grid-conjuntos { grid-template-columns: 1fr; }
+  .set-card__head { grid-template-columns: 92px 1fr; }
+  .set-card__retrato { width: 92px; height: 104px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================= TOPBAR ============================= -->
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__brand" href="index.html">
+      <span class="topbar__logo"><img src="logo_atomo.png" alt="Logo Lab. Estrutura da Matéria"></span>
+      <span class="topbar__title">Loja do Professor Fóton · Lab. Estrutura da Matéria</span>
+    </a>
+
+    <div class="topbar__acoes">
+      <div id="mg-banco-estrelas" class="mg-top-estrelas" title="Saldo de estrelas conquistadas nos jogos e simulações">
+        <span id="estrela-ico-top"></span>
+        <span id="saldo-valor">0</span>
+        <span class="mg-top-estrelas__label">estrelas</span>
+      </div>
+      <a class="btn-top" href="index.html">← Voltar ao Laboratório</a>
+      <a class="btn-top" href="mural-insignias.html">Mural de Insígnias</a>
+      <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro/escuro">
+        <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2"/><path d="M12 20v2"/>
+          <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+          <path d="M2 12h2"/><path d="M20 12h2"/>
+          <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+        <svg class="ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+        <span id="btn-tema-texto" class="btn-tema__texto">Claro</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ============================= CABEÇALHO ============================= -->
+  <section class="hero">
+    <div>
+      <div class="hero__kicker">✦ Sistema de Recompensas Científicas</div>
+      <h1 class="hero__titulo">Personalize o Professor Fóton</h1>
+      <p class="hero__desc">
+        Troque as estrelas conquistadas nos minigames e simulações por acessórios combináveis,
+        efeitos quânticos, companheiros e conjuntos históricos de grandes físicos e físicas.
+      </p>
+    </div>
+    <div class="hero__stats">
+      <div class="stat-pill">
+        <div class="stat-pill__lbl">Acessórios</div>
+        <div class="stat-pill__val" id="stat-acessorios">0 / 0</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill__lbl">Conjuntos</div>
+        <div class="stat-pill__val" id="stat-conjuntos">0 / 15</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========= DESTAQUE MÍSTICO (ÚNICO): CHEFE FINAL SCHRÖDINGER (APENAS VISUAL) ========= -->
+  <section class="boss-banner" aria-label="Destaque Místico: Desafio Especial O Paradoxo de Schrödinger">
+    <canvas id="boss-sparks" aria-hidden="true"></canvas>
+    <div class="boss-banner__grid">
+      <div>
+        <div class="boss-banner__eyebrow">
+          <span class="boss-banner__dot"></span>
+          EDIÇÃO ÚNICA · ERWIN SCHRÖDINGER
+          <span class="boss-banner__mistica-pill">✦ MÍSTICA</span>
+        </div>
+        <h2 class="boss-banner__titulo">DESAFIO ESPECIAL: O PARADOXO DE SCHRÖDINGER</h2>
+        <p class="boss-banner__desc">
+          O único conjunto de raridade <strong>Mística</strong> da loja, reservado exclusivamente para o desafio de chefe final.
+          Em breve, enfrente a superposição quântica para conquistar o visual supremo de Erwin Schrödinger com traje de lapelas douradas,
+          equação de onda <em>iℏ∂ψ/∂t = Ĥψ</em>, aura laranja-dourada intensa e o gato de Schrödinger em superposição.
+        </p>
+        <div class="boss-banner__tags">
+          <span class="boss-tag">✦ Raridade Mística (Única)</span>
+          <span class="boss-tag">⚡ Aura Laranja &amp; Dourada</span>
+          <span class="boss-tag">ψ iℏ∂ψ/∂t = Ĥψ</span>
+          <span class="boss-tag">🐱 Pet Exclusivo: Gato de Schrödinger</span>
+        </div>
+        <div id="boss-banner-acoes" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;"></div>
+      </div>
+
+      <div class="boss-banner__visual-col">
+        <div class="boss-banner__visual">
+          <span class="boss-banner__eq">iℏ∂ψ/∂t = Ĥψ</span>
+          <div id="boss-schrodinger-avatar"></div>
+          <span class="boss-banner__status" id="boss-banner-status">Mística · Exclusiva do Desafio</span>
+        </div>
+        <div class="boss-balao" id="boss-balao" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========= DUAS CAIXAS SELECIONÁVEIS (AVULSOS vs CONJUNTOS) ========= -->
+  <section class="seletor-caixas" role="tablist" aria-label="Seções principais da loja">
+    <button type="button" class="caixa-aba ativa" id="aba-avulsos" role="tab" aria-selected="true">
+      <div class="caixa-aba__icone" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34" fill="none">
+          <path d="M10 29 C10 17, 17 12, 24 12 C31 12, 38 17, 38 29 Z" fill="#f4c41c" stroke="#d62828" stroke-width="2.2"/>
+          <path d="M7 29 Q24 23 41 29 Q39 33 24 30 Q9 33 7 29 Z" fill="#dc2626"/>
+          <circle cx="37" cy="11" r="4" fill="#6cb4ee"/>
+          <path d="M37 5 V17 M31 11 H43" stroke="#e0f2fe" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="caixa-aba__corpo">
+        <div class="caixa-aba__kicker">Aba 1 · Personalização Livre</div>
+        <h2 class="caixa-aba__titulo">Acessórios Avulsos</h2>
+        <p class="caixa-aba__desc">Cabeça, rosto, pescoço, vestimentas, costas, efeitos e companheiros combináveis.</p>
+      </div>
+      <span class="caixa-aba__badge" id="badge-avulsos">0 itens</span>
+    </button>
+
+    <button type="button" class="caixa-aba caixa-aba--conjuntos" id="aba-conjuntos" role="tab" aria-selected="false">
+      <div class="caixa-aba__icone" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34" fill="none">
+          <ellipse cx="24" cy="24" rx="18" ry="7" stroke="#fbbf24" stroke-width="2" transform="rotate(-25 24 24)"/>
+          <ellipse cx="24" cy="24" rx="18" ry="7" stroke="#c084fc" stroke-width="2" transform="rotate(25 24 24)"/>
+          <circle cx="24" cy="24" r="5" fill="#fbbf24"/>
+          <circle cx="38" cy="15" r="3" fill="#38bdf8"/>
+        </svg>
+      </div>
+      <div class="caixa-aba__corpo">
+        <div class="caixa-aba__kicker">Aba 2 · Cientistas &amp; Criadores</div>
+        <h2 class="caixa-aba__titulo">Conjuntos de Cientistas</h2>
+        <p class="caixa-aba__desc">Einstein, Newton, Tesla, Marie Curie, Bohr, Oppenheimer e os 5 Conjuntos Lendários dos Criadores.</p>
+      </div>
+      <span class="caixa-aba__badge" id="badge-conjuntos">20 conjuntos</span>
+    </button>
+  </section>
+
+  <!-- ========= LAYOUT PRINCIPAL: PROVADOR + VITRINE ========= -->
+  <div class="loja-layout">
+
+    <!-- PROVADOR INTERATIVO -->
+    <aside class="provador" aria-label="Provador interativo">
+      <div class="provador__topo">
+        <div>
+          <h3 class="provador__titulo">Provador</h3>
+          <div class="provador__sub" id="provador-modo-lbl">Visual equipado atualmente</div>
+        </div>
+        <button type="button" class="mini-chip" id="btn-restaurar-visual" title="Voltar ao visual inicial padrão">
+          Padrão
+        </button>
+      </div>
+
+      <div class="provador__palco">
+        <div class="provador__balao" id="provador-balao" aria-live="polite"></div>
+        <div class="provador__svg-wrap" id="provador-avatar"></div>
+      </div>
+
+      <!-- Banner exibido somente quando o jogador clica em "Provar" -->
+      <div class="provador__faixa-prova" id="faixa-prova">
+        <div class="provador__faixa-prova-topo">
+          <span>Provando: <strong id="prova-nome">—</strong></span>
+          <button type="button" class="mini-chip" id="btn-sair-prova">Fechar prévia</button>
+        </div>
+        <div class="provador__faixa-acoes" id="prova-acoes"></div>
+      </div>
+
+      <!-- Estilo Facial Base (Masculino / Feminino / Neutro) -->
+      <div class="provador__bloco">
+        <div class="provador__bloco-lbl">
+          <span>Traços Faciais Base</span>
+          <span>Livre</span>
+        </div>
+        <div class="chip-row" id="controles-perfil">
+          <button type="button" class="mini-chip ativo" data-perfil="classico">Masculino</button>
+          <button type="button" class="mini-chip" data-perfil="feminino">Feminino</button>
+          <button type="button" class="mini-chip" data-perfil="neutro">Neutro</button>
+          <button type="button" class="mini-chip" id="btn-toggle-oculos" title="Remover ou recolocar os óculos">Sem óculos</button>
+        </div>
+      </div>
+
+      <!-- Tom de Pele Gratuito -->
+      <div class="provador__bloco">
+        <div class="provador__bloco-lbl">
+          <span>Tom de Pele</span>
+          <span>Gratuito</span>
+        </div>
+        <div class="pele-row" id="controles-pele">
+          <button type="button" class="pele-swatch" data-pele="tom_1" aria-label="Tom de pele 1" style="background:#f6d2bc"></button>
+          <button type="button" class="pele-swatch ativo" data-pele="tom_2" aria-label="Tom de pele 2" style="background:#efc09d"></button>
+          <button type="button" class="pele-swatch" data-pele="tom_3" aria-label="Tom de pele 3" style="background:#dca778"></button>
+          <button type="button" class="pele-swatch" data-pele="tom_4" aria-label="Tom de pele 4" style="background:#c18656"></button>
+          <button type="button" class="pele-swatch" data-pele="tom_5" aria-label="Tom de pele 5" style="background:#965d38"></button>
+          <button type="button" class="pele-swatch" data-pele="tom_6" aria-label="Tom de pele 6" style="background:#683d24"></button>
+        </div>
+      </div>
+
+      <!-- Cor do Cabelo (Gratuita) -->
+      <div class="provador__bloco">
+        <div class="provador__bloco-lbl">
+          <span>Cor do Cabelo</span>
+          <span>Gratuito</span>
+        </div>
+        <div class="cor-row" id="controles-cor-cabelo">
+          <button type="button" class="cor-swatch" data-cor-cabelo="preto" aria-label="Cor de cabelo 1" style="background:#1f1b1a"></button>
+          <button type="button" class="cor-swatch" data-cor-cabelo="castanho_esc" aria-label="Cor de cabelo 2" style="background:#3d281e"></button>
+          <button type="button" class="cor-swatch ativo" data-cor-cabelo="castanho" aria-label="Cor de cabelo 3" style="background:#63412c"></button>
+          <button type="button" class="cor-swatch" data-cor-cabelo="castanho_claro" aria-label="Cor de cabelo 4" style="background:#8b5e3c"></button>
+          <button type="button" class="cor-swatch" data-cor-cabelo="loiro_esc" aria-label="Cor de cabelo 5" style="background:#b5893e"></button>
+          <button type="button" class="cor-swatch" data-cor-cabelo="loiro" aria-label="Cor de cabelo 6" style="background:#d8b25c"></button>
+          <button type="button" class="cor-swatch" data-cor-cabelo="ruivo" aria-label="Cor de cabelo 7" style="background:#a84423"></button>
+          <button type="button" class="cor-swatch" data-cor-cabelo="grisalho" aria-label="Cor de cabelo 8" style="background:#7a828e"></button>
+          <button type="button" class="cor-swatch" data-cor-cabelo="branco" aria-label="Cor de cabelo 9" style="background:#dce2ea"></button>
+          <button type="button" class="cor-swatch" data-cor-cabelo="vinho" aria-label="Cor de cabelo 10" style="background:#6d213c"></button>
+        </div>
+      </div>
+
+      <!-- Cor da Sobrancelha (Gratuita) -->
+      <div class="provador__bloco" id="bloco-cor-sobrancelha">
+        <div class="provador__bloco-lbl">
+          <span>Cor da Sobrancelha</span>
+          <span>Gratuito</span>
+        </div>
+        <div class="cor-row" id="controles-cor-sobrancelha">
+          <button type="button" class="cor-swatch" data-cor-sobrancelha="preto" aria-label="Cor de sobrancelha 1" style="background:#1f1b1a"></button>
+          <button type="button" class="cor-swatch ativo" data-cor-sobrancelha="castanho_esc" aria-label="Cor de sobrancelha 2" style="background:#3d281e"></button>
+          <button type="button" class="cor-swatch" data-cor-sobrancelha="castanho" aria-label="Cor de sobrancelha 3" style="background:#63412c"></button>
+          <button type="button" class="cor-swatch" data-cor-sobrancelha="castanho_claro" aria-label="Cor de sobrancelha 4" style="background:#8b5e3c"></button>
+          <button type="button" class="cor-swatch" data-cor-sobrancelha="loiro_esc" aria-label="Cor de sobrancelha 5" style="background:#b5893e"></button>
+          <button type="button" class="cor-swatch" data-cor-sobrancelha="loiro" aria-label="Cor de sobrancelha 6" style="background:#d8b25c"></button>
+          <button type="button" class="cor-swatch" data-cor-sobrancelha="ruivo" aria-label="Cor de sobrancelha 7" style="background:#a84423"></button>
+          <button type="button" class="cor-swatch" data-cor-sobrancelha="grisalho" aria-label="Cor de sobrancelha 8" style="background:#7a828e"></button>
+          <button type="button" class="cor-swatch" data-cor-sobrancelha="branco" aria-label="Cor de sobrancelha 9" style="background:#dce2ea"></button>
+          <button type="button" class="cor-swatch" data-cor-sobrancelha="vinho" aria-label="Cor de sobrancelha 10" style="background:#6d213c"></button>
+        </div>
+      </div>
+
+      <!-- Cor da Barba / Bigode (Gratuita — exibida apenas com barba/bigode ativo) -->
+      <div class="provador__bloco" id="bloco-cor-barba" style="display:none;">
+        <div class="provador__bloco-lbl">
+          <span>Cor da Barba / Bigode</span>
+          <span>Gratuito</span>
+        </div>
+        <div class="cor-row" id="controles-cor-barba">
+          <button type="button" class="cor-swatch" data-cor-barba="preto" aria-label="Cor de barba 1" style="background:#1f1b1a"></button>
+          <button type="button" class="cor-swatch ativo" data-cor-barba="castanho_esc" aria-label="Cor de barba 2" style="background:#3d281e"></button>
+          <button type="button" class="cor-swatch" data-cor-barba="castanho" aria-label="Cor de barba 3" style="background:#63412c"></button>
+          <button type="button" class="cor-swatch" data-cor-barba="castanho_claro" aria-label="Cor de barba 4" style="background:#8b5e3c"></button>
+          <button type="button" class="cor-swatch" data-cor-barba="loiro_esc" aria-label="Cor de barba 5" style="background:#b5893e"></button>
+          <button type="button" class="cor-swatch" data-cor-barba="loiro" aria-label="Cor de barba 6" style="background:#d8b25c"></button>
+          <button type="button" class="cor-swatch" data-cor-barba="ruivo" aria-label="Cor de barba 7" style="background:#a84423"></button>
+          <button type="button" class="cor-swatch" data-cor-barba="grisalho" aria-label="Cor de barba 8" style="background:#7a828e"></button>
+          <button type="button" class="cor-swatch" data-cor-barba="branco" aria-label="Cor de barba 9" style="background:#dce2ea"></button>
+          <button type="button" class="cor-swatch" data-cor-barba="vinho" aria-label="Cor de barba 10" style="background:#6d213c"></button>
+        </div>
+      </div>
+
+      <!-- Expressões Oficiais do prof-foton.js -->
+      <div class="provador__bloco">
+        <div class="provador__bloco-lbl">
+          <span>Expressão</span>
+          <span>Oficial</span>
+        </div>
+        <div class="chip-row" id="controles-expressao">
+          <button type="button" class="mini-chip ativo" data-exp="neutro">Neutro</button>
+          <button type="button" class="mini-chip" data-exp="empolgado">Empolgado</button>
+          <button type="button" class="mini-chip" data-exp="pensativo">Pensativo</button>
+          <button type="button" class="mini-chip" data-exp="preocupado">Preocupado</button>
+          <button type="button" class="mini-chip" data-exp="eureka">Eureka</button>
+          <button type="button" class="mini-chip" data-exp="comemorando">Festa</button>
+        </div>
+      </div>
+
+      <!-- Peças Equipadas Atualmente -->
+      <div class="provador__bloco">
+        <div class="provador__bloco-lbl">
+          <span>Itens Equipados</span>
+          <span id="equipados-qtd">0</span>
+        </div>
+        <div class="equipados-lista" id="equipados-lista"></div>
+      </div>
+    </aside>
+
+    <!-- ÁREA DA VITRINE -->
+    <section aria-label="Vitrine da loja">
+      <div class="filtros-painel">
+        <div class="filtros-linha">
+          <div class="filtros-grupo" id="filtros-raridade">
+            <span class="filtro-lbl">Alas:</span>
+            <button type="button" class="filtro-btn ativo" data-rar="todas">Todas</button>
+            <button type="button" class="filtro-btn" data-rar="lendario"><span class="dot-rar dot-rar--lendario"></span>Lendário</button>
+            <button type="button" class="filtro-btn" data-rar="epico"><span class="dot-rar dot-rar--epico"></span>Épico</button>
+            <button type="button" class="filtro-btn" data-rar="raro"><span class="dot-rar dot-rar--raro"></span>Raro</button>
+            <button type="button" class="filtro-btn" data-rar="comum"><span class="dot-rar dot-rar--comum"></span>Comum</button>
+          </div>
+          <input type="search" id="busca-loja" class="busca-input" placeholder="Buscar acessório ou cientista...">
+        </div>
+
+        <div class="filtros-categorias-wrap" id="linha-categorias">
+          <div class="filtros-cat-linha" id="filtros-categoria">
+            <span class="filtro-lbl filtro-lbl--sec">Personalização:</span>
+            <button type="button" class="filtro-btn ativo" data-cat="todas">Todas</button>
+            <button type="button" class="filtro-btn filtro-btn--grupo" data-cat="grupo_personalizacao">Visual Base</button>
+            <button type="button" class="filtro-btn" data-cat="cabelo">Cabelos</button>
+            <button type="button" class="filtro-btn" data-cat="olhos">Olhares</button>
+            <button type="button" class="filtro-btn" data-cat="rosto">Rosto</button>
+            <button type="button" class="filtro-btn" data-cat="oculos">Óculos</button>
+          </div>
+          <div class="filtros-cat-linha" id="filtros-colecao">
+            <span class="filtro-lbl filtro-lbl--sec">Coleção:</span>
+            <button type="button" class="filtro-btn filtro-btn--grupo" data-cat="grupo_colecao">Itens de Coleção</button>
+            <button type="button" class="filtro-btn" data-cat="chapeu">Chapéus</button>
+            <button type="button" class="filtro-btn" data-cat="roupa">Vestimenta</button>
+            <button type="button" class="filtro-btn" data-cat="pescoco">Pescoço</button>
+            <button type="button" class="filtro-btn" data-cat="costas">Costas</button>
+            <button type="button" class="filtro-btn" data-cat="efeito">Efeitos</button>
+            <button type="button" class="filtro-btn" data-cat="pet">Companheiros</button>
+            <button type="button" class="filtro-btn" data-cat="extra">Extras</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="resumo-raridades-loja" id="resumo-raridades-loja"></div>
+
+      <!-- Container dinâmico das duas abas -->
+      <div id="vitrine-conteudo"></div>
+    </section>
+
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="banco-estrelas.js"></script>
+<script src="foton-visual.js"></script>
+<script src="sistema-insignias.js"></script>
+<script src="perfil-aluno.js"></script>
+<script>
+(function () {
+  'use strict';
+  var FV = window.FotonVisual;
+  if (!FV) return;
+  var STORAGE_KEY = FV.STORAGE_KEY;
+  var RAR_LABEL = FV.RAR_LABEL;
+  var SLOT_LABEL = FV.SLOT_LABEL;
+  var ACESSORIOS = FV.ACESSORIOS;
+  var CONJUNTOS = FV.CONJUNTOS;
+  var TODOS_ITENS = FV.TODOS_ITENS;
+  var TONS_PELE = FV.TONS_PELE;
+  var PELE_MIGRA = FV.PELE_MIGRA;
+  var CORES_CABELO = FV.CORES_CABELO;
+  var EQUIPADOS_PADRAO = FV.EQUIPADOS_PADRAO;
+  var estrelaSVG = FV.estrelaSVG;
+  var iconeAcessorioSVG = FV.iconeAcessorioSVG;
+  var renderProfessorFoton = FV.renderProfessorFoton;
+  function carregarEstado() {
+    var base = {
+      estrelasSaldo: 0,
+      estrelasGanhasTotal: 0,
+      estrelasGastasTotal: 0,
+      loja: {
+        itensComprados: ['bone_classico', 'cabelo_calvo', 'cabelo_fem_padrao', 'oculos_classico', 'gravata_borboleta', 'jaleco_classico'],
+        equipados: Object.assign({}, EQUIPADOS_PADRAO),
+        perfil: 'classico',
+        pele: 'tom_2',
+        corCabelo: 'castanho',
+        corSobrancelha: 'castanho_esc',
+        corBarba: 'castanho_esc',
+        expressao: 'neutro',
+        historico: []
+      }
+    };
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
+        return base;
+      }
+      var parsed = JSON.parse(raw) || {};
+      if (typeof parsed.estrelasSaldo !== 'number') parsed.estrelasSaldo = 0;
+      if (!parsed.loja || typeof parsed.loja !== 'object') parsed.loja = base.loja;
+      if (!Array.isArray(parsed.loja.itensComprados)) parsed.loja.itensComprados = [];
+      ['bone_classico', 'cabelo_calvo', 'cabelo_fem_padrao', 'oculos_classico', 'gravata_borboleta', 'jaleco_classico'].forEach(function (g) {
+        if (parsed.loja.itensComprados.indexOf(g) === -1) parsed.loja.itensComprados.push(g);
+      });
+      if (!parsed.loja.equipados || typeof parsed.loja.equipados !== 'object') {
+        parsed.loja.equipados = Object.assign({}, EQUIPADOS_PADRAO);
+      } else {
+        Object.keys(EQUIPADOS_PADRAO).forEach(function (k) {
+          if (!(k in parsed.loja.equipados)) parsed.loja.equipados[k] = EQUIPADOS_PADRAO[k];
+        });
+      }
+      if (!parsed.loja.perfil) parsed.loja.perfil = 'classico';
+      if (PELE_MIGRA[parsed.loja.pele]) parsed.loja.pele = PELE_MIGRA[parsed.loja.pele];
+      if (!parsed.loja.pele || !TONS_PELE[parsed.loja.pele]) parsed.loja.pele = 'tom_2';
+      if (!parsed.loja.corCabelo || !CORES_CABELO[parsed.loja.corCabelo]) parsed.loja.corCabelo = 'castanho';
+      if (!parsed.loja.corSobrancelha || !CORES_CABELO[parsed.loja.corSobrancelha]) parsed.loja.corSobrancelha = 'castanho_esc';
+      if (!parsed.loja.corBarba || !CORES_CABELO[parsed.loja.corBarba]) parsed.loja.corBarba = 'castanho_esc';
+      if (!parsed.loja.expressao) parsed.loja.expressao = 'neutro';
+      return parsed;
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function salvarEstado() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+    } catch (e) {}
+    if (window.FotonVisual && typeof window.FotonVisual.notificarAlteracao === 'function') {
+      window.FotonVisual.notificarAlteracao(estado.loja);
+    }
+    if (window.LabEstrelas && typeof window.LabEstrelas.atualizarBadge === 'function') {
+      window.LabEstrelas.atualizarBadge(false);
+    }
+  }
+
+  var estado = carregarEstado();
+
+  // Estado de interface (não persistido)
+  var ui = {
+    aba: 'avulsos', // 'avulsos' | 'conjuntos'
+    raridade: 'todas',
+    categoria: 'todas',
+    busca: '',
+    provando: null // { tipo: 'item'|'conjunto', id, nome, overrides, perfilOverride, preco }
+  };
+
+  var MODO_TESTE_TUDO_DESBLOQUEADO = false;
+
+  function ehModoDevLoja() {
+    return Boolean(window.LabPerfil && typeof window.LabPerfil.ehModoDev === 'function' && window.LabPerfil.ehModoDev());
+  }
+
+  function possuiItem(id) {
+    return MODO_TESTE_TUDO_DESBLOQUEADO || ehModoDevLoja() || estado.loja.itensComprados.indexOf(id) !== -1;
+  }
+
+  function estaEquipado(id) {
+    var it = TODOS_ITENS[id];
+    return Boolean(it && estado.loja.equipados[it.slot] === id);
+  }
+
+  function mostrarToast(msg, tipo) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast visivel' + (tipo ? ' ' + tipo : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('visivel'); }, 2900);
+  }
+
+  function pulsarSaldo() {
+    var b = document.getElementById('mg-banco-estrelas');
+    b.classList.remove('mg-pop');
+    void b.offsetWidth;
+    b.classList.add('mg-pop');
+    setTimeout(function () { b.classList.remove('mg-pop'); }, 420);
+  }
+
+  /* ==========================================================================
+     7. AÇÕES DA LOJA: COMPRAR, EQUIPAR, PROVAR
+     ========================================================================== */
+  function comprarItem(id) {
+    var it = TODOS_ITENS[id];
+    if (!it) return;
+    if (it.exclusivoConquista) {
+      mostrarToast('Itens de conjuntos lendários e místicos são desbloqueados por conquista especial.', 'erro');
+      return;
+    }
+    if (possuiItem(id)) {
+      equiparToggle(id);
+      return;
+    }
+    if (estado.estrelasSaldo < it.preco) {
+      mostrarToast('Estrelas insuficientes! Você precisa de ' + it.preco + ' ★.', 'erro');
+      return;
+    }
+    estado.estrelasSaldo -= it.preco;
+    estado.estrelasGastasTotal = (estado.estrelasGastasTotal || 0) + it.preco;
+    estado.loja.itensComprados.push(id);
+    estado.loja.equipados[it.slot] = id;
+    if (ui.provando && ui.provando.id === id) ui.provando = null;
+    salvarEstado();
+    pulsarSaldo();
+    mostrarToast('Você adquiriu "' + it.nome + '"!', 'ok');
+    renderTudo();
+  }
+
+  function comprarConjunto(cjId) {
+    var cj = CONJUNTOS.find(function (c) { return c.id === cjId; });
+    if (!cj) return;
+    var faltando = cj.pecas.filter(function (p) { return !possuiItem(p.id); });
+    if (!faltando.length) {
+      equiparConjunto(cjId);
+      return;
+    }
+    if (cj.exclusivoConquista) {
+      mostrarToast('"' + cj.nome + '" é um conjunto exclusivo de conquista e não pode ser comprado com estrelas.', 'erro');
+      return;
+    }
+    var somaFaltando = faltando.reduce(function (acc, p) { return acc + p.preco; }, 0);
+    var custoFinal = faltando.length === cj.pecas.length ? cj.precoCombo : Math.min(somaFaltando, cj.precoCombo);
+    if (estado.estrelasSaldo < custoFinal) {
+      mostrarToast('Estrelas insuficientes! Faltam ' + (custoFinal - estado.estrelasSaldo) + ' ★ para este conjunto.', 'erro');
+      return;
+    }
+    estado.estrelasSaldo -= custoFinal;
+    estado.estrelasGastasTotal = (estado.estrelasGastasTotal || 0) + custoFinal;
+    faltando.forEach(function (p) { estado.loja.itensComprados.push(p.id); });
+    equiparConjunto(cjId, true);
+    if (ui.provando && ui.provando.id === cjId) ui.provando = null;
+    salvarEstado();
+    pulsarSaldo();
+    mostrarToast('Conjunto "' + cj.nome + '" desbloqueado e equipado!', 'ok');
+    renderTudo();
+  }
+
+  function getConjuntoImutavelAtivo(eqObj) {
+    var eq = eqObj || estado.loja.equipados;
+    return CONJUNTOS.find(function (cj) {
+      return cj.tracosImutaveis && cj.pecas.every(function (p) { return eq[p.slot] === p.id; });
+    }) || null;
+  }
+
+  function getConjuntoImutavelDaPeca(itemId) {
+    return CONJUNTOS.find(function (cj) {
+      return cj.tracosImutaveis && cj.pecas.some(function (p) { return p.id === itemId; });
+    }) || null;
+  }
+
+  function equiparToggle(id) {
+    var it = TODOS_ITENS[id];
+    if (!it || !possuiItem(id)) return;
+    var cjBloq = getConjuntoImutavelAtivo();
+    if (cjBloq) {
+      mostrarToast('"' + cjBloq.nome + '" é um conjunto lendário imutável — não é possível alterar ou remover peças separadamente.', 'erro');
+      return;
+    }
+    var cjPeca = getConjuntoImutavelDaPeca(id);
+    if (cjPeca) {
+      mostrarToast('As peças de "' + cjPeca.nome + '" só podem ser usadas no conjunto completo.', 'erro');
+      return;
+    }
+    if (estado.loja.equipados[it.slot] === id) {
+      estado.loja.equipados[it.slot] = null;
+      mostrarToast('"' + it.nome + '" desequipado.');
+    } else {
+      estado.loja.equipados[it.slot] = id;
+      mostrarToast('"' + it.nome + '" equipado!', 'ok');
+    }
+    ui.provando = null;
+    salvarEstado();
+    renderTudo();
+  }
+
+  function equiparConjunto(cjId, silencioso) {
+    var cj = CONJUNTOS.find(function (c) { return c.id === cjId; });
+    if (!cj) return;
+    var ativoImutavel = getConjuntoImutavelAtivo();
+    if (!silencioso && cj.tracosImutaveis && ativoImutavel && ativoImutavel.id === cj.id) {
+      estado.loja.equipados = Object.assign({}, EQUIPADOS_PADRAO);
+      ui.provando = null;
+      salvarEstado();
+      mostrarToast('Conjunto "' + cj.nome + '" desequipado.');
+      renderTudo();
+      return;
+    }
+    estado.loja.equipados = {
+      cabelo: null, chapeu: null, oculos: null, olhos: null, barba: null, maquiagem: null,
+      pescoco: null, roupa: 'jaleco_classico', costas: null, efeito: null, pet: null, extra: null
+    };
+    cj.pecas.forEach(function (p) {
+      if (possuiItem(p.id)) estado.loja.equipados[p.slot] = p.id;
+    });
+    if (cj.perfilSugerido) estado.loja.perfil = cj.perfilSugerido;
+    ui.provando = null;
+    salvarEstado();
+    if (!silencioso) {
+      mostrarToast('Visual de ' + cj.nome + ' equipado!', 'ok');
+      renderTudo();
+    }
+  }
+
+  function provarItem(id) {
+    var it = TODOS_ITENS[id];
+    if (!it) return;
+    if (ui.provando && ui.provando.tipo === 'item' && ui.provando.id === id) {
+      ui.provando = null;
+    } else {
+      var ov = {};
+      ov[it.slot] = id;
+      ui.provando = { tipo: 'item', id: id, nome: it.nome, overrides: ov, preco: it.preco };
+    }
+    renderProvador();
+    renderVitrine();
+  }
+
+  function provarConjunto(cjId) {
+    var cj = CONJUNTOS.find(function (c) { return c.id === cjId; });
+    if (!cj) return;
+    if (ui.provando && ui.provando.tipo === 'conjunto' && ui.provando.id === cjId) {
+      ui.provando = null;
+    } else {
+      var ov = {
+        cabelo: null, chapeu: null, oculos: null, olhos: null, barba: null, maquiagem: null,
+        pescoco: null, roupa: 'jaleco_classico', costas: null, efeito: null, pet: null, extra: null
+      };
+      cj.pecas.forEach(function (p) { ov[p.slot] = p.id; });
+      ui.provando = {
+        tipo: 'conjunto', id: cjId, nome: 'Conjunto ' + cj.nome,
+        overrides: ov, perfilOverride: cj.perfilSugerido, preco: cj.precoCombo
+      };
+    }
+    renderProvador();
+    renderVitrine();
+  }
+
+  /* ==========================================================================
+     8. RENDERIZAÇÃO DO PROVADOR E DA VITRINE
+     ========================================================================== */
+  function renderProvador() {
+    var eqPreview = Object.assign({}, estado.loja.equipados);
+    var perfilPreview = estado.loja.perfil;
+    if (ui.provando) {
+      Object.assign(eqPreview, ui.provando.overrides);
+      if (ui.provando.perfilOverride) perfilPreview = ui.provando.perfilOverride;
+    }
+
+    document.getElementById('provador-avatar').innerHTML = renderProfessorFoton({
+      equipados: eqPreview,
+      perfil: perfilPreview,
+      pele: estado.loja.pele,
+      corCabelo: estado.loja.corCabelo,
+      corSobrancelha: estado.loja.corSobrancelha,
+      corBarba: estado.loja.corBarba,
+      expressao: estado.loja.expressao
+    }, 230);
+
+    var cjImutavelAtivo = getConjuntoImutavelAtivo(eqPreview);
+    var ehLendarioImutavel = Boolean(cjImutavelAtivo);
+    var ehMistico = eqPreview.pet === 'set_schrodinger_gato';
+    var avatarWrap = document.getElementById('provador-avatar');
+    if (avatarWrap) {
+      avatarWrap.dataset.lendarioId = cjImutavelAtivo ? cjImutavelAtivo.id : '';
+      avatarWrap.dataset.mistico = ehMistico ? '1' : '';
+    }
+    if (!ehLendarioImutavel && !ehMistico) {
+      var balaoEl = document.getElementById('provador-balao');
+      if (balaoEl) balaoEl.classList.remove('visivel');
+    }
+    document.getElementById('provador-modo-lbl').textContent = ui.provando
+      ? (ehLendarioImutavel ? 'Prévia Lendária (Traços imutáveis)' : 'Prévia temporária ativa (Modo Provador)')
+      : (ehLendarioImutavel ? 'Conjunto Lendário equipado (Traços imutáveis)' : 'Visual equipado atualmente');
+
+    var faixa = document.getElementById('faixa-prova');
+    if (ui.provando) {
+      faixa.classList.add('visivel');
+      document.getElementById('prova-nome').textContent = ui.provando.nome;
+      var acoesEl = document.getElementById('prova-acoes');
+      if (ui.provando.tipo === 'item') {
+        var jaTem = possuiItem(ui.provando.id);
+        if (jaTem) {
+          acoesEl.innerHTML = '<button type="button" class="btn btn--equipar btn--full" data-acao="equipar" data-id="' + ui.provando.id + '">Equipar definitivamente</button>';
+        } else {
+          var pode = estado.estrelasSaldo >= ui.provando.preco;
+          acoesEl.innerHTML = '<button type="button" class="btn btn--comprar btn--full" ' + (pode ? '' : 'disabled') + ' data-acao="comprar" data-id="' + ui.provando.id + '">' +
+            (pode ? 'Comprar por ' + ui.provando.preco + ' ★' : 'Saldo insuficiente (' + ui.provando.preco + ' ★)') + '</button>';
+        }
+      } else {
+        var cjProv = CONJUNTOS.find(function (c) { return c.id === ui.provando.id; });
+        var cjCompletoProv = cjProv && cjProv.pecas.every(function (p) { return possuiItem(p.id); });
+        if (cjProv && cjProv.exclusivoConquista && !cjCompletoProv) {
+          acoesEl.innerHTML = '<button type="button" class="btn btn--conquista btn--full" disabled>🔒 Conquista Especial</button>';
+        } else {
+          acoesEl.innerHTML = '<button type="button" class="btn ' + (cjCompletoProv ? 'btn--equipar' : 'btn--comprar') + ' btn--full" data-acao="' + (cjCompletoProv ? 'equipar-conjunto' : 'comprar-conjunto') + '" data-id="' + ui.provando.id + '">' + (cjCompletoProv ? 'Equipar conjunto' : 'Adquirir / Equipar conjunto') + '</button>';
+        }
+      }
+    } else {
+      faixa.classList.remove('visivel');
+    }
+
+    document.querySelectorAll('#controles-perfil [data-perfil]').forEach(function (b) {
+      b.classList.toggle('ativo', b.dataset.perfil === estado.loja.perfil);
+    });
+    var btnOculos = document.getElementById('btn-toggle-oculos');
+    if (btnOculos) {
+      var semOculos = !eqPreview.oculos;
+      btnOculos.classList.toggle('ativo', semOculos);
+      btnOculos.textContent = semOculos ? 'Colocar óculos' : 'Tirar óculos';
+    }
+    document.querySelectorAll('#controles-pele .pele-swatch').forEach(function (b) {
+      b.classList.toggle('ativo', b.dataset.pele === estado.loja.pele);
+    });
+    document.querySelectorAll('#controles-cor-cabelo .cor-swatch').forEach(function (b) {
+      b.classList.toggle('ativo', b.dataset.corCabelo === estado.loja.corCabelo);
+    });
+    document.querySelectorAll('#controles-cor-sobrancelha .cor-swatch').forEach(function (b) {
+      b.classList.toggle('ativo', b.dataset.corSobrancelha === estado.loja.corSobrancelha);
+    });
+    var blocoBarba = document.getElementById('bloco-cor-barba');
+    if (blocoBarba) blocoBarba.style.display = eqPreview.barba ? '' : 'none';
+    document.querySelectorAll('#controles-cor-barba .cor-swatch').forEach(function (b) {
+      b.classList.toggle('ativo', b.dataset.corBarba === estado.loja.corBarba);
+    });
+    document.querySelectorAll('#controles-expressao .mini-chip').forEach(function (b) {
+      b.classList.toggle('ativo', b.dataset.exp === estado.loja.expressao);
+    });
+
+    var listaEl = document.getElementById('equipados-lista');
+    var cjImutavelAtivo = getConjuntoImutavelAtivo();
+    var ativos = Object.keys(estado.loja.equipados).filter(function (k) { return Boolean(estado.loja.equipados[k]); });
+    document.getElementById('equipados-qtd').textContent = ativos.length;
+    if (!ativos.length) {
+      listaEl.innerHTML = '<div style="font-size:0.77rem;color:var(--muted);padding:4px 2px;">Nenhum acessório equipado.</div>';
+    } else {
+      listaEl.innerHTML = ativos.map(function (slot) {
+        var it = TODOS_ITENS[estado.loja.equipados[slot]];
+        if (!it) return '';
+        var acaoSlot = cjImutavelAtivo
+          ? '<span title="Item fixo do conjunto lendário ' + cjImutavelAtivo.nome + '" style="font-size:0.82rem;opacity:0.75;padding:0 4px;">🔒</span>'
+          : '<button type="button" class="equipado-item__rm" title="Desequipar" data-rm-slot="' + slot + '">✕</button>';
+        return (
+          '<div class="equipado-item">' +
+            '<div><div style="font-weight:600;line-height:1.2;">' + it.nome + '</div><div class="equipado-item__slot">' + (SLOT_LABEL[slot] || slot) + '</div></div>' +
+            acaoSlot +
+          '</div>'
+        );
+      }).join('');
+    }
+  }
+
+  var ALAS_CONFIG = [
+    { key: 'lendario', kicker: 'Ala IV · Coleção Suprema', tituloAvulso: 'Itens Lendários', subAvulso: 'Peças icônicas e de destaque máximo da loja.', tituloConjunto: 'Conjuntos Lendários · Homenagem aos Criadores', subConjunto: 'Edições imutáveis desbloqueadas por conquista especial — não disponíveis por estrelas.' },
+    { key: 'epico', kicker: 'Ala III · Alta Energia', tituloAvulso: 'Itens Épicos', subAvulso: 'Equipamentos avançados de laboratório e energia quântica.', tituloConjunto: 'Conjuntos Épicos', subConjunto: 'Grandes mentes de altíssimo impacto científico.' },
+    { key: 'raro', kicker: 'Ala II · Acervo Especial', tituloAvulso: 'Itens Raros', subAvulso: 'Acessórios acadêmicos diferenciados e detalhes exclusivos.', tituloConjunto: 'Conjuntos Raros & Institucionais', subConjunto: 'Cientistas célebres e kits oficiais FCT-UNESP.' },
+    { key: 'comum', kicker: 'Ala I · Coleção Base', tituloAvulso: 'Itens Comuns', subAvulso: 'Personalização livre para montar a identidade do seu Professor Fóton.', tituloConjunto: 'Conjuntos Comuns', subConjunto: 'Pioneiros clássicos da física moderna e experimental.' }
+  ];
+
+  function renderResumoRaridades() {
+    var el = document.getElementById('resumo-raridades-loja');
+    if (!el) return;
+    var ehAvulsos = ui.aba === 'avulsos';
+    el.innerHTML = ALAS_CONFIG.map(function (ala) {
+      var lista = ehAvulsos
+        ? ACESSORIOS.filter(function (i) { return i.rar === ala.key; })
+        : CONJUNTOS.filter(function (c) { return c.rar === ala.key; });
+      var ok = ehAvulsos
+        ? lista.filter(function (i) { return possuiItem(i.id); }).length
+        : lista.filter(function (c) { return c.pecas.every(function (p) { return possuiItem(p.id); }); }).length;
+      return (
+        '<div class="rar-stat-pill">' +
+          '<span class="rar-stat-pill__lbl"><span class="dot-rar dot-rar--' + ala.key + '"></span>' + RAR_LABEL[ala.key] + '</span>' +
+          '<span class="rar-stat-pill__val">' + ok + ' / ' + lista.length + '</span>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function renderVitrine() {
+    var cont = document.getElementById('vitrine-conteudo');
+    var linhaCat = document.getElementById('linha-categorias');
+    var termo = ui.busca.trim().toLowerCase();
+    renderResumoRaridades();
+
+    if (ui.aba === 'avulsos') {
+      linhaCat.style.display = '';
+      var CATS_PERS = ['cabelo', 'olhos', 'rosto', 'oculos'];
+      var CATS_COL = ['chapeu', 'roupa', 'pescoco', 'costas', 'efeito', 'pet', 'extra'];
+      var filtrados = ACESSORIOS.filter(function (it) {
+        if (ui.raridade !== 'todas' && it.rar !== ui.raridade) return false;
+        if (ui.categoria === 'grupo_personalizacao') {
+          if (CATS_PERS.indexOf(it.cat) === -1) return false;
+        } else if (ui.categoria === 'grupo_colecao') {
+          if (CATS_COL.indexOf(it.cat) === -1) return false;
+        } else if (ui.categoria !== 'todas' && it.cat !== ui.categoria) {
+          return false;
+        }
+        if (termo && (it.nome.toLowerCase().indexOf(termo) === -1 && it.desc.toLowerCase().indexOf(termo) === -1)) return false;
+        return true;
+      });
+
+      if (!filtrados.length) {
+        cont.innerHTML = '<div class="grid-acessorios"><div class="vazio">Nenhum acessório encontrado com esses filtros.</div></div>';
+        return;
+      }
+
+      cont.innerHTML = ALAS_CONFIG.map(function (ala) {
+        var grupo = filtrados.filter(function (it) { return it.rar === ala.key; });
+        if (!grupo.length) return '';
+        var possuidoGrupo = grupo.filter(function (it) { return possuiItem(it.id); }).length;
+        var cardsHTML = grupo.map(function (it) {
+          var tem = possuiItem(it.id);
+          var eq = estaEquipado(it.id);
+          var prov = ui.provando && ui.provando.tipo === 'item' && ui.provando.id === it.id;
+          var pode = estado.estrelasSaldo >= it.preco;
+
+          var selo = eq
+            ? '<span class="item-card__status-selo selo-eq">Equipado</span>'
+            : (it.gratuito ? '<span class="item-card__status-selo selo-ok">Inicial</span>' : (tem ? '<span class="item-card__status-selo selo-ok">Adquirido</span>' : ''));
+
+          var btnPrincipal = tem
+            ? '<button type="button" class="btn ' + (eq ? 'btn--equipado' : 'btn--equipar') + '" data-acao="equipar" data-id="' + it.id + '">' + (eq ? 'Desequipar' : 'Equipar') + '</button>'
+            : '<button type="button" class="btn btn--comprar" ' + (pode ? '' : 'disabled') + ' data-acao="comprar" data-id="' + it.id + '">' + (pode ? 'Comprar' : 'Bloqueado') + '</button>';
+
+          return (
+            '<article class="item-card' + (eq ? ' equipado' : '') + '" data-rar="' + it.rar + '">' +
+              '<div class="item-card__topo">' +
+                '<span class="rar-pill rar-pill--' + it.rar + '">' + (it.gratuito ? 'Inicial' : RAR_LABEL[it.rar]) + '</span>' +
+                '<span class="cat-tag">' + (SLOT_LABEL[it.slot] || it.cat) + '</span>' +
+              '</div>' +
+              '<div class="item-card__vitrine">' +
+                selo +
+                iconeAcessorioSVG(it.id) +
+              '</div>' +
+              '<h3 class="item-card__nome">' + it.nome + '</h3>' +
+              '<p class="item-card__desc">' + it.desc + '</p>' +
+              '<div class="item-card__rodape">' +
+                '<div class="preco-linha">' +
+                  '<span class="preco-val">' + (it.gratuito ? 'Inicial' : estrelaSVG(15) + ' ' + it.preco) + '</span>' +
+                  '<span style="font-size:0.7rem;color:var(--muted);font-weight:500;">' + (it.gratuito ? 'Padrão da loja' : (tem ? 'No acervo' : (pode ? 'Disponível' : 'Faltam ' + (it.preco - estado.estrelasSaldo) + ' ★'))) + '</span>' +
+                '</div>' +
+                '<div class="acoes-par">' +
+                  '<button type="button" class="btn btn--provar' + (prov ? ' ativo' : '') + '" data-acao="provar" data-id="' + it.id + '">' + (prov ? 'Provando' : 'Provar') + '</button>' +
+                  btnPrincipal +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        return (
+          '<section class="ala-loja ala-loja--' + ala.key + '">' +
+            '<div class="ala-loja__head">' +
+              '<div><div class="ala-loja__kicker">' + ala.kicker + '</div><h3 class="ala-loja__titulo">' + ala.tituloAvulso + '</h3><p class="ala-loja__sub">' + ala.subAvulso + '</p></div>' +
+              '<span class="ala-loja__contador">' + possuidoGrupo + ' / ' + grupo.length + ' adquiridos</span>' +
+            '</div>' +
+            '<div class="grid-acessorios">' + cardsHTML + '</div>' +
+          '</section>'
+        );
+      }).join('');
+    } else {
+      linhaCat.style.display = 'none';
+      var cjs = CONJUNTOS.filter(function (cj) {
+        if (ui.raridade !== 'todas' && cj.rar !== ui.raridade) return false;
+        if (termo && (cj.nome.toLowerCase().indexOf(termo) === -1 && cj.foco.toLowerCase().indexOf(termo) === -1)) return false;
+        return true;
+      });
+
+      if (!cjs.length) {
+        cont.innerHTML = '<div class="grid-conjuntos"><div class="vazio">Nenhum conjunto de cientista encontrado com esses filtros.</div></div>';
+        return;
+      }
+
+      cont.innerHTML = ALAS_CONFIG.map(function (ala) {
+        var grupoCj = cjs.filter(function (cj) { return cj.rar === ala.key; });
+        if (!grupoCj.length) return '';
+        var completosGrupo = grupoCj.filter(function (cj) { return cj.pecas.every(function (p) { return possuiItem(p.id); }); }).length;
+        var cardsCjHTML = grupoCj.map(function (cj) {
+          var total = cj.pecas.length;
+          var obtidas = cj.pecas.filter(function (p) { return possuiItem(p.id); }).length;
+          var pct = Math.round((obtidas / total) * 100);
+          var completo = obtidas === total;
+          var faltando = cj.pecas.filter(function (p) { return !possuiItem(p.id); });
+          var somaFaltando = faltando.reduce(function (a, p) { return a + p.preco; }, 0);
+          var custoCombo = faltando.length === total ? cj.precoCombo : Math.min(somaFaltando, cj.precoCombo);
+          var podeCombo = estado.estrelasSaldo >= custoCombo;
+          var provSet = ui.provando && ui.provando.tipo === 'conjunto' && ui.provando.id === cj.id;
+
+          var eqSet = { chapeu: null, oculos: null, roupa: 'jaleco_classico' };
+          cj.pecas.forEach(function (p) { eqSet[p.slot] = p.id; });
+          var retrato = renderProfessorFoton({ equipados: eqSet, perfil: cj.perfilSugerido || 'classico', expressao: 'neutro' }, 104);
+
+          var cjAtivoAgora = getConjuntoImutavelAtivo();
+          var esteImutavelEquipado = Boolean(cj.tracosImutaveis && cjAtivoAgora && cjAtivoAgora.id === cj.id);
+          var pecasHTML = cj.pecas.map(function (p) {
+            var tem = possuiItem(p.id);
+            var eq = estaEquipado(p.id);
+            var pode = estado.estrelasSaldo >= p.preco;
+            var botoesPeca = cj.exclusivoConquista
+              ? (tem
+                  ? '<span style="font-size:0.72rem;font-weight:700;color:var(--ok);white-space:nowrap;">✓ Conquistado</span>'
+                  : '<span style="font-size:0.72rem;font-weight:700;color:var(--ouro);opacity:0.9;white-space:nowrap;">🔒 Exclusivo</span>')
+              : ('<button type="button" class="btn-mini" data-acao="provar" data-id="' + p.id + '">Provar</button>' +
+                  (tem
+                    ? '<button type="button" class="btn-mini btn-mini--eq' + (eq ? ' on' : '') + '" data-acao="equipar" data-id="' + p.id + '">' + (eq ? 'Equipado' : 'Equipar') + '</button>'
+                    : '<button type="button" class="btn-mini btn-mini--buy" ' + (pode ? '' : 'disabled') + ' data-acao="comprar" data-id="' + p.id + '">' + p.preco + ' ★</button>'));
+            var slotDetalhe = cj.exclusivoConquista
+              ? (SLOT_LABEL[p.slot] || p.slot) + ' · Conquista Especial'
+              : (SLOT_LABEL[p.slot] || p.slot) + ' · ' + (p.preco === 0 ? 'Inicial' : p.preco + ' ★');
+            return (
+              '<div class="set-peca' + (tem ? ' possui' : '') + '">' +
+                '<div class="set-peca__info">' +
+                  '<div class="set-peca__nome">' + (tem ? '✓ ' : '') + p.nome + '</div>' +
+                  '<div class="set-peca__slot">' + slotDetalhe + '</div>' +
+                '</div>' +
+                '<div class="set-peca__btns">' + botoesPeca + '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          var btnRodapeConjunto = completo
+            ? '<button type="button" class="btn btn--equipado" style="flex:1.2" data-acao="equipar-conjunto" data-id="' + cj.id + '">' + (esteImutavelEquipado ? 'Desequipar Conjunto' : 'Equipar Conjunto') + '</button>'
+            : (cj.exclusivoConquista
+              ? '<button type="button" class="btn btn--conquista" style="flex:1.2" disabled>🔒 Conquista Especial</button>'
+              : '<button type="button" class="btn btn--comprar" style="flex:1.2" ' + (podeCombo ? '' : 'disabled') + ' data-acao="comprar-conjunto" data-id="' + cj.id + '">' +
+                  (faltando.length === total ? 'Conjunto · ' : 'Completar · ') + custoCombo + ' ★</button>');
+
+          return (
+            '<article class="set-card" data-rar="' + cj.rar + '">' +
+              '<div class="set-card__head">' +
+                '<div class="set-card__retrato">' + retrato + '</div>' +
+                '<div class="set-card__meta">' +
+                  '<span class="rar-pill rar-pill--' + cj.rar + '">' + RAR_LABEL[cj.rar] + '</span>' +
+                  '<h3 class="set-card__nome">' + cj.nome + '</h3>' +
+                  '<div class="set-card__epoca">' + cj.epoca + '</div>' +
+                  '<p class="set-card__foco">' + cj.foco + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="progresso-wrap">' +
+                '<div class="progresso-topo"><span>Progresso do conjunto</span><span>' + obtidas + '/' + total + ' peças (' + pct + '%)</span></div>' +
+                '<div class="progresso-bar"><div class="progresso-fill" style="width:' + pct + '%"></div></div>' +
+              '</div>' +
+              '<div class="set-pecas">' + pecasHTML + '</div>' +
+              '<div class="set-card__rodape">' +
+                '<button type="button" class="btn btn--provar' + (provSet ? ' ativo' : '') + '" style="flex:1" data-acao="provar-conjunto" data-id="' + cj.id + '">' + (provSet ? 'Provando' : 'Provar Conjunto') + '</button>' +
+                btnRodapeConjunto +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        return (
+          '<section class="ala-loja ala-loja--' + ala.key + '">' +
+            '<div class="ala-loja__head">' +
+              '<div><div class="ala-loja__kicker">' + ala.kicker + '</div><h3 class="ala-loja__titulo">' + ala.tituloConjunto + '</h3><p class="ala-loja__sub">' + ala.subConjunto + '</p></div>' +
+              '<span class="ala-loja__contador">' + completosGrupo + ' / ' + grupoCj.length + ' completos</span>' +
+            '</div>' +
+            '<div class="grid-conjuntos">' + cardsCjHTML + '</div>' +
+          '</section>'
+        );
+      }).join('');
+    }
+  }
+
+  function atualizarContadores() {
+    document.getElementById('saldo-valor').textContent = estado.estrelasSaldo;
+    var avObtidos = ACESSORIOS.filter(function (a) { return possuiItem(a.id); }).length;
+    var cjCompletos = CONJUNTOS.filter(function (c) {
+      return c.pecas.every(function (p) { return possuiItem(p.id); });
+    }).length;
+    document.getElementById('stat-acessorios').textContent = avObtidos + ' / ' + ACESSORIOS.length;
+    document.getElementById('stat-conjuntos').textContent = cjCompletos + ' / ' + CONJUNTOS.length;
+    document.getElementById('badge-avulsos').textContent = ACESSORIOS.length + ' itens';
+    document.getElementById('badge-conjuntos').textContent = CONJUNTOS.length + ' conjuntos';
+  }
+
+  function renderTudo() {
+    atualizarContadores();
+    renderProvador();
+    renderVitrine();
+  }
+
+  /* ==========================================================================
+     9. EVENTOS & INTERATIVIDADE
+     ========================================================================== */
+  document.getElementById('estrela-ico-top').innerHTML = estrelaSVG(20);
+
+  function selecionarAba(novaAba) {
+    ui.aba = novaAba;
+    var b1 = document.getElementById('aba-avulsos');
+    var b2 = document.getElementById('aba-conjuntos');
+    b1.classList.toggle('ativa', novaAba === 'avulsos');
+    b2.classList.toggle('ativa', novaAba === 'conjuntos');
+    b1.setAttribute('aria-selected', novaAba === 'avulsos');
+    b2.setAttribute('aria-selected', novaAba === 'conjuntos');
+    renderVitrine();
+  }
+  document.getElementById('aba-avulsos').addEventListener('click', function () { selecionarAba('avulsos'); });
+  document.getElementById('aba-conjuntos').addEventListener('click', function () { selecionarAba('conjuntos'); });
+
+  document.getElementById('filtros-raridade').addEventListener('click', function (e) {
+    var btn = e.target.closest('.filtro-btn');
+    if (!btn) return;
+    ui.raridade = btn.dataset.rar;
+    document.querySelectorAll('#filtros-raridade .filtro-btn').forEach(function (b) {
+      b.classList.toggle('ativo', b === btn);
+    });
+    renderVitrine();
+  });
+
+  document.getElementById('linha-categorias').addEventListener('click', function (e) {
+    var btn = e.target.closest('.filtro-btn');
+    if (!btn) return;
+    ui.categoria = btn.dataset.cat;
+    document.querySelectorAll('#linha-categorias .filtro-btn').forEach(function (b) {
+      b.classList.toggle('ativo', b === btn);
+    });
+    renderVitrine();
+  });
+
+  document.getElementById('busca-loja').addEventListener('input', function (e) {
+    ui.busca = e.target.value;
+    renderVitrine();
+  });
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-acao]');
+    if (btn) {
+      var acao = btn.dataset.acao;
+      var id = btn.dataset.id;
+      if (acao === 'provar') provarItem(id);
+      else if (acao === 'comprar') comprarItem(id);
+      else if (acao === 'equipar') equiparToggle(id);
+      else if (acao === 'provar-conjunto') provarConjunto(id);
+      else if (acao === 'comprar-conjunto') comprarConjunto(id);
+      else if (acao === 'equipar-conjunto') equiparConjunto(id);
+      return;
+    }
+
+    var rm = e.target.closest('[data-rm-slot]');
+    if (rm) {
+      var cjBloqRm = getConjuntoImutavelAtivo();
+      if (cjBloqRm) {
+        mostrarToast('"' + cjBloqRm.nome + '" é um conjunto lendário imutável — não é possível remover peças separadamente.', 'erro');
+        return;
+      }
+      var slot = rm.dataset.rmSlot;
+      estado.loja.equipados[slot] = null;
+      if (ui.provando && ui.provando.overrides && slot in ui.provando.overrides) { ui.provando = null; }
+      salvarEstado();
+      mostrarToast((SLOT_LABEL[slot] || slot) + ' removido.');
+      renderTudo();
+    }
+  });
+
+  document.getElementById('btn-sair-prova').addEventListener('click', function () {
+    ui.provando = null;
+    renderProvador();
+    renderVitrine();
+  });
+
+  document.getElementById('btn-restaurar-visual').addEventListener('click', function () {
+    estado.loja.equipados = Object.assign({}, EQUIPADOS_PADRAO);
+    estado.loja.perfil = 'classico';
+    estado.loja.pele = 'tom_2';
+    estado.loja.corCabelo = 'castanho';
+    estado.loja.corSobrancelha = 'castanho_esc';
+    estado.loja.corBarba = 'castanho_esc';
+    estado.loja.expressao = 'neutro';
+    ui.provando = null;
+    salvarEstado();
+    mostrarToast('Visual original do Professor Fóton restaurado.');
+    renderTudo();
+  });
+
+  document.getElementById('btn-toggle-oculos').addEventListener('click', function () {
+    var cjBloqOc = getConjuntoImutavelAtivo();
+    if (cjBloqOc) {
+      mostrarToast('"' + cjBloqOc.nome + '" é um conjunto lendário imutável — os óculos não podem ser alterados separadamente.', 'erro');
+      return;
+    }
+    if (estado.loja.equipados.oculos) {
+      estado.loja.equipados.oculos = null;
+      if (ui.provando && ui.provando.overrides && ui.provando.overrides.oculos) ui.provando = null;
+      mostrarToast('Óculos removidos.');
+    } else {
+      estado.loja.equipados.oculos = 'oculos_classico';
+      if (ui.provando && ui.provando.overrides && 'oculos' in ui.provando.overrides) ui.provando = null;
+      mostrarToast('Óculos oficiais equipados.');
+    }
+    salvarEstado();
+    renderTudo();
+  });
+
+  document.getElementById('controles-perfil').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-perfil]');
+    if (!b) return;
+    var novoPerfil = b.dataset.perfil;
+    estado.loja.perfil = novoPerfil;
+    ui.provando = null;
+    if (novoPerfil === 'classico') {
+      estado.loja.equipados = Object.assign({}, EQUIPADOS_PADRAO);
+      mostrarToast('Perfil Masculino: Professor Fóton original.');
+    } else if (novoPerfil === 'feminino') {
+      estado.loja.equipados = {
+        cabelo: 'cabelo_fem_padrao',
+        chapeu: null,
+        oculos: 'oculos_classico',
+        olhos: null,
+        barba: null,
+        maquiagem: null,
+        pescoco: null,
+        roupa: 'jaleco_classico',
+        costas: null,
+        efeito: null,
+        pet: null,
+        extra: null
+      };
+      mostrarToast('Perfil Feminino: Professora Fóton ativada.');
+    }
+    salvarEstado();
+    renderTudo();
+  });
+
+  document.getElementById('controles-pele').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pele]');
+    if (!b) return;
+    estado.loja.pele = b.dataset.pele;
+    salvarEstado();
+    renderProvador();
+  });
+
+  document.getElementById('controles-cor-cabelo').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cor-cabelo]');
+    if (!b) return;
+    estado.loja.corCabelo = b.dataset.corCabelo;
+    salvarEstado();
+    renderProvador();
+  });
+
+  document.getElementById('controles-cor-sobrancelha').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cor-sobrancelha]');
+    if (!b) return;
+    estado.loja.corSobrancelha = b.dataset.corSobrancelha;
+    salvarEstado();
+    renderProvador();
+  });
+
+  document.getElementById('controles-cor-barba').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cor-barba]');
+    if (!b) return;
+    estado.loja.corBarba = b.dataset.corBarba;
+    salvarEstado();
+    renderProvador();
+  });
+
+  var REACOES_LENDARIAS = {
+    dev_supertucano: [
+      '“É um Cessna 172 a 4 mil pés!”',
+      '“Pela luz da asa… Boeing 737-800!”',
+      '“Motor turboélice se aproximando!”'
+    ],
+    dev_fusca: [
+      '“Ponto da A.A.A. Prudente, nº 25!”',
+      '“Bora de Fusca verde-abacate!”',
+      '“Física com Educação Física é o futuro!”'
+    ],
+    dev_skate: [
+      '“Aquino, você é [censurado pela coordenação]!”',
+      '“Essa equação é trivial, gente.”',
+      '“Partiu dar um rolê de skate!”'
+    ],
+    dev_militar87: [
+      '“Soldado 87 em prontidão, FCT-UNESP!”',
+      '“Radar limpo no setor Quântico!”',
+      '“Missão cumprida, turma!”'
+    ],
+    dev_camera_biz: [
+      '“Mais um dia vencido!”',
+      '“Conheço Santos na sola dos pés!”',
+      '“O plano de saúde já está tremendo…”'
+    ]
+  };
+  var reacaoTimer = null;
+  var balaoTimer = null;
+  var reacaoIndice = {};
+
+  var REACOES_MISTICO_VIVO = [
+    '“Medição concluída: |Vivo⟩ — 100% inteiro e exigindo sachê!”',
+    '“Colapso favorável! O gato está vivo e ronronando em fase.”',
+    '“Estado |Vivo⟩ confirmado! Parabéns, observador.”'
+  ];
+  var REACOES_MISTICO_FANTASMA = [
+    '“Ops… você abriu a caixa! Fecha rápido e finge que ninguém observou.”',
+    '“Estado |Fantasma⟩ detectado! Melhor não medir de novo por hoje…”',
+    '“Colapso quântico: |Fantasma⟩ — ao menos ele ainda atravessa paredes.”'
+  ];
+  var misticoTimers = new WeakMap();
+
+  function dispararReacaoLendaria() {
+    var avatarWrap = document.getElementById('provador-avatar');
+    var balaoEl = document.getElementById('provador-balao');
+    if (!avatarWrap || !avatarWrap.dataset.lendarioId) return;
+    var id = avatarWrap.dataset.lendarioId;
+    var frases = REACOES_LENDARIAS[id];
+    if (!frases || !frases.length) return;
+
+    avatarWrap.classList.remove('reagindo');
+    void avatarWrap.offsetWidth;
+    avatarWrap.classList.add('reagindo');
+    clearTimeout(reacaoTimer);
+    reacaoTimer = setTimeout(function () {
+      avatarWrap.classList.remove('reagindo');
+    }, 2000);
+
+    if (balaoEl) {
+      var idx = reacaoIndice[id] || 0;
+      reacaoIndice[id] = (idx + 1) % frases.length;
+      balaoEl.textContent = frases[idx];
+      balaoEl.classList.add('visivel');
+      clearTimeout(balaoTimer);
+      balaoTimer = setTimeout(function () {
+        balaoEl.classList.remove('visivel');
+      }, 2800);
+    }
+  }
+
+  function dispararReacaoMistica(containerEl, balaoEl) {
+    if (!containerEl) return;
+    var vivo = Math.random() < 0.5;
+    var classe = vivo ? 'colapso-vivo' : 'colapso-fantasma';
+    var lista = vivo ? REACOES_MISTICO_VIVO : REACOES_MISTICO_FANTASMA;
+    var frase = lista[Math.floor(Math.random() * lista.length)];
+
+    containerEl.classList.remove('colapso-vivo', 'colapso-fantasma');
+    void containerEl.offsetWidth;
+    containerEl.classList.add(classe);
+
+    var prev = misticoTimers.get(containerEl);
+    if (prev) {
+      clearTimeout(prev.anim);
+      clearTimeout(prev.balao);
+    }
+    var tAnim = setTimeout(function () {
+      containerEl.classList.remove('colapso-vivo', 'colapso-fantasma');
+    }, 2600);
+
+    var tBalao = null;
+    if (balaoEl) {
+      balaoEl.textContent = frase;
+      balaoEl.classList.add('visivel');
+      tBalao = setTimeout(function () {
+        balaoEl.classList.remove('visivel');
+      }, 3000);
+    }
+    misticoTimers.set(containerEl, { anim: tAnim, balao: tBalao });
+  }
+
+  document.getElementById('provador-avatar').addEventListener('click', function () {
+    if (this.dataset.lendarioId) {
+      dispararReacaoLendaria();
+    } else if (this.dataset.mistico === '1') {
+      dispararReacaoMistica(this, document.getElementById('provador-balao'));
+    }
+  });
+
+  document.getElementById('controles-expressao').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-exp]');
+    if (!b) return;
+    estado.loja.expressao = b.dataset.exp;
+    salvarEstado();
+    renderProvador();
+    if (document.getElementById('provador-avatar').dataset.lendarioId && b.dataset.exp !== 'neutro') {
+      dispararReacaoLendaria();
+    }
+  });
+
+  var btnTemaEl = document.getElementById('btn-tema');
+  var btnTemaTextoEl = document.getElementById('btn-tema-texto');
+  function atualizarRotuloTema() {
+    var claro = document.documentElement.dataset.tema === 'claro';
+    if (btnTemaTextoEl) btnTemaTextoEl.textContent = claro ? 'Escuro' : 'Claro';
+    if (btnTemaEl) btnTemaEl.setAttribute('aria-label', claro ? 'Mudar para tema escuro' : 'Mudar para tema claro');
+  }
+  atualizarRotuloTema();
+  if (btnTemaEl) {
+    btnTemaEl.addEventListener('click', function () {
+      var atual = document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro';
+      document.documentElement.dataset.tema = atual;
+      try { localStorage.setItem('lab-tema', atual); } catch (_) {}
+      atualizarRotuloTema();
+    });
+  }
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === STORAGE_KEY) {
+      estado = carregarEstado();
+      renderTudo();
+    }
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      document.documentElement.dataset.tema = e.newValue;
+      atualizarRotuloTema();
+    }
+  });
+
+  /* ==========================================================================
+     10. PARTÍCULAS E FAÍSCAS DO DESTAQUE LENDÁRIO (SCHRÖDINGER BOSS)
+     ========================================================================== */
+  (function iniciarFaiscasBoss() {
+    var canvas = document.getElementById('boss-sparks');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var pts = [];
+    var W = 0, H = 0;
+
+    function resize() {
+      var rect = canvas.parentElement.getBoundingClientRect();
+      W = canvas.width = Math.max(300, Math.floor(rect.width));
+      H = canvas.height = Math.max(140, Math.floor(rect.height));
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    for (var i = 0; i < 36; i++) {
+      pts.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -0.25 - Math.random() * 0.55,
+        r: 1 + Math.random() * 2.1,
+        a: 0.25 + Math.random() * 0.65,
+        cor: Math.random() > 0.55 ? '#38f2d4' : (Math.random() > 0.4 ? '#c084fc' : '#facc15')
+      });
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -8) { p.y = H + 6; p.x = Math.random() * W; }
+        if (p.x < -8) p.x = W + 6;
+        if (p.x > W + 8) p.x = -6;
+        ctx.globalAlpha = p.a;
+        ctx.fillStyle = p.cor;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+
+  // Renderiza o avatar Místico de Erwin Schrödinger exclusivamente na caixa visual do Desafio
+  var bossAvatarEl = document.getElementById('boss-schrodinger-avatar');
+  if (bossAvatarEl) {
+    bossAvatarEl.innerHTML = renderProfessorFoton({
+      equipados: {
+        cabelo: 'set_schrodinger_cabelo',
+        roupa: 'set_schrodinger_roupa',
+        oculos: 'oculos_redondo',
+        pet: 'set_schrodinger_gato',
+        efeito: 'set_schrodinger_boss_aura'
+      },
+      perfil: 'classico',
+      expressao: 'neutro'
+    }, 172);
+    bossAvatarEl.addEventListener('click', function () {
+      dispararReacaoMistica(bossAvatarEl, document.getElementById('boss-balao'));
+    });
+  }
+
+  // Controle do banner Místico: misterioso quando bloqueado; selo Conquistado + Equipar quando conquistado + botão de teste
+  function atualizarBannerMistico() {
+    var acoesEl = document.getElementById('boss-banner-acoes');
+    var statusEl = document.getElementById('boss-banner-status');
+    if (!acoesEl) return;
+    var conquistado = Boolean(
+      (window.LabInsignias && typeof window.LabInsignias.misticoConquistado === 'function' && window.LabInsignias.misticoConquistado()) ||
+      (estado.loja && estado.loja.misticoConquistado)
+    );
+    var equipadoAgora = Boolean(estado.loja && estado.loja.equipados && estado.loja.equipados.pet === 'set_schrodinger_gato' && estado.loja.equipados.efeito === 'set_schrodinger_boss_aura');
+
+    if (statusEl) {
+      statusEl.textContent = conquistado ? '✓ Conquistado · Raridade Mística' : 'Mística · Exclusiva do Desafio';
+      statusEl.style.color = conquistado ? '#34d399' : '';
+      statusEl.style.borderColor = conquistado ? 'rgba(52,211,153,0.55)' : '';
+    }
+
+    if (conquistado) {
+      acoesEl.innerHTML =
+        '<button type="button" id="btn-equipar-mistico-banner" class="btn ' + (equipadoAgora ? 'btn--equipado' : 'btn--comprar') + '" style="padding:9px 16px;font-size:0.84rem;">' +
+          (equipadoAgora ? '✓ Equipado no site' : '✦ Equipar Erwin Schrödinger') +
+        '</button>' +
+        '<button type="button" id="btn-rever-anim-mistico" class="btn-top" style="font-size:0.78rem;">↻ Rever animação</button>';
+      var btnEqM = document.getElementById('btn-equipar-mistico-banner');
+      if (btnEqM) {
+        btnEqM.addEventListener('click', function () {
+          if (window.LabInsignias && typeof window.LabInsignias.equiparMistico === 'function') {
+            window.LabInsignias.equiparMistico();
+            estado = carregarEstado();
+            renderTudo();
+            atualizarBannerMistico();
+            mostrarToast('Erwin Schrödinger equipado em todo o laboratório!', 'ok');
+          }
+        });
+      }
+      var btnRev = document.getElementById('btn-rever-anim-mistico');
+      if (btnRev) {
+        btnRev.addEventListener('click', function () {
+          if (window.LabInsignias && typeof window.LabInsignias.abrirAnimacaoMistica === 'function') {
+            window.LabInsignias.abrirAnimacaoMistica();
+          }
+        });
+      }
+    } else if (ehModoDevLoja()) {
+      acoesEl.innerHTML =
+        '<button type="button" id="btn-testar-mistico" class="btn-top btn-top--ouro" style="font-size:0.8rem;">✦ Conquistar Místico (Teste · DEV)</button>';
+      var btnTest = document.getElementById('btn-testar-mistico');
+      if (btnTest) {
+        btnTest.addEventListener('click', function () {
+          if (window.LabInsignias && typeof window.LabInsignias.conquistarMistico === 'function') {
+            window.LabInsignias.conquistarMistico('teste-loja');
+          }
+        });
+      }
+    } else {
+      acoesEl.innerHTML = '';
+    }
+  }
+
+  window.addEventListener('lab-mistico-desbloqueado', function () {
+    estado = carregarEstado();
+    renderTudo();
+    atualizarBannerMistico();
+  });
+  window.addEventListener('lab-visual-foton-alterado', function () {
+    estado = carregarEstado();
+    atualizarBannerMistico();
+  });
+
+  // Primeira renderização
+  renderTudo();
+  atualizarBannerMistico();
+})();
+</script>
+</body>
+</html>

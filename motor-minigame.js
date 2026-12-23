@@ -836,7 +836,7 @@
         if (i >= estado.vidas) svg.classList.add('perdido');
         $coracoes.appendChild(svg);
       }
-      if ($vidasNum) $vidasNum.textContent = estado.vidas + '/' + estado.maxVidas;
+      if ($vidasNum) $vidasNum.textContent = ehModoDev() ? '∞ DEV' : (estado.vidas + '/' + estado.maxVidas);
 
       var concluidas = Object.keys(estado.resultados).length;
       var pct = todasMissoes.length ? Math.round((concluidas / todasMissoes.length) * 100) : 0;
@@ -867,7 +867,7 @@
     }
 
     function mundoDesbloqueado(mIdx) {
-      if (estado.jogoJaConcluido || !cfg.bloqueioSequencial || mIdx === 0) return true;
+      if (ehModoDev() || estado.jogoJaConcluido || !cfg.bloqueioSequencial || mIdx === 0) return true;
       return mundoConcluido(mIdx - 1);
     }
 
@@ -1077,8 +1077,23 @@
       });
     }
 
+    function ehModoDev() {
+      if (global.LabPerfil && typeof global.LabPerfil.ehModoDev === 'function') {
+        return global.LabPerfil.ehModoDev();
+      }
+      try {
+        var raw = localStorage.getItem('lab_perfis_v1');
+        if (!raw) return false;
+        var reg = JSON.parse(raw);
+        var ativo = reg && reg.ativoId && reg.perfis && reg.perfis[reg.ativoId];
+        return Boolean(ativo && (ativo.devMode || ativo.nome === '@#LoginSecreto#@'));
+      } catch (_) { return false; }
+    }
+
     function registrarErro() {
-      estado.vidas = Math.max(0, estado.vidas - 1);
+      if (!ehModoDev()) {
+        estado.vidas = Math.max(0, estado.vidas - 1);
+      }
       estado.combo = 0;
       estado.cargaFoton = 0;
       estado.erros += 1;
@@ -1088,7 +1103,7 @@
       $vidasWrap.classList.add('dano');
       atualizarHUD();
       dispararEfeitoFissao();
-      if (estado.vidas === 0) {
+      if (!ehModoDev() && estado.vidas === 0) {
         setTimeout(mostrarAlertaContencao, 560);
       }
     }
@@ -1115,6 +1130,9 @@
         '    <button type="button" class="mg-pup-btn" id="mg-pup-pular" title="Pula esta missão sem perder vida e mantendo o combo">' +
         '      <span>⏭ Pular Missão</span><span class="mg-pup-custo">⚡2</span>' +
         '    </button>' +
+        (ehModoDev()
+          ? '    <button type="button" class="mg-pup-btn" id="mg-pup-gabarito" style="border-color:rgba(251,191,36,.65);color:#fbbf24;background:rgba(251,191,36,.12)" title="Modo Desenvolvedor: mostra a resposta certa e todas as justificativas"><span>👁 Gabarito</span><span class="mg-pup-custo" style="color:#fbbf24">DEV</span></button>'
+          : '') +
         '  </div>' +
         '  <div class="mg-timer-wrap" title="Acerte antes da barra acabar para ganhar 50 XP extras de agilidade">' +
         '    <span id="mg-timer-txt">⏱ ' + cfg.tempoBonusSeg + 's</span>' +
@@ -1142,6 +1160,7 @@
       var $pSonda = $palco.querySelector('#mg-pup-sonda');
       var $pTempo = $palco.querySelector('#mg-pup-tempo');
       var $pPular = $palco.querySelector('#mg-pup-pular');
+      var $pGab = $palco.querySelector('#mg-pup-gabarito');
       var $dicaBanner = $palco.querySelector('#mg-dica-banner');
 
       function mostrarBannerDica(titulo, texto) {
@@ -1149,6 +1168,56 @@
         $dicaBanner.innerHTML = '<strong>💡 ' + titulo + '</strong><div>' + texto + '</div>';
         $dicaBanner.classList.add('visivel');
         typesetMath($dicaBanner);
+      }
+
+      if ($pGab && ehModoDev()) {
+        var gabaritoAberto = false;
+        $pGab.addEventListener('click', function () {
+          gabaritoAberto = !gabaritoAberto;
+          if (!gabaritoAberto) {
+            if ($dicaBanner) $dicaBanner.classList.remove('visivel');
+            $palco.querySelectorAll('.mg-opcao').forEach(function (b) {
+              b.style.outline = '';
+              b.style.outlineOffset = '';
+            });
+            return;
+          }
+          var letras = ['A', 'B', 'C', 'D', 'E'];
+          var blocos = [];
+          if (Array.isArray(m.opcoes) && typeof m.correta === 'number') {
+            var textoCorreta = m.opcoes[m.correta] || '';
+            blocos.push('<div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.45);color:#6ee7b7"><strong>✓ Alternativa correta (' + (letras[m.correta] || (m.correta + 1)) + '):</strong> ' + textoCorreta + '</div>');
+            var btnCerta = $palco.querySelector('.mg-opcao[data-idx="' + m.correta + '"]');
+            if (btnCerta) {
+              btnCerta.style.outline = '2px dashed #fbbf24';
+              btnCerta.style.outlineOffset = '2px';
+            }
+          }
+          if (m.explicacao) {
+            blocos.push('<div style="margin-top:8px"><strong>📖 Explicação oficial:</strong> ' + m.explicacao + '</div>');
+          }
+          if (m.dicaSonda) {
+            blocos.push('<div style="margin-top:6px"><strong>🔬 Dica / Alvo da bancada:</strong> ' + m.dicaSonda + '</div>');
+          }
+          if (m.falaAcerto) {
+            blocos.push('<div style="margin-top:6px"><strong>💬 Fala de acerto (Prof. Fóton):</strong> ' + m.falaAcerto + '</div>');
+          }
+          if (m.falaErro) {
+            blocos.push('<div style="margin-top:6px"><strong>💬 Fala de erro (Prof. Fóton):</strong> ' + m.falaErro + '</div>');
+          }
+          if (m.motivosErro && Array.isArray(m.opcoes)) {
+            var itensErro = [];
+            m.opcoes.forEach(function (opTxt, idxOp) {
+              if (idxOp !== m.correta && m.motivosErro[idxOp]) {
+                itensErro.push('<li style="margin:4px 0"><strong>' + (letras[idxOp] || (idxOp + 1)) + ':</strong> ' + m.motivosErro[idxOp] + '</li>');
+              }
+            });
+            if (itensErro.length) {
+              blocos.push('<div style="margin-top:8px"><strong>✕ Justificativas das alternativas incorretas:</strong><ul style="margin:4px 0 0 18px;padding:0">' + itensErro.join('') + '</ul></div>');
+            }
+          }
+          mostrarBannerDica('Gabarito & Justificativas (Modo Desenvolvedor)', blocos.join('') || 'Sem gabarito estruturado nesta missão.');
+        });
       }
 
       if ($p50) {
@@ -1250,13 +1319,15 @@
 
       if (opts.modoLivreConcluido && opts.mundoConcluidoIdx !== undefined && opts.mundoConcluidoIdx >= 0) {
         var mLivre = cfg.mundos[opts.mundoConcluidoIdx];
-        var estG = opts.estrelasGanhasFase || 1;
+        var estG = opts.estrelasGanhasFase || 5;
+        var estDesemp = opts.estrelasDesempenhoFase;
         var saldoA = typeof opts.saldoAtual === 'number' ? opts.saldoAtual : obterEstrelas();
+        var detalheDesemp = estDesemp ? ' (' + estDesemp + '★ de desempenho → <strong>+' + estG + ' estrelas</strong> no banco)' : ' <strong>+' + estG + ' ' + (estG === 1 ? 'estrela' : 'estrelas') + '</strong>';
         fotonMontar({
           expressao: 'comemorando',
           humor: '+' + estG + ' ★ na fase!',
           titulo: 'Fase concluída no Modo Livre!',
-          fala: 'Mandou bem em <strong>' + mLivre.titulo + '</strong>! Você ganhou <strong>+' + estG + ' ' + (estG === 1 ? 'estrela' : 'estrelas') + '</strong> (saldo atual: <strong>' + saldoA + ' ★</strong>). Como você já conquistou o certificado deste jogo, pode escolher qualquer fase abaixo para continuar praticando e somando estrelas!'
+          fala: 'Mandou bem em <strong>' + mLivre.titulo + '</strong>! Você garantiu' + detalheDesemp + ' (saldo atual: <strong>' + saldoA + ' ★</strong>). Como você já conquistou o certificado deste jogo, pode escolher qualquer fase abaixo para continuar praticando e somando estrelas!'
         });
       } else if (opts.mundoConcluidoIdx !== undefined && opts.mundoConcluidoIdx >= 0) {
         var mConc = cfg.mundos[opts.mundoConcluidoIdx];
@@ -1597,7 +1668,7 @@
           } else {
             registrarErro();
             $fb.className = 'mg-feedback visivel err';
-            $fb.innerHTML = '<strong>✕ ' + (info.titulo || 'Fissão! Ajuste fora da tolerância (−1 núcleo)') + '</strong><div>' + (info.detalhes || '') + '</div>';
+            $fb.innerHTML = '<strong>✕ ' + (info.titulo || (ehModoDev() ? 'Ajuste fora da tolerância (Modo DEV — sem perda de núcleo)' : 'Fissão! Ajuste fora da tolerância (−1 núcleo)')) + '</strong><div>' + (info.detalhes || '') + '</div>';
             fotonFalar({
               expressao: 'preocupado',
               humor: estado.vidas > 0 ? 'Ajuste fino!' : 'Contenção rompida!',
@@ -1669,9 +1740,11 @@
       var estrelasFase = errosNesteMundo === 0 ? 3 : (errosNesteMundo === 1 ? 2 : 1);
       salvarEstrelaMundo(idxConcluido, estrelasFase);
 
-      // Modo Livre (jogo já concluído): credita estrelas sempre ao concluir a fase e volta ao Mapa Quântico, sem gerar novo certificado
+      // Modo Livre (jogo já concluído): credita estrelas (Escala Rica: 5★ no banco por estrela da fase) e volta ao Mapa Quântico, sem gerar novo certificado
       if (estado.rejogarFase) {
-        var novoSaldo = adicionarEstrelas(estrelasFase);
+        var multFase = (global.LabEstrelas && global.LabEstrelas.ESCALA_RICA && global.LabEstrelas.ESCALA_RICA.MULTIPLICADOR_MINIGAME) || 5;
+        var estrelasBancoFase = estrelasFase * multFase;
+        var novoSaldo = adicionarEstrelas(estrelasBancoFase);
         var gRej = lerProgressoGlobal();
         var prevRej = gRej.experimentos[cfg.id];
         if (prevRej) {
@@ -1690,7 +1763,8 @@
         mostrarMapa({
           mundoConcluidoIdx: idxConcluido,
           modoLivreConcluido: true,
-          estrelasGanhasFase: estrelasFase,
+          estrelasGanhasFase: estrelasBancoFase,
+          estrelasDesempenhoFase: estrelasFase,
           saldoAtual: novoSaldo
         });
         return;
@@ -1731,30 +1805,35 @@
         desbloquearConquista('ouro-perfeito');
       }
 
-      // Conversão de Estrelas ao final do jogo (depositadas 1 vez por partida)
+      // Conversão de Estrelas ao final do jogo (Escala Rica: cada estrela de fase vale 5★ no banco; depositadas 1 vez por partida)
       if (!estado.estrelasDepositadas) {
-        var estFases = 0;
+        var multMinigame = (global.LabEstrelas && global.LabEstrelas.ESCALA_RICA && global.LabEstrelas.ESCALA_RICA.MULTIPLICADOR_MINIGAME) || 5;
+        var estFasesVisuais = 0;
         Object.keys(estado.estrelasSessaoPorMundo).forEach(function (k) {
-          estFases += Number(estado.estrelasSessaoPorMundo[k]) || 0;
+          estFasesVisuais += Number(estado.estrelasSessaoPorMundo[k]) || 0;
         });
+        var estFasesBanco = estFasesVisuais * multMinigame;
         var estVidas = Math.max(0, estado.vidas);               // 1 núcleo restante = 1 estrela
         var estFotons = Math.floor(Math.max(0, estado.fotons) / 3); // 3 fótons = 1 estrela
-        var estTotalPartida = estFases + estVidas + estFotons;
+        var estTotalPartida = estFasesBanco + estVidas + estFotons;
         var novoSaldo = estTotalPartida > 0 ? adicionarEstrelas(estTotalPartida) : obterEstrelas();
         estado.estrelasDepositadas = true;
         estado.ultimoResumoEstrelas = {
-          fases: estFases,
+          fases: estFasesBanco,
+          fasesVisuais: estFasesVisuais,
+          multiplicador: multMinigame,
           vidas: estVidas,
           fotons: estFotons,
           total: estTotalPartida,
           saldo: novoSaldo
         };
       }
-      var resEst = estado.ultimoResumoEstrelas || { fases: 0, vidas: 0, fotons: 0, total: 0, saldo: obterEstrelas() };
+      var resEst = estado.ultimoResumoEstrelas || { fases: 0, fasesVisuais: 0, multiplicador: 5, vidas: 0, fotons: 0, total: 0, saldo: obterEstrelas() };
+      var estFasesPerf = resEst.fasesVisuais != null ? resEst.fasesVisuais : resEst.fases;
       var maxEstrelasFases = Math.max(1, cfg.mundos.length * 3);
       var estrelasDesempenho = 0;
-      if (resEst.fases >= maxEstrelasFases) estrelasDesempenho = 3;
-      else if (resEst.fases >= Math.ceil(maxEstrelasFases * 0.6)) estrelasDesempenho = 2;
+      if (estFasesPerf >= maxEstrelasFases) estrelasDesempenho = 3;
+      else if (estFasesPerf >= Math.ceil(maxEstrelasFases * 0.6)) estrelasDesempenho = 2;
       else if (resEst.total > 0) estrelasDesempenho = 1;
 
       var g = lerProgressoGlobal();
@@ -1776,7 +1855,7 @@
         vidas: estado.vidas,
         maxVidas: estado.maxVidas,
         estrelasGanhas: resEst.total,
-        estrelasFases: resEst.fases,
+        estrelasFases: estFasesPerf,
         estrelasFasesMax: maxEstrelasFases,
         estrelasNivel: estrelasDesempenho,
         concluido: Boolean(venceu || prev.concluido),
@@ -1878,7 +1957,7 @@
         '      <span class="mg-estrelas-card__saldo">Saldo acumulado: ' + resEst.saldo + ' ★</span>',
         '    </div>',
         '    <div class="mg-estrelas-grid">',
-        '      <div class="mg-est-item"><b>+' + resEst.fases + ' ★</b><span>Desempenho nas fases</span></div>',
+        '      <div class="mg-est-item"><b>+' + resEst.fases + ' ★</b><span>Fases (' + estFasesPerf + '★ × ' + (resEst.multiplicador || 5) + ')</span></div>',
         '      <div class="mg-est-item"><b>+' + resEst.vidas + ' ★</b><span>Núcleos (' + estado.vidas + ' × 1★)</span></div>',
         '      <div class="mg-est-item"><b>+' + resEst.fotons + ' ★</b><span>Fótons (' + estado.fotons + ' ÷ 3)</span></div>',
         '      <div class="mg-est-item total"><b>+' + resEst.total + ' ★</b><span>Total ganho agora</span></div>',
