@@ -663,6 +663,44 @@ input[type=range] {
   color: var(--ouro);
   font-weight: 600;
 }
+.visor-barra__modo.mag {
+  color: var(--mag);
+}
+.visor-barra__b {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 3px 10px 2px;
+  border-radius: 999px;
+  border: 1px solid var(--mag-borda);
+  background: var(--mag-soft);
+  color: var(--mag);
+  font-weight: 600;
+  line-height: 1.35;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.vec {
+  position: relative;
+  display: inline-block;
+  font-style: italic;
+  line-height: 1;
+  padding-top: 0.16em;
+  padding-right: 0.06em;
+  margin: 0 0.12em;
+}
+.vec::after {
+  content: "";
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  top: -0.22em;
+  height: 0.36em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 6'%3E%3Cpath d='M1 3h10M8.5 1L11.5 3L8.5 5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 6'%3E%3Cpath d='M1 3h10M8.5 1L11.5 3L8.5 5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
 
 canvas#canvas {
   width: 100%;
@@ -721,7 +759,10 @@ canvas#canvas {
 }
 .ro-val.cyan { color: #38bdf8; }
 .ro-sub {
-  display: none;
+  font-size: 0.67rem;
+  color: #94a3b8;
+  line-height: 1.3;
+  margin-top: 1px;
 }
 
 .aviso {
@@ -1312,7 +1353,10 @@ canvas#canvas {
       <div class="tube-card">
         <div class="visor-barra">
           <span>Câmara do tubo de raios catódicos · vista lateral</span>
-          <span class="visor-barra__modo" id="visorModoLabel">Modo: Campo Elétrico</span>
+          <div class="visor-barra__direita">
+            <span class="visor-barra__b oculto" id="bfieldChip"><span class="vec">B</span> = 0 (i = 0 mA)</span>
+            <span class="visor-barra__modo" id="visorModoLabel">Modo: Campo Elétrico</span>
+          </div>
         </div>
         <canvas id="canvas" width="960" height="520"></canvas>
       </div>
@@ -1384,7 +1428,7 @@ canvas#canvas {
       <div class="progresso-box">
         <div class="progresso-cab">
           <span>Progresso da expedição</span>
-          <strong id="progTexto">0 / 9 etapas</strong>
+          <strong id="progTexto">0 / 9 atividades</strong>
         </div>
         <div class="progresso-trilha">
           <div class="progresso-fill" id="progFill"></div>
@@ -1732,7 +1776,59 @@ function desenharBobinaFrontal() {
 }
 
 function desenharSimbolosCampoMagnetico(half) {
-  if (estado.modo !== 'magnetico' || estado.I <= 0) return;
+  if (estado.modo !== 'magnetico') return;
+  if (estado.I <= 0) {
+    const cx = px(4.5);
+    const cy = py(Math.min(1.85, Math.max(0.85, half * 0.56)));
+    ctx.save();
+    const fNorm = '600 11px "JetBrains Mono", monospace';
+    const fItal = 'italic 600 11px "JetBrains Mono", monospace';
+    const pre = '';
+    const sym = 'B';
+    const pos = ' = 0 (i = 0 mA)';
+    ctx.font = fNorm;
+    const wPre = ctx.measureText(pre).width;
+    const wPos = ctx.measureText(pos).width;
+    ctx.font = fItal;
+    const wSym = ctx.measureText(sym).width;
+    const totalW = wPre + wSym + wPos;
+    const pillW = totalW + 20;
+    retanguloArredondado(ctx, cx - pillW / 2, cy - 12, pillW, 24, 12);
+    ctx.fillStyle = 'rgba(7, 12, 20, 0.68)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    const xStart = cx - totalW / 2;
+    const yText = cy + 1.5;
+    ctx.fillStyle = 'rgba(216, 180, 254, 0.94)';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = fNorm;
+    ctx.fillText(pre, xStart, yText);
+    ctx.font = fItal;
+    ctx.fillText(sym, xStart + wPre, yText);
+    ctx.font = fNorm;
+    ctx.fillText(pos, xStart + wPre + wSym, yText);
+
+    // Seta vetorial desenhada exatamente acima do B
+    const bx = xStart + wPre + wSym / 2 + 0.5;
+    const ay = yText - 7.5;
+    ctx.strokeStyle = 'rgba(216, 180, 254, 0.96)';
+    ctx.lineWidth = 1.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bx - 4.2, ay);
+    ctx.lineTo(bx + 4.2, ay);
+    ctx.moveTo(bx + 1.9, ay - 2.1);
+    ctx.lineTo(bx + 4.2, ay);
+    ctx.lineTo(bx + 1.9, ay + 2.1);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
 
   const xs = [3.1, 4.5, 5.9];
   const yOff = Math.min(1.85, Math.max(0.75, half * 0.56));
@@ -2102,12 +2198,10 @@ function desenhar() {
   ctx.fillStyle = estado.modo === 'eletrico' ? '#e5a93c' : '#c084fc';
   ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(
-    estado.modo === 'eletrico'
-      ? 'Deflexão em campo ELÉTRICO — trajetória parabólica'
-      : 'Deflexão em campo MAGNÉTICO — trajetória circular',
-    W / 2, 28
-  );
+  const tituloCanvas = estado.modo === 'eletrico'
+    ? (Math.abs(estado.UP) < 0.001 ? 'Campo ELÉTRICO desligado — sem deflexão' : 'Deflexão em campo ELÉTRICO — trajetória parabólica')
+    : (estado.I <= 0 ? 'Campo MAGNÉTICO desligado — sem deflexão' : 'Deflexão em campo MAGNÉTICO — trajetória circular');
+  ctx.fillText(tituloCanvas, W / 2, 28);
 
   desenharDestaqueCanvas(th);
 }
@@ -2258,7 +2352,21 @@ function atualizarTudo() {
   const eletrico = estado.modo === 'eletrico';
   $('grupoUP').classList.toggle('oculto', !eletrico);
   $('grupoI').classList.toggle('oculto', eletrico);
-  $('visorModoLabel').textContent = eletrico ? 'Modo: Campo Elétrico' : 'Modo: Campo Magnético';
+  const visorModo = $('visorModoLabel');
+  visorModo.textContent = eletrico ? 'Modo: Campo Elétrico' : 'Modo: Campo Magnético';
+  visorModo.classList.toggle('mag', !eletrico);
+
+  const bChip = $('bfieldChip');
+  if (bChip) {
+    if (eletrico) {
+      bChip.classList.add('oculto');
+    } else {
+      bChip.classList.remove('oculto');
+      if (estado.I <= 0) bChip.innerHTML = '<span class="vec">B</span> = 0 (i = 0 mA)';
+      else if (estado.sentido === 1) bChip.innerHTML = '⊙ <span class="vec">B</span> saindo da tela (Padrão)';
+      else bChip.innerHTML = '⊗ <span class="vec">B</span> entrando na tela (Invertido)';
+    }
+  }
 
   atualizarReadoutsInferiores();
 
@@ -2285,19 +2393,23 @@ function atualizarTudo() {
    7. REGISTRO DE DADOS & CSV
    ================================================================== */
 function chaveSerieAtual() {
+  const dir = estado.sentido === -1 ? -1 : 1;
   if (estado.modo === 'eletrico') {
-    return `E|${estado.UA.toFixed(1)}|${estado.UP.toFixed(1)}|${estado.d.toFixed(1)}`;
+    return `E|${dir}|${estado.UA.toFixed(1)}|${estado.UP.toFixed(1)}|${estado.d.toFixed(1)}`;
   }
-  return `M|${estado.UA.toFixed(1)}|${estado.I.toFixed(0)}|${estado.d.toFixed(1)}`;
+  return `M|${dir}|${estado.UA.toFixed(1)}|${estado.I.toFixed(0)}|${estado.d.toFixed(1)}`;
 }
 function rotuloSerieAtual() {
-  return estado.modo === 'eletrico' ? `Up = ${fmt(estado.UP, 1)} kV` : `i = ${estado.I.toFixed(0)} mA`;
+  const sTag = estado.sentido === -1 ? '−y' : '+y';
+  return estado.modo === 'eletrico'
+    ? `Up = ${fmt(estado.UP, 1)} kV (${sTag})`
+    : `i = ${estado.I.toFixed(0)} mA (${sTag})`;
 }
 function obterOuCriarSerie() {
   const k = chaveSerieAtual();
   if (!series.has(k)) {
     series.set(k, {
-      modo: estado.modo, UA: estado.UA, d: estado.d,
+      modo: estado.modo, sentido: estado.sentido === -1 ? -1 : 1, UA: estado.UA, d: estado.d,
       UP: estado.modo === 'eletrico' ? estado.UP : null,
       I:  estado.modo === 'magnetico' ? estado.I : null,
       rotulo: rotuloSerieAtual(), pontos: []
@@ -2322,11 +2434,13 @@ function registrarSerie() {
   return n;
 }
 function exportarCSV() {
-  const linhas = ['modo;Ua_kV;d_cm;Up_kV;i_mA;x_cm;y_cm'];
+  const linhas = ['modo;sentido;Ua_kV;d_cm;Up_kV;i_mA;x_cm;y_cm'];
   series.forEach((s) => {
+    const sTxt = s.sentido === -1 ? 'invertido (-y)' : 'padrao (+y)';
     s.pontos.forEach((p) => {
       linhas.push([
         s.modo,
+        sTxt,
         s.UA.toFixed(1),
         s.d.toFixed(1),
         s.UP !== null ? s.UP.toFixed(1) : '',
@@ -2360,7 +2474,7 @@ const MISSOES_META = [
   { id: 1, kicker: 'Etapa 1 · 3 atividades', titulo: 'Polaridade do Capacitor', sub: 'Feixe livre e comprovação da carga negativa do elétron', mag: false },
   { id: 2, kicker: 'Etapa 2 · 2 atividades', titulo: 'Controlando a Trajetória', sub: 'Influência de Up e Ua na curvatura e no desvio elétrico', mag: false },
   { id: 3, kicker: 'Etapa 3 · 2 atividades', titulo: 'Campo Magnético nas Bobinas', sub: 'Corrente i, módulo do campo magnético B e raio da órbita circular r', mag: true },
-  { id: 4, kicker: 'Etapa 4 · 2 atividades', titulo: 'Orientação da Força Magnética', sub: 'Campo B⃗ sinalizado, módulo × sentido e regra da mão esquerda', mag: true }
+  { id: 4, kicker: 'Etapa 4 · 2 atividades', titulo: 'Orientação da Força Magnética', sub: 'Campo $\\vec{B}$ sinalizado, módulo × sentido e regra da mão esquerda', mag: true }
 ];
 
 const ETAPAS = [
@@ -2370,7 +2484,7 @@ const ETAPAS = [
     humor: 'Curioso!', expressao: 'pensativo', destaque: 'grupoUP',
     fala: 'Vamos começar do jeito mais simples! Antes de colocar o campo elétrico em ação, quero que você descubra o caminho natural dos elétrons dentro do tubo. O que será que acontece com o feixe completamente livre?',
     experimentar: 'Selecione o modo Campo Elétrico e ajuste a tensão nas placas para Up = 0 kV. Observe nos cartões inferiores os valores de CAMPO ELÉTRICO EFETIVO E e TRAJETÓRIA.',
-    investigar: '1. Ajuste Up = 0 kV. Qual é a trajetória observada para o feixe de elétrons? Por que isso ocorre?',
+    investigar: '1. Qual é a trajetória observada para o feixe de elétrons? Por que isso ocorre?',
     reacaoOk: 'Perfeito! O campo elétrico está desligado. Observe bem a linha do feixe e clique para registrar o que você descobriu!',
     dica: 'Pense assim: se não há tensão aplicada entre as placas, existe algum campo elétrico ali dentro? Então existe força elétrica?',
     preset: { modo: 'eletrico', sentido: 1, UP: 0.0 },
@@ -2382,7 +2496,7 @@ const ETAPAS = [
     humor: 'Olho no feixe!', expressao: 'empolgado', destaque: 'grupoUP',
     fala: 'Muito bem! Agora chegou a hora de usar o capacitor. Repare bem em qual placa está positiva e qual está negativa lá no tubo enquanto você aumenta a tensão. Para qual lado os elétrons vão escolher ir?',
     experimentar: 'Mantenha o modo Campo Elétrico, selecione o sentido de deflexão Padrão (+y) e aumente Up gradualmente até qualquer valor desejado. Veja como o cartão TRAJETÓRIA muda de Retilínea para Parabólica.',
-    investigar: '2. Selecione o sentido da deflexão como padrão (+y) e aumente Up gradualmente até qualquer valor desejado. O feixe é desviado em direção a qual placa? Por quê?',
+    investigar: '2. O feixe é desviado em direção a qual placa? Por quê?',
     reacaoOk: 'Olha o feixe curvando! Repare para qual placa ele está sendo atraído e registre sua explicação!',
     dica: 'Lembre-se do sinal da carga elétrica do elétron. Na natureza, cargas de sinais opostos se atraem ou se repelem?',
     preset: { modo: 'eletrico', sentido: 1, UP: 2.5 },
@@ -2394,7 +2508,7 @@ const ETAPAS = [
     humor: 'Contraprova!', expressao: 'eureka', destaque: 'ctrlSentido',
     fala: 'Agora, vamos trocar a polaridade das placas de lugar e ver se o feixe continua fiel ao mesmo tipo de carga. Observe os sinais das placas trocando no tubo!',
     experimentar: 'Mude o sentido da deflexão para Invertido (−y), mantendo o modo Campo Elétrico com Up > 0 kV. Compare o sinal de y no cartão POSIÇÃO NO CURSOR (X, Y) com o teste anterior.',
-    investigar: '3. Mude o sentido da deflexão para invertido (−y). O feixe é desviado em direção a qual placa? Por quê?',
+    investigar: '3. O feixe é desviado em direção a qual placa? Por quê?',
     reacaoOk: 'Boa! Polaridade invertida! Compare com o teste anterior e anote sua conclusão para fechar a Etapa 1.',
     dica: '',
     preset: { modo: 'eletrico', sentido: -1, UP: 2.5 },
@@ -2406,7 +2520,7 @@ const ETAPAS = [
     humor: 'Mão na massa!', expressao: 'empolgado', destaque: 'grupoUP',
     fala: 'Agora que já sabemos para qual lado o feixe desvia, vamos descobrir o quanto conseguimos curvar essa trajetória! Nesta etapa, vamos manter a velocidade dos elétrons e a distância das placas fixas, variando apenas a tensão nas placas aos poucos.',
     experimentar: 'Modo Campo Elétrico, sentido Padrão (+y), ajuste Ua = 3,0 kV e d = 8,0 cm. Em seguida, aumente Up de 1,0 em 1,0 kV partindo de 1,0 kV. Acompanhe nos cartões inferiores o aumento de CAMPO ELÉTRICO EFETIVO E e de y em POSIÇÃO NO CURSOR (X, Y), enquanto VELOCIDADE V permanece constante.',
-    investigar: '1. Aumente Up de 1,0 em 1,0 kV. O que acontece com a trajetória dos elétrons? O desvio vertical dos elétrons aumenta ou diminui?',
+    investigar: '1. O que acontece com a trajetória dos elétrons? O desvio vertical dos elétrons aumenta ou diminui?',
     reacaoOk: 'Excelente! Continue subindo a tensão nas placas de 1 em 1 kV para ver a curva crescendo e depois registre sua justificativa.',
     dica: 'Pense na intensidade da força elétrica entre as placas e sua ação sobre os elétrons.',
     preset: { modo: 'eletrico', sentido: 1, UA: 3.0, d: 8.0, UP: 1.0 },
@@ -2416,9 +2530,9 @@ const ETAPAS = [
     id: 'm2_2', missao: 2, tag: 'Etapa 2 · Atividade 2 de 2',
     titulo: 'E se os elétrons entrarem mais rápido?',
     humor: 'Desafio!', expressao: 'pensativo', destaque: 'ctrlUA',
-    fala: 'Essa próxima descoberta é uma das minhas favoritas! E se deixarmos o campo elétrico constante, mas mudarmos a velocidade com que os elétrons são disparados? Deslize o controle de tensão de aceleração e veja o efeito imediato na curva!',
+    fala: 'Essa próxima descoberta é uma das minhas favoritas! E se deixarmos o campo elétrico constante, mas mudarmos a velocidade com que os elétrons são disparados? Deslize o controle de tensão de aceleração Ua e veja o efeito imediato na curva!',
     experimentar: 'Mantenha o modo Campo Elétrico, sentido Padrão (+y), d = 8,0 cm e escolha um valor fixo e não nulo para Up. Varie Ua de 1,0 a 5,0 kV. Observe o cartão VELOCIDADE V subir enquanto CAMPO ELÉTRICO EFETIVO E fica fixo.',
-    investigar: '2. Escolha um valor fixo e não nulo para Up e varie Ua de 1,0 a 5,0 kV. O que acontece com a trajetória do feixe? O desvio aumenta ou diminui? Por quê?',
+    investigar: '2. O que acontece com a trajetória do feixe? O desvio aumenta ou diminui? Por quê?',
     reacaoOk: 'Perfeito! Deslize Ua de 1,0 até 5,0 kV observando a curva se abrir ou fechar, e então registre o porquê físico!',
     dica: 'Pense no tempo de travessia, pois isso influencia diretamente no tempo de ação da força elétrica!',
     preset: { modo: 'eletrico', sentido: 1, UA: 1.5, d: 8.0, UP: 2.0 },
@@ -2429,8 +2543,8 @@ const ETAPAS = [
     titulo: 'Acordando as bobinas de Helmholtz',
     humor: 'Magnético!', expressao: 'empolgado', destaque: 'grupoI',
     fala: 'Chegou a hora de trocar o campo elétrico pelo campo magnético! Ao ativar o modo magnético, você vai ver os aros roxos das bobinas ganharem destaque. Como sempre, vamos começar do zero para entender a base do fenômeno.',
-    experimentar: 'Selecione o modo Campo Magnético, sentido Padrão (+y), ajuste Ua = 3,0 kV, d = 8,0 cm e coloque a corrente nas bobinas em i = 0 mA. Confira abaixo do tubo: CAMPO MAGNÉTICO B = 0,00 mT e RAIO DA ÓRBITA R = ∞ (reta).',
-    investigar: '1. Ajuste a corrente nas bobinas para i = 0 mA. Qual é a trajetória observada para o feixe de elétrons? Por que isso ocorre?',
+    experimentar: 'Selecione o modo Campo Magnético, sentido Padrão (+y), ajuste Ua = 3,0 kV, d = 8,0 cm e coloque a corrente nas bobinas em i = 0 mA. Observe nos cartões inferiores os valores de CAMPO MAGNÉTICO B e RAIO DA ÓRBITA R.',
+    investigar: '1. Qual é a trajetória observada para o feixe de elétrons? Por que isso ocorre?',
     reacaoOk: 'Show! Corrente zerada e campo magnético nulo. Observe o feixe e explique usando a ideia da força magnética!',
     dica: 'Qual o módulo da força magnética?',
     preset: { modo: 'magnetico', sentido: 1, UA: 3.0, d: 8.0, I: 0 },
@@ -2441,8 +2555,8 @@ const ETAPAS = [
     titulo: 'Aumentando a corrente nas bobinas',
     humor: 'Fascinante!', expressao: 'eureka', destaque: 'grupoI',
     fala: 'Agora vamos dar energia às bobinas! Aumente a corrente aos poucos e fique de olho em duas coisas ao mesmo tempo: na curva desenhada pelo feixe e nos indicadores de campo magnético e raio da trajetória logo abaixo do tubo.',
-    experimentar: 'No modo Campo Magnético, mantendo sentido Padrão (+y), Ua = 3,0 kV e d = 8,0 cm, aumente gradualmente a corrente i nas bobinas. Compare o crescimento de CAMPO MAGNÉTICO B (mT) com a redução de RAIO DA ÓRBITA R (cm) na barra inferior.',
-    investigar: '2. Aumente gradualmente a corrente i. O que acontece com o raio da trajetória do feixe? O desvio vertical aumenta ou diminui? Por quê?',
+    experimentar: 'No modo Campo Magnético, mantendo sentido Padrão (+y), Ua = 3,0 kV e d = 8,0 cm, aumente gradualmente a corrente i nas bobinas. Acompanhe nos cartões inferiores a relação entre CAMPO MAGNÉTICO B (mT) e RAIO DA ÓRBITA R (cm).',
+    investigar: '2. O que acontece com o raio da trajetória do feixe? O desvio vertical aumenta ou diminui? Por quê?',
     reacaoOk: 'Fantástico! Observe a relação entre o módulo do campo magnético e o raio da trajetória circular. Pode registrar sua análise!',
     dica: 'Quanto menor o desvio vertical, maior o raio da trajetória.',
     preset: { modo: 'magnetico', sentido: 1, UA: 3.0, d: 8.0, I: 150 },
@@ -2453,10 +2567,10 @@ const ETAPAS = [
     titulo: 'Revelando o sentido da força magnética',
     humor: 'Detetive 3D!', expressao: 'pensativo', destaque: 'grupoI',
     fala: 'Agora você já conhece o caminho que os elétrons fazem pelo tubo e eu vou te dar a pista que faltava: o sentido do campo magnético criado pelas bobinas. Com essas duas informações em mãos, use a regra da mão esquerda para descobrir para onde a força magnética vai empurrar o feixe e compare com os desvios observados anteriormente!',
-    experimentar: 'No modo Campo Magnético, mantenha Ua = 3,0 kV, d = 8,0 cm, sentido Padrão (+y) e ajuste a corrente para i = 255 mA. Considere que, nessa configuração, o campo magnético na região entre as placas é perpendicular à tela e aponta saindo da tela (⊙). Na barra inferior, B marca 1,10 mT e r marca 16,87 cm.',
-    investigar: '1. Sabendo que os elétrons viajam da esquerda para a direita e que o campo magnético aponta saindo da tela (⊙), use a regra da mão esquerda para determinar a direção e o sentido da força magnética sobre os elétrons. O resultado obtido bate com o desvio observado no feixe?',
+    experimentar: 'No modo Campo Magnético, mantenha Ua = 3,0 kV, d = 8,0 cm, sentido Padrão (+y) e ajuste a corrente para i = 255 mA. Considere que, nessa configuração, o campo magnético na região entre as placas é perpendicular à tela e aponta saindo da tela (⊙). Observe na barra inferior os valores de CAMPO MAGNÉTICO B e RAIO DA ÓRBITA R.',
+    investigar: '1. Qual o sentido da força magnética? O resultado obtido bate com o desvio observado no feixe?',
     reacaoOk: 'Tudo pronto por aqui! Faça o teste com a regra da mão esquerda, compare sua previsão com a curva do feixe e registre sua explicação!',
-    dica: 'Cuidado com um detalhe clássico: o elétron tem carga negativa! Ao aplicar a regra da mão esquerda, lembre-se de inverter seu polegar para obter a orientação correta.',
+    dica: 'Use a regra da mão esquerda e lembre-se de inverter o sentido do seu polegar para obter o resultado final, pois estamos trabalhando com cargas negativas!',
     preset: { modo: 'magnetico', sentido: 1, UA: 3.0, d: 8.0, I: 255 },
     detector: s => s.modo === 'magnetico' && s.sentido === 1 && Math.abs(s.UA - 3.0) < 0.06 && Math.abs(s.d - 8.0) < 0.06 && Math.abs(s.I - 255) <= 2
   },
@@ -2465,8 +2579,8 @@ const ETAPAS = [
     titulo: 'Invertendo o desvio magnético',
     humor: 'Virada de chave!', expressao: 'comemorando', destaque: 'ctrlSentido',
     fala: 'Muito bem! Agora vamos virar o jogo! Vamos inverter o sentido de deflexão. Aplique novamente a regra da mão esquerda para prever para onde a força magnética vai apontar agora e depois compare com o novo desvio do feixe!',
-    experimentar: 'Altere o sentido da deflexão para Invertido (−y), mantendo o modo Campo Magnético com Ua = 3,0 kV, d = 8,0 cm e i = 255 mA. Considere que agora o campo magnético aponta entrando na tela (⊗). Repare que CAMPO MAGNÉTICO B continua em 1,10 mT (apenas o módulo!), enquanto o sentido muda no tubo e no selo superior.',
-    investigar: '2. Com o campo magnético agora apontando entrando na tela (⊗), utilize a regra da mão esquerda para determinar a nova orientação da força magnética sobre os elétrons. Isso confirma o desvio observado no simulador? O que precisou acontecer com a corrente elétrica nas bobinas para inverter esse campo, já que seu valor é o mesmo?',
+    experimentar: 'Altere o sentido da deflexão para Invertido (−y), mantendo o modo Campo Magnético com Ua = 3,0 kV, d = 8,0 cm e i = 255 mA. Considere que agora o campo magnético aponta entrando na tela (⊗). Repare no cartão CAMPO MAGNÉTICO B (módulo escalar) enquanto o sentido muda no tubo e no selo superior.',
+    investigar: '2. O sentido da força magnética confirma o desvio observado no simulador? O que precisou acontecer com a corrente elétrica nas bobinas para inverter esse campo, já que seu valor é o mesmo?',
     reacaoOk: 'Campo invertido com sucesso! Aplique novamente a regra da mão esquerda e registre o novo sentido da força e o que mudou na corrente das bobinas.',
     dica: 'Os elétrons continuam entrando pela esquerda, mas o seu dedo indicador agora deve apontar entrando na tela.',
     preset: { modo: 'magnetico', sentido: -1, UA: 3.0, d: 8.0, I: 255 },
@@ -2584,8 +2698,8 @@ function avaliarDetectorMissao() {
     btnReg.classList.remove('ouro');
     btnReg.classList.add('ok-pulso');
   } else {
-    pill.textContent = progresso.feitas[et.id] ? 'Etapa concluída' : 'Ajuste pendente';
-    fala.textContent = 'Ajuste o controle destacado no painel para cumprir esta etapa e registrar sua descoberta.';
+    pill.textContent = progresso.feitas[et.id] ? 'Atividade concluída' : 'Ajuste pendente';
+    fala.textContent = 'Ajuste o controle destacado no painel para cumprir esta atividade e registrar sua descoberta.';
     btnReg.classList.remove('ok-pulso');
     btnReg.classList.add('ouro');
   }
@@ -2636,7 +2750,7 @@ function fecharRegistro() {
 function renderizarMapaMissoes() {
   let concluidas = 0;
   ETAPAS.forEach(et => { if (progresso.feitas[et.id]) concluidas++; });
-  $('progTexto').textContent = `${concluidas} / ${ETAPAS.length} etapas`;
+  $('progTexto').textContent = `${concluidas} / ${ETAPAS.length} atividades`;
   $('progFill').style.width = `${Math.round((concluidas / ETAPAS.length) * 100)}%`;
 
   if (window.MapaExpedicao && typeof MapaExpedicao.renderizar === 'function') {
@@ -2705,7 +2819,7 @@ $('btnAjustarPreset').addEventListener('click', () => {
   Object.assign(estado, et.preset);
   sincronizarControles();
   atualizarTudo();
-  mostrarToast('Ajuste da etapa aplicado no simulador.');
+  mostrarToast('Ajuste da atividade aplicado no simulador.');
 });
 $('btnPedirDica').addEventListener('click', () => {
   const et = etapaPorId(etapaAtualId);
@@ -2719,7 +2833,7 @@ $('btnSalvarRegistro').addEventListener('click', () => {
   const nota = $('regModalTextarea').value.trim();
   const ehDev = Boolean(window.LabPerfil && typeof window.LabPerfil.ehModoDev === 'function' && window.LabPerfil.ehModoDev());
   if (!ehDev && nota.length < 10) {
-    mostrarToast('Escreva uma breve observação no Diário (mínimo de 10 caracteres) para registrar esta etapa.');
+    mostrarToast('Escreva uma breve observação no Diário (mínimo de 10 caracteres) para registrar esta atividade.');
     $('regModalTextarea').focus();
     return;
   }
@@ -2742,11 +2856,11 @@ $('btnSalvarRegistro').addEventListener('click', () => {
     atualizarBotaoCertificadoSim();
     $('conclusaoModal').classList.add('aberto');
   } else if (idx >= 0 && idx < ETAPAS.length - 1) {
-    mostrarToast('Descoberta salva! Avançando para a próxima etapa.');
+    mostrarToast('Descoberta salva! Avançando para a próxima atividade.');
     abrirExplicacao(ETAPAS[idx + 1].id);
   } else {
     const pendente = ETAPAS.find(e => !progresso.feitas[e.id]);
-    mostrarToast('Etapa salva! Conclua as etapas pendentes do roteiro para ganhar as 3 estrelas.');
+    mostrarToast('Atividade salva! Conclua as atividades pendentes do roteiro para ganhar as 3 estrelas.');
     if (pendente) abrirExplicacao(pendente.id);
   }
 });

@@ -562,7 +562,9 @@ function fmtSci(n, c) {
   if (!isFinite(n) || n === 0) return '0';
   var exp = Math.floor(Math.log10(Math.abs(n)));
   var mant = n / Math.pow(10, exp);
-  return fmtBR(mant, c) + ' × 10^' + exp;
+  var supMap = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+  var expSup = String(exp).replace(/[-0-9]/g, function (ch) { return supMap[ch] || ch; });
+  return fmtBR(mant, c) + ' × 10' + expSup;
 }
 
 /* =========================================================================
@@ -596,7 +598,7 @@ function montarBulboSimulador(container, cfg) {
     '    <div class="ro-card"><span class="ro-lbl lilac">Corrente I</span><span class="ro-val" data-ro="I">—</span></div>',
     '    <div class="ro-card"><span class="ro-lbl lilac">Campo B</span><span class="ro-val" data-ro="B">—</span></div>',
     '    <div class="ro-card"><span class="ro-lbl">Raio real r</span><span class="ro-val cyan" data-ro="r">—</span></div>',
-    '    <div class="ro-card"><span class="ro-lbl">Força F_B</span><span class="ro-val" data-ro="FB">—</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Força F<sub>B</sub></span><span class="ro-val" data-ro="FB">—</span></div>',
     '  </div>',
     '</div>'
   ].join('\n');
@@ -1087,11 +1089,11 @@ MotorMinigame.iniciar('#minigame-root', {
             'Com $U = 300\\text{ V}$, os elétrons já saem do canhão a $v \\approx 1{,}03 \\times 10^7\\text{ m/s}$ e ionizam o gás normalmente, tornando o feixe visível.',
             '',
             'O vidro não blinda o campo magnético; ele simplesmente não existe quando $I = 0\\text{ A}$.',
-            'Não há força magnética com $I = 0$, e o peso do elétron ($\sim 10^{-29}\\text{ N}$) é totalmente desprezível.'
+            'Não há força magnética com $I = 0$, e o peso do elétron ($\\sim 10^{-29}\\text{ N}$) é totalmente desprezível.'
           ],
           explicacao: 'Nas bobinas de Helmholtz, o campo magnético é diretamente proporcional à corrente: <b>$B = kI$</b>. Com $I = 0{,}00\\text{ A}$, temos $B = 0\\text{ mT}$ e, portanto, <b>$F_B = evB = 0$</b>. Sem força lateral, os elétrons seguem em movimento retilíneo uniforme até atingir a parede do bulbo.',
           falaAcerto: 'Isso mesmo! Sem corrente não há campo magnético, e sem força magnética o feixe segue retinho por inércia!',
-          falaErro: 'Lembre-se da relação entre corrente I, campo magnético B e força magnética F_B = e·v·B.'
+          falaErro: 'Lembre-se da relação entre corrente I, campo magnético B e o módulo da força magnética (e·v·B).'
         },
         {
           id: 'ce_m1_2',
@@ -1159,9 +1161,9 @@ MotorMinigame.iniciar('#minigame-root', {
           tipo: 'previsao',
           rotuloMapa: '1.4 Força Magnética',
           tag: 'Mundo 1 · Pegadinha da Força',
-          titulo: 'Continuando com a corrente fixa em I = 1,30 A (B ≈ 1,013 mT), aumentamos a tensão de U = 150 V até U = 350 V. O módulo da força magnética F_B sobre cada elétron permanece igual ou muda?',
+          titulo: 'Continuando com a corrente fixa em I = 1,30 A (B ≈ 1,013 mT), aumentamos a tensão de U = 150 V até U = 350 V. O módulo da força magnética sobre cada elétron permanece igual ou muda?',
           xpBase: 130,
-          falaIntro: 'Atenção à pegadinha clássica! A corrente nas bobinas não mexeu nem um pouquinho — continua em 1,30 A. Será que a força magnética fica igual quando aumentamos U para 350 V?',
+          falaIntro: 'Atenção à pegadinha clássica! A corrente nas bobinas não mexeu nem um pouquinho, continua em 1,30 A. Será que a força magnética fica igual quando aumentamos U para 350 V?',
           montarPreview: function (slot) {
             return montarBulboSimulador(slot, {
               U: 350,
@@ -1188,7 +1190,7 @@ MotorMinigame.iniciar('#minigame-root', {
           ],
           explicacao: 'A força magnética vale <b>$F_B = evB$</b>. Mesmo mantendo $B = 1{,}013\\text{ mT}$ constante, elevar $U$ de $150\\text{ V}$ para $350\\text{ V}$ aumenta a velocidade de $7{,}26 \\times 10^6\\text{ m/s}$ para $1{,}11 \\times 10^7\\text{ m/s}$, fazendo <b>$F_B$ subir de $1{,}18 \\times 10^{-15}\\text{ N}$ para $1{,}80 \\times 10^{-15}\\text{ N}$</b>.',
           falaAcerto: 'Não caiu na pegadinha! Mesmo com B fixo, o módulo da força magnética cresce porque a velocidade dos elétrons aumentou!',
-          falaErro: 'Cuidado com a fórmula F_B = e·v·B! Mesmo sem mexer em B, aumentar a tensão U aumenta a velocidade v, fazendo F_B crescer.'
+          falaErro: 'Cuidado com a fórmula da força magnética (e·v·B)! Mesmo sem mexer em B, aumentar a tensão U aumenta a velocidade v, fazendo a força magnética crescer.'
         }
       ]
     },

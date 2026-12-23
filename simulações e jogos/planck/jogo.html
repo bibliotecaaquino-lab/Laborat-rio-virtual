@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio da Constante de Planck — Laboratório Virtual (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<style>
+/* ============================================================
+   TOKENS DE COR — PADRONIZADOS COM OS SIMULADORES E MINIGAMES
+   ============================================================ */
+:root, [data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-item: rgba(12, 16, 23, 0.55);
+  --grade-cor: rgba(255, 255, 255, 0.022);
+  --grade-tam: 64px;
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --accent: #6cb4ee;
+  --ouro: #e5a93c;
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+  --accent-soft: rgba(108, 180, 238, 0.12);
+  --accent-borda: rgba(108, 180, 238, 0.34);
+  --ouro-soft: rgba(229, 169, 60, 0.12);
+  --ouro-borda: rgba(229, 169, 60, 0.34);
+  --mag: #c084fc;
+  --mag-soft: rgba(192, 132, 252, 0.11);
+  --mag-borda: rgba(192, 132, 252, 0.34);
+  --ok-bg: rgba(34, 197, 94, 0.09);
+  --ok-borda: rgba(74, 222, 128, 0.32);
+  --ok-txt: #86efac;
+  --err-bg: rgba(239, 68, 68, 0.10);
+  --err-borda: rgba(248, 113, 113, 0.34);
+  --err-txt: #fca5a5;
+  --luz-1: rgba(56, 189, 248, 0.06);
+  --luz-2: rgba(229, 169, 60, 0.04);
+  --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --sombra-modal: 0 24px 60px rgba(0, 0, 0, 0.62);
+}
+
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-item: #f6f4ee;
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --accent: #14539a;
+  --ouro: #b46918;
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
+  --accent-soft: rgba(20, 83, 154, 0.08);
+  --accent-borda: rgba(20, 83, 154, 0.28);
+  --ouro-soft: rgba(180, 105, 24, 0.09);
+  --ouro-borda: rgba(180, 105, 24, 0.30);
+  --mag: #7e22ce;
+  --mag-soft: rgba(126, 34, 206, 0.07);
+  --mag-borda: rgba(126, 34, 206, 0.28);
+  --ok-bg: rgba(21, 128, 61, 0.08);
+  --ok-borda: rgba(21, 128, 61, 0.28);
+  --ok-txt: #166534;
+  --err-bg: rgba(185, 28, 28, 0.06);
+  --err-borda: rgba(185, 28, 28, 0.28);
+  --err-txt: #991b1b;
+  --luz-1: rgba(20, 83, 154, 0.045);
+  --luz-2: rgba(180, 105, 24, 0.035);
+  --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  --sombra-modal: 0 24px 60px rgba(24, 38, 58, 0.22);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--txt);
+  line-height: 1.55;
+  min-height: 100vh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+    radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+}
+.ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.ico-sm { width: 14px; height: 14px; }
+.ico-lg { width: 19px; height: 19px; }
+
+/* TOPBAR INSTITUCIONAL */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.topbar__marca {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--txt);
+  min-width: 0;
+}
+.topbar__icone {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.topbar__icone img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
+}
+.topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
+.topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
+.topbar__inst { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.02em; }
+.topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  white-space: nowrap;
+}
+.btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+.btn-top--destaque { border-color: var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); }
+.btn-top--destaque:hover { border-color: var(--ouro); color: var(--txt); }
+.btn-tema svg { color: var(--ouro); }
+[data-tema="claro"] .btn-tema svg { color: var(--accent); }
+.btn-tema .ico-lua { display: none; }
+.btn-tema .ico-sol { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 14px 24px 48px; }
+
+/* ============================================================
+   VISUALIZAÇÃO DA BANCADA ÓPTICA + VOLTÍMETRO (1:1 SIMULADOR)
+   ============================================================ */
+.th-sim-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.tube-card {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: var(--sombra-card);
+}
+.visor-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 2px 6px 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.visor-barra__direita {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.visor-barra__modo {
+  color: var(--accent);
+  font-weight: 600;
+}
+.visor-barra__modo.ok { color: #4ade80; }
+.visor-barra__alvo {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ouro-borda);
+  background: var(--ouro-soft);
+  color: var(--ouro);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+canvas.th-tube-canvas {
+  width: 100%;
+  height: 410px;
+  display: block;
+  border-radius: 10px;
+  background: #04070c;
+  border: 1px solid rgba(226, 232, 240, 0.14);
+}
+
+/* Barra inferior de 5 leituras */
+.readouts-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  border-radius: 12px;
+}
+.ro-card {
+  background: #0f1724;
+  border: 1px solid rgba(226, 232, 240, 0.11);
+  border-radius: 11px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  box-shadow: var(--sombra-card);
+}
+[data-tema="claro"] .ro-card {
+  background: #141c2b;
+  border-color: rgba(24, 38, 58, 0.22);
+}
+.ro-lbl {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ro-lbl.amber { color: #f59e0b; }
+.ro-lbl.lilac { color: #c084fc; }
+.ro-val {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ro-val.cyan { color: #38bdf8; }
+.ro-val.ok { color: #4ade80; }
+
+/* Painel de controles da missão prática */
+.th-ctrl-panel {
+  background: var(--bg-elevado);
+  border: 1px solid var(--borda-forte);
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.th-ctrl-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.th-ctrl-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.th-ctrl-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.th-ctrl-lbl {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--txt);
+}
+.th-ctrl-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ouro);
+}
+.th-ctrl-val.mag { color: var(--mag); }
+.th-ctrl-val.accent { color: var(--accent); }
+
+.th-range {
+  width: 100%;
+  accent-color: var(--ouro);
+  cursor: pointer;
+  height: 6px;
+}
+.th-range.mag { accent-color: var(--mag); }
+.th-range.accent { accent-color: var(--accent); }
+.th-range-limites {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+.th-ctrl-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--borda);
+}
+.th-ctrl-fixos {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.pl-filtros-wrap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pl-filtro-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-item);
+  color: var(--txt);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.pl-filtro-btn:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-borda);
+}
+.pl-filtro-btn.ativo {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.pl-filtro-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.pl-filtro-btn .dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.pl-filtro-btn small {
+  color: var(--muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 400;
+}
+
+footer {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borda);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .readouts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .topbar__inner { padding: 10px 14px; }
+  .wrap { padding: 12px 14px 36px; }
+  .readouts-grid { grid-template-columns: 1fr 1fr; }
+  canvas.th-tube-canvas { height: 320px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html">
+      <span class="topbar__icone" aria-hidden="true">
+        <img src="../../logo_atomo.png" alt="">
+      </span>
+      <span class="topbar__texto">
+        <span class="topbar__nome">Desafio da Constante de Planck (h)</span>
+        <span class="topbar__inst">Laboratório Virtual · FCT Unesp</span>
+      </span>
+    </a>
+
+    <nav class="topbar__acoes" aria-label="Navegação do minigame">
+      <button class="btn-top btn-top--destaque" id="mg-btn-tour" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v.01"/>
+          <path d="M11 12h1v4h1"/>
+        </svg>
+        <span>Explicando o jogo</span>
+      </button>
+
+      <button class="btn-top" id="mg-btn-reiniciar" type="button" title="Reiniciar progresso dos mundos">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span>Reiniciar</span>
+      </button>
+
+      <a class="btn-top" href="../../experimentos.html?id=planck">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Voltar à teoria</span>
+      </a>
+
+      <button class="btn-top btn-tema" id="btnTema" type="button" aria-label="Alternar tema claro ou escuro" title="Alternar tema claro ou escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Claro</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="minigame-root"></div>
+
+  <footer>
+    <span>Laboratório Virtual de Estrutura da Matéria · Departamento de Física · FCT Unesp</span>
+    <span>Minigame Oficial · Determinação da Constante de Planck (h)</span>
+  </footer>
+</main>
+
+<script src="../../banco-estrelas.js"></script>
+<script src="../../sistema-insignias.js"></script>
+<script src="../../foton-visual.js"></script>
+<script src="../../prof-foton.js"></script>
+<script src="../../perfil-aluno.js"></script>
+<script src="../../certificado-assets.js"></script>
+<script src="../../certificado-png.js"></script>
+<script src="../../mapa-quantico.js"></script>
+<script src="../../motor-minigame.js"></script>
+
+<script>
+/* =========================================================================
+   FÍSICA EXATA DO EFEITO FOTOELÉTRICO (PORTADA 1:1 DO SIMULADOR)
+   ========================================================================= */
+var C_LIGHT  = 2.99792458e8;
+var E_CHARGE = 1.602176634e-19;
+var H_REF    = 6.62607015e-34;
+var H_OVER_E = H_REF / E_CHARGE; // 4.135667696e-15 V·s
+var W_OVER_E = 1.38;             // W = 1,38 eV
+var NU_CORTE_THZ = (W_OVER_E / H_OVER_E) / 1e12; // ≈ 333,7 THz
+
+var FILTERS = [
+  { nome: 'Amarelo', lambda: 578, cor: '#ffd60a' },
+  { nome: 'Verde',   lambda: 546, cor: '#34d399' },
+  { nome: 'Azul',    lambda: 436, cor: '#3b82f6' },
+  { nome: 'Violeta', lambda: 405, cor: '#a78bfa' }
+];
+FILTERS.forEach(function (f) {
+  f.nu     = C_LIGHT / (f.lambda * 1e-9);
+  f.nuTHz  = f.nu / 1e12;
+  f.Efoton = H_OVER_E * f.nu;
+  f.U0     = f.Efoton - W_OVER_E;
+});
+
+function fmtBR(n, c) {
+  if (c === undefined) c = 2;
+  return Number(n).toFixed(c).replace('.', ',');
+}
+
+/* =========================================================================
+   COMPONENTE VISUAL DA BANCADA ÓPTICA + VOLTÍMETRO (1:1 COM SIMULADOR)
+   ========================================================================= */
+function montarBancadaSimulador(container, cfg) {
+  var s = {
+    filtro: cfg.filtro !== undefined ? cfg.filtro : 0,
+    intensidade: cfg.intensidade !== undefined ? cfg.intensidade : 1.0,
+    ocultarLeitura: !!cfg.ocultarLeitura,
+    alvoTexto: cfg.alvoTexto || null,
+    alvoFiltro: cfg.alvoFiltro !== undefined ? cfg.alvoFiltro : null,
+    sondaAtiva: !!cfg.sondaAtiva,
+    UAtual: 0
+  };
+  s.UAtual = FILTERS[s.filtro].U0;
+
+  container.innerHTML = [
+    '<div class="th-sim-wrap">',
+    '  <div class="tube-card">',
+    '    <div class="visor-barra">',
+    '      <span>Bancada óptica · Fotocélula & Voltímetro</span>',
+    '      <div class="visor-barra__direita">',
+    '        <span class="visor-barra__alvo" data-el="alvo" style="display:none"></span>',
+    '        <span class="visor-barra__modo" data-el="modo">Amarelo · 578 nm</span>',
+    '      </div>',
+    '    </div>',
+    '    <canvas class="th-tube-canvas" data-el="canvas" style="height:300px;"></canvas>',
+    '  </div>',
+    '  <div class="readouts-grid">',
+    '    <div class="ro-card"><span class="ro-lbl">Filtro / λ</span><span class="ro-val" data-ro="lam">—</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Frequência ν</span><span class="ro-val cyan" data-ro="nu">—</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl amber">Fóton E = hν</span><span class="ro-val" data-ro="eph">—</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl lilac">Intensidade</span><span class="ro-val" data-ro="int">—</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl amber">Corte U₀ / E<sub>c</sub></span><span class="ro-val" data-ro="u0">—</span></div>',
+    '  </div>',
+    '</div>'
+  ].join('\n');
+
+  var canvas = container.querySelector('[data-el="canvas"]');
+  var ctx = canvas.getContext('2d');
+  var elModo = container.querySelector('[data-el="modo"]');
+  var elAlvo = container.querySelector('[data-el="alvo"]');
+  var roLam = container.querySelector('[data-ro="lam"]');
+  var roNu  = container.querySelector('[data-ro="nu"]');
+  var roEph = container.querySelector('[data-ro="eph"]');
+  var roInt = container.querySelector('[data-ro="int"]');
+  var roU0  = container.querySelector('[data-ro="u0"]');
+
+  if (s.alvoTexto) {
+    elAlvo.style.display = '';
+    elAlvo.textContent = s.alvoTexto;
+  }
+
+  var fase = 0;
+  var destruido = false;
+  var rafId = null;
+
+  function retArred(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function atualizarLeituras() {
+    var f = FILTERS[s.filtro];
+    elModo.textContent = f.nome + ' · ' + f.lambda + ' nm · ' + Math.round(s.intensidade * 100) + '%';
+    roLam.textContent = f.nome + ' (' + f.lambda + ' nm)';
+    roNu.textContent  = fmtBR(f.nuTHz, 1) + ' THz';
+    roEph.textContent = fmtBR(f.Efoton, 2) + ' eV';
+    roInt.textContent = Math.round(s.intensidade * 100) + ' %';
+    roU0.textContent  = s.ocultarLeitura ? '??? V' : (fmtBR(s.UAtual, 3) + ' V (' + fmtBR(s.UAtual, 2) + ' eV)');
+  }
+
+  function desenhar() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var rect = canvas.getBoundingClientRect();
+    var W = Math.max(320, Math.round(rect.width || 760));
+    var H = Math.max(240, Math.round(rect.height || 300));
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var f = FILTERS[s.filtro];
+    var alvo = f.U0;
+    s.UAtual += (alvo - s.UAtual) * 0.14;
+    if (Math.abs(alvo - s.UAtual) < 0.001) s.UAtual = alvo;
+
+    ctx.clearRect(0, 0, W, H);
+    var bg = ctx.createRadialGradient(W * 0.35, H * 0.5, 10, W * 0.5, H * 0.5, W * 0.7);
+    bg.addColorStop(0, '#0d1626');
+    bg.addColorStop(1, '#050911');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    var sx = W / 900, sy = H / 300;
+    var esc = Math.min(sx, sy);
+    var ox = (W - 900 * esc) / 2;
+    var oy = (H - 300 * esc) / 2;
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(esc, esc);
+
+    // Trilho óptico
+    retArred(ctx, 20, 236, 585, 13, 5);
+    ctx.fillStyle = '#16233a'; ctx.fill();
+    ctx.strokeStyle = '#2b3f5e'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    // Lâmpada Hg
+    retArred(ctx, 26, 86, 86, 118, 9);
+    ctx.fillStyle = '#16233a'; ctx.fill();
+    ctx.strokeStyle = '#3b5273'; ctx.lineWidth = 1.5; ctx.stroke();
+    retArred(ctx, 34, 94, 70, 102, 6);
+    ctx.fillStyle = '#070d18'; ctx.fill();
+    var lg = ctx.createRadialGradient(69, 145, 2, 69, 145, 28);
+    lg.addColorStop(0, 'rgba(233,213,255,0.95)');
+    lg.addColorStop(1, 'rgba(233,213,255,0)');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(69, 145, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ddd6fe'; ctx.beginPath(); ctx.arc(69, 145, 11, 0, Math.PI * 2); ctx.fill();
+
+    // Feixe 1
+    var meia = 4 + 22 * s.intensidade;
+    ctx.save();
+    ctx.strokeStyle = '#e9d5ff';
+    ctx.globalAlpha = 0.16 + 0.56 * s.intensidade;
+    ctx.lineWidth = meia * 1.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(112, 145); ctx.lineTo(395, 145); ctx.stroke();
+    ctx.restore();
+
+    // Feixe 2
+    ctx.save();
+    ctx.strokeStyle = f.cor;
+    ctx.globalAlpha = 0.20 + 0.65 * s.intensidade;
+    ctx.lineWidth = meia * 1.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(395, 145); ctx.lineTo(506, 145); ctx.stroke();
+    ctx.restore();
+
+    // Diafragma de íris
+    var gap = 5 + 30 * s.intensidade;
+    ctx.fillStyle = '#54708f';
+    ctx.fillRect(148, 76, 11, Math.max(2, (145 - gap) - 76));
+    ctx.fillRect(148, 145 + gap, 11, Math.max(2, 214 - (145 + gap)));
+
+    // Lente convergente
+    ctx.save();
+    ctx.fillStyle = 'rgba(125,211,252,0.28)';
+    ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(255, 145, 9, 40, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Tambor de filtros
+    ctx.save();
+    ctx.translate(395, 145);
+    ctx.rotate(-s.filtro * Math.PI / 2);
+    FILTERS.forEach(function (flt, idx) {
+      var a0 = Math.PI + idx * Math.PI / 2 - Math.PI / 4;
+      var a1 = Math.PI + idx * Math.PI / 2 + Math.PI / 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 42, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = flt.cor;
+      ctx.globalAlpha = 0.75;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#0b1220'; ctx.lineWidth = 2; ctx.stroke();
+    });
+    ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.strokeStyle = '#54708f'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fillStyle = '#16233a'; ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Fotocélula (1:1 com o simulador: janela frontal, cátodo, ânodo e fotoelétrons confinados)
+    retArred(ctx, 494, 96, 102, 98, 10);
+    ctx.fillStyle = '#16233a'; ctx.fill();
+    ctx.strokeStyle = '#3b5273'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#05090f'; ctx.fillRect(494, 96, 14, 98);
+    ctx.strokeStyle = '#2b3f5e'; ctx.lineWidth = 1; ctx.strokeRect(494, 96, 14, 98);
+    ctx.strokeStyle = '#8fa6c0'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(518, 145, 5, 32, 0, 0, Math.PI * 2); ctx.stroke();
+    // Ânodo coletor interno
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(582, 118); ctx.lineTo(582, 172); ctx.stroke();
+
+    // Ponto de luz na entrada do cátodo
+    ctx.fillStyle = f.cor; ctx.globalAlpha = 0.35 + 0.55 * s.intensidade;
+    ctx.beginPath(); ctx.ellipse(506, 145, 4.5, Math.min(meia * 0.8, 30), 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Fotoelétrons animados (estritamente dentro da câmara da fotocélula: cátodo -> ânodo)
+    if (f.U0 > 0) {
+      var nEletrons = Math.max(2, Math.round(2 + 8 * s.intensidade));
+      var velRel = Math.sqrt(f.U0 / 1.0);
+      var xCat = 523, xAn = 578, dist = xAn - xCat;
+      for (var k = 0; k < nEletrons; k++) {
+        var t = (fase * 0.42 * velRel + k / nEletrons) % 1;
+        var faixaY = ((k % 5) - 2) * 9.5;
+        var ex = xCat + dist * t;
+        var ey = 145 + faixaY;
+        var opE = t < 0.08 ? (t / 0.08) : (t > 0.92 ? (1 - t) / 0.08 : 0.9);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.globalAlpha = opE;
+        ctx.beginPath(); ctx.arc(ex, ey, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Rótulos da bancada (1:1 com o simulador)
+    ctx.fillStyle = '#8fa6c0';
+    ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Lâmpada Hg', 69, 224);
+    ctx.fillText('Íris', 154, 224);
+    ctx.fillText('Lente f=100', 255, 224);
+    ctx.fillText('Tambor de filtros', 395, 224);
+    ctx.fillText('Fotocélula', 545, 224);
+
+    // Voltímetro analógico + digital
+    var vx = 758, vy = 132, vr = 82;
+    ctx.beginPath(); ctx.arc(vx, vy, vr, 0, Math.PI * 2);
+    ctx.fillStyle = '#0a1424'; ctx.fill();
+    ctx.strokeStyle = '#2b3f5e'; ctx.lineWidth = 2; ctx.stroke();
+
+    for (var v = 0; v <= 3.001; v += 0.5) {
+      var a = (-60 + (v / 3) * 120) * Math.PI / 180;
+      var sin = Math.sin(a), cos = Math.cos(a);
+      ctx.beginPath();
+      ctx.moveTo(vx + sin * 68, vy - cos * 68);
+      ctx.lineTo(vx + sin * 58, vy - cos * 58);
+      ctx.strokeStyle = '#54708f'; ctx.lineWidth = (v % 1 === 0) ? 2.4 : 1.2; ctx.stroke();
+      if (v % 1 === 0) {
+        ctx.fillStyle = '#8fa6c0'; ctx.font = '600 10.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(v), vx + sin * 45, vy - cos * 45);
+      }
+    }
+
+    if (s.sondaAtiva && s.alvoFiltro !== null) {
+      var uAlvo = FILTERS[s.alvoFiltro].U0;
+      var aAlvo = (-60 + (Math.min(uAlvo, 3) / 3) * 120) * Math.PI / 180;
+      ctx.save();
+      ctx.strokeStyle = '#e5a93c'; ctx.lineWidth = 3; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(vx + Math.sin(aAlvo) * 66, vy - Math.cos(aAlvo) * 66); ctx.stroke();
+      ctx.restore();
+    }
+
+    if (!s.ocultarLeitura) {
+      var aN = (-60 + (Math.min(s.UAtual, 3) / 3) * 120) * Math.PI / 180;
+      ctx.strokeStyle = '#f87171'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(vx + Math.sin(aN) * 62, vy - Math.cos(aN) * 62); ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(108,180,238,0.45)';
+      ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('?', vx, vy - 18);
+    }
+    ctx.beginPath(); ctx.arc(vx, vy, 6, 0, Math.PI * 2); ctx.fillStyle = '#2b3f5e'; ctx.fill();
+    ctx.fillStyle = '#8fa6c0'; ctx.font = '600 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center'; ctx.fillText('U₀ (V)', vx, vy + 46);
+
+    retArred(ctx, 672, 224, 172, 42, 9);
+    ctx.fillStyle = '#06140c'; ctx.fill();
+    ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#4ade80';
+    ctx.font = '700 21px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(s.ocultarLeitura ? '??? V' : (fmtBR(s.UAtual, 3) + ' V'), 758, 245);
+
+    ctx.restore();
+    atualizarLeituras();
+  }
+
+  function loop() {
+    if (destruido) return;
+    fase = (fase + 0.03) % 100;
+    desenhar();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  atualizarLeituras();
+  loop();
+
+  return {
+    atualizar: function (patch) {
+      Object.assign(s, patch || {});
+      atualizarLeituras();
+    },
+    estadoAtual: function () {
+      return Object.assign({}, s);
+    },
+    destruir: function () {
+      destruido = true;
+      if (rafId) cancelAnimationFrame(rafId);
+    }
+  };
+}
+
+/* =========================================================================
+   INICIALIZAÇÃO DO MINIGAME — 3 MUNDOS · 10 MISSÕES (CONSTANTE DE PLANCK)
+   ========================================================================= */
+MotorMinigame.iniciar('#minigame-root', {
+  id: 'planck',
+  titulo: 'Determinação da Constante de Planck (h)',
+  subtitulo: 'Domine a bancada do efeito fotoelétrico, teste intensidade e frequência da luz e determine a constante de Planck h e a função trabalho W.',
+  eyebrow: 'Minigame Oficial · Estrutura da Matéria',
+  temaMapa: 'planck',
+  vidasIniciais: 3,
+  fotonsIniciais: 1,
+  tempoBonusSeg: 35,
+  bloqueioSequencial: true,
+  insignia: {
+    id: 'guardiao-h',
+    nome: 'Guardião de h',
+    icone: '⚛',
+    descricao: 'Dominou o efeito fotoelétrico, a bancada óptica e a determinação da constante de Planck h e da função trabalho W.'
+  },
+  tourPassos: [
+    {
+      secao: 'Tour · 1/4', humor: 'Bem-vindo!', expressao: 'empolgado',
+      titulo: 'Bem-vindo ao Desafio da Constante de Planck!',
+      texto: 'Olá! Eu sou o Prof. Fóton. Aqui você enfrenta 3 Mundos inspirados no roteiro oficial do Efeito Fotoelétrico: Intensidade e Fótons, Desafios na Bancada Óptica e o Chefe Final da Constante de Planck.',
+      pos: 'pos-centro'
+    },
+    {
+      secao: 'Tour · 2/4', humor: 'Combos!', expressao: 'eureka',
+      titulo: 'Núcleos, Fótons e Estrelas',
+      texto: 'Você começa com 3 núcleos estáveis: cada erro provoca uma fissão e perder todos aciona o alerta do laboratório. A cada 3 acertos seguidos você ganha 1 Fóton de Energia para ativar ajudas e dicas, e concluir uma fase realiza uma fusão que recupera 1 núcleo. Ao final do jogo, seu desempenho nas fases somado aos recursos restantes vira estrelas acumuladas para a loja.',
+      dom: 'mg-hud', pos: 'pos-abaixo'
+    },
+    {
+      secao: 'Tour · 3/4', humor: '3 Portais!', expressao: 'pensativo',
+      titulo: 'Desbloqueie os Mundos no Mapa Quântico',
+      texto: 'Ao concluir o Mundo 1, você volta automaticamente a este mapa para comemorar e desbloquear o Mundo 2. Depois, vença o Mundo 2 para abrir o portal do Mundo 3!',
+      dom: 'mg-mapa-quantico', pos: 'pos-abaixo'
+    },
+    {
+      secao: 'Tour · 4/4', humor: 'Valendo!', expressao: 'comemorando',
+      titulo: 'Clique no Mundo 1 para começar!',
+      texto: 'Todas as missões visuais usam exatamente a mesma bancada óptica e a mesma física do simulador. Clique no portal do Mundo 1 e boa expedição quântica!',
+      pos: 'pos-centro'
+    }
+  ],
+
+  mundos: [
+    {
+      id: 'mundo-1',
+      kicker: 'Mundo 1 · Quiz & Previsão',
+      titulo: 'Intensidade & Efeito Fotoelétrico',
+      subtitulo: 'Carregamento do capacitor, papel da intensidade luminosa e energia dos fótons',
+      icone: '?',
+      cor: 'accent',
+      falaConclusao: 'Mandou muito bem no Mundo 1! Você dominou a diferença entre intensidade luminosa e frequência no efeito fotoelétrico. O portal do <strong>Mundo 2 · Desafios na Bancada Óptica</strong> acabou de abrir no Mapa Quântico!',
+      missoes: [
+        {
+          id: 'pl_m1_1',
+          tipo: 'quiz',
+          rotuloMapa: '1.1 Capacitor',
+          tag: 'Mundo 1 · Carregamento',
+          titulo: 'Selecionamos o filtro Amarelo (578 nm) com a intensidade luminosa no mínimo (15 %) e aguardamos alguns segundos. Por que o capacitor ligado à fotocélula passa a ficar carregado?',
+          xpBase: 100,
+          falaIntro: 'Vamos abrir a expedição com a primeira pergunta do roteiro: mesmo com a luz fraquinha em 15 %, o ponteiro do voltímetro sobe! De onde vieram as cargas que carregam o capacitor?',
+          opcoes: [
+            'Porque a lâmpada de mercúrio aquece o ar ao redor do capacitor e gera carga térmica.',
+            'Porque os fótons da luz amarela arrancam elétrons do cátodo metálico da fotocélula (efeito fotoelétrico), e esses fotoelétrons atingem o ânodo e acumulam carga no capacitor até a tensão de corte $U_0$.',
+            'Porque o diafragma de íris gera corrente elétrica por atrito quando fechado em $15\\%$.',
+            'Porque a lente convergente transforma luz diretamente em prótons dentro do fio.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'O carregamento ocorre dentro do circuito da fotocélula a vácuo por emissão de elétrons, não por aquecimento do ar.',
+            '',
+            'O diafragma de íris é apenas uma abertura mecânica que limita a passagem de luz.',
+            'A lente apenas focaliza o feixe luminoso; são os fótons incidentes no cátodo que liberam fotoelétrons.'
+          ],
+          explicacao: 'Cada fóton amarelo ($E = 2{,}15\\text{ eV}$) tem energia superior à função trabalho do metal ($W = 1{,}38\\text{ eV}$). Ao incidir no cátodo, os fótons ejetam <b>fotoelétrons</b> que chegam ao ânodo e carregam o capacitor até o potencial frear até os elétrons mais rápidos (<b>$U_0 = 0{,}765\\text{ V}$</b>).',
+          falaAcerto: 'Isso mesmo! Os fótons arrancam elétrons do metal e esses fotoelétrons carregam o capacitor até a tensão de corte!',
+          falaErro: 'Pense na origem das cargas: o capacitor armazena os elétrons ejetados da fotocélula quando a luz incide no metal.'
+        },
+        {
+          id: 'pl_m1_2',
+          tipo: 'previsao',
+          rotuloMapa: '1.2 Intensidade',
+          tag: 'Mundo 1 · Previsão na Bancada',
+          titulo: 'Com o filtro Amarelo (578 nm) em 15 % de intensidade, o voltímetro marcou U₀ = 0,765 V. Agora abrimos o diafragma de íris até 100 %. O que acontece com U₀ e com a energia cinética máxima dos elétrons?',
+          xpBase: 120,
+          falaIntro: 'Olhe a bancada com o filtro Amarelo e o feixe no máximo em 100 %! Antes de revelar o voltímetro, preveja o que acontece com a tensão de corte U₀.',
+          montarPreview: function (slot) {
+            return montarBancadaSimulador(slot, { filtro: 0, intensidade: 1.0, ocultarLeitura: true });
+          },
+          animarResultado: function (slot, acertou, ctrl) {
+            if (ctrl) ctrl.atualizar({ ocultarLeitura: false });
+          },
+          opcoes: [
+            'A tensão de corte aumenta para cerca de $5{,}10\\text{ V}$, pois a intensidade subiu quase sete vezes.',
+            'A tensão de corte permanece exatamente em $U_0 = 0{,}765\\text{ V}$ ($E_{c,\\text{máx}} = 0{,}77\\text{ eV}$), pois a energia de cada fóton ($E = h\\nu$) depende apenas da frequência da luz e não da intensidade.',
+            'A tensão de corte diminui pela metade porque há muitos elétrons competindo pelo mesmo espaço.',
+            'A tensão de corte zera quando o feixe fica muito intenso.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'Essa era a previsão da física clássica, que falhou no efeito fotoelétrico! Aumentar a intensidade não aumenta a energia de cada fóton.',
+            '',
+            'A energia cinética máxima de cada elétron ejetado depende somente da energia de um único fóton ($h\\nu - W$).',
+            'Com mais intensidade, mais fotoelétrons são ejetados, mas eles continuam carregando o capacitor até o mesmo $U_0$.'
+          ],
+          explicacao: 'Na explicação quântica de Einstein, <b>cada fóton interage com um elétron</b> e sua energia vale $E = h\\nu$. Mudar a intensidade não altera $\\nu$, portanto <b>$U_0 = 0{,}765\\text{ V}$ e $E_{c,\\text{máx}} = 0{,}77\\text{ eV}$ permanecem rigorosamente constantes</b>.',
+          falaAcerto: 'Previsão perfeita! Veja o voltímetro cravado nos mesmos 0,765 V mesmo com a intensidade em 100 %!',
+          falaErro: 'Olhe o voltímetro revelado: 0,765 V! A intensidade luminosa não muda a energia de cada fóton, apenas a quantidade deles.'
+        },
+        {
+          id: 'pl_m1_3',
+          tipo: 'quiz',
+          rotuloMapa: '1.3 Fluxo de Fótons',
+          tag: 'Mundo 1 · Papel da Intensidade',
+          titulo: 'Se aumentar a abertura do diafragma de íris (intensidade de 15 % para 100 %) não altera a tensão de corte U₀, qual grandeza física realmente aumenta quando elevamos a intensidade luminosa?',
+          xpBase: 110,
+          falaIntro: 'Boa pergunta para consolidar a Etapa 1! Se a energia cinética máxima dos elétrons não muda com a intensidade, o que muda na fotocélula quando abrimos o diafragma?',
+          opcoes: [
+            'A frequência $\\nu$ da luz emitida pela lâmpada de mercúrio.',
+            'O número de fótons incidentes por segundo e, consequentemente, o número de fotoelétrons ejetados por segundo (a corrente fotoelétrica), fazendo o capacitor carregar mais rapidamente até o mesmo $U_0$.',
+            'A função trabalho $W$ do metal da fotocélula.',
+            'O comprimento de onda $\\lambda$ transmitido pelo filtro interferencial.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'A frequência $\\nu$ é definida apenas pela cor selecionada no filtro interferencial.',
+            '',
+            'A função trabalho $W$ é uma propriedade intrínseca do metal do cátodo.',
+            'O filtro seleciona um comprimento de onda fixo; a íris apenas deixa passar mais ou menos fótons desse mesmo $\\lambda$.'
+          ],
+          explicacao: 'Maior intensidade luminosa significa <b>maior fluxo de fótons por segundo</b>. Como cada fóton com $h\\nu > W$ pode liberar um elétron, cresce a <b>corrente fotoelétrica</b> (taxa de ejeção) e o capacitor atinge o mesmo $U_0$ em menos tempo.',
+          falaAcerto: 'Exato! Mais intensidade significa mais fótons por segundo, mais fotoelétrons e carregamento mais rápido até o mesmo U₀!',
+          falaErro: 'Lembre-se: frequência define a energia de cada fóton; intensidade define quantos fótons chegam por segundo.'
+        },
+        {
+          id: 'pl_m1_4',
+          tipo: 'previsao',
+          rotuloMapa: '1.4 Troca de Cor',
+          tag: 'Mundo 1 · Previsão de Frequência',
+          titulo: 'Mantendo a intensidade em 100 %, giramos o tambor do filtro Amarelo (578 nm, U₀ = 0,765 V) para o filtro Violeta (405 nm). O que ocorre com a frequência ν, a energia do fóton E = hν e a tensão de corte U₀?',
+          xpBase: 130,
+          falaIntro: 'Trocamos para a luz Violeta de 405 nm, o menor comprimento de onda do tambor! Antes de olhar o voltímetro, preveja o que acontece com a tensão de corte.',
+          montarPreview: function (slot) {
+            return montarBancadaSimulador(slot, { filtro: 3, intensidade: 1.0, ocultarLeitura: true });
+          },
+          animarResultado: function (slot, acertou, ctrl) {
+            if (ctrl) ctrl.atualizar({ ocultarLeitura: false });
+          },
+          opcoes: [
+            'Como $\\lambda$ diminuiu, a frequência $\\nu$ aumentou ($740{,}2\\text{ THz}$), os fótons ficaram mais energéticos ($3{,}06\\text{ eV}$) e a tensão de corte subiu para $U_0 = 1{,}681\\text{ V}$.',
+            'Como $\\lambda$ diminuiu, a frequência $\\nu$ também diminuiu e $U_0$ caiu abaixo de $0{,}765\\text{ V}$.',
+            'A tensão de corte permanece em $0{,}765\\text{ V}$, pois a intensidade continua em $100\\%$.',
+            'A luz violeta não produz efeito fotoelétrico porque tem comprimento de onda muito curto.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'Como $\\nu = c/\\lambda$, menor comprimento de onda corresponde a MAIOR frequência e MAIOR energia do fóton.',
+            'Trocar a cor muda a frequência $\\nu$ e a energia do fóton $E = h\\nu$, alterando diretamente $U_0$.',
+            'Pelo contrário: quanto menor $\\lambda$, maior a frequência $\\nu$ e mais facilmente ocorre o efeito fotoelétrico.'
+          ],
+          explicacao: 'De $\\nu = c/\\lambda$, reduzir $\\lambda$ de $578\\text{ nm}$ para $405\\text{ nm}$ eleva a frequência para $740{,}2\\text{ THz}$ e a energia do fóton para $3{,}06\\text{ eV}$. Subtraindo $W = 1{,}38\\text{ eV}$, a tensão de corte sobe para <b>$U_0 = 1{,}681\\text{ V}$</b>.',
+          falaAcerto: 'Na mosca! Menor comprimento de onda significa maior frequência, fótons mais energéticos e tensão de corte de 1,681 V!',
+          falaErro: 'Observe o voltímetro revelado em 1,681 V: como ν = c/λ, diminuir λ aumenta a frequência ν e a energia cinética máxima dos elétrons.'
+        }
+      ]
+    },
+
+    {
+      id: 'mundo-2',
+      kicker: 'Mundo 2 · Prática na Bancada',
+      titulo: 'Desafios na Bancada Óptica',
+      subtitulo: 'Seleção de filtros interferenciais, controle do diafragma de íris e leitura de U₀',
+      icone: '⚡',
+      cor: 'ouro',
+      falaConclusao: 'Domínio total da bancada óptica no Mundo 2! Agora o portal roxo do <strong>Mundo 3 · Chefe Final · Constante de Planck</strong> já está aberto!',
+      missoes: [
+        {
+          id: 'pl_m2_1',
+          tipo: 'pratica',
+          rotuloMapa: '2.1 Filtro 1,464 V',
+          tag: 'Mundo 2 · Seleção Espectral',
+          titulo: 'Gire o tambor de filtros na bancada até encontrar a cor que produz tensão de corte U₀ = 1,464 V (fótons de 2,84 eV) e confirme a medição.',
+          xpBase: 150,
+          falaIntro: 'Sua vez na bancada óptica! Teste os filtros interferenciais no tambor e encontre exatamente qual cor estabiliza o voltímetro em 1,464 V.',
+          dicaSonda: 'Ativei a linha dourada da sonda no voltímetro em 1,464 V! Observe qual filtro tem λ = 436 nm (Azul).',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="pl21-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row pl-filtros-wrap" id="pl21-filtros"></div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Alvo: U₀ = 1,464 V · E = 2,84 eV</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="pl21-btn">⚡ Confirmar filtro</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+
+            var bench = montarBancadaSimulador(slot.querySelector('#pl21-bench'), {
+              filtro: 0, intensidade: 1.0, alvoTexto: 'Alvo: U₀ = 1,464 V', alvoFiltro: 2
+            });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+
+            var contF = slot.querySelector('#pl21-filtros');
+            var $btn = slot.querySelector('#pl21-btn');
+            var sel = 0;
+            FILTERS.forEach(function (f, idx) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'pl-filtro-btn' + (idx === 0 ? ' ativo' : '');
+              b.innerHTML = '<span class="dot" style="background:' + f.cor + '"></span>' + f.nome + ' <small>' + f.lambda + ' nm</small>';
+              b.addEventListener('click', function () {
+                if (api.jaRespondido()) return;
+                sel = idx;
+                Array.prototype.forEach.call(contF.children, function (btn, k) {
+                  btn.classList.toggle('ativo', k === idx);
+                });
+                bench.atualizar({ filtro: idx });
+              });
+              contF.appendChild(b);
+            });
+
+            $btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var f = FILTERS[sel];
+              if (sel === 2) {
+                Array.prototype.forEach.call(contF.children, function (btn) { btn.disabled = true; });
+                $btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Filtro Azul (436 nm) confirmado em U₀ = 1,464 V!',
+                  detalhes: 'O filtro <b>Azul ($\\lambda = 436\\text{ nm}$, $\\nu = 687{,}6\\text{ THz}$)</b> fornece fótons de $E = 2{,}84\\text{ eV}$ e tensão de corte <b>$U_0 = 1{,}464\\text{ V}$</b> (pois $2{,}84 - 1{,}38 = 1{,}46\\text{ eV}$).',
+                  falaProf: 'Excelente! O filtro Azul (436 nm) estabilizou certinho em 1,464 V!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Fissão! Filtro ' + f.nome + ' marca ' + fmtBR(f.U0, 3) + ' V (−1 núcleo)',
+                  detalhes: 'Você selecionou o filtro <b>' + f.nome + ' (' + f.lambda + ' nm)</b>, cuja tensão de corte é $U_0 = ' + fmtBR(f.U0, 3) + '\\text{ V}$. Gire o tambor para encontrar o filtro que estabiliza em $1{,}464\\text{ V}$.',
+                  falaProf: 'Olhe o voltímetro digital: precisamos de 1,464 V. Teste outro filtro no tambor!'
+                });
+              }
+            });
+          }
+        },
+        {
+          id: 'pl_m2_2',
+          tipo: 'pratica',
+          rotuloMapa: '2.2 Teste de Íris',
+          tag: 'Mundo 2 · Diafragma de Íris',
+          titulo: 'Com o filtro Verde (546 nm) selecionado, ajuste a intensidade luminosa no diafragma de íris para 30 % (tolerância ±5 %) e confirme que U₀ permanece em 0,891 V.',
+          xpBase: 160,
+          falaIntro: 'Vamos reproduzir o teste da Etapa 1 no filtro Verde! Reduza a abertura da íris até 30 % e observe o voltímetro enquanto o feixe afina.',
+          dicaSonda: 'Arraste o controle de intensidade até ficar entre 25 % e 35 %. Repare que a linha dourada da sonda no voltímetro continua imóvel em 0,891 V!',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="pl22-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo">',
+              '        <span class="th-ctrl-lbl">Intensidade luminosa (diafragma de íris)</span>',
+              '        <span class="th-ctrl-val" id="pl22-int-val">100 %</span>',
+              '      </div>',
+              '      <input type="range" class="th-range" id="pl22-int" min="15" max="100" step="1" value="100">',
+              '      <div class="th-range-limites"><span>15 %</span><span>50 %</span><span>100 %</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Fixo: Filtro Verde (546 nm) · Alvo: 30 % (±5 %)</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="pl22-btn">⚡ Confirmar medição</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+
+            var bench = montarBancadaSimulador(slot.querySelector('#pl22-bench'), {
+              filtro: 1, intensidade: 1.0, alvoTexto: 'Alvo: Íris em 30 %', alvoFiltro: 1
+            });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+
+            var $int = slot.querySelector('#pl22-int');
+            var $val = slot.querySelector('#pl22-int-val');
+            var $btn = slot.querySelector('#pl22-btn');
+            $int.addEventListener('input', function () {
+              var pct = parseInt($int.value, 10);
+              $val.textContent = pct + ' %';
+              bench.atualizar({ intensidade: pct / 100 });
+            });
+
+            $btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var pct = parseInt($int.value, 10);
+              if (Math.abs(pct - 30) <= 5) {
+                $int.disabled = true;
+                $btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Intensidade em ' + pct + ' % confirmada com U₀ = 0,891 V!',
+                  detalhes: 'Mesmo reduzindo a intensidade de $100\\%$ para <b>$' + pct + '\\%$</b>, o filtro Verde ($546\\text{ nm}$) manteve exatamente <b>$U_0 = 0{,}891\\text{ V}$</b> ($E_{c,\\text{máx}} = 0{,}89\\text{ eV}$), confirmando que a energia dos fotoelétrons independe da intensidade.',
+                  falaProf: 'Show! A intensidade caiu para ' + pct + ' %, o feixe ficou mais fino e U₀ não saiu de 0,891 V!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Fissão! Intensidade em ' + pct + ' % fora da faixa alvo (−1 núcleo)',
+                  detalhes: 'Você confirmou em <b>' + pct + ' %</b>. Ajuste o diafragma de íris para a faixa entre $25\\%$ e $35\\%$ e confirme novamente.',
+                  falaProf: 'Deslize o controle de intensidade até ficar perto de 30 % e observe o voltímetro imóvel em 0,891 V!'
+                });
+              }
+            });
+          }
+        },
+        {
+          id: 'pl_m2_3',
+          tipo: 'pratica',
+          rotuloMapa: '2.3 Máxima Energia',
+          tag: 'Mundo 2 · Energia Cinética Máxima',
+          titulo: 'Configure a bancada para obter a MAIOR energia cinética máxima possível entre os quatro filtros (E<sub>c</sub> = 1,68 eV) com intensidade luminosa de pelo menos 80 %.',
+          xpBase: 170,
+          falaIntro: 'Último desafio prático da bancada! Escolha o filtro de maior frequência e garanta um feixe bem intenso (80 % ou mais) para maximizar tanto a energia cinética quanto a taxa de fotoelétrons.',
+          dicaSonda: 'A sonda marcou 1,681 V no voltímetro! Escolha o filtro Violeta (405 nm) e deixe a intensidade entre 80 % e 100 %.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="pl23-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row pl-filtros-wrap" style="margin-bottom:10px;" id="pl23-filtros"></div>',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo">',
+              '        <span class="th-ctrl-lbl">Intensidade luminosa (íris)</span>',
+              '        <span class="th-ctrl-val" id="pl23-int-val">40 %</span>',
+              '      </div>',
+              '      <input type="range" class="th-range" id="pl23-int" min="15" max="100" step="1" value="40">',
+              '      <div class="th-range-limites"><span>15 %</span><span>60 %</span><span>100 %</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Alvo: Maior E<sub>c</sub> (1,68 eV) · Intensidade ≥ 80 %</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="pl23-btn">⚡ Confirmar configuração</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+
+            var bench = montarBancadaSimulador(slot.querySelector('#pl23-bench'), {
+              filtro: 0, intensidade: 0.40, alvoTexto: 'Alvo: Ec máx · Int. ≥ 80 %', alvoFiltro: 3
+            });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+
+            var contF = slot.querySelector('#pl23-filtros');
+            var $int = slot.querySelector('#pl23-int');
+            var $val = slot.querySelector('#pl23-int-val');
+            var $btn = slot.querySelector('#pl23-btn');
+            var sel = 0;
+            FILTERS.forEach(function (f, idx) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'pl-filtro-btn' + (idx === 0 ? ' ativo' : '');
+              b.innerHTML = '<span class="dot" style="background:' + f.cor + '"></span>' + f.nome + ' <small>' + f.lambda + ' nm</small>';
+              b.addEventListener('click', function () {
+                if (api.jaRespondido()) return;
+                sel = idx;
+                Array.prototype.forEach.call(contF.children, function (btn, k) {
+                  btn.classList.toggle('ativo', k === idx);
+                });
+                bench.atualizar({ filtro: idx });
+              });
+              contF.appendChild(b);
+            });
+
+            $int.addEventListener('input', function () {
+              var pct = parseInt($int.value, 10);
+              $val.textContent = pct + ' %';
+              bench.atualizar({ intensidade: pct / 100 });
+            });
+
+            $btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var pct = parseInt($int.value, 10);
+              var f = FILTERS[sel];
+              if (sel === 3 && pct >= 80) {
+                Array.prototype.forEach.call(contF.children, function (btn) { btn.disabled = true; });
+                $int.disabled = true;
+                $btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Máxima energia cinética e fluxo intenso confirmados!',
+                  detalhes: 'O filtro <b>Violeta ($405\\text{ nm}$, $\\nu = 740{,}2\\text{ THz}$)</b> possui os fótons mais energéticos ($3{,}06\\text{ eV}$), gerando a maior energia cinética máxima (<b>$E_c = 1{,}68\\text{ eV}$, $U_0 = 1{,}681\\text{ V}$</b>), enquanto a intensidade de <b>' + pct + ' %</b> ($\\ge 80\\%$) maximiza o fluxo de fotoelétrons.',
+                  falaProf: 'Configuração impecável! Violeta em alta intensidade para máxima energia cinética e fluxo máximo!'
+                });
+              } else {
+                var falta = [];
+                if (sel !== 3) falta.push('selecione o filtro de maior frequência (Violeta, 405 nm)');
+                if (pct < 80) falta.push('eleve a intensidade para 80 % ou mais (atual: ' + pct + ' %)');
+                api.registrarResultado(false, {
+                  titulo: 'Fissão! Configuração incompleta (−1 núcleo)',
+                  detalhes: 'Com o filtro <b>' + f.nome + '</b> em <b>' + pct + ' %</b>, ainda falta: ' + falta.join(' e ') + '.',
+                  falaProf: 'Confira os dois requisitos: filtro de maior frequência (Violeta) e intensidade em 80 % ou mais!'
+                });
+              }
+            });
+          }
+        }
+      ]
+    },
+
+    {
+      id: 'mundo-3',
+      kicker: 'Mundo 3 · Chefe & Constante h',
+      titulo: 'Constante de Planck (h)',
+      subtitulo: 'Função trabalho W, reta U₀ × ν, cálculo de h e frequência de corte ν₀',
+      icone: '★',
+      cor: 'mag',
+      estiloTrilha: 'feixe',
+      missoes: [
+        {
+          id: 'pl_m3_1',
+          tipo: 'quiz',
+          rotuloMapa: '3.1 Balanço E − Ec',
+          tag: 'Mundo 3 · Conservação de Energia',
+          titulo: 'Subtraindo E<sub>c</sub> = e·U₀ da energia do fóton E = hν para cada um dos quatro filtros (Amarelo, Verde, Azul e Violeta), obtemos sempre o mesmo resultado: 1,38 eV. O que representa essa energia constante?',
+          xpBase: 150,
+          falaIntro: 'Essa é a grande descoberta da Etapa 2! Em todas as cores, a diferença entre a energia do fóton e a energia cinética máxima dá exatamente 1,38 eV. Se o fóton entrega toda a sua energia ao elétron, para onde foi essa parcela fixa?',
+          opcoes: [
+            'Representa a energia perdida no vidro da lente convergente antes de chegar ao metal.',
+            'Representa a função trabalho $W = 1{,}38\\text{ eV}$ do metal da fotocélula: a energia mínima necessária para arrancar o elétron da superfície metálica.',
+            'Representa a energia cinética dos fótons refletidos pelo tambor de filtros.',
+            'Representa um erro fixo do voltímetro digital que independe do metal.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'A absorção na lente reduziria o número de fótons (intensidade), não a energia individual $h\\nu$ de cada fóton.',
+            '',
+            'A diferença $h\\nu - E_{c,\\text{máx}}$ vem da conservação de energia na extração do elétron do metal.',
+            'Na equação fotoelétrica de Einstein ($E_c = h\\nu - W$), essa constante é uma propriedade física do metal: a função trabalho $W$.'
+          ],
+          explicacao: 'Pela conservação de energia no efeito fotoelétrico, <b>$h\\nu = W + E_{c,\\text{máx}}$</b>. Portanto, <b>$E - E_c = W = 1{,}38\\text{ eV}$</b> é a <b>função trabalho</b> do metal, constante para todas as frequências porque depende apenas do material do cátodo.',
+          falaAcerto: 'Perfeito! Essa energia fixa de 1,38 eV é a função trabalho W, o pedágio energético para o elétron escapar do metal!',
+          falaErro: 'Pense na conservação de energia: o elétron recebe hν do fóton, gasta uma parte fixa para sair do metal e fica com o resto como energia cinética.'
+        },
+        {
+          id: 'pl_m3_2',
+          tipo: 'quiz',
+          rotuloMapa: '3.2 Cálculo de h',
+          tag: 'Mundo 3 · Inclinação da Reta',
+          titulo: 'O ajuste linear do gráfico U₀ × ν fornece inclinação ΔU₀/Δν = 4,136 × 10⁻³ V/THz = 4,136 × 10⁻¹⁵ V·s. Sabendo que ΔU₀/Δν = h/e e e = 1,602 × 10⁻¹⁹ C, qual é o valor obtido para a constante de Planck h?',
+          xpBase: 170,
+          falaIntro: 'Hora da conta que rendeu o Prêmio Nobel! Multiplique o coeficiente angular (já em V·s) pela carga elementar e encontre a constante de Planck h.',
+          opcoes: [
+            'Aproximadamente $6{,}626 \\times 10^{-22}\\text{ J}\\cdot\\text{s}$ (esquecendo a conversão de $\\text{THz}$ para $\\text{Hz}$).',
+            'Aproximadamente $6{,}626 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$ (concordando com o valor de referência de Planck).',
+            'Aproximadamente $2{,}58 \\times 10^{4}\\text{ J}\\cdot\\text{s}$ (dividindo $h/e$ por $e$).',
+            'Aproximadamente $1{,}38 \\times 10^{-19}\\text{ J}\\cdot\\text{s}$.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'Atenção à potência de 10: $1\\text{ THz} = 10^{12}\\text{ Hz}$, logo $\\Delta U_0/\\Delta\\nu = 4{,}136 \\times 10^{-15}\\text{ V}\\cdot\\text{s}$.',
+            '',
+            'Como a inclinação vale $h/e$, devemos MULTIPLICAR por $e$ (não dividir) para isolar $h$.',
+            '$1{,}38\\text{ eV}$ é a função trabalho $W$ (coeficiente linear), e não a constante de Planck.'
+          ],
+          explicacao: 'Da equação da reta $U_0 = (h/e)\\nu - W/e$, temos $h = (\\Delta U_0/\\Delta\\nu)\\cdot e = (4{,}136 \\times 10^{-15}\\text{ V}\\cdot\\text{s}) \\times (1{,}602 \\times 10^{-19}\\text{ C}) \\approx$ <b>$6{,}626 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$</b>.',
+          falaAcerto: 'Cálculo impecável! Você obteve a constante de Planck h = 6,626 × 10⁻³⁴ J·s com precisão!',
+          falaErro: 'Lembre-se de multiplicar h/e em V·s pela carga elementar e = 1,602 × 10⁻¹⁹ C!'
+        },
+        {
+          id: 'pl_m3_3',
+          tipo: 'quiz',
+          chefe: true,
+          icone: '★',
+          rotuloMapa: '★ Chefe Planck',
+          tag: '★ Chefe Final · Guardião de h',
+          titulo: 'Desafio Final da Constante de Planck: no gráfico U₀ × ν, a reta cruza o eixo horizontal (U₀ = 0) em ν₀ ≈ 333,7 THz. Por que esse ponto define a frequência de corte e o que acontece para ν < ν₀ (ex.: 300 THz), mesmo em intensidade máxima?',
+          xpBase: 200,
+          falaIntro: 'Chegamos ao Chefe Final! Junte a conservação de energia, a função trabalho W e o gráfico U₀ × ν para explicar a frequência de corte e conquistar a insígnia Guardião de h!',
+          opcoes: [
+            'Em $U_0 = 0$, a energia cinética máxima é nula ($h\\nu_0 = W$), indicando a frequência mínima para arrancar elétrons; para $\\nu < \\nu_0$, cada fóton tem $h\\nu < W$ e não há efeito fotoelétrico, mesmo com intensidade em $100\\%$.',
+            'Em $U_0 = 0$, o voltímetro desliga, mas abaixo de $\\nu_0$ basta aumentar a intensidade para $100\\%$ que os elétrons voltam a ser ejetados.',
+            'A frequência $\\nu_0$ representa a frequência máxima suportada pela fotocélula; acima dela não há emissão de elétrons.',
+            'O ponto $U_0 = 0$ depende apenas da abertura do diafragma de íris e não tem relação com a função trabalho $W$.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'Abaixo de $\\nu_0$, nenhum fóton individual tem energia suficiente ($h\\nu < W$) para vencer a função trabalho, independentemente de quão intensa seja a luz.',
+            'É justamente o contrário: $\\nu_0$ é a frequência MÍNIMA (limiar) para que ocorra o efeito fotoelétrico.',
+            'Da equação $0 = h\\nu_0 - W$, vemos diretamente que $\\nu_0 = W/h$, dependendo exclusivamente da função trabalho do metal.'
+          ],
+          explicacao: 'Quando $U_0 = 0$, $E_{c,\\text{máx}} = 0$ e a equação de Einstein dá <b>$h\\nu_0 = W \\Rightarrow \\nu_0 = W/h \\approx 333{,}7\\text{ THz}$</b>. Para qualquer frequência abaixo de $\\nu_0$, $h\\nu < W$ e <b>não existe efeito fotoelétrico</b>, não importa quão alta seja a intensidade luminosa.',
+          falaAcerto: 'VITÓRIA QUÂNTICA! Você venceu os 3 Mundos do Efeito Fotoelétrico e conquistou a insígnia oficial Guardião de h!',
+          falaErro: 'Pense na equação e·U₀ = hν − W quando U₀ = 0: hν₀ = W! Se ν < ν₀, o fóton não tem energia suficiente para arrancar o elétron.'
+        }
+      ]
+    }
+  ]
+});
+
+/* ===================== SISTEMA DE TEMA SINCRONIZADO ===================== */
+(function initTema() {
+  function obterTema() {
+    return document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro';
+  }
+  function atualizarRotulo() {
+    var txt = document.getElementById('txtTema');
+    if (txt) txt.textContent = obterTema() === 'claro' ? 'Escuro' : 'Claro';
+  }
+  function aplicarTema(tema, salvar) {
+    var valido = (tema === 'claro' || tema === 'escuro') ? tema : 'escuro';
+    document.documentElement.dataset.tema = valido;
+    if (salvar) {
+      try { localStorage.setItem('lab-tema', valido); } catch (e) {}
+    }
+    atualizarRotulo();
+  }
+  var btn = document.getElementById('btnTema');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      aplicarTema(obterTema() === 'claro' ? 'escuro' : 'claro', true);
+    });
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      aplicarTema(e.newValue, false);
+    }
+  });
+  atualizarRotulo();
+})();
+</script>
+</body>
+</html>

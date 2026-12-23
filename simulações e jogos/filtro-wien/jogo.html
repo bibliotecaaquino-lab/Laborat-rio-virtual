@@ -1186,15 +1186,46 @@ function montarWienSimulador(container, configInicial) {
     ctx.textAlign = 'left';
     ctx.fillText('escala vertical ampliada ×' + fmtBR(SX / SY, 1), 30, 498);
 
-    ctx.fillStyle = th.compensado ? '#38bdf8' : '#e5a93c';
-    ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(
-      th.compensado
-        ? '▶ Filtro de Wien: COMPENSAÇÃO ATINGIDA (FE = FB, trajetória retilínea)'
-        : 'Filtro de velocidade — superposição de campos elétrico e magnético',
-      W / 2, 28
-    );
+    var semCampos = Math.abs(st.UP) < 1e-6 && Math.abs(st.I) < 1e-6;
+    if (st.ocultarFeixe) {
+      ctx.fillStyle = '#e5a93c';
+      ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Filtro de velocidade — faça sua previsão antes de revelar o feixe', W / 2, 28);
+    } else if (th.compensado) {
+      ctx.fillStyle = '#38bdf8';
+      var fNormal = '600 12px "Plus Jakarta Sans", sans-serif';
+      var fSub    = '600 8.5px "Plus Jakarta Sans", sans-serif';
+      var partes  = [
+        { t: '▶ Filtro de Wien: COMPENSAÇÃO ATINGIDA (F', sub: false },
+        { t: 'E', sub: true },
+        { t: ' = F', sub: false },
+        { t: 'B', sub: true },
+        { t: ', trajetória retilínea)', sub: false }
+      ];
+      var larguraTotal = 0;
+      partes.forEach(function (p) {
+        ctx.font = p.sub ? fSub : fNormal;
+        larguraTotal += ctx.measureText(p.t).width;
+      });
+      var curX = W / 2 - larguraTotal / 2;
+      ctx.textAlign = 'left';
+      partes.forEach(function (p) {
+        ctx.font = p.sub ? fSub : fNormal;
+        ctx.fillText(p.t, curX, p.sub ? 31.5 : 28);
+        curX += ctx.measureText(p.t).width;
+      });
+    } else {
+      ctx.fillStyle = semCampos ? '#94a3b8' : '#e5a93c';
+      ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        semCampos
+          ? 'Filtro de velocidade — campos desligados (feixe livre)'
+          : 'Filtro de velocidade — superposição de campos elétrico e magnético',
+        W / 2, 28
+      );
+    }
 
     atualizarLeituras(th);
   }
@@ -1303,12 +1334,12 @@ MotorMinigame.iniciar('#minigame-root', {
           ],
           correta: 1,
           motivosErro: [
-            'Os campos $E = 12{,}5\\text{ kV/m}$ e $B = 0{,}385\\text{ mT}$ continuam ativos; quem se anula é a soma vetorial das forças sobre o elétron.',
+            'Os campos $E = 12{,}5\\text{ kV/m}$ e $B = 0{,}387\\text{ mT}$ continuam ativos; quem se anula é a soma vetorial das forças sobre o elétron.',
             '',
             'Se $F_B$ fosse o dobro de $F_E$, a força resultante apontaria para $-y$ e o feixe curvaria para baixo.',
             'O peso de um elétron é cerca de $10^{-29}\\text{ N}$, completamente desprezível diante de $F_E$ e $F_B$ na ordem de $10^{-15}\\text{ N}$.'
           ],
-          explicacao: 'Pela 1ª Lei de Newton, trajetória retilínea uniforme implica <b>$\\vec{F}_R = \\vec{0}$</b>. Com $U_p = 1{,}0\\text{ kV}$ e $d = 8{,}0\\text{ cm}$, temos $E = 12{,}5\\text{ kV/m}$ e $F_E = eE \\approx 2{,}00 \\times 10^{-15}\\text{ N}$ para $+y$; em $I \\approx 90\\text{ mA}$, $B \\approx 0{,}385\\text{ mT}$ e $F_B = evB \\approx 2{,}00 \\times 10^{-15}\\text{ N}$ para $-y$, compensando exatamente $F_E$.',
+          explicacao: 'Pela 1ª Lei de Newton, trajetória retilínea uniforme implica <b>$\\vec{F}_R = \\vec{0}$</b>. Com $U_p = 1{,}0\\text{ kV}$ e $d = 8{,}0\\text{ cm}$, temos $E = 12{,}5\\text{ kV/m}$ e $F_E = eE \\approx 2{,}00 \\times 10^{-15}\\text{ N}$ para $+y$; em $I \\approx 90\\text{ mA}$, $B \\approx 0{,}387\\text{ mT}$ e $F_B = evB \\approx 2{,}00 \\times 10^{-15}\\text{ N}$ para $-y$, compensando exatamente $F_E$.',
           falaAcerto: 'Na mosca! Os dois campos continuam ligados, mas as forças empatam em módulo e sentidos opostos, zerando a resultante.',
           falaErro: 'Lembre-se da primeira Lei de Newton: se o feixe segue em linha reta com velocidade constante, a força resultante sobre o elétron precisa ser zero!'
         },
@@ -1412,7 +1443,7 @@ MotorMinigame.iniciar('#minigame-root', {
             ''
           ],
           explicacao: 'No sentido <b>Padrão ($+y$)</b>, tanto a força elétrica quanto a força magnética empurram o elétron para cima. Assim, a força resultante é a soma <b>$F_R = F_E + F_B$</b> e nunca se anula: aumentar $I$ acentua cada vez mais o desvio ($y = +3{,}61\\text{ cm}$ em $250\\text{ mA}$) até o feixe colidir com a placa superior.',
-          falaAcerto: 'Leitura vetorial de mestre! Duas forças no mesmo sentido se somam e jamais se cancelam — por isso só o sentido Invertido forma o filtro de Wien.',
+          falaAcerto: 'Leitura vetorial de mestre! Duas forças no mesmo sentido se somam e jamais se cancelam, por isso só o sentido Invertido forma o filtro de Wien.',
           falaErro: 'Observe o tubo: o desvio subiu ainda mais! Como força elétrica e força magnética apontam juntas para cima no sentido Padrão, elas se somam.'
         }
       ]
@@ -1449,8 +1480,8 @@ MotorMinigame.iniciar('#minigame-root', {
               '        <span class="th-ctrl-lbl">Corrente nas bobinas $I$ (mA)</span>',
               '        <span class="th-ctrl-val mag" id="w21-i-val">0 mA</span>',
               '      </div>',
-              '      <input type="range" class="th-range mag" id="w21-i" min="0" max="400" step="1" value="0">',
-              '      <div class="th-range-limites"><span>0 mA</span><span>200 mA</span><span>400 mA</span></div>',
+              '      <input type="range" class="th-range mag" id="w21-i" min="0" max="500" step="1" value="0">',
+              '      <div class="th-range-limites"><span>0 mA</span><span>250 mA</span><span>500 mA</span></div>',
               '    </div>',
               '  </div>',
               '  <div class="th-ctrl-footer">',
@@ -1531,8 +1562,8 @@ MotorMinigame.iniciar('#minigame-root', {
               '        <span class="th-ctrl-lbl">Corrente nas bobinas $I$ (mA)</span>',
               '        <span class="th-ctrl-val mag" id="w22-i-val">60 mA</span>',
               '      </div>',
-              '      <input type="range" class="th-range mag" id="w22-i" min="0" max="400" step="1" value="60">',
-              '      <div class="th-range-limites"><span>0 mA</span><span>200 mA</span><span>400 mA</span></div>',
+              '      <input type="range" class="th-range mag" id="w22-i" min="0" max="500" step="1" value="60">',
+              '      <div class="th-range-limites"><span>0 mA</span><span>250 mA</span><span>500 mA</span></div>',
               '    </div>',
               '  </div>',
               '  <div class="th-ctrl-footer">',
@@ -1619,8 +1650,8 @@ MotorMinigame.iniciar('#minigame-root', {
               '        <span class="th-ctrl-lbl">Corrente nas bobinas $I$ (mA)</span>',
               '        <span class="th-ctrl-val mag" id="w23-i-val">310 mA</span>',
               '      </div>',
-              '      <input type="range" class="th-range mag" id="w23-i" min="0" max="400" step="1" value="310">',
-              '      <div class="th-range-limites"><span>0 mA</span><span>200 mA</span><span>400 mA</span></div>',
+              '      <input type="range" class="th-range mag" id="w23-i" min="0" max="500" step="1" value="310">',
+              '      <div class="th-range-limites"><span>0 mA</span><span>250 mA</span><span>500 mA</span></div>',
               '    </div>',
               '  </div>',
               '  <div class="th-ctrl-footer">',
@@ -1695,7 +1726,7 @@ MotorMinigame.iniciar('#minigame-root', {
           tipo: 'quiz',
           rotuloMapa: '3.1 Cálculo e/m',
           tag: 'Mundo 3 · Medição de e/m',
-          titulo: 'Com Up = 2,0 kV e d = 8,0 cm (E = 25,0 kV/m) e tensão de aceleração Ua = 1,0 kV, o feixe é compensado em I ≈ 310 mA (B ≈ 1,333 mT). Usando e/m = E² / (2·Ua·B²), qual valor se obtém?',
+          titulo: 'Com Up = 2,0 kV e d = 8,0 cm (E = 25,0 kV/m) e tensão de aceleração Ua = 1,0 kV, o feixe é compensado em I ≈ 310 mA (B ≈ 1,331 mT). Usando e/m = E² / (2·Ua·B²), qual valor se obtém?',
           xpBase: 150,
           falaIntro: 'Hora do cálculo experimental! Converta tudo para o Sistema Internacional e confira qual resultado a equação do Filtro de Wien entrega para a carga específica do elétron.',
           opcoes: [
@@ -1709,9 +1740,9 @@ MotorMinigame.iniciar('#minigame-root', {
             'Esse valor é metade do correto porque aplica um fator $2$ extra no denominador, dividindo por $4 U_a B^2$ em vez de $2 U_a B^2$.',
             '',
             'De $\\frac{1}{2}mv^2 = eU_a$ e $v = E/B$ resulta $e/m = E^2/(2 U_a B^2)$, com o fator $2$ no denominador.',
-            'No SI, $E = 2{,}50 \\times 10^4\\text{ V/m}$, $U_a = 1{,}00 \\times 10^3\\text{ V}$ e $B = 1{,}333 \\times 10^{-3}\\text{ T}$, o que leva à ordem de $10^{11}\\text{ C/kg}$.'
+            'No SI, $E = 2{,}50 \\times 10^4\\text{ V/m}$, $U_a = 1{,}00 \\times 10^3\\text{ V}$ e $B = 1{,}331 \\times 10^{-3}\\text{ T}$, o que leva à ordem de $10^{11}\\text{ C/kg}$.'
           ],
-          explicacao: 'Convertendo para o SI: $E = 25\\,000\\text{ V/m}$, $U_a = 1\\,000\\text{ V}$ e $B = 1{,}333 \\times 10^{-3}\\text{ T}$. Substituindo em $\\dfrac{e}{m} = \\dfrac{E^2}{2 U_a B^2} = \\dfrac{(2{,}50 \\times 10^4)^2}{2 \\cdot 10^3 \\cdot (1{,}333 \\times 10^{-3})^2} \\approx$ <b>$1{,}76 \\times 10^{11}\\text{ C/kg}$</b>.',
+          explicacao: 'Convertendo para o SI: $E = 25\\,000\\text{ V/m}$, $U_a = 1\\,000\\text{ V}$ e $B = 1{,}331 \\times 10^{-3}\\text{ T}$. Substituindo em $\\dfrac{e}{m} = \\dfrac{E^2}{2 U_a B^2} = \\dfrac{(2{,}50 \\times 10^4)^2}{2 \\cdot 10^3 \\cdot (1{,}331 \\times 10^{-3})^2} \\approx$ <b>$1{,}76 \\times 10^{11}\\text{ C/kg}$</b>.',
           falaAcerto: 'Cálculo impecável! Você reproduziu a medição histórica da carga específica do elétron no Sistema Internacional.',
           falaErro: 'Confira a conversão para o SI: E em volts por metro, Ua em volts e B em tesla na fórmula E ao quadrado dividido por 2 vezes Ua vezes B ao quadrado.'
         },

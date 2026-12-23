@@ -686,7 +686,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;padding:24px}
           <span class="foton-status-pill" id="hudStatusPill">Ajuste pendente</span>
         </div>
         <h3 class="foton-hud__titulo" id="hudTitulo">Corrente nula — o feixe sem campo magnético</h3>
-        <p class="foton-hud__fala" id="hudFala">Ajuste o controle destacado no painel para cumprir esta etapa e registrar sua descoberta.</p>
+        <p class="foton-hud__fala" id="hudFala">Ajuste o controle destacado no painel para cumprir esta atividade e registrar sua descoberta.</p>
       </div>
       <div class="foton-hud__acoes">
         <button class="btn" id="btnReverExplicacao" type="button">Rever explicação</button>
@@ -827,7 +827,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;padding:24px}
       <div class="progresso-box">
         <div class="progresso-cab">
           <span>Progresso da expedição</span>
-          <strong id="progTexto">0 / 7 etapas</strong>
+          <strong id="progTexto">0 / 7 atividades</strong>
         </div>
         <div class="progresso-trilha">
           <div class="progresso-fill" id="progFill"></div>
@@ -1701,11 +1701,14 @@ $('sliderR').addEventListener('input', e => {
 /* --- botão: ajustar corrente para o raio do cursor --- */
 $('btnAjustar').addEventListener('click', () => {
   const k = kAtual();
-  let I = correnteIdeal(estado.U, estado.r, k);
+  const iIdeal = correnteIdeal(estado.U, estado.r, k);
   // arredonda para 0,01 A (resolução do amperímetro / slider)
-  I = Math.round(Math.min(3, Math.max(0, I)) * 100) / 100;
+  const I = Math.round(Math.min(3, Math.max(0, iIdeal)) * 100) / 100;
   estado.I = I;
   atualizarTudo();
+  if (iIdeal > 3.005) {
+    mostrarToast(`Alinhamento exigiria ${iIdeal.toFixed(2).replace('.', ',')} A (limite de 3,00 A atingido).`);
+  }
 });
 
 /* --- botão: registrar ponto --- */
@@ -1839,7 +1842,7 @@ const ETAPAS = [
     titulo: 'Módulo da força magnética e cálculo do raio da órbita',
     humor: 'Analítico!', expressao: 'eureka', destaque: 'readoutsGrid',
     fala: 'Olhando de perto para essas mudanças, será que o valor da força magnética fica sempre igual? Hora de investigar e ainda conferir na calculadora se a teoria bate certinho com a tela!',
-    experimentar: 'Mantendo a corrente fixa em I = 1,30 A da etapa anterior, escolha três valores diferentes de tensão U entre 150 V e 350 V. Para cada caso, anote B e o raio real indicados no painel de leituras e confira o cálculo do raio com uma calculadora.',
+    experimentar: 'Mantendo a corrente fixa em I = 1,30 A da atividade anterior, escolha três valores diferentes de tensão U entre 150 V e 350 V. Para cada caso, anote B e o raio real indicados no painel de leituras e confira o cálculo do raio com uma calculadora.',
     investigar: '2. A força magnética é igual em todas as situações? Escolha três valores de U e calcule com uma calculadora os raios de cada órbita, comparando com os valores indicados na tela.',
     reacaoOk: 'Mandou bem! Agora você está preparado para a Etapa 3!',
     dica: 'Qual o módulo da força magnética? Lembre-se de usar o Sistema Internacional de Unidades.',
@@ -1981,8 +1984,8 @@ function avaliarDetectorAtividade(){
     btnReg.classList.remove('ouro');
     btnReg.classList.add('ok-pulso');
   } else {
-    pill.textContent = progresso.feitas[et.id] ? 'Etapa concluída' : 'Ajuste pendente';
-    fala.textContent = 'Ajuste o controle destacado no painel para cumprir esta etapa e registrar sua descoberta.';
+    pill.textContent = progresso.feitas[et.id] ? 'Atividade concluída' : 'Ajuste pendente';
+    fala.textContent = 'Ajuste o controle destacado no painel para cumprir esta atividade e registrar sua descoberta.';
     btnReg.classList.remove('ok-pulso');
     btnReg.classList.add('ouro');
   }
@@ -2023,7 +2026,7 @@ function fecharRegistro(){ $('registroModal').classList.remove('aberto'); }
 function renderizarMapaAtividades(){
   let concluidas = 0;
   ETAPAS.forEach(et => { if (progresso.feitas[et.id]) concluidas++; });
-  $('progTexto').textContent = `${concluidas} / ${ETAPAS.length} etapas`;
+  $('progTexto').textContent = `${concluidas} / ${ETAPAS.length} atividades`;
   $('progFill').style.width = `${Math.round((concluidas / ETAPAS.length) * 100)}%`;
 
   if (window.MapaExpedicao && typeof MapaExpedicao.renderizar === 'function'){
@@ -2095,7 +2098,7 @@ $('btnAjustarPreset').addEventListener('click', () => {
   if (et.preset){
     Object.assign(estado, et.preset);
     atualizarTudo();
-    mostrarToast('Parâmetros sugeridos da etapa aplicados.');
+    mostrarToast('Parâmetros sugeridos da atividade aplicados.');
   }
 });
 $('btnPedirDica').addEventListener('click', () => {
@@ -2110,7 +2113,7 @@ $('btnSalvarRegistro').addEventListener('click', () => {
   const nota = $('regModalTextarea').value.trim();
   const ehDev = Boolean(window.LabPerfil && typeof window.LabPerfil.ehModoDev === 'function' && window.LabPerfil.ehModoDev());
   if (!ehDev && nota.length < 10){
-    mostrarToast('Escreva uma breve observação no Diário (mínimo de 10 caracteres) para registrar esta etapa.');
+    mostrarToast('Escreva uma breve observação no Diário (mínimo de 10 caracteres) para registrar esta atividade.');
     $('regModalTextarea').focus();
     return;
   }
@@ -2133,7 +2136,7 @@ $('btnSalvarRegistro').addEventListener('click', () => {
     atualizarBotaoCertificadoSim();
     $('conclusaoModal').classList.add('aberto');
   } else if (idx >= 0 && idx < ETAPAS.length - 1){
-    mostrarToast('Descoberta salva! Avançando para a próxima etapa.');
+    mostrarToast('Descoberta salva! Avançando para a próxima atividade.');
     abrirExplicacao(ETAPAS[idx + 1].id);
   } else {
     const pendente = ETAPAS.find(e => !progresso.feitas[e.id]);

@@ -265,14 +265,39 @@ body::after {
 }
 .visor-barra__modo.mag { color: var(--mag); }
 .visor-barra__b {
-  padding: 2px 8px;
+  display: inline-block;
+  vertical-align: middle;
+  padding: 3px 10px 2px;
   border-radius: 999px;
   border: 1px solid var(--mag-borda);
   background: var(--mag-soft);
   color: var(--mag);
   font-weight: 600;
+  line-height: 1.35;
   text-transform: none;
   letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.vec {
+  position: relative;
+  display: inline-block;
+  font-style: italic;
+  line-height: 1;
+  padding-top: 0.16em;
+  padding-right: 0.06em;
+  margin: 0 0.12em;
+}
+.vec::after {
+  content: "";
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  top: -0.22em;
+  height: 0.36em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 6'%3E%3Cpath d='M1 3h10M8.5 1L11.5 3L8.5 5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 6'%3E%3Cpath d='M1 3h10M8.5 1L11.5 3L8.5 5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
 }
 .visor-barra__alvo {
   padding: 2px 8px;
@@ -820,10 +845,10 @@ function montarTuboSimulador(container, configInicial) {
     $modo.classList.toggle('mag', isMag);
 
     if (isMag) {
-      $seloB.style.display = 'inline-flex';
-      if (st.I <= 0) $seloB.textContent = '○ B⃗ = 0';
-      else if (st.sentido === 1) $seloB.textContent = '⊙ B⃗ saindo da tela';
-      else $seloB.textContent = '⊗ B⃗ entrando na tela';
+      $seloB.style.display = 'inline-block';
+      if (st.I <= 0) $seloB.innerHTML = '<span class="vec">B</span> = 0 (i = 0 mA)';
+      else if (st.sentido === 1) $seloB.innerHTML = '⊙ <span class="vec">B</span> saindo da tela (Padrão)';
+      else $seloB.innerHTML = '⊗ <span class="vec">B</span> entrando na tela (Invertido)';
     } else {
       $seloB.style.display = 'none';
     }
@@ -1167,12 +1192,21 @@ function montarTuboSimulador(container, configInicial) {
     ctx.fillStyle = st.modo === 'eletrico' ? '#e5a93c' : '#c084fc';
     ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(
-      st.modo === 'eletrico'
-        ? 'Deflexão em campo ELÉTRICO — trajetória parabólica'
-        : 'Deflexão em campo MAGNÉTICO — trajetória circular',
-      W / 2, 28
-    );
+    var tituloCanvas;
+    if (st.ocultarFeixe) {
+      tituloCanvas = st.modo === 'eletrico'
+        ? 'Campo ELÉTRICO ativo — faça sua previsão'
+        : 'Campo MAGNÉTICO ativo — faça sua previsão';
+    } else if (st.modo === 'eletrico') {
+      tituloCanvas = Math.abs(st.UP) < 0.001
+        ? 'Campo ELÉTRICO desligado — sem deflexão'
+        : 'Deflexão em campo ELÉTRICO — trajetória parabólica';
+    } else {
+      tituloCanvas = st.I <= 0
+        ? 'Campo MAGNÉTICO desligado — sem deflexão'
+        : 'Deflexão em campo MAGNÉTICO — trajetória circular';
+    }
+    ctx.fillText(tituloCanvas, W / 2, 28);
   }
 
   function loop() {
@@ -1256,7 +1290,7 @@ MotorMinigame.iniciar('#minigame-root', {
       id: 'mundo-1',
       kicker: 'Mundo 1 · Quiz & Previsão',
       titulo: 'Fundamentos & Previsão',
-      subtitulo: 'Feixe livre, polaridade, velocidade e campo B⃗',
+      subtitulo: 'Feixe livre, polaridade, velocidade e campo magnético',
       icone: '?',
       cor: 'accent',
       falaConclusao: 'Mandou muito bem no Mundo 1! Você dominou o feixe livre, a polaridade e a velocidade dos elétrons. O portal do <strong>Mundo 2 · Desafios no Tubo</strong> acabou de abrir no Mapa Quântico!',
@@ -1353,7 +1387,7 @@ MotorMinigame.iniciar('#minigame-root', {
         {
           id: 't_m1_4',
           tipo: 'quiz',
-          rotuloMapa: '1.4 Módulo × B⃗',
+          rotuloMapa: '1.4 Módulo × sentido',
           tag: 'Mundo 1 · Escalar × Vetor',
           titulo: 'No modo Campo Magnético com i = 255 mA e Ua = 3,0 kV, trocamos o sentido de Padrão (+y, ⊙) para Invertido (−y, ⊗). O que muda nos cartões inferiores do simulador?',
           xpBase: 120,
@@ -1708,7 +1742,7 @@ MotorMinigame.iniciar('#minigame-root', {
           ],
           explicacao: 'Nas bobinas de Helmholtz, $B = k\\cdot i$ define o módulo do campo e a regra da mão direita define o sentido. Para manter $B = 1{,}10\\text{ mT}$ invertendo $\\odot \\to \\otimes$, mantém-se <b>$i = 255\\text{ mA}$</b> e inverte-se o <b>sentido da corrente</b>.',
           falaAcerto: 'Exato! Mesma intensidade de corrente para o mesmo módulo B, mas circulando no sentido oposto.',
-          falaErro: 'Pense na proporcionalidade entre B e i: se B não mudou de valor, o módulo da corrente continuou 255 mA — só o sentido dela mudou!'
+          falaErro: 'Pense na proporcionalidade entre B e i: se B não mudou de valor, o módulo da corrente continuou 255 mA, só o sentido dela mudou!'
         },
         {
           id: 't_m3_3',

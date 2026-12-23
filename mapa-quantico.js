@@ -41,9 +41,9 @@
       descricao: "Simulação interativa do efeito fotoelétrico: mede-se a tensão de corte U₀ para diferentes filtros interferenciais e ajusta-se a reta U₀ × ν para obter a constante de Planck.",
       tags: ["planck", "fotoelétrico", "fóton"],
       fases: [
-        { id: "mundo01-fase1", codigo: "1-1", titulo: "Slot de Jogo 1 · Em preparação", desc: "Espaço reservado para o primeiro jogo deste mundo.", emblema: "filtro", jogoUrl: null },
-        { id: "mundo01-fase2", codigo: "1-2", titulo: "Slot de Jogo 2 · Em preparação", desc: "Espaço reservado para o segundo jogo deste mundo.", emblema: "tensao", jogoUrl: null },
-        { id: "mundo01-fase3", codigo: "1-3", titulo: "Slot de Jogo 3 · Em preparação", desc: "Espaço reservado para o terceiro jogo deste mundo.", emblema: "reta", jogoUrl: null }
+        { id: "mundo01-fase1", codigo: "1-1", titulo: "Intensidade & Efeito Fotoelétrico", desc: "Quiz e previsão sobre fótons, intensidade luminosa e carregamento do capacitor.", emblema: "filtro", jogoUrl: "simulações e jogos/planck/jogo.html" },
+        { id: "mundo01-fase2", codigo: "1-2", titulo: "Desafios na Bancada Óptica", desc: "Medição prática da tensão de corte U₀ com filtros interferenciais e conservação de energia.", emblema: "tensao", jogoUrl: "simulações e jogos/planck/jogo.html" },
+        { id: "mundo01-fase3", codigo: "1-3", titulo: "Chefe Final · Constante de Planck", desc: "Análise gráfica U₀ × ν, cálculo de h, função trabalho W e frequência de corte ν₀.", emblema: "reta", jogoUrl: "simulações e jogos/planck/jogo.html" }
       ]
     },
     {
@@ -123,12 +123,12 @@
       categoria: "RADIAÇÃO TÉRMICA",
       cor: "#f97316",
       titulo: "Lei de Stefan-Boltzmann",
-      descricao: "Simulação interativa da radiação de corpo negro: meça a tensão na termopilha de Moll em função de T⁴ − T₀⁴, investigue desvios sistemáticos e o efeito da janela de vidro.",
+      descricao: "Simulação interativa da radiação de corpo negro: meça a tensão na termopilha de Moll em função de T e de T⁴ − T₀⁴, investigue o equilíbrio radiativo e observe o efeito da janela de vidro.",
       tags: ["stefan-boltzmann", "corpo negro", "radiação"],
       fases: [
-        { id: "mundo06-fase1", codigo: "6-1", titulo: "Slot de Jogo 1 · Em preparação", desc: "Espaço reservado para o primeiro jogo deste mundo.", emblema: "forno", jogoUrl: null },
-        { id: "mundo06-fase2", codigo: "6-2", titulo: "Slot de Jogo 2 · Em preparação", desc: "Espaço reservado para o segundo jogo deste mundo.", emblema: "potencia", jogoUrl: null },
-        { id: "mundo06-fase3", codigo: "6-3", titulo: "Slot de Jogo 3 · Em preparação", desc: "Espaço reservado para o terceiro jogo deste mundo.", emblema: "janela", jogoUrl: null }
+        { id: "mundo06-fase1", codigo: "6-1", titulo: "Equilíbrio Radiativo & Fluxo Líquido", desc: "Trocas térmicas em T = T₀, fluxo inverso (T < T₀) e papel da temperatura ambiente.", emblema: "forno", jogoUrl: "simulações e jogos/stefan-boltzmann/jogo.html" },
+        { id: "mundo06-fase2", codigo: "6-2", titulo: "Desafios na Potência T⁴", desc: "Calibração prática do forno de corpo negro e da janela de vidro na bancada.", emblema: "potencia", jogoUrl: "simulações e jogos/stefan-boltzmann/jogo.html" },
+        { id: "mundo06-fase3", codigo: "6-3", titulo: "Chefe Final · Janela de Vidro & Linearização", desc: "Absorção no infravermelho, fator T⁴ e significado físico do coeficiente angular.", emblema: "janela", jogoUrl: "simulações e jogos/stefan-boltzmann/jogo.html" }
       ]
     }
   ];

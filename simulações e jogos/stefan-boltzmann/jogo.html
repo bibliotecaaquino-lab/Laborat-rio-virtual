@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio de Stefan-Boltzmann — Laboratório Virtual (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<style>
+/* ============================================================
+   TOKENS DE COR — PADRONIZADOS COM OS SIMULADORES E MINIGAMES
+   ============================================================ */
+:root, [data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-item: rgba(12, 16, 23, 0.55);
+  --grade-cor: rgba(255, 255, 255, 0.022);
+  --grade-tam: 64px;
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --accent: #6cb4ee;
+  --ouro: #e5a93c;
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+  --accent-soft: rgba(108, 180, 238, 0.12);
+  --accent-borda: rgba(108, 180, 238, 0.34);
+  --ouro-soft: rgba(229, 169, 60, 0.12);
+  --ouro-borda: rgba(229, 169, 60, 0.34);
+  --mag: #c084fc;
+  --mag-soft: rgba(192, 132, 252, 0.11);
+  --mag-borda: rgba(192, 132, 252, 0.34);
+  --ok-bg: rgba(34, 197, 94, 0.09);
+  --ok-borda: rgba(74, 222, 128, 0.32);
+  --ok-txt: #86efac;
+  --err-bg: rgba(239, 68, 68, 0.10);
+  --err-borda: rgba(248, 113, 113, 0.34);
+  --err-txt: #fca5a5;
+  --luz-1: rgba(249, 115, 22, 0.06);
+  --luz-2: rgba(108, 180, 238, 0.045);
+  --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --sombra-modal: 0 24px 60px rgba(0, 0, 0, 0.62);
+}
+
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-item: #f6f4ee;
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --accent: #14539a;
+  --ouro: #b46918;
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
+  --accent-soft: rgba(20, 83, 154, 0.08);
+  --accent-borda: rgba(20, 83, 154, 0.28);
+  --ouro-soft: rgba(180, 105, 24, 0.09);
+  --ouro-borda: rgba(180, 105, 24, 0.30);
+  --mag: #7e22ce;
+  --mag-soft: rgba(126, 34, 206, 0.07);
+  --mag-borda: rgba(126, 34, 206, 0.28);
+  --ok-bg: rgba(21, 128, 61, 0.08);
+  --ok-borda: rgba(21, 128, 61, 0.28);
+  --ok-txt: #166534;
+  --err-bg: rgba(185, 28, 28, 0.06);
+  --err-borda: rgba(185, 28, 28, 0.28);
+  --err-txt: #991b1b;
+  --luz-1: rgba(180, 105, 24, 0.045);
+  --luz-2: rgba(20, 83, 154, 0.04);
+  --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  --sombra-modal: 0 24px 60px rgba(24, 38, 58, 0.22);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--txt);
+  line-height: 1.55;
+  min-height: 100vh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+    radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+}
+.ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.ico-sm { width: 14px; height: 14px; }
+
+/* TOPBAR INSTITUCIONAL */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.topbar__marca {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--txt);
+  min-width: 0;
+}
+.topbar__icone {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.topbar__icone img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
+}
+.topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
+.topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
+.topbar__inst { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.02em; }
+.topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  white-space: nowrap;
+}
+.btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+.btn-top--destaque { border-color: var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); }
+.btn-top--destaque:hover { border-color: var(--ouro); color: var(--txt); }
+.btn-tema svg { color: var(--ouro); }
+[data-tema="claro"] .btn-tema svg { color: var(--accent); }
+.btn-tema .ico-lua { display: none; }
+.btn-tema .ico-sol { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 14px 24px 48px; }
+
+/* ============================================================
+   APARATO DE STEFAN-BOLTZMANN (PORTADO 1:1 DE index.html)
+   ============================================================ */
+.sb-sim-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.sb-card {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: var(--sombra-card);
+}
+.sb-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 2px 6px 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.sb-barra strong { color: var(--txt); font-weight: 600; }
+.sb-barra__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ouro-soft);
+  border: 1px solid var(--ouro-borda);
+  color: var(--ouro);
+  font-weight: 600;
+  font-size: 0.7rem;
+}
+.sb-barra__tag.alvo {
+  background: var(--accent-soft);
+  border-color: var(--accent-borda);
+  color: var(--accent);
+}
+.sb-barra__tag.ok {
+  background: var(--ok-bg);
+  border-color: var(--ok-borda);
+  color: var(--ok-txt);
+}
+.sb-canvas-wrap {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--borda);
+  background: #070c14;
+}
+.sb-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  background: #070c14;
+}
+
+/* 4 cartões de leitura */
+.sb-leituras {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 780px) {
+  .sb-leituras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sb-leitura {
+  background: var(--bg-item);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 8px 11px;
+  min-width: 0;
+}
+.sb-leitura__lbl {
+  display: block;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.sb-leitura__val {
+  display: block;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--txt);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-leitura__val.ouro { color: var(--ouro); }
+.sb-leitura__val.accent { color: var(--accent); }
+.sb-leitura__val.ok { color: var(--ok-txt); }
+
+/* Painel de controles interativos nas missões práticas */
+.sb-ctrl-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sb-ctrl-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.sb-ctrl-grupo { display: flex; flex-direction: column; gap: 6px; }
+.sb-ctrl-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sb-ctrl-lbl { font-size: 0.8rem; font-weight: 600; color: var(--txt-2); }
+.sb-ctrl-val {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ouro);
+  font-variant-numeric: tabular-nums;
+}
+.sb-ctrl-val.accent { color: var(--accent); }
+.sb-range {
+  width: 100%;
+  accent-color: var(--ouro);
+  cursor: pointer;
+}
+.sb-range.accent { accent-color: var(--accent); }
+.sb-range-limites {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.67rem;
+  color: var(--muted);
+}
+.sb-seg-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.sb-seg-btn {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: var(--bg-item);
+  color: var(--txt-2);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.sb-seg-btn:hover { border-color: var(--borda-forte); color: var(--txt); }
+.sb-seg-btn.ativo {
+  border-color: var(--accent-borda);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.sb-ctrl-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--borda);
+}
+.sb-ctrl-fixos {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+
+.rodape {
+  border-top: 1px solid var(--borda);
+  margin-top: 32px;
+  padding: 18px 24px 28px;
+}
+.rodape__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.rodape__mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.72rem; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html" title="Página inicial do Laboratório Virtual">
+      <div class="topbar__icone"><img src="../../logo_atomo.png" alt="Logo FCT Unesp"></div>
+      <div class="topbar__texto">
+        <span class="topbar__nome">Desafio de Stefan-Boltzmann</span>
+        <span class="topbar__inst">FCT Unesp · Radiação Térmica</span>
+      </div>
+    </a>
+
+    <div class="topbar__acoes">
+      <button type="button" class="btn-top btn-top--destaque" id="mg-btn-tour">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Tour
+      </button>
+      <button type="button" class="btn-top" id="mg-btn-reiniciar">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        Reiniciar
+      </button>
+      <a class="btn-top" href="../../experimentos.html?id=lei-stefan-boltzmann">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        Voltar à teoria
+      </a>
+      <button type="button" class="btn-top btn-tema" id="btnTema" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="minigame-root"></div>
+</main>
+
+<footer class="rodape">
+  <div class="rodape__inner">
+    <span><strong>Laboratório Virtual de Estrutura da Matéria</strong> · FCT Unesp — Presidente Prudente</span>
+    <span class="rodape__mono">Minigame Oficial · Lei de Stefan-Boltzmann</span>
+  </div>
+</footer>
+
+<!-- Componentes oficiais do Laboratório Virtual -->
+<script src="../../banco-estrelas.js"></script>
+<script src="../../sistema-insignias.js"></script>
+<script src="../../foton-visual.js"></script>
+<script src="../../prof-foton.js"></script>
+<script src="../../perfil-aluno.js"></script>
+<script src="../../certificado-assets.js"></script>
+<script src="../../certificado-png.js"></script>
+<script src="../../mapa-quantico.js"></script>
+<script src="../../motor-minigame.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================================
+     ALTERNÂNCIA DE TEMA
+     ========================================================================= */
+  var btnTema = document.getElementById('btnTema');
+  if (btnTema) {
+    btnTema.addEventListener('click', function () {
+      var atual = document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro';
+      document.documentElement.dataset.tema = atual;
+      try { localStorage.setItem('lab-tema', atual); } catch (e) {}
+    });
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      document.documentElement.dataset.tema = e.newValue;
+    }
+  });
+
+  /* =========================================================================
+     MODELO FÍSICO — PORTADO 1:1 DE simulacoes e jogos/stefan-boltzmann/index.html
+     ========================================================================= */
+  var K_SENS = 0.220;   // mV por 10^10 K^4 (calibração Leybold / roteiro oficial)
+
+  function fmtBR(v, d) {
+    return Number(v).toLocaleString('pt-BR', {
+      minimumFractionDigits: d,
+      maximumFractionDigits: d
+    });
+  }
+
+  function calcDeltaT4_1e10(T, T0) {
+    return (Math.pow(T, 4) - Math.pow(T0, 4)) / 1e10;
+  }
+
+  function glassFactor(T) {
+    return 1 - 0.30 * Math.exp(-(T - 300) / 120);
+  }
+
+  function U_model(T, T0, glass) {
+    var Teff = Math.max(T, T0);
+    var u = K_SENS * calcDeltaT4_1e10(T, T0);
+    if (glass) u *= glassFactor(Teff);
+    return u;
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function bbColor(T, alpha) {
+    var t = Math.max(0, Math.min(1, (T - 400) / 350));
+    var r = 255;
+    var g = Math.round(50 + 180 * t * t);
+    var b = Math.round(10 + 50 * t * t * t);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+
+  /* =========================================================================
+     COMPONENTE VISUAL DO APARATO LEYBOLD (PORTADO 1:1 DE index.html)
+     ========================================================================= */
+  function montarStefanSimulador(container, configInicial) {
+    var st = Object.assign({
+      T: 300,
+      T0: 297,
+      glass: false,
+      ocultarSinal: false,
+      alvoU: null,
+      toleranciaU: 0.12,
+      exigeSemVidro: false,
+      sondaAtiva: false
+    }, configInicial || {});
+
+    container.innerHTML = [
+      '<div class="sb-sim-wrap">',
+      '  <div class="sb-card">',
+      '    <div class="sb-barra">',
+      '      <span><strong>Bancada Óptica Leybold</strong> · Forno de Corpo Negro &amp; Termopilha de Moll</span>',
+      '      <span class="sb-barra__tag" data-sb="badge"></span>',
+      '    </div>',
+      '    <div class="sb-canvas-wrap">',
+      '      <canvas class="sb-canvas" width="800" height="400"></canvas>',
+      '    </div>',
+      '  </div>',
+      '  <div class="sb-leituras">',
+      '    <div class="sb-leitura"><span class="sb-leitura__lbl">Forno (T)</span><span class="sb-leitura__val ouro" data-sb="T">—</span></div>',
+      '    <div class="sb-leitura"><span class="sb-leitura__lbl">Ambiente (T₀)</span><span class="sb-leitura__val accent" data-sb="T0">—</span></div>',
+      '    <div class="sb-leitura"><span class="sb-leitura__lbl">T⁴ − T₀⁴ (×10¹⁰ K⁴)</span><span class="sb-leitura__val" data-sb="dT4">—</span></div>',
+      '    <div class="sb-leitura"><span class="sb-leitura__lbl">Tensão U (mV)</span><span class="sb-leitura__val ouro" data-sb="U">—</span></div>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
+
+    var canvas = container.querySelector('canvas');
+    var ctx = canvas.getContext('2d');
+    var $badge = container.querySelector('[data-sb="badge"]');
+    var $T = container.querySelector('[data-sb="T"]');
+    var $T0 = container.querySelector('[data-sb="T0"]');
+    var $dT4 = container.querySelector('[data-sb="dT4"]');
+    var $U = container.querySelector('[data-sb="U"]');
+
+    var destruido = false;
+    var rafId = null;
+
+    function atualizarLeituras() {
+      var dT4 = calcDeltaT4_1e10(st.T, st.T0);
+      var U = U_model(st.T, st.T0, st.glass);
+      $T.textContent = fmtBR(st.T - 273.15, 1) + ' °C (' + fmtBR(st.T, 0) + ' K)';
+      $T0.textContent = fmtBR(st.T0 - 273.15, 1) + ' °C (' + fmtBR(st.T0, 0) + ' K)';
+      $dT4.textContent = fmtBR(dT4, 2);
+
+      if (st.ocultarSinal) {
+        $U.textContent = '?.??? mV';
+        $U.className = 'sb-leitura__val ouro';
+        $badge.textContent = 'Modo Previsão · Sinal oculto';
+        $badge.className = 'sb-barra__tag';
+      } else {
+        $U.textContent = fmtBR(U, 3) + ' mV';
+        if (st.alvoU !== null) {
+          var noAlvo = Math.abs(U - st.alvoU) <= st.toleranciaU && !(st.exigeSemVidro && st.glass);
+          $U.className = 'sb-leitura__val ' + (noAlvo ? 'ok' : 'ouro');
+          $badge.textContent = (st.exigeSemVidro && st.glass)
+            ? 'Remova o vidro · Alvo: ' + fmtBR(st.alvoU, 2) + ' mV'
+            : 'Alvo: U = ' + fmtBR(st.alvoU, 2) + ' ± ' + fmtBR(st.toleranciaU, 2) + ' mV';
+          $badge.className = 'sb-barra__tag ' + (noAlvo ? 'ok' : 'alvo');
+        } else {
+          $U.className = 'sb-leitura__val ouro';
+          $badge.textContent = st.glass ? 'Janela de vidro: Instalada' : 'Janela de vidro: Removida';
+          $badge.className = 'sb-barra__tag ' + (st.glass ? 'alvo' : '');
+        }
+      }
+    }
+
+    function drawScene(now) {
+      var rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      var dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(rect.width * dpr) ||
+          canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+
+      var W = rect.width, H = rect.height;
+      var scale = Math.min(W / 800, H / 400);
+      var offX = (W - 800 * scale) / 2;
+      var offY = (H - 400 * scale) / 2;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#070c14';
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(offX, offY);
+      ctx.scale(scale, scale);
+
+      var pal = {
+        bgTop: '#070c14',
+        bgBot: '#0b1220',
+        headerTxt: '#94a3b8',
+        accentTxt: '#6cb4ee',
+        divider: 'rgba(226, 232, 240, 0.12)',
+        labelMain: '#e2e8f0',
+        labelSub: '#94a3b8',
+        axisLine: 'rgba(108, 180, 238, 0.22)',
+        railTop: '#7a8797',
+        railMid: '#515d6d',
+        railBot: '#333d4a',
+        railSlot: '#1b222c',
+        railFoot: '#161c24',
+        clampBody: '#2b3646',
+        clampStroke: '#0f141b',
+        rodLight: '#cbd5e1',
+        rodDark: '#64748b',
+        cableBlack: '#64748b',
+        cableProbe: '#7c8ba1'
+      };
+
+      var T = st.T;
+      var T0 = st.T0;
+      var Udisp = U_model(T, T0, st.glass);
+      var dT4 = Math.pow(T, 4) - Math.pow(T0, 4);
+      var maxDT4 = Math.pow(750, 4) - Math.pow(T0, 4);
+      var inten = Math.max(0, Math.min(1, dT4 / maxDT4));
+      var revInten = dT4 < 0 ? Math.min(1, Math.abs(dT4) / (Math.pow(T0, 4) - Math.pow(270, 4) + 1e9)) : 0;
+
+      // 1. Fundo fixo de câmara escura
+      var bgGrad = ctx.createLinearGradient(0, 0, 0, 400);
+      bgGrad.addColorStop(0, pal.bgTop);
+      bgGrad.addColorStop(1, pal.bgBot);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 800, 400);
+
+      // 2. Cabeçalho interno
+      ctx.fillStyle = pal.headerTxt;
+      ctx.font = '700 12.5px "JetBrains Mono", "Segoe UI", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('APARATO EXPERIMENTAL · BANCADA ÓPTICA', 20, 23);
+
+      ctx.fillStyle = pal.accentTxt;
+      ctx.textAlign = 'right';
+      ctx.fillText('T₀ = ' + fmtBR(T0 - 273.15, 1) + ' °C (' + fmtBR(T0, 1) + ' K)', 780, 23);
+
+      ctx.strokeStyle = pal.divider;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(20, 31);
+      ctx.lineTo(780, 31);
+      ctx.stroke();
+
+      var axisY = 136;
+      var railY = 224;
+      var railH = 14;
+
+      function drawMount(cx, topY) {
+        var rodGrad = ctx.createLinearGradient(cx - 3, 0, cx + 3, 0);
+        rodGrad.addColorStop(0, pal.rodDark);
+        rodGrad.addColorStop(0.45, pal.rodLight);
+        rodGrad.addColorStop(1, pal.rodDark);
+        ctx.fillStyle = rodGrad;
+        ctx.fillRect(cx - 3, topY, 6, railY - topY + 2);
+
+        ctx.fillStyle = pal.clampBody;
+        roundRect(ctx, cx - 12, railY - 6, 24, 24, 3);
+        ctx.fill();
+        ctx.strokeStyle = pal.clampStroke;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(cx, railY + 6, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = pal.clampStroke;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // 3. Eixo óptico tracejado
+      ctx.save();
+      ctx.strokeStyle = pal.axisLine;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(118, axisY);
+      ctx.lineTo(545, axisY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Trilho da bancada óptica (sem marcações)
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.fillRect(48, railY + railH + 8, 704, 4);
+
+      ctx.fillStyle = pal.railFoot;
+      roundRect(ctx, 56, railY + railH - 1, 22, 11, 2);
+      ctx.fill();
+      roundRect(ctx, 722, railY + railH - 1, 22, 11, 2);
+      ctx.fill();
+
+      var railGrad = ctx.createLinearGradient(0, railY, 0, railY + railH);
+      railGrad.addColorStop(0, pal.railTop);
+      railGrad.addColorStop(0.5, pal.railMid);
+      railGrad.addColorStop(1, pal.railBot);
+      ctx.fillStyle = railGrad;
+      roundRect(ctx, 44, railY, 712, railH, 3);
+      ctx.fill();
+      ctx.strokeStyle = pal.clampStroke;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = pal.railSlot;
+      ctx.fillRect(48, railY + 5, 704, 4);
+
+      // 5. Cabos
+      ctx.save();
+      ctx.strokeStyle = pal.cableProbe;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(86, axisY);
+      ctx.bezierCurveTo(50, axisY, 46, 250, 92, 268);
+      ctx.bezierCurveTo(115, 276, 128, 266, 128, 279);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(656, axisY - 10);
+      ctx.bezierCurveTo(724, axisY - 10, 738, 246, 686, 264);
+      ctx.bezierCurveTo(672, 269, 672, 272, 672, 279);
+      ctx.stroke();
+
+      ctx.strokeStyle = pal.cableBlack;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(656, axisY + 10);
+      ctx.bezierCurveTo(736, axisY + 10, 752, 252, 702, 268);
+      ctx.bezierCurveTo(690, 272, 690, 274, 690, 279);
+      ctx.stroke();
+      ctx.restore();
+
+      // 6. Suportes
+      drawMount(104, axisY + 6);
+      drawMount(258, 178);
+      drawMount(398, 194);
+      drawMount(606, 168);
+
+      // 7. Sonda NiCr-Ni
+      var probeGrad = ctx.createLinearGradient(0, axisY - 2, 0, axisY + 2);
+      probeGrad.addColorStop(0, '#e2e8f0');
+      probeGrad.addColorStop(1, '#64748b');
+      ctx.fillStyle = probeGrad;
+      ctx.fillRect(118, axisY - 2, 72, 4);
+
+      ctx.fillStyle = '#1e293b';
+      roundRect(ctx, 84, axisY - 6, 36, 12, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = pal.clampBody;
+      roundRect(ctx, 98, axisY - 9, 12, 18, 3);
+      ctx.fill();
+      ctx.strokeStyle = pal.clampStroke;
+      ctx.stroke();
+
+      // 8. Forno Elétrico + Cavidade de Latão
+      var ovX = 186, ovY = 94, ovW = 142, ovH = 84;
+      ctx.fillStyle = '#475569';
+      roundRect(ctx, ovX - 6, axisY - 8, 8, 16, 2);
+      ctx.fill();
+
+      var ovGrad = ctx.createLinearGradient(0, ovY, 0, ovY + ovH);
+      ovGrad.addColorStop(0, '#475569');
+      ovGrad.addColorStop(0.22, '#94a3b8');
+      ovGrad.addColorStop(0.45, '#64748b');
+      ovGrad.addColorStop(0.82, '#334155');
+      ovGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = ovGrad;
+      roundRect(ctx, ovX, ovY, ovW, ovH, 10);
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.lineWidth = 1.5;
+      for (var rx = ovX + 20; rx <= ovX + 96; rx += 14) {
+        ctx.beginPath();
+        ctx.moveTo(rx, ovY + 6);
+        ctx.lineTo(rx, ovY + ovH - 6);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(250, ovY - 2, 16, ovH + 4);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(250, ovY - 2, 16, ovH + 4);
+
+      var powered = T > T0 + 2;
+      ctx.save();
+      ctx.fillStyle = powered ? '#f59e0b' : '#475569';
+      ctx.beginPath();
+      ctx.arc(ovX + 16, ovY + ovH - 14, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      if (powered) {
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+      }
+      ctx.restore();
+
+      var apX = ovX + ovW;
+      var apY = axisY;
+
+      var brassGrad = ctx.createLinearGradient(0, apY - 28, 0, apY + 28);
+      brassGrad.addColorStop(0, '#a16207');
+      brassGrad.addColorStop(0.3, '#facc15');
+      brassGrad.addColorStop(0.65, '#ca8a04');
+      brassGrad.addColorStop(1, '#713f12');
+      ctx.fillStyle = brassGrad;
+      ctx.beginPath();
+      ctx.ellipse(apX, apY, 11, 27, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#422006';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#050507';
+      ctx.beginPath();
+      ctx.ellipse(apX + 1, apY, 7.5, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (inten > 0.01) {
+        var glow = ctx.createRadialGradient(apX, apY, 1, apX + 1, apY, 21);
+        var a0 = 0.22 + 0.78 * inten;
+        glow.addColorStop(0, bbColor(T, a0));
+        glow.addColorStop(0.55, bbColor(T, a0 * 0.6));
+        glow.addColorStop(1, bbColor(T, 0));
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.ellipse(apX + 1, apY, 7.5, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (inten > 0.3) {
+        var halo = ctx.createRadialGradient(apX + 4, apY, 4, apX + 8, apY, 34);
+        halo.addColorStop(0, bbColor(T, 0.30 * inten));
+        halo.addColorStop(1, bbColor(T, 0));
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(apX + 6, apY, 34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 9. Ondas de radiação térmica (ocultas quando ocultarSinal = true)
+      var screenX = 398;
+      var tpFrontX = 532;
+
+      if (st.ocultarSinal) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(229, 169, 60, 0.16)';
+        roundRect(ctx, screenX + 12, axisY - 18, 112, 36, 10);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(229, 169, 60, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Faça sua previsão', screenX + 68, axisY - 2);
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#e5a93c';
+        ctx.fillText('Fluxo & U ocultos', screenX + 68, axisY + 11);
+        ctx.restore();
+      } else if (T > T0 + 0.5 && inten > 0.015) {
+        ctx.save();
+        var rayAlpha = 0.22 + 0.72 * inten;
+        ctx.strokeStyle = bbColor(T, rayAlpha);
+        ctx.shadowColor = bbColor(T, 0.55 * inten);
+        ctx.shadowBlur = 7;
+
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = 0.45;
+        [-28, 28].forEach(function (dy, idx) {
+          ctx.beginPath();
+          for (var x = apX + 10; x <= screenX - 7; x += 2) {
+            var y = apY + dy + Math.sin(x * 0.14 - now * 0.005 + idx) * 1.6;
+            if (x === apX + 10) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 1.9;
+        var endX = st.glass ? tpFrontX - 7 : tpFrontX + 2;
+        for (var i = 0; i < 5; i++) {
+          var yBase = apY - 12 + i * 6;
+          ctx.beginPath();
+          for (var x2 = apX + 8; x2 <= endX; x2 += 2) {
+            var phase = x2 * 0.12 - now * 0.006 + i * 0.85;
+            var y2 = yBase + Math.sin(phase) * 2.1;
+            if (x2 === apX + 8) ctx.moveTo(x2, y2);
+            else ctx.lineTo(x2, y2);
+          }
+          ctx.stroke();
+        }
+
+        if (st.glass) {
+          ctx.globalAlpha = 0.28;
+          ctx.lineWidth = 1.2;
+          for (var k = 1; k <= 3; k++) {
+            var yBaseG = apY - 12 + k * 6;
+            ctx.beginPath();
+            for (var xg = tpFrontX - 2; xg <= tpFrontX + 14; xg += 2) {
+              var phaseG = xg * 0.12 - now * 0.006 + k * 0.85;
+              var yg = yBaseG + Math.sin(phaseG) * 1.4;
+              if (xg === tpFrontX - 2) ctx.moveTo(xg, yg);
+              else ctx.lineTo(xg, yg);
+            }
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      } else if (T < T0 - 0.5) {
+        ctx.save();
+        var coolAlpha = 0.35 + 0.5 * revInten;
+        ctx.strokeStyle = 'rgba(108, 180, 238, ' + coolAlpha + ')';
+        ctx.lineWidth = 1.6;
+        for (var m = -1; m <= 1; m++) {
+          var yBaseC = apY + m * 9;
+          ctx.beginPath();
+          for (var xc = tpFrontX - 4; xc >= apX + 10; xc -= 2) {
+            var phaseC = xc * 0.11 + now * 0.005 + m * 1.1;
+            var yc = yBaseC + Math.sin(phaseC) * 1.9;
+            if (xc === tpFrontX - 4) ctx.moveTo(xc, yc);
+            else ctx.lineTo(xc, yc);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else {
+        ctx.fillStyle = pal.labelSub;
+        ctx.font = 'italic 11.5px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Equilíbrio radiativo (T ≈ T₀)', (screenX + tpFrontX) / 2, axisY - 12);
+      }
+
+      // 10. Tela Protetora
+      var scTop = 78, scBot = 194, holeHalf = 17, scW = 10;
+      var scLeft = screenX - scW / 2;
+      var scGrad = ctx.createLinearGradient(scLeft, 0, scLeft + scW, 0);
+      scGrad.addColorStop(0, '#475569');
+      scGrad.addColorStop(0.45, '#94a3b8');
+      scGrad.addColorStop(1, '#e2e8f0');
+
+      ctx.fillStyle = scGrad;
+      roundRect(ctx, scLeft, scTop, scW, (axisY - holeHalf) - scTop, 2);
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = scGrad;
+      roundRect(ctx, scLeft, axisY + holeHalf, scW, scBot - (axisY + holeHalf), 2);
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.stroke();
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(screenX, axisY, 4.5, holeHalf, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (inten > 0.15 && !st.ocultarSinal) {
+        ctx.fillStyle = bbColor(T, 0.28 * inten);
+        ctx.fillRect(scLeft, scTop + 2, 2.5, (axisY - holeHalf) - scTop - 4);
+        ctx.fillRect(scLeft, axisY + holeHalf + 2, 2.5, scBot - (axisY + holeHalf) - 4);
+      }
+
+      // 11. Termopilha de Moll
+      var coneGrad = ctx.createLinearGradient(0, axisY - 26, 0, axisY + 26);
+      coneGrad.addColorStop(0, '#334155');
+      coneGrad.addColorStop(0.3, '#64748b');
+      coneGrad.addColorStop(0.75, '#1e293b');
+      coneGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(tpFrontX, axisY - 25);
+      ctx.lineTo(564, axisY - 18);
+      ctx.lineTo(564, axisY + 18);
+      ctx.lineTo(tpFrontX, axisY + 25);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#05070a';
+      ctx.beginPath();
+      ctx.ellipse(tpFrontX, axisY, 6.5, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(234, 179, 8, 0.72)';
+      for (var j = -2; j <= 2; j++) {
+        ctx.beginPath();
+        ctx.arc(tpFrontX + 1, axisY + j * 6.5, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      var tpBodyGrad = ctx.createLinearGradient(0, axisY - 32, 0, axisY + 32);
+      tpBodyGrad.addColorStop(0, '#334155');
+      tpBodyGrad.addColorStop(0.25, '#526071');
+      tpBodyGrad.addColorStop(0.55, '#2b3544');
+      tpBodyGrad.addColorStop(1, '#141a23');
+      ctx.fillStyle = tpBodyGrad;
+      roundRect(ctx, 562, axisY - 32, 92, 64, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(646, axisY - 26, 4, 52);
+
+      ctx.fillStyle = '#dc2626';
+      roundRect(ctx, 653, axisY - 14, 7, 8, 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      roundRect(ctx, 653, axisY + 6, 7, 8, 2);
+      ctx.fill();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      if (st.glass) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(108, 196, 255, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(tpFrontX - 4, axisY, 5.5, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.92)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(tpFrontX - 5.5, axisY - 9, 1.4, 6, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(108, 180, 238, 0.18)';
+        roundRect(ctx, tpFrontX - 50, axisY + 34, 100, 22, 11);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(108, 180, 238, 0.55)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = '700 11.5px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Janela de vidro', tpFrontX, axisY + 49);
+        ctx.restore();
+      }
+
+      // 12. Rótulos superiores
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pal.labelMain;
+      ctx.font = '700 13.5px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Sonda NiCr-Ni', 104, 60);
+      ctx.fillText('Forno elétrico', 258, 60);
+      ctx.fillText('Tela protetora', 398, 60);
+      ctx.fillText('Termopilha de Moll', 604, 60);
+
+      ctx.fillStyle = pal.labelSub;
+      ctx.font = '600 11.5px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('(corpo negro)', 258, 76);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.fillRect(36, 381, 728, 2);
+
+      // 13A. Termômetro Digital (carcaça cinza metálico)
+      var tmX = 76, tmY = 276, tmW = 286, tmH = 104;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      roundRect(ctx, tmX + 3, tmY + 4, tmW, tmH, 9);
+      ctx.fill();
+
+      var instGradL = ctx.createLinearGradient(0, tmY, 0, tmY + tmH);
+      instGradL.addColorStop(0, '#697687');
+      instGradL.addColorStop(0.5, '#525d6d');
+      instGradL.addColorStop(1, '#3d4654');
+      ctx.fillStyle = instGradL;
+      roundRect(ctx, tmX, tmY, tmW, tmH, 9);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      roundRect(ctx, tmX + 3, tmY + 2, tmW - 6, 4, 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#94a3b8';
+      roundRect(ctx, 122, tmY - 4, 12, 6, 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 11.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('TERMÔMETRO DIGITAL', tmX + 14, tmY + 21);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 10.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('NiCr-Ni', tmX + tmW - 14, tmY + 21);
+
+      ctx.fillStyle = '#070b10';
+      roundRect(ctx, tmX + 14, tmY + 30, tmW - 28, 46, 6);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#6cb4ee';
+      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(fmtBR(T - 273.15, 1) + ' °C', tmX + 24, tmY + 60);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 13.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(fmtBR(T, 1) + ' K', tmX + tmW - 22, tmY + 59);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('Temperatura da cavidade de latão', tmX + 14, tmY + 93);
+
+      // 13B. Microvoltímetro Digital (carcaça cinza metálico)
+      var mvX = 434, mvY = 276, mvW = 290, mvH = 104;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      roundRect(ctx, mvX + 3, mvY + 4, mvW, mvH, 9);
+      ctx.fill();
+
+      var instGradR = ctx.createLinearGradient(0, mvY, 0, mvY + mvH);
+      instGradR.addColorStop(0, '#697687');
+      instGradR.addColorStop(0.5, '#525d6d');
+      instGradR.addColorStop(1, '#3d4654');
+      ctx.fillStyle = instGradR;
+      roundRect(ctx, mvX, mvY, mvW, mvH, 9);
+      ctx.fill();
+      ctx.strokeStyle = (st.sondaAtiva && st.alvoU !== null && Math.abs(Udisp - st.alvoU) <= st.toleranciaU && !(st.exigeSemVidro && st.glass))
+        ? '#4ade80'
+        : '#94a3b8';
+      ctx.lineWidth = st.sondaAtiva ? 2.2 : 1.3;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      roundRect(ctx, mvX + 3, mvY + 2, mvW - 6, 4, 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#dc2626';
+      roundRect(ctx, 667, mvY - 4, 10, 6, 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      roundRect(ctx, 685, mvY - 4, 10, 6, 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 11.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('MICROVOLTÍMETRO', mvX + 14, mvY + 21);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('10⁻⁴ V', mvX + mvW - 62, mvY + 21);
+
+      ctx.fillStyle = '#0a0704';
+      roundRect(ctx, mvX + 14, mvY + 30, mvW - 28, 46, 6);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.78)';
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('DC', mvX + 24, mvY + 58);
+
+      ctx.fillStyle = st.ocultarSinal ? '#94a3b8' : '#ffaa3b';
+      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(st.ocultarSinal ? '?.???' : fmtBR(Udisp, 3), mvX + mvW - 62, mvY + 60);
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = '700 13.5px "JetBrains Mono", monospace';
+      ctx.fillText('mV', mvX + mvW - 24, mvY + 60);
+
+      ctx.fillStyle = '#2d3748';
+      roundRect(ctx, mvX + 14, mvY + 81, 74, 16, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '700 9.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('auto comp', mvX + 51, mvY + 92);
+
+      // Sonda de calibração (quando ativada pelo Fóton em missões práticas)
+      if (st.sondaAtiva && st.alvoU !== null && !st.ocultarSinal) {
+        var diff = Udisp - st.alvoU;
+        var bloqueioVidro = Boolean(st.exigeSemVidro && st.glass);
+        var okAlvo = !bloqueioVidro && Math.abs(diff) <= st.toleranciaU;
+        var msgSonda = bloqueioVidro
+          ? '⚠ Remova a janela de vidro!'
+          : (okAlvo ? '✓ Na faixa alvo!' : (diff < 0 ? '↑ Aumente T (U baixo)' : '↓ Reduza T (U alto)'));
+        ctx.fillStyle = okAlvo ? '#86efac' : '#fde68a';
+        ctx.font = '700 10.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(msgSonda, mvX + mvW - 14, mvY + 93);
+      } else {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('Tensão termoelétrica (U)', mvX + mvW - 14, mvY + 93);
+      }
+
+      ctx.restore();
+      atualizarLeituras();
+    }
+
+    function loop(now) {
+      if (destruido) return;
+      drawScene(now || 0);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    rafId = requestAnimationFrame(loop);
+
+    return {
+      estado: st,
+      atualizar: function (patch) {
+        Object.assign(st, patch || {});
+        atualizarLeituras();
+      },
+      uAtual: function () {
+        return U_model(st.T, st.T0, st.glass);
+      },
+      destruir: function () {
+        destruido = true;
+        if (rafId) cancelAnimationFrame(rafId);
+      }
+    };
+  }
+
+  /* =========================================================================
+     INICIALIZAÇÃO DO MINIGAME — 3 MUNDOS · 9 MISSÕES (LEI DE STEFAN-BOLTZMANN)
+     ========================================================================= */
+  MotorMinigame.iniciar('#minigame-root', {
+    id: 'stefan-boltzmann',
+    titulo: 'Lei de Stefan-Boltzmann',
+    subtitulo: 'Explore o equilíbrio radiativo, calibre o forno de corpo negro na potência T⁴ e domine a janela de vidro e a linearização na termopilha de Moll.',
+    eyebrow: 'Minigame Oficial · Estrutura da Matéria',
+    temaMapa: 'stefan-boltzmann',
+    vidasIniciais: 3,
+    fotonsIniciais: 1,
+    tempoBonusSeg: 35,
+    bloqueioSequencial: true,
+    insignia: {
+      id: 'mestre-stefan-boltzmann',
+      nome: 'Mestre de Stefan-Boltzmann',
+      icone: '🔥',
+      descricao: 'Dominou a radiação de corpo negro, o equilíbrio radiativo e a linearização em T⁴ − T₀⁴.'
+    },
+    tourPassos: [
+      {
+        secao: 'Tour · 1/4', humor: 'Bem-vindo!', expressao: 'empolgado',
+        titulo: 'Bem-vindo ao Desafio de Stefan-Boltzmann!',
+        texto: 'Olá! Eu sou o Prof. Fóton. Aqui você enfrenta 3 Mundos baseados no experimento do forno de corpo negro: Equilíbrio Radiativo, Desafios na Potência T⁴ e o Chefe Final da Janela de Vidro e Linearização.',
+        pos: 'pos-centro'
+      },
+      {
+        secao: 'Tour · 2/4', humor: 'Combos!', expressao: 'eureka',
+        titulo: 'Núcleos, Fótons e Estrelas',
+        texto: 'Você começa com 3 núcleos estáveis: cada erro provoca uma fissão e perder todos aciona o alerta do laboratório. A cada 3 acertos seguidos você ganha 1 Fóton de Energia para ativar dicas e a sonda de calibração, e concluir uma fase recupera 1 núcleo. Ao final do jogo, seu desempenho e os recursos restantes viram estrelas para a loja.',
+        dom: 'mg-hud', pos: 'pos-abaixo'
+      },
+      {
+        secao: 'Tour · 3/4', humor: '3 Portais!', expressao: 'pensativo',
+        titulo: 'Desbloqueie os Mundos no Mapa Quântico',
+        texto: 'Complete o Mundo 1 para abrir o portal do Mundo 2 com desafios práticos direto na bancada óptica. Depois, vença o Mundo 2 para encarar o Chefe Final no Mundo 3!',
+        dom: 'mg-mapa-quantico', pos: 'pos-abaixo'
+      },
+      {
+        secao: 'Tour · 4/4', humor: 'Valendo!', expressao: 'comemorando',
+        titulo: 'Clique no Mundo 1 para começar!',
+        texto: 'As missões de previsão e prática usam exatamente o mesmo aparato Leybold do simulador, com termômetro digital, microvoltímetro e janela de vidro em tempo real. Boa expedição!',
+        pos: 'pos-centro'
+      }
+    ],
+
+    mundos: [
+      /* =====================================================================
+         MUNDO 1 — EQUILÍBRIO RADIATIVO & FLUXO LÍQUIDO
+         ===================================================================== */
+      {
+        id: 'mundo-1',
+        kicker: 'Mundo 1 · Quiz & Previsão',
+        titulo: 'Equilíbrio Radiativo & Fluxo Líquido',
+        subtitulo: 'Trocas térmicas em T = T₀, fluxo inverso e papel da temperatura ambiente',
+        icone: '🔥',
+        cor: 'accent',
+        falaConclusao: 'Excelente começo no Mundo 1! Você dominou o papel da temperatura ambiente e o fluxo líquido de energia. O portal do <strong>Mundo 2 · Desafios na Potência T⁴</strong> acabou de abrir no Mapa Quântico!',
+        missoes: [
+          {
+            id: 'sb_m1_1',
+            tipo: 'quiz',
+            rotuloMapa: '1.1 Equilíbrio',
+            tag: 'Mundo 1 · Equilíbrio Radiativo',
+            titulo: 'Quando o forno de corpo negro e a termopilha de Moll estão ambos à mesma temperatura ambiente (T = T₀ = 297 K), o microvoltímetro marca U = 0,000 mV. Qual explicação física está correta?',
+            xpBase: 100,
+            falaIntro: 'Vamos começar pelo ponto de partida da bancada: o forno desligado à mesma temperatura da sala. Por que o microvoltímetro lê exatamente zero?',
+            opcoes: [
+              'Porque corpos à temperatura ambiente de $297\\text{ K}$ não emitem radiação eletromagnética térmica.',
+              'Porque tanto o forno quanto a termopilha emitem radiação proporcional a $T^4$, mas com $T = T_0$ a potência absorvida iguala a emitida e o fluxo líquido $M\' = \\sigma(T^4 - T_0^4)$ é nulo.',
+              'Porque a tela protetora bloqueia completamente toda a radiação térmica abaixo de $400\\text{ K}$.',
+              'Porque a termopilha de Moll só gera tensão elétrica quando a janela de vidro está instalada.'
+            ],
+            correta: 1,
+            motivosErro: [
+              'Qualquer corpo acima do zero absoluto ($T > 0\\text{ K}$) emite radiação térmica; a $297\\text{ K}$ há emissão intensa no infravermelho.',
+              '',
+              'A tela protetora possui uma abertura central alinhada justamente para deixar passar o feixe colimado da cavidade.',
+              'A termopilha opera por efeito Seebeck sem precisar de vidro; a janela de vidro, na verdade, atenua o infravermelho.'
+            ],
+            explicacao: 'Em equilíbrio térmico ($T = T_0$), os dois corpos continuam irradiando energia conforme $\\sigma T^4$, mas trocam exatamente a mesma potência por unidade de área. Como o <b>fluxo líquido</b> é $M\' = \\sigma(T^4 - T_0^4) = 0$, não há diferença de temperatura entre as junções da termopilha e <b>$U = 0{,}000\\text{ mV}$</b>.',
+            falaAcerto: 'Na mosca! Equilíbrio radiativo não significa ausência de emissão, mas sim empate exato entre emissão e absorção.',
+            falaErro: 'Lembre que todo corpo acima do zero absoluto emite radiação térmica. Pense no saldo líquido entre o que a termopilha recebe e o que ela mesma emite!'
+          },
+          {
+            id: 'sb_m1_2',
+            tipo: 'previsao',
+            rotuloMapa: '1.2 Fluxo Inverso',
+            tag: 'Mundo 1 · Previsão na Bancada',
+            titulo: 'Ajustamos a sala e a termopilha para T₀ = 310 K enquanto o forno permanece mais frio em T = 300 K (sem janela de vidro). O que ocorrerá com o fluxo líquido e a tensão U?',
+            xpBase: 120,
+            falaIntro: 'Olhe a bancada com atenção: o sinal do microvoltímetro está escondido! A termopilha ficou mais quente que o forno. Faça sua previsão antes de revelar a leitura!',
+            montarPreview: function (slot) {
+              return montarStefanSimulador(slot, {
+                T: 300,
+                T0: 310,
+                glass: false,
+                ocultarSinal: true
+              });
+            },
+            animarResultado: function (slot, acertou, ctrl) {
+              if (ctrl) ctrl.atualizar({ ocultarSinal: false });
+            },
+            opcoes: [
+              'A tensão continua sendo exatamente $0{,}000\\text{ mV}$, pois a termopilha só mede radiação vinda do forno.',
+              'O fluxo líquido inverte o sentido (da termopilha mais quente para o forno mais frio) e o microvoltímetro registra tensão negativa ($U \\approx -0{,}025\\text{ mV}$).',
+              'A tensão torna-se positiva ($U \\approx +0{,}025\\text{ mV}$), porque a diferença $|T^4 - T_0^4|$ é sempre positiva.',
+              'A tensão dispara acima de $+1{,}000\\text{ mV}$ devido ao aquecimento da sala.'
+            ],
+            correta: 1,
+            motivosErro: [
+              'Quando $T < T_0$, a termopilha perde mais radiação para a cavidade do que recebe dela, resfriando suas junções ativas.',
+              '',
+              'Na Lei de Stefan-Boltzmann para troca líquida, o termo é $(T^4 - T_0^4)$ com sinal: para $T < T_0$, esse termo é negativo.',
+              'A diferença $300^4 - 310^4 = -0{,}1135 \\times 10^{10}\\text{ K}^4$ é pequena e negativa, gerando cerca de $-0{,}025\\text{ mV}$.'
+            ],
+            explicacao: 'Como $T = 300\\text{ K} < T_0 = 310\\text{ K}$, temos $T^4 - T_0^4 = -0{,}1135 \\times 10^{10}\\text{ K}^4$. A termopilha irradia mais energia para o forno do que recebe dele, invertendo o gradiente nas junções termoelétricas e produzindo <b>$U = k\\,(T^4 - T_0^4) \\approx -0{,}025\\text{ mV}$</b>.',
+            falaAcerto: 'Leitura física impecável! Veja as ondas azuis indo da termopilha para o forno e o sinal negativo no microvoltímetro.',
+            falaErro: 'Observe o aparato revelado: como T0 é maior que T, o fluxo líquido vai da termopilha para o forno e a tensão fica negativa!'
+          },
+          {
+            id: 'sb_m1_3',
+            tipo: 'quiz',
+            rotuloMapa: '1.3 Papel de T₀',
+            tag: 'Mundo 1 · Temperatura Ambiente',
+            titulo: 'Mantendo o forno fixo em T = 500 K (sem janela de vidro), a temperatura da sala sobe de T₀ = 280 K para T₀ = 310 K. O que acontece com a tensão U na termopilha?',
+            xpBase: 120,
+            falaIntro: 'Imagine que o laboratório esquentou ao longo da tarde enquanto o forno ficou travado em 500 K. Como a variação de T0 afeta a tensão medida?',
+            opcoes: [
+              'Diminui levemente (de cerca de $1{,}240\\text{ mV}$ para $1{,}172\\text{ mV}$), pois elevar $T_0$ reduz a diferença $T^4 - T_0^4$.',
+              'Aumenta fortemente, porque o ar mais quente soma energia diretamente ao feixe do forno.',
+              'Não muda absolutamente nada, pois $U$ depende apenas de $T^4$ e ignora $T_0$.',
+              'Cai exatamente pela metade, já que $T_0$ subiu $30\\text{ K}$.'
+            ],
+            correta: 0,
+            motivosErro: [
+              '',
+              'Um ambiente mais quente aumenta a radiação de retorno emitida pela própria termopilha, diminuindo o saldo líquido recebido.',
+              'O sinal da termopilha mede a troca líquida proporcional a $T^4 - T_0^4$; portanto $T_0$ entra diretamente no termo subtraído.',
+              'Como $500^4 = 6{,}25 \\times 10^{10}\\text{ K}^4$ é muito maior que $310^4 = 0{,}92 \\times 10^{10}\\text{ K}^4$, a queda é moderada (cerca de $5{,}5\\%$), não metade.'
+            ],
+            explicacao: 'Para $T = 500\\text{ K}$: com $T_0 = 280\\text{ K}$, $T^4 - T_0^4 = 5{,}635 \\times 10^{10}\\text{ K}^4$ ($U \\approx 1{,}240\\text{ mV}$); com $T_0 = 310\\text{ K}$, $T^4 - T_0^4 = 5{,}326 \\times 10^{10}\\text{ K}^4$ (<b>$U \\approx 1{,}172\\text{ mV}$</b>). Por isso monitorar $T_0$ é essencial no experimento.',
+            falaAcerto: 'Perfeito! Mesmo com o forno parado em 500 K, subir a temperatura ambiente reduz o fluxo líquido e diminui a leitura U.',
+            falaErro: 'Olhe para o fator T elevado a 4 menos T0 elevado a 4: se T fica fixo e o valor subtraído T0 aumenta, o resultado fica menor.'
+          }
+        ]
+      },
+
+      /* =====================================================================
+         MUNDO 2 — DESAFIOS NA POTÊNCIA T⁴ (PRÁTICA NA BANCADA)
+         ===================================================================== */
+      {
+        id: 'mundo-2',
+        kicker: 'Mundo 2 · Prática na Bancada',
+        titulo: 'Desafios na Potência T⁴',
+        subtitulo: 'Calibre o forno de corpo negro e a janela de vidro em tempo real',
+        icone: '⚡',
+        cor: 'ouro',
+        falaConclusao: 'Calibração de mestre no Mundo 2! Você sentiu na prática como a potência T⁴ faz a tensão disparar nas altas temperaturas. O portal roxo do <strong>Mundo 3 · Janela de Vidro & Linearização</strong> está aberto!',
+        missoes: [
+          {
+            id: 'sb_m2_1',
+            tipo: 'pratica',
+            rotuloMapa: '2.1 Alvo 2,68 mV',
+            tag: 'Mundo 2 · Calibração Térmica',
+            titulo: 'Com a sala em T₀ = 297 K e sem janela de vidro, aqueça o forno elétrico até que o microvoltímetro registre U = 2,68 ± 0,10 mV',
+            xpBase: 150,
+            falaIntro: 'Agora o controle da bancada é seu! Deslize a temperatura do forno até o microvoltímetro entrar na faixa alvo de 2,68 mV e confirme a leitura.',
+            dicaSonda: 'Sonda ativada no microvoltímetro! Para T0 em 297 K e sem vidro, a tensão de 2,68 mV ocorre exatamente em torno de 600 K (326,9 °C).',
+            montarPratica: function (slot, api) {
+              slot.innerHTML = [
+                '<div id="sb21-app"></div>',
+                '<div class="sb-ctrl-panel">',
+                '  <div class="sb-ctrl-row">',
+                '    <div class="sb-ctrl-grupo">',
+                '      <div class="sb-ctrl-topo">',
+                '        <span class="sb-ctrl-lbl">Temperatura do forno $T$ (K)</span>',
+                '        <span class="sb-ctrl-val" id="sb21-t-val">320 K (46,9 °C)</span>',
+                '      </div>',
+                '      <input type="range" class="sb-range" id="sb21-t" min="300" max="750" step="1" value="320">',
+                '      <div class="sb-range-limites"><span>300 K</span><span>525 K</span><span>750 K</span></div>',
+                '    </div>',
+                '  </div>',
+                '  <div class="sb-ctrl-footer">',
+                '    <span class="sb-ctrl-fixos">Fixos: T₀ = 297 K · Janela de vidro: Removida · Alvo: U = 2,68 ± 0,10 mV</span>',
+                '    <button type="button" class="mg-btn mg-btn-pri" id="sb21-btn">🔥 Confirmar leitura</button>',
+                '  </div>',
+                '</div>'
+              ].join('\n');
+
+              var sim = montarStefanSimulador(slot.querySelector('#sb21-app'), {
+                T: 320, T0: 297, glass: false, alvoU: 2.68, toleranciaU: 0.10
+              });
+              api.registrarCleanup(sim.destruir);
+              api.registrarSonda(function () { sim.atualizar({ sondaAtiva: true }); });
+
+              var $t = slot.querySelector('#sb21-t');
+              var $val = slot.querySelector('#sb21-t-val');
+              var $btn = slot.querySelector('#sb21-btn');
+
+              $t.addEventListener('input', function () {
+                var T = parseFloat($t.value);
+                $val.textContent = Math.round(T) + ' K (' + fmtBR(T - 273.15, 1) + ' °C)';
+                sim.atualizar({ T: T });
+              });
+
+              $btn.addEventListener('click', function () {
+                if (api.jaRespondido()) return;
+                var T = parseFloat($t.value);
+                var U = sim.uAtual();
+                var ok = Math.abs(U - 2.68) <= 0.10;
+                if (ok) {
+                  $t.disabled = true;
+                  $btn.disabled = true;
+                  api.registrarResultado(true, {
+                    titulo: 'Calibração perfeita em T = ' + Math.round(T) + ' K (U = ' + fmtBR(U, 3) + ' mV)!',
+                    detalhes: 'Com $T = ' + Math.round(T) + '\\text{ K}$ e $T_0 = 297\\text{ K}$, temos $T^4 - T_0^4 = ' + fmtBR(calcDeltaT4_1e10(T, 297), 2) + ' \\times 10^{10}\\text{ K}^4$, gerando $U = ' + fmtBR(U, 3) + '\\text{ mV}$ (valor teórico exato em $600\\text{ K}$: $2{,}680\\text{ mV}$).',
+                    falaProf: 'Acertou em cheio! Note como a cavidade de latão já brilha forte e as ondas térmicas se intensificam perto de 600 K.'
+                  });
+                } else {
+                  var dir = U < 2.68 ? 'ainda abaixo do alvo — aqueça mais o forno.' : 'passou do alvo — reduza a temperatura do forno.';
+                  api.registrarResultado(false, {
+                    titulo: 'Fissão! Tensão em U = ' + fmtBR(U, 3) + ' mV (−1 núcleo)',
+                    detalhes: 'Alvo em $U = 2{,}68 \\pm 0{,}10\\text{ mV}$: sua leitura está ' + dir,
+                    falaProf: 'Acompanhe o visor do microvoltímetro enquanto desliza o controle de temperatura até chegar perto de 2,68 mV!'
+                  });
+                }
+              });
+            }
+          },
+          {
+            id: 'sb_m2_2',
+            tipo: 'pratica',
+            rotuloMapa: '2.2 Zerar Fluxo',
+            tag: 'Mundo 2 · Equilíbrio em Sala Aquecida',
+            titulo: 'A sala está aquecida em T₀ = 308 K e o forno começou em 460 K. Ajuste a temperatura do forno T até restaurar o equilíbrio radiativo (|U| ≤ 0,06 mV)',
+            xpBase: 160,
+            falaIntro: 'O laboratório está bem quente hoje, com T0 em 308 K! Resfrie o forno até zerar a tensão no microvoltímetro e alcançar o equilíbrio radiativo.',
+            dicaSonda: 'Sonda ligada! O equilíbrio radiativo acontece quando a temperatura do forno iguala a temperatura ambiente, ou seja, T bem próximo de 308 K.',
+            montarPratica: function (slot, api) {
+              slot.innerHTML = [
+                '<div id="sb22-app"></div>',
+                '<div class="sb-ctrl-panel">',
+                '  <div class="sb-ctrl-row">',
+                '    <div class="sb-ctrl-grupo">',
+                '      <div class="sb-ctrl-topo">',
+                '        <span class="sb-ctrl-lbl">Temperatura do forno $T$ (K)</span>',
+                '        <span class="sb-ctrl-val" id="sb22-t-val">460 K (186,9 °C)</span>',
+                '      </div>',
+                '      <input type="range" class="sb-range" id="sb22-t" min="300" max="500" step="1" value="460">',
+                '      <div class="sb-range-limites"><span>300 K</span><span>400 K</span><span>500 K</span></div>',
+                '    </div>',
+                '  </div>',
+                '  <div class="sb-ctrl-footer">',
+                '    <span class="sb-ctrl-fixos">Fixos: T₀ = 308 K (34,9 °C) · Alvo: equilíbrio radiativo (|U| ≤ 0,06 mV)</span>',
+                '    <button type="button" class="mg-btn mg-btn-pri" id="sb22-btn">⚖️ Confirmar equilíbrio</button>',
+                '  </div>',
+                '</div>'
+              ].join('\n');
+
+              var sim = montarStefanSimulador(slot.querySelector('#sb22-app'), {
+                T: 460, T0: 308, glass: false, alvoU: 0.00, toleranciaU: 0.06
+              });
+              api.registrarCleanup(sim.destruir);
+              api.registrarSonda(function () { sim.atualizar({ sondaAtiva: true }); });
+
+              var $t = slot.querySelector('#sb22-t');
+              var $val = slot.querySelector('#sb22-t-val');
+              var $btn = slot.querySelector('#sb22-btn');
+
+              $t.addEventListener('input', function () {
+                var T = parseFloat($t.value);
+                $val.textContent = Math.round(T) + ' K (' + fmtBR(T - 273.15, 1) + ' °C)';
+                sim.atualizar({ T: T });
+              });
+
+              $btn.addEventListener('click', function () {
+                if (api.jaRespondido()) return;
+                var T = parseFloat($t.value);
+                var U = sim.uAtual();
+                var ok = Math.abs(U) <= 0.06;
+                if (ok) {
+                  $t.disabled = true;
+                  $btn.disabled = true;
+                  api.registrarResultado(true, {
+                    titulo: 'Equilíbrio radiativo restaurado em T = ' + Math.round(T) + ' K!',
+                    detalhes: 'Com $T = ' + Math.round(T) + '\\text{ K} \\approx T_0 = 308\\text{ K}$, o termo $T^4 - T_0^4$ anula-se e a tensão vai a $U = ' + fmtBR(U, 3) + '\\text{ mV}$, encerrando o fluxo líquido de calor.',
+                    falaProf: 'Show! Quando o forno iguala os 308 K da sala, o fluxo líquido zera completamente.'
+                  });
+                } else {
+                  var dir = U > 0 ? 'o forno ainda está mais quente que a sala ($T > 308\\text{ K}$) — reduza $T$.' : 'o forno ficou mais frio que a sala ($T < 308\\text{ K}$) — aumente $T$ até $308\\text{ K}$.';
+                  api.registrarResultado(false, {
+                    titulo: 'Fissão! Ainda há fluxo líquido (U = ' + fmtBR(U, 3) + ' mV) (−1 núcleo)',
+                    detalhes: 'Busque $|U| \\le 0{,}06\\text{ mV}$: ' + dir,
+                    falaProf: 'Confira a temperatura ambiente T0 no topo da bancada: o equilíbrio ocorre quando T iguala T0!'
+                  });
+                }
+              });
+            }
+          },
+          {
+            id: 'sb_m2_3',
+            tipo: 'pratica',
+            rotuloMapa: '2.3 Sem Vidro 700 K',
+            tag: 'Mundo 2 · Janela & Alta Temperatura',
+            titulo: 'A janela de vidro foi deixada instalada na termopilha! Remova a janela de vidro e calibre o forno (com T₀ = 297 K) para atingir U = 5,11 ± 0,15 mV',
+            xpBase: 180,
+            falaIntro: 'Cuidado na bancada! Alguém deixou a janela de vidro na frente da termopilha, atenuando o infravermelho. Remova o vidro e leve o forno até 5,11 mV!',
+            dicaSonda: 'Sonda ativada! Primeiro clique em Removida na janela de vidro para medir a radiação livre; depois aqueça o forno até perto de 700 K para atingir 5,11 mV.',
+            montarPratica: function (slot, api) {
+              slot.innerHTML = [
+                '<div id="sb23-app"></div>',
+                '<div class="sb-ctrl-panel">',
+                '  <div class="sb-ctrl-row">',
+                '    <div class="sb-ctrl-grupo">',
+                '      <div class="sb-ctrl-topo"><span class="sb-ctrl-lbl">Janela de vidro na termopilha</span></div>',
+                '      <div class="sb-seg-wrap">',
+                '        <button type="button" class="sb-seg-btn ativo" data-g="1">Instalada</button>',
+                '        <button type="button" class="sb-seg-btn" data-g="0">Removida</button>',
+                '      </div>',
+                '    </div>',
+                '    <div class="sb-ctrl-grupo">',
+                '      <div class="sb-ctrl-topo">',
+                '        <span class="sb-ctrl-lbl">Temperatura do forno $T$ (K)</span>',
+                '        <span class="sb-ctrl-val" id="sb23-t-val">420 K (146,9 °C)</span>',
+                '      </div>',
+                '      <input type="range" class="sb-range" id="sb23-t" min="300" max="750" step="1" value="420">',
+                '      <div class="sb-range-limites"><span>300 K</span><span>525 K</span><span>750 K</span></div>',
+                '    </div>',
+                '  </div>',
+                '  <div class="sb-ctrl-footer">',
+                '    <span class="sb-ctrl-fixos">Fixos: T₀ = 297 K · Exige janela removida · Alvo: U = 5,11 ± 0,15 mV</span>',
+                '    <button type="button" class="mg-btn mg-btn-pri" id="sb23-btn">🔥 Confirmar calibração</button>',
+                '  </div>',
+                '</div>'
+              ].join('\n');
+
+              var sim = montarStefanSimulador(slot.querySelector('#sb23-app'), {
+                T: 420, T0: 297, glass: true, alvoU: 5.11, toleranciaU: 0.15, exigeSemVidro: true
+              });
+              api.registrarCleanup(sim.destruir);
+              api.registrarSonda(function () { sim.atualizar({ sondaAtiva: true }); });
+
+              var $t = slot.querySelector('#sb23-t');
+              var $val = slot.querySelector('#sb23-t-val');
+              var $btn = slot.querySelector('#sb23-btn');
+              var $segs = slot.querySelectorAll('.sb-seg-btn');
+
+              $segs.forEach(function (b) {
+                b.addEventListener('click', function () {
+                  if (api.jaRespondido()) return;
+                  $segs.forEach(function (x) { x.classList.remove('ativo'); });
+                  b.classList.add('ativo');
+                  sim.atualizar({ glass: b.dataset.g === '1' });
+                });
+              });
+
+              $t.addEventListener('input', function () {
+                var T = parseFloat($t.value);
+                $val.textContent = Math.round(T) + ' K (' + fmtBR(T - 273.15, 1) + ' °C)';
+                sim.atualizar({ T: T });
+              });
+
+              $btn.addEventListener('click', function () {
+                if (api.jaRespondido()) return;
+                var T = parseFloat($t.value);
+                var U = sim.uAtual();
+                var ok = !sim.estado.glass && Math.abs(U - 5.11) <= 0.15;
+                if (ok) {
+                  $t.disabled = true;
+                  $btn.disabled = true;
+                  $segs.forEach(function (x) { x.disabled = true; });
+                  api.registrarResultado(true, {
+                    titulo: 'Bancada limpa e calibrada em T = ' + Math.round(T) + ' K!',
+                    detalhes: 'Sem a janela de vidro, a $T = ' + Math.round(T) + '\\text{ K}$ ($T_0 = 297\\text{ K}$) obtém-se $T^4 - T_0^4 = ' + fmtBR(calcDeltaT4_1e10(T, 297), 2) + ' \\times 10^{10}\\text{ K}^4$ e $U = ' + fmtBR(U, 3) + '\\text{ mV}$ (exato em $700\\text{ K}$: $5{,}111\\text{ mV}$).',
+                    falaProf: 'Brilhante! Com o caminho óptico desobstruído, de 600 K para 700 K a tensão quase dobrou graças à quarta potência!'
+                  });
+                } else {
+                  var motivo = sim.estado.glass
+                    ? 'a janela de vidro ainda está instalada na frente da termopilha — troque para Removida.'
+                    : (U < 5.11 ? 'a tensão ainda está abaixo de $5{,}11\\text{ mV}$ — aqueça mais o forno.' : 'a tensão passou de $5{,}11\\text{ mV}$ — reduza um pouco a temperatura.');
+                  api.registrarResultado(false, {
+                    titulo: 'Fissão! Calibração fora do alvo (−1 núcleo)',
+                    detalhes: 'Alvo: janela removida e $U = 5{,}11 \\pm 0{,}15\\text{ mV}$ — ' + motivo,
+                    falaProf: 'Verifique primeiro se a janela de vidro foi removida e depois ajuste o forno até 5,11 mV!'
+                  });
+                }
+              });
+            }
+          }
+        ]
+      },
+
+      /* =====================================================================
+         MUNDO 3 — CHEFE FINAL · JANELA DE VIDRO & LINEARIZAÇÃO
+         ===================================================================== */
+      {
+        id: 'mundo-3',
+        kicker: 'Mundo 3 · Chefe & Análise Gráfica',
+        titulo: 'Janela de Vidro & Linearização',
+        subtitulo: 'Absorção no infravermelho, fator T⁴ e significado do coeficiente angular',
+        icone: '★',
+        cor: 'mag',
+        estiloTrilha: 'curva',
+        missoes: [
+          {
+            id: 'sb_m3_1',
+            tipo: 'previsao',
+            rotuloMapa: '3.1 Vidro 400 K',
+            tag: 'Mundo 3 · Efeito Espectral do Vidro',
+            titulo: 'Com o forno a T = 400 K e T₀ = 297 K, instalamos a janela de vidro na frente da termopilha. Comparando com o que ocorre a 750 K, qual efeito a janela provoca na tensão U?',
+            xpBase: 150,
+            falaIntro: 'Olhe a janela de vidro instalada na termopilha com o forno a 400 K! O vidro absorve igual em todas as temperaturas ou há uma diferença importante entre 400 K e 750 K?',
+            montarPreview: function (slot) {
+              return montarStefanSimulador(slot, {
+                T: 400,
+                T0: 297,
+                glass: true,
+                ocultarSinal: true
+              });
+            },
+            animarResultado: function (slot, acertou, ctrl) {
+              if (ctrl) ctrl.atualizar({ ocultarSinal: false });
+            },
+            opcoes: [
+              'A janela de vidro amplifica a tensão $U$ em $400\\text{ K}$, pois concentra o infravermelho como uma lente convergente.',
+              'Em $400\\text{ K}$ a atenuação percentual é muito maior ($\\approx 13\\%$, caindo de $0{,}392$ para $0{,}341\\text{ mV}$) do que em $750\\text{ K}$ ($\\approx 0{,}7\\%$), pois o vidro absorve fortemente o infravermelho longo predominante em baixas temperaturas.',
+              'A janela de vidro bloqueia exatamente $50\\%$ da radiação em qualquer temperatura, mantendo a reta perfeita em $U \\times (T^4 - T_0^4)$.',
+              'A janela de vidro é totalmente transparente a todo o espectro infravermelho e não altera a leitura em $400\\text{ K}$.'
+            ],
+            correta: 1,
+            motivosErro: [
+              'O vidro comum é um filtro absorvedor de infravermelho térmico, reduzindo — e nunca amplificando — a potência transmitida.',
+              '',
+              'A transmitância do vidro depende do comprimento de onda: ela varia com a temperatura do forno, quebrando a proporcionalidade simples.',
+              'O vidro comum transmite bem a luz visível, mas absorve fortemente o infravermelho médio e distante emitido em temperaturas menores.'
+            ],
+            explicacao: 'Pela Lei de Wien, em $400\\text{ K}$ o pico de emissão está em comprimentos de onda maiores (infravermelho distante), onde o vidro absorve com força: $U$ cai cerca de <b>$13\\%$</b> (de $0{,}392$ para $0{,}341\\text{ mV}$). Já em $750\\text{ K}$, o espectro desloca-se para comprimentos menores e a queda relativa é de apenas <b>$\\approx 0{,}7\\%$</b>.',
+            falaAcerto: 'Análise espectral de alto nível! O vidro rouba proporcionalmente muito mais sinal em temperaturas baixas do que em altas.',
+            falaErro: 'Veja a leitura revelada de 0,341 mV contra os 0,392 mV sem vidro: em 400 K o infravermelho é mais longo e o vidro absorve muito mais!'
+          },
+          {
+            id: 'sb_m3_2',
+            tipo: 'quiz',
+            rotuloMapa: '3.2 Fator T⁴',
+            tag: 'Mundo 3 · Potência Quarta',
+            titulo: 'Segundo a Lei de Stefan-Boltzmann (M = σ·T⁴), ao elevar a temperatura absoluta de um corpo negro ideal de T₁ = 500 K para T₂ = 750 K (fator 1,5), por qual fator a emitância radiante total M se multiplica?',
+            xpBase: 160,
+            falaIntro: 'Vamos testar o poder da quarta potência! Aumentamos a temperatura absoluta em apenas 50 por cento, de 500 K para 750 K. Quanto cresce a potência irradiada?',
+            opcoes: [
+              'Multiplica-se por $1{,}5$, crescendo linearmente com a temperatura absoluta.',
+              'Multiplica-se por $1{,}5^2 = 2{,}25$, pois a energia cresce com o quadrado da temperatura.',
+              'Multiplica-se por $1{,}5^4 = 5{,}0625$ (mais de cinco vezes!), passando de $\\approx 3\\,544\\text{ W/m}^2$ para $\\approx 17\\,941\\text{ W/m}^2$.',
+              'Multiplica-se por $4 \\times 1{,}5 = 6{,}0$, pois basta multiplicar a razão pelo expoente $4$.'
+            ],
+            correta: 2,
+            motivosErro: [
+              'Na Lei de Stefan-Boltzmann a dependência não é linear em $T$, e sim em $T^4$.',
+              'O expoente da temperatura absoluta na emitância total de corpo negro é $4$, não $2$.',
+              '',
+              'Na razão $M_2/M_1 = (T_2/T_1)^4$, a razão $1{,}5$ é elevada à quarta potência ($1{,}5^4 = 5{,}0625$), não multiplicada por $4$.'
+            ],
+            explicacao: 'Como $M = \\sigma T^4$, a razão entre as emitâncias é $\\dfrac{M_2}{M_1} = \\left(\\dfrac{750}{500}\\right)^4 = 1{,}5^4 =$ <b>$5{,}0625$</b>. Com $\\sigma = 5{,}67 \\times 10^{-8}\\text{ W}\\cdot\\text{m}^{-2}\\cdot\\text{K}^{-4}$, a emitância salta de $3\\,544\\text{ W/m}^2$ em $500\\text{ K}$ para $17\\,941\\text{ W/m}^2$ em $750\\text{ K}$.',
+            falaAcerto: 'Conta exata! Um aumento de apenas 50 por cento na temperatura absoluta quintuplica a potência radiada pelo corpo negro.',
+            falaErro: 'Como M é proporcional a T elevado à quarta potência, calcule a razão 750 dividido por 500 e eleve esse número à quarta potência!'
+          },
+          {
+            id: 'sb_m3_3',
+            tipo: 'quiz',
+            chefe: true,
+            icone: '★',
+            rotuloMapa: '★ Chefe Stefan',
+            tag: '★ Chefe Final · Linearização & Constante σ',
+            titulo: 'Desafio Final de Stefan-Boltzmann: ao plotar os dados sem janela de vidro no gráfico U × (T⁴ − T₀⁴), obtemos uma reta com R² ≈ 1 e coeficiente angular a = 0,220 mV/(10¹⁰ K⁴). Qual conclusão física está correta?',
+            xpBase: 200,
+            falaIntro: 'Chegamos ao Chefe Final! Junte a linearização do gráfico, o valor de R² e o significado físico do coeficiente angular para conquistar a insígnia oficial!',
+            opcoes: [
+              'A linearidade com $R^2 \\approx 1$ confirma que $U \\propto (T^4 - T_0^4)$ (verificando a Lei de Stefan-Boltzmann), e o coeficiente angular $a = k\\sigma$ combina $\\sigma$ com a geometria e a sensibilidade $k$ da termopilha de Moll, não fornecendo $\\sigma$ isoladamente sem calibração absoluta.',
+              'O coeficiente angular $a = 0{,}220\\text{ mV}/(10^{10}\\text{ K}^4)$ é numericamente igual à constante universal $\\sigma = 5{,}67 \\times 10^{-8}\\text{ W}\\cdot\\text{m}^{-2}\\cdot\\text{K}^{-4}$, bastando trocar a unidade.',
+              'O gráfico linearizado prova que a tensão $U$ cresce linearmente com a temperatura $T$, contrariando a quarta potência.',
+              'Um $R^2 \\approx 1$ só é possível quando a janela de vidro está instalada, pois o vidro corrige a curvatura de $T^4$.'
+            ],
+            correta: 0,
+            motivosErro: [
+              '',
+              'A termopilha mede tensão em $\\text{mV}$, não fluxo em $\\text{W/m}^2$: o coeficiente angular $a = k\\sigma$ inclui área da abertura, ângulo sólido e sensibilidade Seebeck.',
+              'A reta ocorre em função de $T^4 - T_0^4$ (e não de $T$); em $U \\times T$ a curva é fortemente convexa justamente por causa do expoente $4$.',
+              'É o oposto: a janela de vidro atenua de forma dependente da temperatura e distorce a linearidade em baixas temperaturas.'
+            ],
+            explicacao: 'A reta no gráfico $U \\times (T^4 - T_0^4)$ com $R^2 \\approx 1$ confirma experimentalmente que a potência líquida irradiada segue a <b>quarta potência da temperatura</b>. Como $U = k\\sigma(T^4 - T_0^4)$, o coeficiente angular <b>$a = k\\sigma$</b> engloba a sensibilidade da termopilha e a geometria da bancada, exigindo calibração absoluta para isolar $\\sigma$.',
+            falaAcerto: 'VITÓRIA TOTAL! Você dominou os 3 Mundos da Lei de Stefan-Boltzmann e conquistou a insígnia oficial do Laboratório!',
+            falaErro: 'Revise a equação da reta linearizada: U é igual a k vezes sigma vezes (T⁴ menos T0⁴). O coeficiente angular traz sigma multiplicado pelo fator instrumental k!'
+          }
+        ]
+      }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

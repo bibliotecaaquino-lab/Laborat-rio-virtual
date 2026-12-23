@@ -1244,7 +1244,7 @@ canvas#canvas {
           <span class="foton-status-pill" id="hudStatusPill">Ajuste pendente</span>
         </div>
         <h3 class="foton-hud__titulo" id="hudTitulo">Equilibrando o feixe pela primeira vez</h3>
-        <p class="foton-hud__fala" id="hudFala">Ajuste o controle destacado no painel para cumprir esta etapa e registrar sua descoberta.</p>
+        <p class="foton-hud__fala" id="hudFala">Ajuste o controle destacado no painel para cumprir esta atividade e registrar sua descoberta.</p>
       </div>
       <div class="foton-hud__acoes">
         <button class="btn" id="btnReverExplicacao" type="button">Rever explicação</button>
@@ -1399,7 +1399,7 @@ canvas#canvas {
       <div class="progresso-box">
         <div class="progresso-cab">
           <span>Progresso da expedição</span>
-          <strong id="progTexto">0 / 9 etapas</strong>
+          <strong id="progTexto">0 / 9 atividades</strong>
         </div>
         <div class="progresso-trilha">
           <div class="progresso-fill" id="progFill"></div>
@@ -2205,9 +2205,16 @@ function desenhar() {
       curX += ctx.measureText(p.t).width;
     });
   } else {
+    const semCampos = Math.abs(estado.UP) < 1e-6 && Math.abs(estado.I) < 1e-6;
+    ctx.fillStyle = semCampos ? '#94a3b8' : '#e5a93c';
     ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Filtro de velocidade — superposição de campos elétrico e magnético', W / 2, 28);
+    ctx.fillText(
+      semCampos
+        ? 'Filtro de velocidade — campos desligados (feixe livre)'
+        : 'Filtro de velocidade — superposição de campos elétrico e magnético',
+      W / 2, 28
+    );
   }
 
   desenharDestaqueCanvas(th);
@@ -2366,7 +2373,7 @@ function chaveSerieAtual() {
 }
 function rotuloSerieAtual() {
   const s = estado.sentido === -1 ? 'Inv' : 'Pad';
-  return `${s} · Up=${fmt(estado.UP, 1)} kV · I=${estado.I} mA`;
+  return `${s} · Ua=${fmt(estado.UA, 1)} · Up=${fmt(estado.UP, 1)} kV · I=${estado.I} mA`;
 }
 function obterOuCriarSerie() {
   const k = chaveSerieAtual();
@@ -2531,7 +2538,7 @@ const ETAPAS = [
     humor: 'Investigação completa!', expressao: 'eureka', destaque: 'ctrlUA',
     fala: 'Um bom cientista nunca confia em uma única medida! Agora vamos acelerar os elétrons com tensões cada vez maiores, mantendo o capacitor como estava. Veja como a velocidade do feixe muda, encontre a nova corrente de compensação para cada caso e calcule novamente a carga específica!',
     experimentar: 'Mantendo Invertido (−y), Up = 2,0 kV e d = 8,0 cm, configure sucessivamente Ua = 2,0 kV, Ua = 3,0 kV e Ua = 4,0 kV. Em cada caso, observe primeiro a curvatura do feixe e clique em "Ajustar I para compensação" para conseguir calcular a carga específica.',
-    investigar: '2. Faça o mesmo procedimento para Ua = 2,0 kV, Ua = 3,0 kV e Ua = 4,0 kV. Qual os valores de carga específica obtidos?',
+    investigar: '2. Faça o mesmo procedimento para Ua = 2,0 kV, Ua = 3,0 kV e Ua = 4,0 kV. Quais os valores de carga específica obtidos?',
     reacaoOk: 'Muito bem! Complete seus cálculos e registre os resultados encontrados!',
     dica: '',
     preset: { sentido: -1, UA: 2.0, d: 8.0, UP: 2.0, I: 0 },
@@ -2666,8 +2673,8 @@ function avaliarDetectorMissao() {
     btnReg.classList.remove('ouro');
     btnReg.classList.add('ok-pulso');
   } else {
-    pill.textContent = progresso.feitas[et.id] ? 'Etapa concluída' : 'Ajuste pendente';
-    fala.textContent = 'Ajuste o controle destacado no painel para cumprir esta etapa e registrar sua descoberta.';
+    pill.textContent = progresso.feitas[et.id] ? 'Atividade concluída' : 'Ajuste pendente';
+    fala.textContent = 'Ajuste o controle destacado no painel para cumprir esta atividade e registrar sua descoberta.';
     btnReg.classList.remove('ok-pulso');
     btnReg.classList.add('ouro');
   }
@@ -2716,7 +2723,7 @@ function fecharRegistro() {
 function renderizarMapaMissoes() {
   let concluidas = 0;
   ETAPAS.forEach(et => { if (progresso.feitas[et.id]) concluidas++; });
-  $('progTexto').textContent = `${concluidas} / ${ETAPAS.length} etapas`;
+  $('progTexto').textContent = `${concluidas} / ${ETAPAS.length} atividades`;
   $('progFill').style.width = `${Math.round((concluidas / ETAPAS.length) * 100)}%`;
 
   if (window.MapaExpedicao && typeof MapaExpedicao.renderizar === 'function') {
@@ -2786,7 +2793,7 @@ $('btnAjustarPreset').addEventListener('click', () => {
   Object.assign(estado, et.preset, { I: 0 });
   sincronizarControles();
   atualizarTudo();
-  mostrarToast('Parâmetros da etapa aplicados com I = 0 mA.');
+  mostrarToast('Parâmetros da atividade aplicados com I = 0 mA.');
 });
 $('btnPedirDica').addEventListener('click', () => {
   const et = etapaPorId(etapaAtualId);
@@ -2800,7 +2807,7 @@ $('btnSalvarRegistro').addEventListener('click', () => {
   const nota = $('regModalTextarea').value.trim();
   const ehDev = Boolean(window.LabPerfil && typeof window.LabPerfil.ehModoDev === 'function' && window.LabPerfil.ehModoDev());
   if (!ehDev && nota.length < 10) {
-    mostrarToast('Escreva uma breve observação no Diário (mínimo de 10 caracteres) para registrar esta etapa.');
+    mostrarToast('Escreva uma breve observação no Diário (mínimo de 10 caracteres) para registrar esta atividade.');
     $('regModalTextarea').focus();
     return;
   }
@@ -2823,11 +2830,11 @@ $('btnSalvarRegistro').addEventListener('click', () => {
     atualizarBotaoCertificadoSim();
     $('conclusaoModal').classList.add('aberto');
   } else if (idx >= 0 && idx < ETAPAS.length - 1) {
-    mostrarToast('Descoberta salva! Avançando para a próxima etapa.');
+    mostrarToast('Descoberta salva! Avançando para a próxima atividade.');
     abrirExplicacao(ETAPAS[idx + 1].id);
   } else {
     const pendente = ETAPAS.find(e => !progresso.feitas[e.id]);
-    mostrarToast('Etapa salva! Conclua as etapas pendentes do roteiro para ganhar as 3 estrelas.');
+    mostrarToast('Atividade salva! Conclua as atividades pendentes do roteiro para ganhar as 3 estrelas.');
     if (pendente) abrirExplicacao(pendente.id);
   }
 });
@@ -3043,7 +3050,11 @@ $('btnCompensar').addEventListener('click', () => {
   estado.I = Math.min(500, Math.max(0, iComp));
   sincronizarControles();
   atualizarTudo();
-  mostrarToast(`Corrente ajustada para ${estado.I} mA.`);
+  mostrarToast(
+    iComp > 500
+      ? `Compensação exigiria ${iComp} mA (limite de 500 mA atingido).`
+      : `Corrente ajustada para ${estado.I} mA.`
+  );
 });
 
 $('btnRegistrar').addEventListener('click', () => {

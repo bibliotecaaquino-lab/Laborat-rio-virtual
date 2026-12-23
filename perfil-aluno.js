@@ -745,6 +745,8 @@
       '    <div class="lp-erro" id="lp-erro-novo"></div>',
       '  </form>',
 
+      '  <button type="button" class="lp-btn lp-btn--sec" id="lp-btn-iniciar-tour" style="width:100%;margin-top:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px">🧭 Fazer tour pelo site com o Prof. Fóton</button>',
+
       '  <div class="lp-pular-wrap" style="margin-top:12px">',
       '    <span class="lp-nota">Computador compartilhado?</span>',
       '    <button type="button" class="lp-link-btn" id="lp-btn-limpar-maquina" style="color:#fca5a5">Apagar todos os perfis desta máquina</button>',
@@ -838,6 +840,541 @@
       }
       criarPerfil(nome, { preservarAtual: false, recarregar: true });
     });
+
+    var btnTourGer = document.getElementById('lp-btn-iniciar-tour');
+    if (btnTourGer) {
+      btnTourGer.addEventListener('click', function () {
+        fecharModais();
+        if (ehPaginaInicial()) {
+          setTimeout(function () { iniciarTour(); }, 180);
+        } else {
+          global.location.href = caminhoHomeComTour();
+        }
+      });
+    }
+  }
+
+  /* ==========================================================================
+     6B. TOUR INTERATIVO COM HOLOFOTE DO PROF. FÓTON (7 PASSOS)
+     ========================================================================== */
+  var tourAtivo = false;
+  var tourIndice = 0;
+  var tourPrecisaCadastro = false;
+  var tourAlvoAtual = null;
+  var tourTimerScroll = null;
+
+  function injetarEstilosTour() {
+    if (document.getElementById('lab-perfil-tour-styles')) return;
+    var css = [
+      'html.lpt-sem-smooth{scroll-behavior:auto !important}',
+      '.lpt-root{position:fixed;inset:0;z-index:99990;pointer-events:none;font-family:"Plus Jakarta Sans",system-ui,sans-serif}',
+      '.lpt-backdrop{position:fixed;inset:0;background:rgba(4,8,18,.74);backdrop-filter:blur(2px);pointer-events:auto;touch-action:none;transition:opacity .28s ease;opacity:0}',
+      '.lpt-root.aberto .lpt-backdrop{opacity:1}',
+      '.lpt-root.com-alvo .lpt-backdrop{background:transparent;backdrop-filter:none}',
+      '.lpt-hole{position:fixed;border-radius:16px;pointer-events:none;box-shadow:0 0 0 9999px rgba(4,8,18,.76),0 0 0 2px rgba(56,242,212,.88),0 0 28px rgba(56,242,212,.42);transition:top .34s cubic-bezier(.22,1,.36,1),left .34s cubic-bezier(.22,1,.36,1),width .34s cubic-bezier(.22,1,.36,1),height .34s cubic-bezier(.22,1,.36,1),opacity .24s ease;opacity:0}',
+      '.lpt-root.com-alvo.aberto .lpt-hole{opacity:1}',
+      '.lpt-card{position:fixed;z-index:2;width:min(450px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow-y:auto;border-radius:20px;padding:22px 22px 18px;pointer-events:auto;background:linear-gradient(165deg,#0f172a 0%,#0b1324 100%);color:#f8fafc;border:1px solid rgba(56,242,212,.45);box-shadow:0 26px 64px -16px rgba(0,0,0,.85),0 0 36px rgba(56,242,212,.16);opacity:0;transform:translateY(10px) scale(.97);transition:top .32s cubic-bezier(.22,1,.36,1),left .32s cubic-bezier(.22,1,.36,1),opacity .26s ease,transform .28s ease}',
+      '.lpt-root.animando-cam .lpt-hole,.lpt-root.animando-cam .lpt-card{transition:none !important}',
+      '.lpt-root.transicao .lpt-backdrop{background:rgba(4,8,18,.74) !important}',
+      '.lpt-root.transicao .lpt-hole,.lpt-root.transicao .lpt-card{opacity:0 !important;pointer-events:none !important}',
+      '[data-tema="claro"] .lpt-card{background:linear-gradient(165deg,#ffffff 0%,#f1f5f9 100%);color:#0f172a;border-color:rgba(15,118,110,.38);box-shadow:0 24px 60px -16px rgba(15,23,42,.3)}',
+      '.lpt-root.aberto .lpt-card{opacity:1;transform:translateY(0) scale(1)}',
+      '.lpt-card.central{top:50% !important;left:50% !important;transform:translate(-50%,-50%) !important;width:min(510px,calc(100vw - 28px))}',
+      '.lpt-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}',
+      '.lpt-passo{font-family:"JetBrains Mono",Consolas,monospace;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#38f2d4;padding:3px 10px;border-radius:999px;background:rgba(56,242,212,.12);border:1px solid rgba(56,242,212,.32)}',
+      '[data-tema="claro"] .lpt-passo{color:#0f766e;background:rgba(15,118,110,.1);border-color:rgba(15,118,110,.28)}',
+      '.lpt-pular-top{background:none;border:none;color:#94a3b8;font:inherit;font-size:.77rem;font-weight:600;cursor:pointer;padding:4px 6px;border-radius:8px;transition:color .15s ease,background .15s ease}',
+      '.lpt-pular-top:hover{color:#e2e8f0;background:rgba(255,255,255,.07)}',
+      '[data-tema="claro"] .lpt-pular-top{color:#475569}',
+      '[data-tema="claro"] .lpt-pular-top:hover{color:#0f172a;background:rgba(15,23,42,.06)}',
+      '.lpt-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}',
+      '.lpt-av{width:70px;height:70px;flex-shrink:0;border-radius:16px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,rgba(56,242,212,.2),rgba(15,23,42,.55));border:1px solid rgba(56,242,212,.35)}',
+      '[data-tema="claro"] .lpt-av{background:radial-gradient(circle at 50% 35%,rgba(15,118,110,.14),rgba(226,232,240,.65));border-color:rgba(15,118,110,.3)}',
+      '.lpt-eyebrow{font-family:"JetBrains Mono",Consolas,monospace;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:#e5a93c;font-weight:700}',
+      '[data-tema="claro"] .lpt-eyebrow{color:#9a6508}',
+      '.lpt-titulo{margin:2px 0 0;font-family:"Newsreader",Georgia,serif;font-size:1.34rem;line-height:1.18;font-weight:600}',
+      '.lpt-texto{margin:0 0 14px;font-size:.89rem;line-height:1.58;color:#cbd5e1}',
+      '[data-tema="claro"] .lpt-texto{color:#334155}',
+      '.lpt-texto strong{color:#f8fafc}',
+      '[data-tema="claro"] .lpt-texto strong{color:#0f172a}',
+      '.lpt-dots{display:flex;align-items:center;gap:6px;margin-bottom:14px}',
+      '.lpt-dot{width:7px;height:7px;border-radius:999px;background:rgba(148,163,184,.32);transition:width .2s ease,background .2s ease}',
+      '.lpt-dot.ativo{width:22px;background:linear-gradient(90deg,#38f2d4,#e5a93c)}',
+      '.lpt-dot.feito{background:rgba(56,242,212,.55)}',
+      '.lpt-acoes{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}',
+      '.lpt-acoes-dir{display:flex;align-items:center;gap:8px;margin-left:auto}',
+      '@media(max-width:640px){.lpt-card:not(.central){top:auto !important;bottom:14px !important;left:14px !important;right:14px !important;width:auto !important}}'
+    ].join('\n');
+    var st = document.createElement('style');
+    st.id = 'lab-perfil-tour-styles';
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+
+  function obterPassosTour() {
+    return [
+      {
+        seletor: null,
+        expressao: 'empolgado',
+        eyebrow: 'Boas-vindas · FCT-Unesp',
+        titulo: 'Olá! Eu sou o Prof. Fóton!',
+        texto: 'Este laboratório virtual nasceu nas disciplinas <strong>Estrutura da Matéria II</strong> e <strong>Laboratório de Estrutura da Matéria</strong> da Licenciatura em Física da FCT-Unesp. Nosso objetivo é transformar a Física Moderna em uma experiência prática, visual e interativa. Vamos fazer um tour rapidinho?'
+      },
+      {
+        seletor: '#lista > :first-child, #experimentos',
+        expressao: 'explicando',
+        eyebrow: 'Simulações, Jogos e Teoria',
+        titulo: 'Cada experimento tem 3 pilares',
+        texto: 'Nos cards de experimentos você acessa a <strong>Simulação Guiada</strong> (bancada virtual passo a passo) e o <strong>Minigame</strong> (desafios interativos). Toda a <strong>teoria necessária está logo abaixo</strong> em cada experimento, e pode deixar que dentro de cada simulação e jogo eu volto para te guiar!'
+      },
+      {
+        seletor: 'a.topbar__link[href*="mural-insignias"]',
+        expressao: 'comemorando',
+        eyebrow: 'Museu Quântico',
+        titulo: 'Mural de Insígnias & Certificado',
+        texto: 'Concluir simulações e minigames desbloqueia insígnias <strong>Comuns, Raras, Lendárias e a Insígnia Mística</strong>. Aqui no Mural você acompanha seu progresso e gera seu <strong>certificado oficial em PNG</strong> com o seu nome.'
+      },
+      {
+        seletor: 'a.topbar__link[href*="loja-prof-foton"]',
+        expressao: 'empolgado',
+        eyebrow: 'Personalização',
+        titulo: 'Loja do Prof. Fóton',
+        texto: 'Cada atividade e insígnia rende <strong>estrelas ★</strong> para você equipar chapéus, óculos, roupas, pets e auras no meu visual, e eu apareço vestido assim pelo site inteiro! Fique de olho: há segredos escondidos pelo laboratório...'
+      },
+      {
+        seletor: '#sobre .sobre__card:nth-of-type(2), #sobre',
+        expressao: 'comemorando',
+        eyebrow: 'Quem faz acontecer',
+        titulo: 'Estes são os criadores!',
+        texto: 'Conheça os estudantes de graduação e a coordenação da FCT-Unesp que desenvolveram o site. Você pode clicar em cada integrante da equipe para ver detalhes sobre a participação de cada um no projeto.'
+      },
+      {
+        seletor: '#lab-perfil-chip, #btn-tema',
+        expressao: 'pensativo',
+        eyebrow: 'Controles do Laboratório',
+        titulo: 'Tema, busca e perfis por máquina',
+        texto: 'Aqui no topo você busca experimentos, alterna entre tema claro e escuro e gerencia perfis neste navegador, perfeito para computadores compartilhados. Sempre que quiser rever este tour, basta clicar no seu perfil!'
+      },
+      {
+        seletor: null,
+        etapaFinal: true,
+        expressao: 'comemorando'
+      }
+    ];
+  }
+
+  function encontrarAlvoTour(seletor) {
+    if (!seletor) return null;
+    var partes = seletor.split(',');
+    for (var i = 0; i < partes.length; i++) {
+      var el = document.querySelector(partes[i].trim());
+      if (el) {
+        var r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return el;
+      }
+    }
+    return null;
+  }
+
+  function posicionarHolofoteECard() {
+    if (!tourAtivo) return;
+    var root = document.getElementById('lab-perfil-tour-root');
+    var hole = document.getElementById('lpt-hole');
+    var card = document.getElementById('lpt-card');
+    if (!root || !hole || !card) return;
+
+    if (!tourAlvoAtual) {
+      root.classList.remove('com-alvo');
+      card.classList.add('central');
+      return;
+    }
+
+    var r = tourAlvoAtual.getBoundingClientRect();
+    var vw = global.innerWidth || 1280;
+    var vh = global.innerHeight || 720;
+    var pad = 8;
+
+    // Garante que o holofote fique dentro da viewport caso o card seja muito alto
+    var top = Math.max(8, r.top - pad);
+    var left = Math.max(8, r.left - pad);
+    var width = Math.min(vw - left - 8, r.width + pad * 2);
+    var height = Math.min(vh - top - 8, r.height + pad * 2);
+
+    hole.style.top = top + 'px';
+    hole.style.left = left + 'px';
+    hole.style.width = Math.max(36, width) + 'px';
+    hole.style.height = Math.max(32, height) + 'px';
+    root.classList.add('com-alvo');
+    card.classList.remove('central');
+
+    if (vw <= 640) return; // CSS responsivo ancora o card na base
+
+    var cw = card.offsetWidth || 440;
+    var ch = card.offsetHeight || 280;
+    var margem = 16;
+    var cardLeft = Math.min(Math.max(16, left + width / 2 - cw / 2), vw - cw - 16);
+    var cardTop;
+
+    if (top + height + margem + ch <= vh - 12) {
+      cardTop = top + height + margem;
+    } else if (top - margem - ch >= 12) {
+      cardTop = top - margem - ch;
+    } else if (left + width + margem + cw <= vw - 12) {
+      cardLeft = left + width + margem;
+      cardTop = Math.min(Math.max(16, top), vh - ch - 16);
+    } else if (left - margem - cw >= 12) {
+      cardLeft = left - margem - cw;
+      cardTop = Math.min(Math.max(16, top), vh - ch - 16);
+    } else {
+      cardTop = Math.max(16, vh - ch - 18);
+    }
+
+    card.style.left = Math.round(cardLeft) + 'px';
+    card.style.top = Math.round(cardTop) + 'px';
+  }
+
+  var tourScrollTravadoY = 0;
+  var tourAnimandoCamera = false;
+  var tourCameraRaf = null;
+
+  function bloquearScrollUsuario(e) {
+    if (!tourAtivo) return;
+    // Permite rolar internamente o card do Prof. Fóton apenas se ele transbordar em telas muito pequenas
+    var card = e.target && e.target.closest ? e.target.closest('#lpt-card') : null;
+    if (card && card.scrollHeight > card.clientHeight + 2) return;
+    e.preventDefault();
+  }
+
+  function bloquearTeclasScroll(e) {
+    if (!tourAtivo) return;
+    var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    var teclas = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar'];
+    if (teclas.indexOf(e.key) !== -1) {
+      e.preventDefault();
+    }
+  }
+
+  function irParaScrollY(y) {
+    try {
+      global.scrollTo({ top: y, left: 0, behavior: 'instant' });
+    } catch (_) {
+      global.scrollTo(0, y);
+    }
+  }
+
+  function manterAncoraScroll() {
+    if (!tourAtivo) return;
+    if (!tourAnimandoCamera) {
+      var atualY = global.pageYOffset || document.documentElement.scrollTop || 0;
+      if (Math.abs(atualY - tourScrollTravadoY) > 1) {
+        irParaScrollY(tourScrollTravadoY);
+      }
+    }
+    posicionarHolofoteECard();
+  }
+
+  function moverCameraParaAlvo(el) {
+    if (tourCameraRaf) {
+      cancelAnimationFrame(tourCameraRaf);
+      tourCameraRaf = null;
+    }
+    var root = document.getElementById('lab-perfil-tour-root');
+    var inicioY = global.pageYOffset || document.documentElement.scrollTop || 0;
+    var destinoY = 0;
+
+    if (el) {
+      var naTopbar = Boolean(el.closest && el.closest('.topbar'));
+      if (naTopbar) {
+        destinoY = 0;
+      } else {
+        var r = el.getBoundingClientRect();
+        var vh = global.innerHeight || 720;
+        var maxScroll = Math.max(0, (document.documentElement.scrollHeight || 0) - vh);
+        var ideal = inicioY + r.top - Math.max(88, (vh - Math.min(r.height, vh * 0.65)) / 2);
+        destinoY = Math.max(0, Math.min(maxScroll, Math.round(ideal)));
+      }
+    }
+
+    if (Math.abs(destinoY - inicioY) < 4) {
+      tourScrollTravadoY = destinoY;
+      tourAnimandoCamera = false;
+      if (root) {
+        root.classList.remove('animando-cam');
+        root.classList.remove('transicao');
+      }
+      irParaScrollY(destinoY);
+      posicionarHolofoteECard();
+      return;
+    }
+
+    tourAnimandoCamera = true;
+    if (root) {
+      root.classList.add('transicao');
+      root.classList.add('animando-cam');
+    }
+    var duracao = 480;
+    var inicioT = (global.performance && global.performance.now) ? global.performance.now() : Date.now();
+
+    function passoCamera(agora) {
+      if (!tourAtivo) {
+        tourAnimandoCamera = false;
+        tourCameraRaf = null;
+        if (root) {
+          root.classList.remove('animando-cam');
+          root.classList.remove('transicao');
+        }
+        return;
+      }
+      var t = Math.min(1, Math.max(0, (agora - inicioT) / duracao));
+      var ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      var y = Math.round(inicioY + (destinoY - inicioY) * ease);
+      tourScrollTravadoY = y;
+      irParaScrollY(y);
+
+      if (t < 1) {
+        tourCameraRaf = requestAnimationFrame(passoCamera);
+      } else {
+        tourScrollTravadoY = destinoY;
+        tourAnimandoCamera = false;
+        tourCameraRaf = null;
+        irParaScrollY(destinoY);
+        posicionarHolofoteECard();
+        if (root) {
+          void root.offsetWidth;
+          root.classList.remove('animando-cam');
+          requestAnimationFrame(function () {
+            if (root && tourAtivo) root.classList.remove('transicao');
+          });
+        }
+      }
+    }
+
+    tourCameraRaf = requestAnimationFrame(passoCamera);
+  }
+
+  function fecharTour(marcarPuladoSeSemPerfil) {
+    if (!tourAtivo) return;
+    tourAtivo = false;
+    tourAlvoAtual = null;
+    tourAnimandoCamera = false;
+    document.documentElement.classList.remove('lpt-sem-smooth');
+    if (tourTimerScroll) { clearTimeout(tourTimerScroll); tourTimerScroll = null; }
+    if (tourCameraRaf) { cancelAnimationFrame(tourCameraRaf); tourCameraRaf = null; }
+    if (marcarPuladoSeSemPerfil && !obterAtivo()) {
+      try { sessionStorage.setItem(SKIP_SESSION_KEY, '1'); } catch (_) {}
+    }
+    var root = document.getElementById('lab-perfil-tour-root');
+    if (root) {
+      root.classList.remove('aberto');
+      setTimeout(function () {
+        if (root && root.parentNode) root.parentNode.removeChild(root);
+      }, 280);
+    }
+    global.removeEventListener('resize', posicionarHolofoteECard);
+    global.removeEventListener('scroll', manterAncoraScroll, true);
+    global.removeEventListener('wheel', bloquearScrollUsuario);
+    global.removeEventListener('touchmove', bloquearScrollUsuario);
+    global.removeEventListener('keydown', bloquearTeclasScroll, true);
+  }
+
+  function renderizarPassoTour() {
+    var passos = obterPassosTour();
+    var passo = passos[tourIndice];
+    var card = document.getElementById('lpt-card');
+    if (!passo || !card) return;
+
+    var total = passos.length;
+    var dotsHTML = '<div class="lpt-dots">' + passos.map(function (_, i) {
+      var cls = i === tourIndice ? 'ativo' : (i < tourIndice ? 'feito' : '');
+      return '<span class="lpt-dot ' + cls + '"></span>';
+    }).join('') + '</div>';
+
+    if (passo.etapaFinal) {
+      tourAlvoAtual = null;
+      moverCameraParaAlvo(null);
+      var ativoAtual = obterAtivo();
+      if (tourPrecisaCadastro && !ativoAtual) {
+        card.innerHTML = [
+          '<div class="lpt-topo">',
+          '  <span class="lpt-passo">Passo ' + total + ' de ' + total + ' · Cadastro</span>',
+          '  <button type="button" class="lpt-pular-top" id="lpt-btn-fechar">Fechar ×</button>',
+          '</div>',
+          '<div class="lpt-head">',
+          '  <div class="lpt-av">' + avatarFotonHTML('comemorando', 64) + '</div>',
+          '  <div>',
+          '    <div class="lpt-eyebrow">Último passo</div>',
+          '    <h2 class="lpt-titulo">Como posso te chamar?</h2>',
+          '  </div>',
+          '</div>',
+          '<p class="lpt-texto">Digite seu nome para salvarmos suas estrelas, insígnias e deixar tudo pronto no seu <strong>certificado em PNG</strong>.</p>',
+          dotsHTML,
+          '<form class="lp-form" id="lpt-form-nome" autocomplete="off">',
+          '  <label class="lp-label" for="lpt-input-nome">Seu nome (como aparecerá no certificado)</label>',
+          '  <div class="lp-input-row">',
+          '    <input class="lp-input" id="lpt-input-nome" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Ex.: Maria Clara Oliveira" required />',
+          '    <button class="lp-btn lp-btn--pri" type="submit">Começar →</button>',
+          '  </div>',
+          '  <div class="lp-erro" id="lpt-erro-nome"></div>',
+          '  <div class="lp-pular-wrap" style="margin-top:8px">',
+          '    <button type="button" class="lp-link-btn" id="lpt-btn-voltar">← Voltar no tour</button>',
+          '    <button type="button" class="lp-link-btn" id="lpt-btn-sem-perfil">Continuar sem perfil</button>',
+          '  </div>',
+          '</form>'
+        ].join('\n');
+
+        posicionarHolofoteECard();
+        var inp = document.getElementById('lpt-input-nome');
+        setTimeout(function () { if (inp) inp.focus(); }, 100);
+
+        document.getElementById('lpt-btn-fechar').addEventListener('click', function () { fecharTour(true); });
+        document.getElementById('lpt-btn-sem-perfil').addEventListener('click', function () { fecharTour(true); });
+        document.getElementById('lpt-btn-voltar').addEventListener('click', function () {
+          tourIndice = Math.max(0, tourIndice - 1);
+          renderizarPassoTour();
+        });
+        document.getElementById('lpt-form-nome').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var nome = (inp.value || '').trim();
+          var erroEl = document.getElementById('lpt-erro-nome');
+          if (nome.length < 2) {
+            erroEl.textContent = 'Digite pelo menos 2 letras para criar seu perfil.';
+            inp.focus();
+            return;
+          }
+          fecharTour(false);
+          criarPerfil(nome, { preservarAtual: true, recarregar: false });
+        });
+      } else {
+        // Usuário já possui perfil cadastrado: apenas encerra o tour sem pedir novo nome!
+        var nomeExib = ativoAtual ? (ativoAtual.devMode ? DEV_DISPLAY_NAME : primeiroNome(ativoAtual.nome)) : 'cientista';
+        card.innerHTML = [
+          '<div class="lpt-topo">',
+          '  <span class="lpt-passo">Tour concluído · ' + total + '/' + total + '</span>',
+          '  <button type="button" class="lpt-pular-top" id="lpt-btn-fechar">Fechar ×</button>',
+          '</div>',
+          '<div class="lpt-head">',
+          '  <div class="lpt-av">' + avatarFotonHTML('comemorando', 64) + '</div>',
+          '  <div>',
+          '    <div class="lpt-eyebrow">Tudo pronto!</div>',
+          '    <h2 class="lpt-titulo">Bom experimento, ' + esc(nomeExib) + '!</h2>',
+          '  </div>',
+          '</div>',
+          '<p class="lpt-texto">Agora você já conhece cada cantinho do Laboratório Virtual. Escolha um experimento abaixo, colete estrelas e nos vemos na bancada!</p>',
+          dotsHTML,
+          '<div class="lpt-acoes">',
+          '  <button type="button" class="lp-btn lp-btn--sec" id="lpt-btn-voltar">← Voltar</button>',
+          '  <div class="lpt-acoes-dir">',
+          '    <button type="button" class="lp-btn lp-btn--pri" id="lpt-btn-concluir">Concluir tour ✓</button>',
+          '  </div>',
+          '</div>'
+        ].join('\n');
+
+        posicionarHolofoteECard();
+        document.getElementById('lpt-btn-fechar').addEventListener('click', function () { fecharTour(false); });
+        document.getElementById('lpt-btn-concluir').addEventListener('click', function () { fecharTour(false); });
+        document.getElementById('lpt-btn-voltar').addEventListener('click', function () {
+          tourIndice = Math.max(0, tourIndice - 1);
+          renderizarPassoTour();
+        });
+      }
+      return;
+    }
+
+    var textoPular = (tourPrecisaCadastro && !obterAtivo()) ? 'Pular para cadastro →' : 'Pular tour ×';
+    var textoProx = tourIndice === 0 ? 'Começar tour →' : 'Próximo →';
+
+    card.innerHTML = [
+      '<div class="lpt-topo">',
+      '  <span class="lpt-passo">Passo ' + (tourIndice + 1) + ' de ' + total + '</span>',
+      '  <button type="button" class="lpt-pular-top" id="lpt-btn-pular">' + textoPular + '</button>',
+      '</div>',
+      '<div class="lpt-head">',
+      '  <div class="lpt-av">' + avatarFotonHTML(passo.expressao || 'empolgado', 64) + '</div>',
+      '  <div>',
+      '    <div class="lpt-eyebrow">' + passo.eyebrow + '</div>',
+      '    <h2 class="lpt-titulo">' + passo.titulo + '</h2>',
+      '  </div>',
+      '</div>',
+      '<p class="lpt-texto">' + passo.texto + '</p>',
+      dotsHTML,
+      '<div class="lpt-acoes">',
+      (tourIndice > 0 ? '  <button type="button" class="lp-btn lp-btn--sec" id="lpt-btn-voltar">← Voltar</button>' : '<span></span>'),
+      '  <div class="lpt-acoes-dir">',
+      '    <button type="button" class="lp-btn lp-btn--pri" id="lpt-btn-prox">' + textoProx + '</button>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
+
+    tourAlvoAtual = encontrarAlvoTour(passo.seletor);
+    moverCameraParaAlvo(tourAlvoAtual);
+
+    var btnPular = document.getElementById('lpt-btn-pular');
+    if (btnPular) {
+      btnPular.addEventListener('click', function () {
+        if (tourPrecisaCadastro && !obterAtivo()) {
+          tourIndice = passos.length - 1;
+          renderizarPassoTour();
+        } else {
+          fecharTour(false);
+        }
+      });
+    }
+    var btnVoltar = document.getElementById('lpt-btn-voltar');
+    if (btnVoltar) {
+      btnVoltar.addEventListener('click', function () {
+        tourIndice = Math.max(0, tourIndice - 1);
+        renderizarPassoTour();
+      });
+    }
+    var btnProx = document.getElementById('lpt-btn-prox');
+    if (btnProx) {
+      btnProx.addEventListener('click', function () {
+        tourIndice = Math.min(passos.length - 1, tourIndice + 1);
+        renderizarPassoTour();
+      });
+    }
+  }
+
+  function iniciarTour() {
+    if (!ehPaginaInicial()) {
+      global.location.href = caminhoHomeComTour();
+      return;
+    }
+    injetarEstilos();
+    injetarEstilosTour();
+    fecharModais();
+
+    var antigo = document.getElementById('lab-perfil-tour-root');
+    if (antigo && antigo.parentNode) antigo.parentNode.removeChild(antigo);
+
+    tourAtivo = true;
+    tourIndice = 0;
+    tourPrecisaCadastro = !obterAtivo();
+    tourAlvoAtual = null;
+    tourScrollTravadoY = global.pageYOffset || document.documentElement.scrollTop || 0;
+    tourAnimandoCamera = false;
+    document.documentElement.classList.add('lpt-sem-smooth');
+
+    var root = document.createElement('div');
+    root.id = 'lab-perfil-tour-root';
+    root.className = 'lpt-root';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.innerHTML =
+      '<div class="lpt-backdrop" id="lpt-backdrop"></div>' +
+      '<div class="lpt-hole" id="lpt-hole" aria-hidden="true"></div>' +
+      '<div class="lpt-card central" id="lpt-card"></div>';
+    document.body.appendChild(root);
+
+    global.addEventListener('resize', posicionarHolofoteECard);
+    global.addEventListener('scroll', manterAncoraScroll, true);
+    global.addEventListener('wheel', bloquearScrollUsuario, { passive: false });
+    global.addEventListener('touchmove', bloquearScrollUsuario, { passive: false });
+    global.addEventListener('keydown', bloquearTeclasScroll, true);
+
+    renderizarPassoTour();
+    requestAnimationFrame(function () { root.classList.add('aberto'); });
   }
 
   /* ==========================================================================
@@ -849,11 +1386,38 @@
     return p === '' || p === '/' || /\/index\.html$/i.test(p);
   }
 
+  function caminhoHomeComTour() {
+    var raw = (global.location && global.location.pathname) ? String(global.location.pathname) : '';
+    var p = raw;
+    try { p = decodeURIComponent(raw); } catch (_) {}
+    p = p.replace(/\\/g, '/');
+    if (/\/simula[çc][õo]es e jogos\/[^/]+\//i.test(p)) {
+      return '../../index.html?tour=1';
+    }
+    if (/\/simula[çc][õo]es e jogos\//i.test(p)) {
+      return '../index.html?tour=1';
+    }
+    return 'index.html?tour=1';
+  }
+
   function iniciar() {
     montarChipCabecalho();
 
     var reg = lerRegistro();
     var totalPerfis = Object.keys(reg.perfis).length;
+    var querTourUrl = false;
+    try {
+      querTourUrl = /[?&]tour=1(&|$)/.test(String((global.location && global.location.search) || ''));
+    } catch (_) {}
+
+    if (querTourUrl && ehPaginaInicial()) {
+      try {
+        var urlLimpa = global.location.pathname + (global.location.hash || '');
+        if (global.history && typeof global.history.replaceState === 'function') {
+          global.history.replaceState(null, '', urlLimpa);
+        }
+      } catch (_) {}
+    }
 
     // Se já houver perfil ativo, mantém snapshot sincronizado
     if (reg.ativoId && reg.perfis[reg.ativoId]) {
@@ -863,12 +1427,16 @@
       if (devPend && ehModoDev()) {
         try { sessionStorage.removeItem(DEV_WELCOME_KEY); } catch (_) {}
         setTimeout(function () { abrirBoasVindasDev(false); }, 280);
+      } else if (querTourUrl && ehPaginaInicial()) {
+        setTimeout(function () { iniciarTour(); }, 420);
       }
+    } else if (querTourUrl && ehPaginaInicial()) {
+      setTimeout(function () { iniciarTour(); }, 420);
     } else if (totalPerfis === 0 && ehPaginaInicial()) {
       var pulou = false;
       try { pulou = sessionStorage.getItem(SKIP_SESSION_KEY) === '1'; } catch (_) {}
       if (!pulou) {
-        setTimeout(abrirBoasVindas, 350);
+        setTimeout(function () { iniciarTour(); }, 420);
       }
     }
   }
@@ -884,7 +1452,10 @@
     if (e.key === REGISTRY_KEY) atualizarChipCabecalho();
   });
   global.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') fecharModais();
+    if (e.key === 'Escape') {
+      fecharTour(true);
+      fecharModais();
+    }
   });
 
   if (document.readyState === 'loading') {
@@ -910,6 +1481,7 @@
     limparTudoMaquina: limparTudoMaquina,
     abrirBoasVindas: abrirBoasVindas,
     abrirBoasVindasDev: abrirBoasVindasDev,
-    abrirGerenciador: abrirGerenciador
+    abrirGerenciador: abrirGerenciador,
+    iniciarTour: iniciarTour
   };
 })(window);

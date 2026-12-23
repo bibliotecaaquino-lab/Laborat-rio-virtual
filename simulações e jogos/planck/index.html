@@ -73,6 +73,7 @@
   --luz-1: rgba(108, 180, 238, 0.055);
   --luz-2: rgba(229, 169, 60, 0.04);
   --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --sombra-modal: 0 24px 60px rgba(0, 0, 0, 0.62);
 
   --panel: var(--bg-card);
   --border: var(--borda);
@@ -116,6 +117,7 @@
   --luz-1: rgba(20, 83, 154, 0.045);
   --luz-2: rgba(180, 105, 24, 0.035);
   --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  --sombra-modal: 0 24px 60px rgba(24, 38, 58, 0.22);
 
   --panel: var(--bg-card);
   --border: var(--borda);
@@ -231,6 +233,13 @@ body::after {
   white-space: nowrap;
 }
 .btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+.btn-top--destaque { border-color: var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); }
+.btn-top--destaque:hover { border-color: var(--ouro); color: var(--txt); }
+.btn-top--modo { border-color: var(--accent-borda); background: var(--accent-soft); color: var(--accent); }
+.btn-top--modo:hover { border-color: var(--accent); color: var(--txt); }
+.btn-top--modo.ativo-livre { border-color: var(--ok-borda); background: var(--ok-bg); color: var(--ok-txt); }
+.btn-tema svg { color: var(--ouro); }
+[data-tema="claro"] .btn-tema svg { color: var(--accent); }
 .btn-tema .ico-lua { display: none; }
 .btn-tema .ico-sol { display: inline-block; }
 [data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
@@ -285,107 +294,146 @@ body::after {
 }
 .panel h3{margin:0 0 8px;font-size:.95rem;color:var(--txt);}
 
-/* ---------- Botões ---------- */
-.panel button{
-  font-family:inherit;font-size:.84rem;font-weight:600;
+/* ---------- Botões gerais ---------- */
+.btn, .panel button{
+  font-family:inherit;font-size:.83rem;font-weight:600;
   border-radius:8px;border:1px solid var(--borda-forte);
   background:var(--bg-item);color:var(--txt);
   padding:8px 13px;cursor:pointer;
-  transition:background-color .15s,border-color .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  transition:background-color .15s,border-color .15s,opacity .15s,transform .1s;
 }
-.panel button:hover{background:var(--bg-card-hover);border-color:var(--accent-borda);}
-.panel button:active{transform:translateY(1px);}
-.panel button.primary{background:var(--btn-pri-bg);border-color:var(--btn-pri-bg);color:var(--btn-pri-txt);}
-.panel button.primary:hover{opacity:.92;}
-.panel button.danger{background:var(--err-bg);border-color:var(--err-borda);color:var(--err-txt);}
-.panel button.danger:hover{filter:brightness(1.06);}
-.panel button:disabled{opacity:.45;cursor:not-allowed;}
+.btn:hover, .panel button:hover{background:var(--bg-card-hover);border-color:var(--accent-borda);}
+.btn:active, .panel button:active{transform:translateY(1px);}
+.btn.primario, .panel button.primary{background:var(--btn-pri-bg);border-color:var(--btn-pri-bg);color:var(--btn-pri-txt);}
+.btn.primario:hover, .panel button.primary:hover{opacity:.92;}
+.btn.ouro{background:var(--ouro-soft);border-color:var(--ouro-borda);color:var(--ouro);}
+.btn.ouro:hover{border-color:var(--ouro);color:var(--txt);}
+.btn.perigo, .panel button.danger{background:var(--err-bg);border-color:var(--err-borda);color:var(--err-txt);}
+.btn.perigo:hover, .panel button.danger:hover{border-color:var(--err-txt);filter:brightness(1.06);}
+.btn:disabled, .panel button:disabled{opacity:.45;cursor:not-allowed;}
+.btn.ok-pulso{background:#22c55e;border-color:#22c55e;color:#052e16;box-shadow:0 0 0 3px rgba(34,197,94,.28);}
 
 /* ---------- Filtros ---------- */
-.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px;}
-.filtro-btn{
-  display:flex;align-items:center;gap:8px;
-  padding:8px 12px;font-size:.8rem;font-weight:600;
-}
-.filtro-btn .dot{width:12px;height:12px;border-radius:50%;}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px;border-radius:10px;}
+.filtro-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;font-size:.8rem;font-weight:600;}
+.filtro-btn .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
 .filtro-btn small{color:var(--muted);font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:400;}
 .filtro-btn.ativo{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent) inset;}
 
 /* ---------- Controles ---------- */
-.ctrl{margin-top:14px;}
-.ctrl label{display:flex;justify-content:space-between;font-size:.82rem;color:var(--txt-2);margin-bottom:6px;}
-.ctrl label span{color:var(--ouro);font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;}
-input[type=range]{
-  width:100%;height:5px;border-radius:4px;appearance:none;
-  background:var(--borda-forte);outline:none;
-}
-input[type=range]::-webkit-slider-thumb{
-  appearance:none;width:16px;height:16px;border-radius:50%;
-  background:var(--ouro);border:2px solid var(--bg-card);cursor:pointer;
-}
-input[type=range]::-moz-range-thumb{
-  width:15px;height:15px;border-radius:50%;background:var(--ouro);border:2px solid var(--bg-card);cursor:pointer;
-}
-.chk{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--txt-2);margin-top:12px;cursor:pointer;}
-.chk input{width:16px;height:16px;accent-color:var(--accent);}
+.ctrl{margin-top:14px;padding:10px 12px;border-radius:10px;border:1px solid var(--borda);background:var(--bg-item);transition:box-shadow .2s,background-color .2s;}
+.ctrl label{display:flex;justify-content:space-between;font-size:.82rem;color:var(--txt-2);margin-bottom:6px;gap:10px;}
+.ctrl label span{color:var(--ouro);font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-weight:600;}
+input[type=range]{width:100%;height:5px;border-radius:4px;appearance:none;background:var(--borda-forte);outline:none;}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--ouro);border:2px solid var(--bg-card);cursor:pointer;}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--ouro);border:2px solid var(--bg-card);cursor:pointer;}
 
 /* ---------- Leitura / Display ---------- */
-.readout{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
-.readout .box{
-  flex:1 1 120px;background:var(--bg-item);border:1px solid var(--borda);
-  border-radius:10px;padding:8px 10px;text-align:center;
-}
-.readout .box .lbl{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.68rem;color:var(--muted);letter-spacing:.4px;}
-.readout .box .val{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:1.02rem;font-weight:600;color:var(--ouro);font-variant-numeric:tabular-nums;}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;border-radius:12px;transition:box-shadow .2s;}
+@media(max-width:640px){.readout{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.readout .box{background:#0f1724;border:1px solid rgba(226,232,240,.11);border-radius:10px;padding:9px 10px;text-align:center;}
+[data-tema="claro"] .readout .box{background:#141c2b;border-color:rgba(24,38,58,.22);}
+.readout .box .lbl{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.66rem;color:#94a3b8;letter-spacing:.4px;}
+.readout .box .val{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:1.0rem;font-weight:600;color:#f59e0b;font-variant-numeric:tabular-nums;margin-top:2px;}
 
-.digital{
-  font-family:'JetBrains Mono',ui-monospace,monospace;
-  font-size:1.95rem;font-weight:600;color:#4ade80;text-align:center;
-  background:#06140c;border:1px solid #14532d;border-radius:10px;
-  padding:6px 10px;margin-top:10px;letter-spacing:2px;
-}
-
-.status{
-  margin-top:10px;font-size:.8rem;text-align:center;border-radius:8px;
-  padding:7px 10px;background:var(--bg-item);border:1px solid var(--borda);color:var(--txt-2);
-}
+.voltimetro-box{border-radius:12px;padding:6px;transition:box-shadow .2s;}
+.digital{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:1.95rem;font-weight:600;color:#4ade80;text-align:center;background:#06140c;border:1px solid #14532d;border-radius:10px;padding:6px 10px;margin-top:8px;letter-spacing:2px;font-variant-numeric:tabular-nums;}
+.status{margin-top:10px;font-size:.8rem;text-align:center;border-radius:8px;padding:7px 10px;background:var(--bg-item);border:1px solid var(--borda);color:var(--txt-2);}
 .status.ok{color:var(--ok-txt);border-color:var(--ok-borda);background:var(--ok-bg);}
 .status.wait{color:var(--warn-txt);border-color:var(--warn-borda);background:var(--warn-bg);}
 
 /* ---------- Tabela ---------- */
+.tabela-box{max-height:230px;overflow:auto;border-radius:10px;border:1px solid var(--borda);}
 table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.78rem;}
 th,td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--borda);}
-th{color:var(--accent);font-weight:500;font-size:.7rem;letter-spacing:.4px;}
+thead th{position:sticky;top:0;background:var(--bg-elevado);color:var(--accent);font-weight:500;font-size:.7rem;letter-spacing:.4px;border-bottom:1px solid var(--borda-forte);}
 tbody tr:hover{background:var(--bg-card-hover);}
 td.num{font-variant-numeric:tabular-nums;}
 .vazio{color:var(--muted);font-style:italic;padding:14px;text-align:center;font-family:'Plus Jakarta Sans',system-ui,sans-serif;}
 
 /* ---------- Resultados ---------- */
-.resultado{
-  background:var(--bg-item);border:1px solid var(--borda);border-radius:10px;
-  padding:10px 12px;margin-top:10px;font-size:.85rem;
-}
-.resultado .linha{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--borda);}
+.resultado{background:var(--bg-item);border:1px solid var(--borda);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.84rem;}
+.resultado .linha{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px dashed var(--borda);}
 .resultado .linha:last-child{border-bottom:none;}
-.resultado .linha b{color:var(--ouro);font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;}
+.resultado .linha b{color:var(--ouro);font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;text-align:right;}
 
-/* ---------- Listas de tarefas ---------- */
-ol.tarefas{padding-left:20px;font-size:.96rem;line-height:1.65;color:var(--txt-2);}
-ol.tarefas li{margin-bottom:14px;}
-
-/* ---------- Equações ---------- */
-.eq{background:var(--bg-item);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
-    padding:8px 14px;margin:10px 0;overflow-x:auto;}
-.nota{font-size:.92rem;color:var(--txt-2);border-left:3px solid var(--borda-forte);padding-left:10px;margin:10px 0;}
-
-/* ---------- Explicação física ---------- */
-#explicacaoFisica p{font-size:.95rem;line-height:1.7;color:var(--txt-2);}
+/* ---------- Notas ---------- */
+.nota{font-size:.9rem;color:var(--txt-2);border-left:3px solid var(--borda-forte);padding-left:10px;margin:10px 0;}
 
 /* ---------- SVG da bancada ---------- */
 #benchSvg{display:block;width:100%;height:auto;border-radius:10px;background:#090f19;border:1px solid var(--borda);}
-#drumRot{transform-box:view-box;transform-origin:520px 150px;transition:transform .55s cubic-bezier(.4,1.5,.5,1);}
+#drumRot{transform-box:view-box;transform-origin:520px 140px;transition:transform .55s cubic-bezier(.4,1.5,.5,1);}
+.acoes-dados{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;border-radius:10px;}
 
-footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px 10px 30px;}
+/* --------------------- HUD Prof. Fóton & Mapa da Expedição --------------------- */
+.oculto{display:none!important;}
+.ctrl.destaque-missao,.panel.destaque-missao,.readout.destaque-missao,.voltimetro-box.destaque-missao,.resultado.destaque-missao,.filtros.destaque-missao,button.destaque-missao,.acoes-dados.destaque-missao{box-shadow:0 0 0 2px var(--ouro),0 0 0 5px var(--ouro-soft)!important;}
+.ctrl.destaque-missao{background:var(--ouro-soft);}
+.foton-hud{background:var(--bg-card);border:1px solid var(--borda-forte);border-radius:14px;padding:14px 18px;margin-bottom:16px;box-shadow:var(--sombra-card);display:flex;flex-direction:column;gap:11px;transition:border-color .25s ease,box-shadow .25s ease;}
+.foton-hud.ajuste-ok{border-color:var(--ok-borda);box-shadow:0 0 0 2px var(--ok-bg),0 0 24px rgba(34,197,94,.22);}
+.foton-hud__topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.foton-hud__avatar{width:58px;height:58px;border-radius:12px;background:#0c1017;border:1px solid var(--borda-forte);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
+.foton-hud__info{flex:1 1 280px;min-width:0;}
+.foton-hud__meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;}
+.foton-badge{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-borda);color:var(--accent);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;}
+.foton-humor{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.66rem;color:var(--ouro);background:var(--ouro-soft);border:1px solid var(--ouro-borda);padding:1px 8px;border-radius:999px;}
+.foton-status-pill{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.66rem;padding:1px 8px;border-radius:999px;background:var(--bg-item);border:1px solid var(--borda);color:var(--muted);}
+.foton-hud.ajuste-ok .foton-status-pill{background:var(--ok-bg);border-color:var(--ok-borda);color:var(--ok-txt);}
+.foton-hud__titulo{margin:0 0 2px;font-family:'Newsreader',Georgia,serif;font-size:1.15rem;font-weight:500;color:var(--txt);line-height:1.25;}
+.foton-hud__fala{margin:0;font-size:.85rem;color:var(--txt-2);line-height:1.45;}
+.foton-hud.ajuste-ok .foton-hud__fala{color:var(--ok-txt);}
+.foton-hud__acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.hud-investigate{display:flex;align-items:flex-start;gap:10px;background:var(--warn-bg);border:1px solid var(--warn-borda);border-left:4px solid var(--ouro);border-radius:10px;padding:10px 13px;color:var(--warn-txt);font-size:.87rem;line-height:1.45;}
+.hud-investigate__tag{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:var(--ouro);color:#0c1017;padding:2px 7px;border-radius:5px;flex-shrink:0;margin-top:2px;}
+.hud-investigate__texto{font-weight:600;color:var(--txt);}
+[data-tema="escuro"] .hud-investigate__texto{color:#fef3c7;}
+
+.secao{background:var(--bg-card);border:1px solid var(--borda);border-radius:14px;padding:22px 24px;margin-bottom:18px;box-shadow:var(--sombra-card);}
+.roteiro-topo{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px;}
+.roteiro-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-borda);color:var(--accent);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;}
+.roteiro-titulo{margin:0;font-family:'Newsreader',Georgia,serif;font-weight:400;font-size:1.6rem;color:var(--txt);letter-spacing:-.01em;}
+.roteiro-titulo em{font-style:italic;color:var(--accent);}
+.progresso-box{min-width:240px;flex:0 1 300px;background:var(--bg-item);border:1px solid var(--borda);border-radius:12px;padding:11px 14px;}
+.progresso-cab{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--txt-2);margin-bottom:7px;font-weight:600;}
+.progresso-cab strong{font-family:'JetBrains Mono',ui-monospace,monospace;color:var(--accent);font-size:.76rem;}
+.progresso-trilha{height:7px;border-radius:999px;background:var(--borda);overflow:hidden;}
+.progresso-fill{height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .35s ease;}
+.mapa-objetivo{width:100%;margin:0 0 20px;padding:13px 16px;border-radius:11px;background:var(--bg-item);border:1px solid var(--borda);border-left:3px solid var(--ouro);color:var(--txt-2);font-size:.9rem;line-height:1.5;}
+.mapa-objetivo strong{color:var(--txt);}
+.missoes-grid{display:block;width:100%;}
+.roteiro-rodape{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--borda);}
+.roteiro-rodape__info{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;color:var(--muted);}
+
+/* --------------------- Modais e Toasts --------------------- */
+.modal-backdrop{position:fixed;inset:0;z-index:950;background:rgba(7,11,18,.76);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:18px;}
+.modal-backdrop.aberto{display:flex;}
+.modal-card{width:min(580px,100%);max-height:90vh;overflow-y:auto;background:var(--bg-card);border:1px solid var(--borda-forte);border-radius:16px;padding:20px 22px;box-shadow:var(--sombra-modal);display:flex;flex-direction:column;gap:14px;}
+.modal-foton{display:grid;grid-template-columns:64px 1fr;gap:13px;align-items:start;}
+.modal-foton__avatar{width:64px;height:64px;border-radius:12px;background:#0c1017;border:1px solid var(--borda-forte);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.modal-titulo{margin:4px 0 6px;font-family:'Newsreader',Georgia,serif;font-size:1.32rem;font-weight:500;color:var(--txt);line-height:1.2;}
+.modal-fala{margin:0;font-size:.9rem;color:var(--txt-2);line-height:1.55;}
+.modal-bloco{background:var(--bg-item);border:1px solid var(--borda);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:11px 14px;font-size:.87rem;color:var(--txt-2);line-height:1.5;}
+.modal-bloco__tag{display:inline-block;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:4px;}
+.modal-bloco.warn{border-left-color:var(--ouro);background:var(--warn-bg);border-color:var(--warn-borda);}
+.modal-bloco.warn .modal-bloco__tag{color:var(--ouro);}
+.modal-dica{display:none;background:var(--accent-soft);border:1px solid var(--accent-borda);border-radius:10px;padding:10px 13px;font-size:.85rem;color:var(--txt);line-height:1.45;}
+.modal-dica.visivel{display:block;}
+.modal-textarea{width:100%;min-height:110px;resize:vertical;border-radius:10px;border:1px solid var(--borda-forte);background:var(--bg-elevado);color:var(--txt);padding:11px 13px;font-family:inherit;font-size:.88rem;line-height:1.5;}
+.modal-textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
+.modal-acoes{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.modal-acoes__dir{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;}
+.toast-sim{position:fixed;bottom:20px;right:20px;z-index:1200;background:var(--bg-card);border:1px solid var(--accent);color:var(--txt);padding:10px 16px;border-radius:10px;font-size:.82rem;font-weight:600;box-shadow:var(--sombra-modal);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .22s,transform .22s;}
+.toast-sim.mostrar{opacity:1;transform:translateY(0);}
+.foton-toast{position:fixed;bottom:22px;right:22px;z-index:1250;width:min(390px,calc(100vw - 28px));background:var(--bg-card);border:1px solid var(--ouro-borda);border-radius:14px;padding:12px 14px;box-shadow:var(--sombra-modal);display:grid;grid-template-columns:48px 1fr auto;gap:11px;align-items:start;opacity:0;transform:translateY(14px) scale(.98);pointer-events:none;transition:opacity .26s ease,transform .26s ease;}
+.foton-toast.mostrar{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+.foton-toast__avatar{width:48px;height:48px;border-radius:10px;background:#0c1017;border:1px solid var(--borda-forte);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.foton-toast__nome{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ouro);margin-bottom:2px;}
+.foton-toast__texto{margin:0;font-size:.83rem;line-height:1.45;color:var(--txt);}
+.foton-toast__fechar{border:none;background:transparent;color:var(--muted);font-size:1.1rem;line-height:1;cursor:pointer;padding:2px 4px;border-radius:6px;}
+.foton-toast__fechar:hover{color:var(--txt);background:var(--bg-item);}
+
+footer{text-align:center;color:var(--muted);font-size:.76rem;padding:20px 10px 30px;}
 @media (max-width: 640px) { .btn-top__txt-hide { display: none; } }
 </style>
 </head>
@@ -406,6 +454,23 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px 10px 3
     </a>
 
     <div class="topbar__acoes">
+      <button class="btn-top btn-top--modo" id="btnToggleModoGuia" type="button" title="Alternar entre exploração livre e etapas guiadas">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+        </svg>
+        <span id="txtToggleModoGuia">Modo livre</span>
+      </button>
+
+      <button class="btn-top btn-top--destaque" id="btnExplicarExperimento" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v.01"/>
+          <path d="M11 12h1v4h1"/>
+        </svg>
+        <span>Explicando o experimento</span>
+      </button>
+
       <a class="btn-top" href="../../experimentos.html?id=planck">
         <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M19 12H5"/>
@@ -443,11 +508,37 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px 10px 3
 
 <div class="wrap">
 
+  <!-- ================= HUD DO PROF. FÓTON (ATIVIDADE ATIVA) ================= -->
+  <section class="foton-hud" id="fotonHud" aria-live="polite">
+    <div class="foton-hud__topo">
+      <div class="foton-hud__avatar" id="hudAvatar"></div>
+      <div class="foton-hud__info">
+        <div class="foton-hud__meta">
+          <span class="foton-badge" id="hudBadge">Etapa 1 · Atividade 1 de 2</span>
+          <span class="foton-humor" id="hudHumor">Curioso!</span>
+          <span class="foton-status-pill" id="hudStatusPill">Ajuste pendente</span>
+        </div>
+        <h3 class="foton-hud__titulo" id="hudTitulo">Mínima intensidade e carregamento do capacitor</h3>
+        <p class="foton-hud__fala" id="hudFala">Ajuste o controle destacado na bancada para cumprir esta atividade e registrar sua descoberta.</p>
+      </div>
+      <div class="foton-hud__acoes">
+        <button class="btn" id="btnReverExplicacao" type="button">Rever explicação</button>
+        <button class="btn" id="btnAjustarPreset" type="button">Ajustar para mim</button>
+        <button class="btn ouro" id="btnAbrirRegistro" type="button">Registrar descoberta</button>
+        <button class="btn" id="btnIrMapa" type="button">Mapa das etapas</button>
+      </div>
+    </div>
+    <div class="hud-investigate" id="hudInvestigate">
+      <span class="hud-investigate__tag">Investigar</span>
+      <span class="hud-investigate__texto" id="hudInvestigateText"></span>
+    </div>
+  </section>
+
   <!-- ============ LINHA 1: BANCADA + CIRCUITO ============ -->
   <div class="grid g-2">
 
     <!-- ---------- BANCADA ÓPTICA ---------- -->
-    <div class="panel">
+    <div class="panel" id="panelBancada">
       <h2>1 · Bancada óptica</h2>
 
       <svg id="benchSvg" viewBox="0 0 900 280" role="img" aria-label="Esquema da bancada óptica">
@@ -461,95 +552,99 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px 10px 3
         <!-- trilho óptico -->
         <rect x="20" y="238" width="860" height="14" rx="5" fill="#16233a" stroke="#2b3f5e"/>
 
-        <!-- ===== componentes ===== -->
-        <!-- lâmpada de mercúrio -->
-        <rect x="28" y="74" width="112" height="130" rx="10" fill="#16233a" stroke="#3b5273" stroke-width="1.5"/>
-        <rect x="38" y="84" width="92" height="110" rx="6" fill="#070d18"/>
-        <circle cx="84" cy="140" r="30" fill="url(#lampGlow)"/>
-        <circle cx="84" cy="140" r="13" fill="#ddd6fe"/>
-        <text x="84" y="226" text-anchor="middle" font-size="10" fill="#7f93ad">Lâmpada Hg</text>
+        <!-- ===== lâmpada Hg ===== -->
+        <g id="svgLamp">
+          <rect x="28" y="74" width="112" height="130" rx="10" fill="#16233a" stroke="#3b5273" stroke-width="1.5"/>
+          <rect x="38" y="84" width="92" height="110" rx="6" fill="#070d18"/>
+          <circle cx="84" cy="140" r="30" fill="url(#lampGlow)"/>
+          <circle cx="84" cy="140" r="13" fill="#ddd6fe"/>
+          <text x="84" y="226" text-anchor="middle" font-size="10.5" fill="#8fa6c0">Lâmpada Hg</text>
+        </g>
 
-        <!-- diafragma de íris -->
-        <rect id="irisTop"    x="176" y="64" width="12" height="70" rx="2" fill="#54708f"/>
-        <rect id="irisBottom" x="176" y="150" width="12" height="70" rx="2" fill="#54708f"/>
-        <text x="182" y="226" text-anchor="middle" font-size="10" fill="#7f93ad">Íris</text>
+        <!-- ===== feixes de luz (atrás da íris, lente e tambor, igual ao jogo) ===== -->
+        <line id="beam1" x1="140" y1="140" x2="520" y2="140" stroke="#e9d5ff" stroke-linecap="round" opacity="0.6"/>
+        <line id="beam2" x1="520" y1="140" x2="642" y2="140" stroke="#ffd60a" stroke-linecap="round" opacity="0.6"/>
 
-        <!-- lente -->
-        <ellipse cx="318" cy="140" rx="10" ry="44" fill="#7dd3fc" opacity="0.28" stroke="#7dd3fc" stroke-width="2"/>
-        <text x="318" y="226" text-anchor="middle" font-size="10" fill="#7f93ad">Lente f=100</text>
+        <!-- ===== componentes ópticos ===== -->
+        <g id="svgIris">
+          <rect id="irisTop"    x="176" y="64" width="12" height="70" rx="2" fill="#54708f"/>
+          <rect id="irisBottom" x="176" y="150" width="12" height="70" rx="2" fill="#54708f"/>
+          <text x="182" y="226" text-anchor="middle" font-size="10.5" fill="#8fa6c0">Íris</text>
+        </g>
 
-        <!-- tambor de filtros -->
-        <g>
+        <g id="svgLente">
+          <ellipse cx="318" cy="140" rx="10" ry="44" fill="rgba(125,211,252,0.28)" stroke="#7dd3fc" stroke-width="2"/>
+          <text x="318" y="226" text-anchor="middle" font-size="10.5" fill="#8fa6c0">Lente f=100</text>
+        </g>
+
+        <g id="svgTambor">
           <g id="drumRot"></g>
           <circle cx="520" cy="140" r="50" fill="none" stroke="#54708f" stroke-width="2"/>
           <circle cx="520" cy="140" r="9" fill="#16233a" stroke="#54708f"/>
-          <text x="520" y="226" text-anchor="middle" font-size="10" fill="#7f93ad">Tambor de filtros</text>
+          <text x="520" y="226" text-anchor="middle" font-size="10.5" fill="#8fa6c0">Tambor de filtros</text>
         </g>
 
-        <!-- fotocélula -->
-        <rect x="628" y="88" width="128" height="104" rx="10" fill="#16233a" stroke="#3b5273" stroke-width="1.5"/>
-        <rect x="628" y="88" width="15" height="104" fill="#05090f" stroke="#2b3f5e"/>
-        <ellipse cx="655" cy="140" rx="6" ry="38" fill="none" stroke="#8fa6c0" stroke-width="3"/>
-        <text x="692" y="226" text-anchor="middle" font-size="10" fill="#7f93ad">Fotocélula</text>
+        <g id="svgFotocelula">
+          <rect x="628" y="88" width="128" height="104" rx="10" fill="#16233a" stroke="#3b5273" stroke-width="1.5"/>
+          <rect x="628" y="88" width="15" height="104" fill="#05090f" stroke="#2b3f5e"/>
+          <ellipse cx="655" cy="140" rx="6" ry="38" fill="none" stroke="#8fa6c0" stroke-width="3"/>
+          <line x1="738" y1="110" x2="738" y2="170" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+          <ellipse id="spot" cx="641" cy="140" rx="5" ry="20" fill="#ffd60a" opacity="0.8"/>
+          <g id="fotoeletrons"></g>
+          <text x="692" y="226" text-anchor="middle" font-size="10.5" fill="#8fa6c0">Fotocélula</text>
+        </g>
 
-        <!-- ===== feixes de luz (desenhados por cima) ===== -->
-        <line id="beam1" x1="140" y1="140" x2="520" y2="140"
-              stroke="#e9d5ff" stroke-linecap="round" opacity="0.6"/>
-        <line id="beam2" x1="520" y1="140" x2="642" y2="140"
-              stroke="#ffd60a" stroke-linecap="round" opacity="0.6"/>
-
-        <!-- ponto de luz sobre o cátodo -->
-        <ellipse id="spot" cx="641" cy="140" rx="5" ry="20" fill="#ffd60a" opacity="0.8"/>
+        <!-- ===== camada de destaque do Tour do Prof. Fóton ===== -->
+        <g id="svgTourSpotlight" style="display:none;pointer-events:none;">
+          <path id="svgTourMask" fill="rgba(7, 12, 20, 0.70)" fill-rule="evenodd"/>
+          <rect id="svgTourRect" fill="none" stroke="#e5a93c" stroke-width="3" rx="12"/>
+          <rect id="svgTourTagBg" fill="#e5a93c" rx="7" height="24"/>
+          <text id="svgTourTagTxt" fill="#0c1017" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" text-anchor="middle"></text>
+        </g>
       </svg>
 
       <div class="filtros" id="filtros"></div>
 
-      <div class="ctrl">
-        <label>Intensidade luminosa (abertura do diafragma de íris) <span id="lblInt">100 %</span></label>
+      <div class="ctrl" id="ctrlIntensidade">
+        <label for="sliderInt">Intensidade luminosa (abertura do diafragma de íris) <span id="lblInt">100 %</span></label>
         <input type="range" id="sliderInt" min="0.15" max="1" step="0.01" value="1">
       </div>
 
-      <div class="readout">
+      <div class="readout" id="readoutParams">
         <div class="box"><div class="lbl">λ</div><div class="val" id="outLambda">578 nm</div></div>
         <div class="box"><div class="lbl">ν</div><div class="val" id="outNu">518,7 THz</div></div>
-        <div class="box"><div class="lbl">E = hν</div><div class="val" id="outEph">1,97 eV</div></div>
-        <div class="box"><div class="lbl">e·U₀ = E<sub>c</sub></div><div class="val" id="outEc">0,59 eV</div></div>
+        <div class="box"><div class="lbl">E = hν</div><div class="val" id="outEph">2,15 eV</div></div>
+        <div class="box"><div class="lbl">e·U₀ = E<sub>c</sub></div><div class="val" id="outEc">0,00 eV</div></div>
       </div>
     </div>
 
     <!-- ---------- CIRCUITO DE MEDIÇÃO ---------- -->
-    <div class="panel">
+    <div class="panel" id="panelCircuito">
       <h2>2 · Circuito de medição (amplificador eletrométrico)</h2>
 
-      <!-- Voltímetro analógico -->
-      <svg viewBox="0 0 460 250" role="img" aria-label="Voltímetro analógico">
-        <circle cx="230" cy="128" r="96" fill="#0a1424" stroke="#2b3f5e" stroke-width="2"/>
-        <path d="M 159 87 A 82 82 0 0 1 301 87" fill="none" stroke="#2b3f5e" stroke-width="2"/>
-        <g id="gaugeTicks"></g>
-        <!-- agulha -->
-        <line id="needle" x1="230" y1="128" x2="230" y2="56"
-              stroke="#f87171" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="230" cy="128" r="7" fill="#2b3f5e" stroke="#54708f" stroke-width="2"/>
-        <text x="230" y="196" text-anchor="middle" font-size="12" fill="#7f93ad">U₀ (V)</text>
-      </svg>
+      <div class="voltimetro-box" id="boxVoltimetro">
+        <svg viewBox="0 0 460 235" role="img" aria-label="Voltímetro analógico" style="display:block;width:100%;height:auto;">
+          <circle cx="230" cy="124" r="94" fill="#0a1424" stroke="#2b3f5e" stroke-width="2"/>
+          <path d="M 159 83 A 82 82 0 0 1 301 83" fill="none" stroke="#2b3f5e" stroke-width="2"/>
+          <g id="gaugeTicks"></g>
+          <line id="needle" x1="230" y1="124" x2="230" y2="52" stroke="#f87171" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="230" cy="124" r="7" fill="#2b3f5e" stroke="#54708f" stroke-width="2"/>
+          <text x="230" y="190" text-anchor="middle" font-size="12" fill="#8fa6c0">U₀ (V)</text>
+        </svg>
 
-      <div class="digital"><span id="display">0.000</span> V</div>
+        <div class="digital"><span id="display">0,000</span> V</div>
 
-      <div class="status" id="status">Capacitor descarregado. Selecione um filtro e aguarde o carregamento.</div>
-
-      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
-        <button id="btnChave" class="danger" style="flex:1 1 150px;">⌁ Descarregar capacitor</button>
-        <button id="btnRegistrar" class="primary" style="flex:1 1 150px;">＋ Registrar medição</button>
+        <div class="status" id="status">Capacitor descarregado. Selecione um filtro e aguarde o carregamento.</div>
       </div>
 
-      <label class="chk">
-        <input type="checkbox" id="chkRuido" checked>
-        Simular ruído experimental (erros de medição)
-      </label>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+        <button id="btnChave" class="btn perigo" type="button" style="flex:1 1 150px;">⌁ Descarregar capacitor</button>
+        <button id="btnRegistrar" class="btn primario" type="button" style="flex:1 1 150px;">＋ Registrar medição</button>
+      </div>
 
       <div class="nota" style="margin-top:14px;">
         Cada fotoelétron que alcança o ânodo carrega o capacitor até a
-        <b>tensão de corte U₀</b>. Feche a chave para descarregar e solte-a para
+        <b>tensão de corte U<sub>0</sub></b>. Feche a chave para descarregar e solte-a para
         medir novamente.
       </div>
     </div>
@@ -558,14 +653,14 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px 10px 3
   <!-- ============ LINHA 2: GRÁFICO + DADOS ============ -->
   <div class="grid g-2b">
 
-    <div class="panel">
+    <div class="panel" id="panelGrafico">
       <h2>3 · Gráfico U₀ × ν</h2>
       <div id="grafico" style="height:400px;"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="panelDados">
       <h2>4 · Tabela de medições</h2>
-      <div style="max-height:230px;overflow:auto;">
+      <div class="tabela-box" id="boxTabela">
         <table>
           <thead>
             <tr>
@@ -581,96 +676,179 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px 10px 3
 
       <h2 style="margin-top:18px;">5 · Resultados do ajuste</h2>
       <div class="resultado" id="resultados">
-        <div class="linha"><span>Registre ao menos 2 medições</span><b>—</b></div>
+        <div class="linha"><span>Registre ao menos 2 filtros distintos</span><b>—</b></div>
       </div>
 
-      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
-        <button id="btnCSV" style="flex:1 1 130px;">⬇ Exportar CSV</button>
-        <button id="btnReset" class="danger" style="flex:1 1 130px;">↺ Resetar tudo</button>
+      <div class="acoes-dados" id="boxAcoesDados">
+        <button id="btnCSV" class="btn" type="button" style="flex:1 1 130px;">⬇ Exportar CSV</button>
+        <button id="btnReset" class="btn perigo" type="button" style="flex:1 1 130px;">↺ Resetar tudo</button>
       </div>
     </div>
   </div>
 
-  <!-- ============ EXPLICAÇÃO FÍSICA ============ -->
-  <div class="grid g-2b">
-    <div class="panel" id="explicacaoFisica">
-      <h2>6 · Explicação física</h2>
 
-      <h3>O efeito fotoelétrico</h3>
-      <p>
-        Quando luz de comprimento de onda suficientemente curto incide sobre uma
-        superfície metálica, elétrons são ejetados. A energia desses elétrons
-        depende da <b>frequência</b> da luz — e <b>não</b> da sua intensidade.
-        Esse resultado, incompatível com a física clássica, foi explicado por
-        Einstein (1905) supondo que a luz é composta por fótons de energia:
-      </p>
-      <div class="eq">$$E = h\,\nu$$</div>
 
-      <h3 style="margin-top:16px;">Balanço de energia</h3>
-      <p>Cada fotoelétron recebe a energia de um fóton e gasta parte dela para escapar do metal:</p>
-      <div class="eq">$$E_{c} = h\,\nu - W_k$$</div>
-      <p>
-        Na montagem, mede-se a <b>tensão de corte</b> $U_0$ — o potencial que
-        freia até os elétrons mais rápidos. Incluindo o potencial de contato
-        entre cátodo e ânodo, escreve-se:
-      </p>
-      <div class="eq">$$e\,U_0 = h\,\nu - W \qquad \text{(III)}$$</div>
-      <p>Dividindo por $e$ e derivando em relação à frequência:</p>
-      <div class="eq">$$U_0 = \frac{h}{e}\,\nu - \frac{W}{e}
-        \qquad\Longrightarrow\qquad
-        \frac{\Delta U_0}{\Delta \nu} = \frac{h}{e} \quad \text{(V)}$$</div>
-      <p>
-        Assim, o gráfico $U_0 \times \nu$ é uma <b>reta</b> cuja inclinação
-        fornece $h/e$ e cuja ordenada na origem fornece $-W/e$.
-      </p>
-      <div class="nota">
-        <b>Importante:</b> a intensidade da luz determina apenas o
-        <b>número</b> de fotoelétrons (a corrente fotoelétrica), não a energia
-        de cada um. Por isso $U_0$ permanece o mesmo quando o diafragma de íris
-        é aberto ou fechado.
+  <!-- ================= MAPA DA EXPEDIÇÃO · DIÁRIO DE BORDO ================= -->
+  <section class="secao" id="roteiro-investigacao">
+    <div class="roteiro-topo">
+      <div>
+        <span class="roteiro-tag">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+          3 Etapas · 8 Atividades Guiadas
+        </span>
+        <h2 class="roteiro-titulo">Mapa da Expedição · <em>Diário de Bordo</em></h2>
+      </div>
+
+      <div class="progresso-box">
+        <div class="progresso-cab">
+          <span>Progresso da expedição</span>
+          <strong id="progTexto">0 / 8 atividades</strong>
+        </div>
+        <div class="progresso-trilha">
+          <div class="progresso-fill" id="progFill"></div>
+        </div>
       </div>
     </div>
 
-    <div class="panel">
-      <h2>7 · Tarefas e questões</h2>
-      <p style="font-size:.95rem;color:#cbd5e1;margin-top:0;">
-        Responda às questões abaixo <b>em uma folha separada</b>, conforme
-        orientação do professor. Utilize os dados registrados na simulação
-        (tabela e gráfico) como base para suas respostas.
-      </p>
-      <ol class="tarefas">
-        <li>
-          Com um mesmo filtro, varie a intensidade com o diafragma de íris e
-          registre medições. O valor de $U_0$ muda? Justifique.
-        </li>
-        <li>
-          Construa o gráfico $U_0 \times \nu$ com os quatro filtros. Ajuste uma
-          reta. O que representa a inclinação?
-        </li>
-        <li>
-          Use a equação (V) e $e = 1{,}6\times10^{-19}\,\text{C}$ para calcular
-          $h$. Compare com $h_{\text{ref}} = 6{,}63\times10^{-34}\,\text{J·s}$ e
-          determine o erro percentual.
-        </li>
-        <li>
-          Onde a reta corta o eixo horizontal ($U_0 = 0$)? Que grandeza física
-          essa frequência representa?
-        </li>
-        <li>
-          Estime a função trabalho $W$ a partir do coeficiente linear da reta
-          (em eV e em joules).
-        </li>
-        <li>
-          Por que o valor experimental de $h$ difere do valor de referência?
-          Discuta o papel do potencial de contato e dos erros sistemáticos.
-        </li>
-      </ol>
+    <p class="mapa-objetivo">
+      <strong>Objetivo:</strong> investigar o efeito fotoelétrico, testar a influência da intensidade luminosa e da frequência da luz sobre a tensão de corte U<sub>0</sub>, e determinar experimentalmente a constante de Planck (h) e a função trabalho (W) do metal. Clique em qualquer etapa abaixo para ouvir o Prof. Fóton e iniciar ou retomar aquela atividade!
+    </p>
+
+    <div class="missoes-grid" id="missoesGrid"></div>
+
+    <div class="roteiro-rodape">
+      <span class="roteiro-rodape__info">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/>
+          <polyline points="7 3 7 8 15 8"/>
+        </svg>
+        Suas anotações ficam salvas automaticamente neste navegador.
+      </span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn ouro" id="btnBaixarCertificadoSim" type="button" style="display:none;">🏅 Baixar Certificado (PNG)</button>
+        <button class="btn primario" id="btnExportarDiario" type="button">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar Diário (.txt)
+        </button>
+        <button class="btn perigo" id="btnLimparRoteiro" type="button">Limpar progresso</button>
+      </div>
     </div>
-  </div>
+  </section>
 
 </div>
 
-<footer>Simulação didática · valores baseados no roteiro experimental "Determinação da constante de Planck"</footer>
+<footer>Laboratório Virtual de Estrutura da Matéria · FCT Unesp · Determinação da Constante de Planck</footer>
+
+<!-- ================= MODAL EXPLICAÇÃO INICIAL ================= -->
+<div class="modal-backdrop" id="explicacaoModal" role="dialog" aria-modal="true" aria-labelledby="expModalTitulo">
+  <div class="modal-card">
+    <div class="modal-foton">
+      <div class="modal-foton__avatar" id="expModalAvatar"></div>
+      <div>
+        <div class="foton-hud__meta">
+          <span class="foton-badge" id="expModalBadge">Etapa 1 · Atividade 1 de 2</span>
+          <span class="foton-humor" id="expModalHumor">Curioso!</span>
+        </div>
+        <h3 class="modal-titulo" id="expModalTitulo"></h3>
+        <p class="modal-fala" id="expModalFala"></p>
+      </div>
+    </div>
+    <div class="modal-bloco">
+      <span class="modal-bloco__tag">O que experimentar</span>
+      <div id="expModalExperimentar"></div>
+    </div>
+    <div class="modal-acoes">
+      <button class="btn" id="btnFecharExplicacao" type="button">Fechar</button>
+      <div class="modal-acoes__dir">
+        <button class="btn ouro" id="btnComecarEtapa" type="button">Começar a testar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL REGISTRO DO DIÁRIO ================= -->
+<div class="modal-backdrop" id="registroModal" role="dialog" aria-modal="true" aria-labelledby="regModalTitulo">
+  <div class="modal-card">
+    <div class="modal-foton">
+      <div class="modal-foton__avatar" id="regModalAvatar"></div>
+      <div>
+        <div class="foton-hud__meta">
+          <span class="foton-badge" id="regModalBadge">Diário de Bordo</span>
+          <span class="foton-humor" id="regModalHumor">Registro</span>
+        </div>
+        <h3 class="modal-titulo" id="regModalTitulo"></h3>
+      </div>
+    </div>
+    <div class="modal-bloco warn">
+      <span class="modal-bloco__tag">Pergunta investigativa</span>
+      <div id="regModalInvestigar"></div>
+    </div>
+    <textarea class="modal-textarea" id="regModalTextarea" placeholder="Escreva aqui o que você observou, seus cálculos e sua explicação física..."></textarea>
+    <div class="modal-dica" id="regModalDica"></div>
+    <div class="modal-acoes">
+      <button class="btn" id="btnPedirDica" type="button">Pedir dica ao Prof. Fóton</button>
+      <div class="modal-acoes__dir">
+        <button class="btn" id="btnCancelarRegistro" type="button">Voltar à bancada</button>
+        <button class="btn ouro" id="btnSalvarRegistro" type="button">Salvar e avançar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL CONCLUSÃO ================= -->
+<div class="modal-backdrop" id="conclusaoModal" role="dialog" aria-modal="true" aria-labelledby="concModalTitulo">
+  <div class="modal-card">
+    <div class="modal-foton">
+      <div class="modal-foton__avatar" id="concModalAvatar"></div>
+      <div>
+        <div class="foton-hud__meta">
+          <span class="foton-badge">Etapas Concluídas</span>
+          <span class="foton-humor">Parabéns!</span>
+        </div>
+        <h3 class="modal-titulo" id="concModalTitulo">Todas as 3 etapas concluídas!</h3>
+        <p class="modal-fala" id="concModalFala">
+          Parabéns! Você concluiu todas as 3 etapas da Determinação da Constante de Planck. Você investigou o efeito da intensidade luminosa sobre a tensão de corte, comparou os quatro filtros interferenciais, aplicou a conservação de energia para encontrar a função trabalho do metal e determinou h e a frequência de corte pelo gráfico U₀ × ν. Salve suas anotações e fique à vontade para continuar explorando o simulador!
+        </p>
+      </div>
+    </div>
+    <div id="concEstrelasSlot"></div>
+    <div class="modal-acoes">
+      <button class="btn" id="btnFecharConclusao" type="button">Continuar explorando</button>
+      <div class="modal-acoes__dir" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="btnBaixarDiarioFinal" type="button">Baixar Diário (.txt)</button>
+        <button class="btn ouro" id="btnBaixarCertificadoFinal" type="button">🏅 Baixar Certificado (PNG)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-sim" id="toastSim">Configuração aplicada.</div>
+
+<div class="foton-toast" id="fotonToast" role="status" aria-live="polite">
+  <div class="foton-toast__avatar" id="fotonToastAvatar"></div>
+  <div>
+    <div class="foton-toast__nome">Prof. Fóton</div>
+    <p class="foton-toast__texto" id="fotonToastTexto"></p>
+  </div>
+  <button class="foton-toast__fechar" id="btnFecharFotonToast" type="button" aria-label="Fechar mensagem">×</button>
+</div>
+
+<script src="../../banco-estrelas.js"></script>
+<script src="../../sistema-insignias.js"></script>
+<script src="../../foton-visual.js"></script>
+<script src="../../prof-foton.js"></script>
+<script src="../../perfil-aluno.js"></script>
+<script src="../../certificado-assets.js"></script>
+<script src="../../certificado-png.js"></script>
+<script src="../../mapa-expedicao.js"></script>
 
 <script>
 /* =====================================================================
@@ -695,11 +873,11 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px 10px 3
 /* ------------------------- CONSTANTES ------------------------- */
 const C_LIGHT  = 2.99792458e8;      // velocidade da luz no vácuo [m/s]
 const E_CHARGE = 1.602176634e-19;   // carga elementar [C]
-const H_REF    = 6.62607015e-34;    // constante de Planck de referência [J·s]
+const H_REF    = 6.62607015e-34;    // constante de Planck [J·s]
 
 /* ------------------- PARÂMETROS DO APARATO -------------------- */
-const H_OVER_E = 4.136e-15;           // inclinação esperada [V·s]
-const W_OVER_E = 1.38;              // −(coeficiente linear) [V]
+const H_OVER_E = H_REF / E_CHARGE;  // 4,135667696×10⁻¹⁵ V·s (teórico exato)
+const W_OVER_E = 1.38;              // função trabalho efetiva W/e [V]
 
 /* --------------------- FILTROS INTERFERENCIAIS ---------------- */
 const FILTERS = [
@@ -709,50 +887,34 @@ const FILTERS = [
   { nome:'Violeta', lambda:405, cor:'#a78bfa' }
 ];
 
-// Pré-calcula frequência e tensão de corte de cada filtro
 FILTERS.forEach(f => {
   f.nu     = C_LIGHT / (f.lambda * 1e-9);
   f.nuTHz  = f.nu / 1e12;
-  f.U0     = H_OVER_E * f.nu - W_OVER_E;
-  f.Efoton = (H_REF / E_CHARGE) * f.nu;   // ← usa h/e real, não o do aparato
+  f.Efoton = H_OVER_E * f.nu;
+  f.U0     = f.Efoton - W_OVER_E;
 });
 
-
 /* --------------------------- ESTADO --------------------------- */
-const TAU = 2.0;             // constante de tempo de carga do capacitor [s]
-const GAUGE = { cx:230, cy:128, r:82 };
+const TAU = 1.8;
+const GAUGE = { cx:230, cy:124, r:82 };
 
 const state = {
-  filtro: 0,          // índice do filtro selecionado
-  intensidade: 1.0,   // abertura do diafragma (0,15 – 1,0)
-  U: 0,               // tensão atual no capacitor [V]
+  filtro: 0,
+  intensidade: 1.0,
+  U: 0,
   chaveFechada: false,
-  ruido: true,
-  offset: 0,          // erro aleatório da medição atual
-  dados: []           // medições registradas
+  dados: []
 };
 
-/* Gera um pequeno erro aleatório (simula incerteza experimental) */
-function mulberry32(seed){
-  return function(){
-    seed |= 0;
-    seed = seed + 0x6D2B79F5 | 0;
-    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-
-const SEED = 42;                       // fixa para reprodutibilidade
-const rng  = mulberry32(SEED);
-
-function novoOffset(){
-  return state.ruido ? (rng() - 0.5) * 0.03 : 0;
-}
-
-/* Tensão-alvo do capacitor (valor "verdadeiro" + ruído) */
-function alvoU(){
-  return FILTERS[state.filtro].U0 + state.offset;
+function alvoU(){ return FILTERS[state.filtro].U0; }
+function fmtBR(v, casas){ return Number(v).toFixed(casas).replace('.', ','); }
+function fmtSci(v, casas){
+  if (!isFinite(v) || v === 0) return '0';
+  const exp = Math.floor(Math.log10(Math.abs(v)));
+  const mant = v / Math.pow(10, exp);
+  const sup = { '-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
+  const expStr = String(exp).replace(/[-0-9]/g, c => sup[c] || c);
+  return fmtBR(mant, casas) + ' × 10' + expStr;
 }
 
 /* ------------------------ REFERÊNCIAS DOM --------------------- */
@@ -835,8 +997,9 @@ FILTERS.forEach((f, i) => {
 const filtrosEl = $('filtros');
 FILTERS.forEach((f, i) => {
   const b = document.createElement('button');
+  b.type = 'button';
   b.className = 'filtro-btn' + (i === 0 ? ' ativo' : '');
-  b.innerHTML = `<span class="dot" style="background:${f.cor};color:${f.cor}"></span>
+  b.innerHTML = `<span class="dot" style="background:${f.cor}"></span>
                  ${f.nome} <small>${f.lambda} nm</small>`;
   b.onclick = () => selecionarFiltro(i);
   filtrosEl.appendChild(b);
@@ -846,14 +1009,12 @@ function selecionarFiltro(i){
   state.filtro = i;
   [...filtrosEl.children].forEach((b, k) => b.classList.toggle('ativo', k === i));
   drumRot.style.transform = `rotate(${-i*90}deg)`;
-
-  // Descarrega o capacitor ao trocar de filtro (procedimento do roteiro)
   state.U = 0;
-  state.offset = novoOffset();
 
   atualizarFeixes();
   atualizarValores();
-  atualizarStatus();
+  atualizarStatusAuto();
+  if (typeof avaliarDetectorAtividade === 'function') avaliarDetectorAtividade();
 }
 
 /* ---- 1.4 Slider de intensidade ---- */
@@ -862,9 +1023,10 @@ $('sliderInt').addEventListener('input', e => {
   $('lblInt').textContent = Math.round(state.intensidade * 100) + ' %';
   atualizarFeixes();
   atualizarValores();
+  if (typeof avaliarDetectorAtividade === 'function') avaliarDetectorAtividade();
 });
 
-/* ---- 1.5 Chave de descarga (botão) ---- */
+/* ---- 1.5 Chave de descarga ---- */
 const btnChave = $('btnChave');
 function fecharChave(){ state.chaveFechada = true; btnChave.textContent = '⌁ Chave fechada…'; }
 function abrirChave(){ state.chaveFechada = false; btnChave.textContent = '⌁ Descarregar capacitor'; }
@@ -874,80 +1036,75 @@ btnChave.addEventListener('touchstart', e => { e.preventDefault(); fecharChave()
 ['mouseup','mouseleave','touchend','touchcancel'].forEach(ev =>
   btnChave.addEventListener(ev, abrirChave));
 
-/* ---- 1.6 Checkbox de ruído ---- */
-$('chkRuido').addEventListener('change', e => {
-  state.ruido = e.target.checked;
-  state.offset = novoOffset();
-});
-
-/* ---- 1.7 Registrar medição ---- */
+/* ---- 1.6 Registrar medição ---- */
 $('btnRegistrar').addEventListener('click', () => {
   if (state.chaveFechada){
     atualizarStatus('Feche a chave apenas para descarregar. Solte-a antes de medir.', 'wait');
     return;
   }
   const alvo = alvoU();
-  if (Math.abs(state.U - alvo) > 0.02){
-    atualizarStatus('Aguarde o capacitor carregar completamente (cerca de 10 s).', 'wait');
+  if (Math.abs(state.U - alvo) > 0.015){
+    atualizarStatus('Aguarde o capacitor carregar completamente antes de registrar.', 'wait');
     return;
   }
 
   const f = FILTERS[state.filtro];
-  const leitura = state.U + (state.ruido ? (rng() - 0.5) * 0.02 : 0);  // ← ruído no registro
   state.dados.push({
     filtro: f.nome,
     lambda: f.lambda,
     nuTHz:  f.nuTHz,
     intensidade: state.intensidade,
-    U0: state.U,
-    Ec: state.U            // em eV, pois Ec = e·U0 → Ec[eV] = U0[V]
+    U0: f.U0,
+    Ec: f.U0
   });
 
   atualizarTabela();
   atualizarGrafico();
   atualizarResultados();
-  atualizarStatus('Medição registrada!', 'ok');
+  atualizarStatus('Medição registrada com sucesso!', 'ok');
+  if (typeof avaliarDetectorAtividade === 'function') avaliarDetectorAtividade();
 });
 
-/* ---- 1.8 Exportar CSV ---- */
+/* ---- 1.7 Exportar CSV (UTF-8 BOM) ---- */
 $('btnCSV').addEventListener('click', () => {
   if (state.dados.length === 0){
     atualizarStatus('Nenhum dado para exportar.', 'wait');
     return;
   }
-  let csv = 'Filtro;lambda_nm;nu_THz;Intensidade_%;U0_V;Ec_eV\n';
+  let csv = 'Filtro;lambda_nm;nu_THz;Intensidade_%;U0_V;Ec_eV\r\n';
   state.dados.forEach(d => {
     csv += `${d.filtro};${d.lambda};${d.nuTHz.toFixed(2)};` +
-           `${(d.intensidade*100).toFixed(0)};${d.U0.toFixed(4)};${d.Ec.toFixed(4)}\n`;
+           `${(d.intensidade*100).toFixed(0)};${d.U0.toFixed(4)};${d.Ec.toFixed(4)}\r\n`;
   });
 
   const fit = ajusteLinear(state.dados.map(d=>d.nuTHz), state.dados.map(d=>d.U0));
-  csv += '\n';
+  csv += '\r\n';
   if (fit){
     const h = fit.a * 1e-12 * E_CHARGE;
-    csv += `Inclinacao_V_por_THz;${fit.a.toExponential(5)}\n`;
-    csv += `h_calculado_Js;${h.toExponential(5)}\n`;
-    csv += `W_eV;${(-fit.b).toFixed(4)}\n`;
-    csv += `nu_corte_THz;${(-fit.b/fit.a).toFixed(2)}\n`;
+    csv += `Inclinacao_V_por_THz;${fit.a.toExponential(5)}\r\n`;
+    csv += `h_calculado_Js;${h.toExponential(5)}\r\n`;
+    csv += `W_eV;${(-fit.b).toFixed(4)}\r\n`;
+    csv += `nu_corte_THz;${(-fit.b/fit.a).toFixed(2)}\r\n`;
   }
-  csv += `h_referencia_Js;${H_REF.toExponential(5)}\n`;
+  csv += `h_referencia_Js;${H_REF.toExponential(5)}\r\n`;
 
-  const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  const blob = new Blob(['\ufeff' + csv], { type:'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = 'planck_dados.csv';
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
 });
 
-/* ---- 1.9 Resetar ---- */
+/* ---- 1.8 Resetar ---- */
 $('btnReset').addEventListener('click', () => {
   state.dados = [];
   state.U = 0;
   state.chaveFechada = false;
   state.intensidade = 1.0;
-  state.offset = novoOffset();
   $('sliderInt').value = 1;
   $('lblInt').textContent = '100 %';
   abrirChave();
@@ -956,17 +1113,16 @@ $('btnReset').addEventListener('click', () => {
   atualizarGrafico();
   atualizarResultados();
   atualizarStatus('Simulação reiniciada.', 'ok');
+  if (typeof avaliarDetectorAtividade === 'function') avaliarDetectorAtividade();
 });
 
 /* =====================================================================
-   2. ATUALIZAÇÃO VISUAL
+   2. ATUALIZAÇÃO VISUAL E DESTAQUE SVG DO TOUR
    ===================================================================== */
-
-/* ---- 2.1 Feixes, íris e ponto de luz ---- */
 function atualizarFeixes(){
   const f = FILTERS[state.filtro];
-  const meia = 5 + 32 * state.intensidade;   // meia-espessura do feixe [px]
-  const op   = 0.12 + 0.65 * state.intensidade;
+  const meia = 5 + 32 * state.intensidade;
+  const op   = 0.14 + 0.66 * state.intensidade;
 
   beam1.setAttribute('stroke-width', (meia*1.6).toFixed(1));
   beam1.setAttribute('opacity', op.toFixed(2));
@@ -979,7 +1135,6 @@ function atualizarFeixes(){
   spot.setAttribute('ry', Math.min(meia*0.85, 36).toFixed(1));
   spot.setAttribute('opacity', (0.3 + 0.6*state.intensidade).toFixed(2));
 
-  // Lâminas do diafragma de íris
   const h = 6 + 38 * state.intensidade;
   irisTop.setAttribute('y', 64);
   irisTop.setAttribute('height', Math.max(2, (140 - h) - 64).toFixed(1));
@@ -987,16 +1142,14 @@ function atualizarFeixes(){
   irisBottom.setAttribute('height', Math.max(2, 218 - (140 + h)).toFixed(1));
 }
 
-/* ---- 2.2 Painel numérico ---- */
 function atualizarValores(){
   const f = FILTERS[state.filtro];
   $('outLambda').textContent = f.lambda + ' nm';
-  $('outNu').textContent     = f.nuTHz.toFixed(1).replace('.', ',') + ' THz';
-  $('outEph').textContent    = f.Efoton.toFixed(2).replace('.', ',') + ' eV';
-  $('outEc').textContent     = state.U.toFixed(2).replace('.', ',') + ' eV';
+  $('outNu').textContent     = fmtBR(f.nuTHz, 1) + ' THz';
+  $('outEph').textContent    = fmtBR(f.Efoton, 2) + ' eV';
+  $('outEc').textContent     = fmtBR(state.U, 2) + ' eV';
 }
 
-/* ---- 2.3 Status ---- */
 function atualizarStatus(msg, tipo){
   statusEl.textContent = msg;
   statusEl.className = 'status' + (tipo ? ' ' + tipo : '');
@@ -1004,21 +1157,112 @@ function atualizarStatus(msg, tipo){
 
 function atualizarStatusAuto(){
   if (state.chaveFechada){
-    atualizarStatus('Chave fechada — capacitor descarregando…', 'wait');
+    atualizarStatus('Chave fechada: capacitor descarregando…', 'wait');
     return;
   }
   const alvo = alvoU();
-  if (Math.abs(state.U - alvo) < 0.02){
-    atualizarStatus('Capacitor carregado — pronto para registrar (U₀ = ' +
-                    state.U.toFixed(3) + ' V).', 'ok');
+  if (Math.abs(state.U - alvo) < 0.015){
+    atualizarStatus('Capacitor carregado — pronto para registrar (U₀ = ' + fmtBR(state.U, 3) + ' V).', 'ok');
   } else {
-    atualizarStatus('Carregando o capacitor… aguarde alguns segundos.', 'wait');
+    atualizarStatus('Carregando o capacitor… aguarde a tensão estabilizar.', 'wait');
   }
 }
 
+const SVG_SPOTLIGHT_MAP = {
+  lamp:       { x: 20,  y: 62,  w: 128, h: 172, tag: 'Lâmpada de Mercúrio (Hg)' },
+  iris:       { x: 158, y: 54,  w: 48,  h: 180, tag: 'Diafragma de Íris' },
+  lente:      { x: 282, y: 80,  w: 72,  h: 154, tag: 'Lente Convergente' },
+  tambor:     { x: 460, y: 78,  w: 120, h: 156, tag: 'Tambor de Filtros' },
+  fotocelula: { x: 618, y: 76,  w: 148, h: 158, tag: 'Fotocélula' }
+};
+
+function aplicarDestaqueSvg(chave){
+  const g = $('svgTourSpotlight');
+  if (!g) return;
+  const spec = chave ? SVG_SPOTLIGHT_MAP[chave] : null;
+  if (!spec){
+    g.style.display = 'none';
+    return;
+  }
+  g.style.display = '';
+  const { x, y, w, h, tag } = spec;
+  $('svgTourMask').setAttribute('d', `M 0 0 H 900 V 280 H 0 Z M ${x} ${y} h ${w} v ${h} h ${-w} Z`);
+  const rect = $('svgTourRect');
+  rect.setAttribute('x', x); rect.setAttribute('y', y);
+  rect.setAttribute('width', w); rect.setAttribute('height', h);
+  const tagW = Math.max(120, tag.length * 7.6 + 22);
+  const cx = x + w / 2;
+  const tx = Math.max(10, Math.min(900 - tagW - 10, cx - tagW / 2));
+  const ty = Math.max(10, y - 34);
+  const bg = $('svgTourTagBg');
+  bg.setAttribute('x', tx); bg.setAttribute('y', ty); bg.setAttribute('width', tagW);
+  const txt = $('svgTourTagTxt');
+  txt.setAttribute('x', tx + tagW / 2); txt.setAttribute('y', ty + 16); txt.textContent = tag;
+}
+
 /* =====================================================================
-   3. LOOP PRINCIPAL DE SIMULAÇÃO
+   3. LOOP PRINCIPAL DE SIMULAÇÃO + FOTOELÉTRONS NA FOTOCÉLULA
    ===================================================================== */
+const MAX_FOTOELETRONS = 10;
+const fotoeletronsGrupo = $('fotoeletrons');
+const fotoeletronsNos = [];
+if (fotoeletronsGrupo) {
+  for (let i = 0; i < MAX_FOTOELETRONS; i++) {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('r', '2.5');
+    c.setAttribute('fill', '#7dd3fc');
+    c.setAttribute('opacity', '0');
+    fotoeletronsGrupo.appendChild(c);
+    fotoeletronsNos.push(c);
+  }
+}
+let faseEletrons = 0;
+
+function atualizarFotoeletrons(dt){
+  if (!fotoeletronsNos.length) return;
+  const f = FILTERS[state.filtro];
+  if (f.U0 <= 0){
+    fotoeletronsNos.forEach(c => c.setAttribute('opacity', '0'));
+    return;
+  }
+  // Quantidade proporcional à intensidade; velocidade proporcional a sqrt(Ec_max)
+  const nAtivos = Math.max(2, Math.round(2 + 8 * state.intensidade));
+  const velRel = Math.sqrt(f.U0 / 1.0);
+  faseEletrons = (faseEletrons + dt * 0.72 * velRel) % 1000;
+
+  // Fração de carregamento do capacitor (0 = livre até o ânodo, 1 = tensão de corte U0)
+  const fracU = state.chaveFechada ? 0 : Math.min(1, state.U / Math.max(0.01, f.U0));
+  const xCatodo = 662;
+  const xAnodo = 733;
+  const distTotal = xAnodo - xCatodo;
+
+  for (let i = 0; i < MAX_FOTOELETRONS; i++){
+    const c = fotoeletronsNos[i];
+    if (i >= nAtivos){
+      c.setAttribute('opacity', '0');
+      continue;
+    }
+    const t = (faseEletrons + i / nAtivos) % 1;
+    const faixaY = ((i % 5) - 2) * 11; // y entre 118 e 162 (estritamente dentro de 88..192)
+    let x;
+    let op;
+    if (fracU < 0.96){
+      // Movimento desacelerado pelo campo contrário, alcançando o ânodo
+      const progresso = t - 0.35 * fracU * t * (1 - t);
+      x = xCatodo + distTotal * Math.min(1, Math.max(0, progresso));
+      op = t < 0.08 ? (t / 0.08) : (t > 0.92 ? (1 - t) / 0.08 : 0.92);
+    } else {
+      // Em U0: fotoelétrons são freados antes do ânodo e retornam ao cátodo (corrente líquida nula)
+      const alcance = distTotal * (0.68 + 0.24 * ((i % 3) / 2));
+      x = xCatodo + alcance * (4 * t * (1 - t));
+      op = t < 0.08 ? (t / 0.08) : (t > 0.92 ? (1 - t) / 0.08 : 0.85);
+    }
+    c.setAttribute('cx', x.toFixed(1));
+    c.setAttribute('cy', (140 + faixaY).toFixed(1));
+    c.setAttribute('opacity', (op * 0.92).toFixed(2));
+  }
+}
+
 let ultimoTempo = performance.now();
 
 function loop(agora){
@@ -1026,43 +1270,30 @@ function loop(agora){
   ultimoTempo = agora;
 
   const alvo = alvoU();
+  const tauEff = TAU / (0.35 + 0.65 * state.intensidade);
 
   if (state.chaveFechada){
-    // Chave fechada: capacitor curto-circuitado → descarrega instantaneamente
     state.U = 0;
   } else {
-    // Carga exponencial: U(t) = U_alvo · (1 − e^(−t/τ))
-    const k = 1 - Math.exp(-dt / TAU);
+    const k = 1 - Math.exp(-dt / tauEff);
     state.U += (alvo - state.U) * k;
-    if (Math.abs(alvo - state.U) < 0.0015) state.U = alvo;
+    if (Math.abs(alvo - state.U) < 0.001) state.U = alvo;
   }
 
-  // Ponteiro do voltímetro
   const ang = -60 + (Math.min(state.U, 3) / 3) * 120;
   needleEl.setAttribute('transform', `rotate(${ang.toFixed(2)} ${GAUGE.cx} ${GAUGE.cy})`);
+  displayEl.textContent = fmtBR(state.U, 3);
+  $('outEc').textContent = fmtBR(state.U, 2) + ' eV';
+  atualizarFotoeletrons(dt);
 
-  // Display digital
-  displayEl.textContent = state.U.toFixed(3);
-
-  // Painel numérico (Ec = e·U0)
-  $('outEc').textContent = state.U.toFixed(2).replace('.', ',') + ' eV';
-
-  // Status
   atualizarStatusAuto();
-
+  if (typeof avaliarDetectorAtividade === 'function') avaliarDetectorAtividade();
   requestAnimationFrame(loop);
 }
 
 /* =====================================================================
    4. AJUSTE LINEAR E RESULTADOS
    ===================================================================== */
-
-/**
- * Regressão linear pelo método dos mínimos quadrados.
- * @param {number[]} xs - frequências em THz
- * @param {number[]} ys - tensões de corte em V
- * @returns {{a:number,b:number}|null} a = inclinação [V/THz], b = intercepto [V] - modificado para retornar com mais dados ! Igual a incerteza, também modificada
- */
 function ajusteLinear(xs, ys){
   const n = xs.length;
   if (n < 2) return null;
@@ -1076,20 +1307,17 @@ function ajusteLinear(xs, ys){
     sxx += (xs[i] - mx) ** 2;
     syy += (ys[i] - my) ** 2;
   }
-  if (sxx === 0) return null;
+  if (sxx <= 1e-12) return null;
 
   const a = sxy / sxx;
   const b = my - a * mx;
+  const r2 = syy > 1e-12 ? Math.min(1, (sxy * sxy) / (sxx * syy)) : 1;
 
-  // Qualidade do ajuste
-  const r2 = (sxy * sxy) / (sxx * syy);
+  return { a, b, r2, n };
+}
 
-  // Incertezas (regressão linear padrão)
-  const s2  = (syy - a * sxy) / (n - 2);   // variância residual
-  const sa  = Math.sqrt(s2 / sxx);         // incerteza da inclinação
-  const sb  = Math.sqrt(s2 * (1/n + mx*mx/sxx)); // incerteza do intercepto
-
-  return { a, b, sa, sb, r2, n };
+function filtrosDistintosRegistrados(){
+  return new Set(state.dados.map(d => d.filtro)).size;
 }
 
 /* ---- 4.1 Tabela ---- */
@@ -1103,31 +1331,28 @@ function atualizarTabela(){
     <tr>
       <td>${d.filtro}</td>
       <td class="num">${d.lambda}</td>
-      <td class="num">${d.nuTHz.toFixed(1)}</td>
+      <td class="num">${fmtBR(d.nuTHz, 1)}</td>
       <td class="num">${(d.intensidade*100).toFixed(0)}</td>
-      <td class="num">${d.U0.toFixed(3)}</td>
-      <td class="num">${d.Ec.toFixed(3)}</td>
+      <td class="num">${fmtBR(d.U0, 3)}</td>
+      <td class="num">${fmtBR(d.Ec, 3)}</td>
     </tr>`).join('');
 }
 
 /* ---- 4.2 Gráfico Plotly ---- */
 function atualizarGrafico(){
+  if (typeof Plotly === 'undefined') return;
   const xs = state.dados.map(d => d.nuTHz);
   const ys = state.dados.map(d => d.U0);
 
-  const traces = [];
-
-  // Pontos experimentais
-  traces.push({
+  const traces = [{
     x: xs, y: ys,
     mode: 'markers',
     type: 'scatter',
     name: 'Medições',
     marker: { size: 12, color: '#fbbf24', line: { color: '#0b1220', width: 1.5 } },
     hovertemplate: 'ν = %{x:.1f} THz<br>U₀ = %{y:.3f} V<extra></extra>'
-  });
+  }];
 
-  // Ajuste linear
   const fit = ajusteLinear(xs, ys);
   const x0 = 280, x1 = 830;
 
@@ -1141,26 +1366,24 @@ function atualizarGrafico(){
       hoverinfo: 'skip'
     });
 
-    // Ponto de corte com o eixo ν (U₀ = 0) → frequência de corte
     const nuC = -fit.b / fit.a;
     if (nuC > 0 && nuC < 900){
       traces.push({
         x: [nuC], y: [0],
         mode: 'markers',
-        name: 'ν de corte',
+        name: 'ν₀ de corte',
         marker: { size: 11, color: '#f87171', symbol: 'x', line: { width: 2 } },
         hovertemplate: 'ν₀ = %{x:.1f} THz<extra></extra>'
       });
     }
   }
 
-  // Reta "verdadeira" do aparato (referência didática)
   traces.push({
     x: [x0, x1],
     y: [H_OVER_E*1e12*x0 - W_OVER_E, H_OVER_E*1e12*x1 - W_OVER_E],
     mode: 'lines',
-    name: 'Reta do aparato',
-    line: { color: '#475569', width: 1.5, dash: 'dash' },
+    name: 'Reta teórica',
+    line: { color: '#64748b', width: 1.5, dash: 'dash' },
     hoverinfo: 'skip'
   });
 
@@ -1169,7 +1392,7 @@ function atualizarGrafico(){
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: claro ? 'rgba(246,244,238,0.6)' : 'rgba(12,16,23,0.55)',
     font: { color: claro ? '#18202c' : '#b6c0cf', size: 11, family: 'Plus Jakarta Sans, system-ui, sans-serif' },
-    margin: { l: 58, r: 18, t: 12, b: 52 },
+    margin: { l: 58, r: 18, t: 12, b: 56 },
     xaxis: {
       title: 'ν (THz)',
       gridcolor: claro ? 'rgba(24,38,58,0.10)' : 'rgba(226,232,240,0.09)',
@@ -1183,9 +1406,9 @@ function atualizarGrafico(){
       zeroline: true,
       zerolinecolor: claro ? 'rgba(24,38,58,0.34)' : 'rgba(226,232,240,0.28)',
       zerolinewidth: 2,
-      range: [-1.8, 2.3]
+      range: [-1.6, 2.2]
     },
-    legend: { orientation: 'h', y: -0.22, font: { size: 10 } },
+    legend: { orientation: 'h', y: -0.22, font: { size: 10.5 } },
     hovermode: 'closest'
   };
 
@@ -1200,68 +1423,589 @@ function atualizarResultados(){
   const fit = ajusteLinear(xs, ys);
 
   if (!fit){
-    box.innerHTML = '<div class="linha"><span>Registre ao menos 2 medições</span><b>—</b></div>';
+    box.innerHTML = '<div class="linha"><span>Registre ao menos 2 filtros distintos</span><b>—</b></div>';
     return;
   }
 
-  const hExp   = fit.a * 1e-12 * E_CHARGE;
-  const WexpV  = -fit.b;
-  const WexpJ  = WexpV * E_CHARGE;
-  const nuC    = -fit.b / fit.a;
-  const erro   = Math.abs(hExp - H_REF) / H_REF * 100;
-
-  // ───── NOVO: incerteza propagada e compatibilidade ─────
-  const hErr    = fit.sa * 1e-12 * E_CHARGE;             // σ_h em J·s
-  const compat  = Math.abs(hExp - H_REF) / hErr;         // desvios-σ em relação a h_ref
-  // ───────────────────────────────────────────────────────
+  const hExp  = fit.a * 1e-12 * E_CHARGE;
+  const WexpV = -fit.b;
+  const WexpJ = WexpV * E_CHARGE;
+  const nuC   = -fit.b / fit.a;
+  const erro  = Math.abs(hExp - H_REF) / H_REF * 100;
 
   box.innerHTML = `
-    <div class="linha"><span>Inclinação ΔU₀/Δν</span>
-      <b>${fit.a.toExponential(3)} V/THz</b></div>
-    <div class="linha"><span>= h/e</span>
-      <b>${(fit.a*1e-12).toExponential(3)} V·s</b></div>
-    <div class="linha"><span>Constante de Planck (h)</span>
-      <b>${hExp.toExponential(3)} J·s</b></div>
-    <div class="linha"><span>Valor de referência</span>
-      <b>${H_REF.toExponential(3)} J·s</b></div>
-    <div class="linha"><span>Erro relativo</span>
-      <b>${erro.toFixed(1)} %</b></div>
-    <div class="linha"><span>Função trabalho W</span>
-      <b>${WexpV.toFixed(2)} eV</b></div>
-    <div class="linha"><span>W em joules</span>
-      <b>${WexpJ.toExponential(3)} J</b></div>
-    <div class="linha"><span>Frequência de corte ν₀</span>
-      <b>${nuC.toFixed(1)} THz</b></div>
-    <div class="linha"><span>Nº de medições</span>
-      <b>${state.dados.length}</b></div>
+    <div class="linha"><span>Inclinação ΔU₀/Δν</span><b>${fmtSci(fit.a, 3)} V/THz</b></div>
+    <div class="linha"><span>= h/e</span><b>${fmtSci(fit.a * 1e-12, 3)} V·s</b></div>
+    <div class="linha"><span>Constante de Planck (h)</span><b>${fmtSci(hExp, 3)} J·s</b></div>
+    <div class="linha"><span>Valor de referência</span><b>${fmtSci(H_REF, 3)} J·s</b></div>
+    <div class="linha"><span>Erro relativo</span><b>${fmtBR(erro, 2)} %</b></div>
+    <div class="linha"><span>Função trabalho W</span><b>${fmtBR(WexpV, 2)} eV</b></div>
+    <div class="linha"><span>W em joules</span><b>${fmtSci(WexpJ, 3)} J</b></div>
+    <div class="linha"><span>Frequência de corte ν₀</span><b>${fmtBR(nuC, 1)} THz</b></div>
+    <div class="linha"><span>Coeficiente R²</span><b>${fmtBR(fit.r2, 5)}</b></div>
+    <div class="linha"><span>Nº de medições</span><b>${state.dados.length}</b></div>
   `;
-
-  // ───── NOVO: linhas adicionais com incerteza e qualidade ─────
-  box.innerHTML += `
-    <div class="linha"><span>h = (a ± σₐ)·e</span>
-      <b>(${hExp.toExponential(3)} ± ${hErr.toExponential(1)}) J·s</b></div>
-    <div class="linha"><span>R² do ajuste</span>
-      <b>${fit.r2.toFixed(5)}</b></div>
-    <div class="linha"><span>Compatibilidade com h teórico</span>
-      <b>${compat.toFixed(1)} σ</b></div>
-  `;
-  // ──────────────────────────────────────────────────────────────
 }
 
 /* =====================================================================
-   5. INICIALIZAÇÃO
+   5. AS 3 ETAPAS GUIADAS — 8 ATIVIDADES OFICIAIS (PROF. FÓTON)
+   ===================================================================== */
+const STORAGE_KEY = 'planck_foton_guiado_v1';
+
+const ATIVIDADES_META = [
+  { id: 1, kicker: 'Etapa 1 · 2 atividades', titulo: 'Efeito da Intensidade Luminosa', sub: 'Carregamento do capacitor em baixa intensidade e independência de U₀ frente à intensidade', mag: false },
+  { id: 2, kicker: 'Etapa 2 · 2 atividades', titulo: 'Influência da Frequência (Filtros de Cor)', sub: 'Comparação dos quatro filtros interferenciais e conservação de energia (E − Ec)', mag: true },
+  { id: 3, kicker: 'Etapa 3 · 4 atividades', titulo: 'Análise Gráfica e Determinação de h e W', sub: 'Reta U₀ × ν, constante de Planck h, função trabalho W e frequência de corte ν₀', mag: false }
+];
+
+const ETAPAS = [
+  {
+    id: 'a1_1', missao: 1, tag: 'Etapa 1 · Atividade 1 de 2',
+    titulo: 'Mínima intensidade e carregamento do capacitor',
+    humor: 'Curioso!', expressao: 'pensativo', destaque: 'ctrlIntensidade',
+    fala: 'Vamos começar observando o efeito da luz na fotocélula mesmo com pouquíssima intensidade! Deixe o diafragma de íris no mínimo, aguarde o voltímetro estabilizar e investigue de onde vêm as cargas que carregam o capacitor.',
+    experimentar: 'Mantenha o filtro Amarelo (578 nm) selecionado e reduza a intensidade luminosa ao valor mínimo (15 %) no controle do diafragma de íris. Aguarde a tensão estabilizar no voltímetro.',
+    investigar: '1. Por que o capacitor passou a ficar carregado?',
+    reacaoOk: 'Perfeito! Mesmo com a luz bem fraquinha em 15 %, o capacitor carregou até a tensão de corte. Registre sua explicação no Diário de Bordo!',
+    dica: 'Quando um capacitor está carregado, quer dizer que ele armazenou carga. De onde surgiram essas cargas?',
+    preset: { filtro: 0, intensidade: 0.15 },
+    detector: () => state.intensidade <= 0.16 && Math.abs(state.U - alvoU()) < 0.02
+  },
+  {
+    id: 'a1_2', missao: 1, tag: 'Etapa 1 · Atividade 2 de 2',
+    titulo: 'Variando a intensidade luminosa',
+    humor: 'Investigativo!', expressao: 'empolgado', destaque: 'ctrlIntensidade',
+    fala: 'Agora vamos testar uma das maiores surpresas da Física Quântica! Mantendo o mesmo filtro, aumente a intensidade em passos (por exemplo 15 %, 40 %, 70 % e 100 %) e registre ao menos 4 medições na tabela.',
+    experimentar: 'Com o mesmo filtro selecionado, ajuste pelo menos 4 valores diferentes de intensidade luminosa (de 15 % até 100 %) e clique em "Registrar medição" para cada um após a tensão estabilizar.',
+    investigar: '2. O que aconteceu com os valores de tensão marcados com o aumento da intensidade luminosa incidente no metal? O que isso indica sobre a energia cinética máxima dos elétrons ejetados?',
+    reacaoOk: 'Excelente coleta! Veja na tabela que a tensão de corte U₀ não mudou com a intensidade. Anote sua conclusão para encerrar a Etapa 1!',
+    dica: 'A energia do fóton depende da intensidade da luz?',
+    preset: { intensidade: 1.0 },
+    detector: () => state.dados.length >= 4
+  },
+  {
+    id: 'a2_1', missao: 2, tag: 'Etapa 2 · Atividade 1 de 2',
+    titulo: 'Comparando os quatro filtros na mesma intensidade',
+    humor: 'Espectral!', expressao: 'empolgado', destaque: 'filtros',
+    fala: 'Hora de trocar as cores da luz! Fixe a intensidade luminosa (por exemplo em 100 %), limpe a tabela se desejar com Resetar tudo, e registre uma medição para cada um dos quatro filtros: Amarelo, Verde, Azul e Violeta.',
+    experimentar: 'Mantenha a intensidade constante e registre uma medição para cada filtro interferencial (Amarelo 578 nm, Verde 546 nm, Azul 436 nm e Violeta 405 nm), acompanhando os valores de ν, E = hν e Ec = e·U₀.',
+    investigar: '1. Como o aumento da tensão de corte se relaciona com a energia dos fótons incidentes? E com a energia cinética máxima dos elétrons ejetados?',
+    reacaoOk: 'Ótimo! Os quatro filtros estão registrados na tabela e no gráfico. Compare como E = hν e U₀ cresceram juntos e registre sua análise!',
+    dica: 'Observe os valores de energia cinética marcados para cada filtro e observe a energia de cada fóton.',
+    preset: { filtro: 3, intensidade: 1.0 },
+    detector: () => filtrosDistintosRegistrados() >= 4
+  },
+  {
+    id: 'a2_2', missao: 2, tag: 'Etapa 2 · Atividade 2 de 2',
+    titulo: 'Conservação de energia no efeito fotoelétrico',
+    humor: 'Analítico!', expressao: 'eureka', destaque: 'readoutParams',
+    fala: 'Agora faça uma conta simples e reveladora: para cada um dos quatro filtros, subtraia a energia cinética máxima (Ec) da energia do fóton incidente E = hν. O que você descobre sobre essa diferença?',
+    experimentar: 'Compare os cartões de leitura (E = hν e e·U₀ = Ec) para os filtros Amarelo, Verde, Azul e Violeta e calcule a diferença E − Ec em eV para cada cor.',
+    investigar: '2. Você obteve valores distintos ou iguais? Se o fóton transfere totalmente sua energia para o elétron, para que serve a energia que você calculou?',
+    reacaoOk: 'Descoberta quântica na mão! A diferença E − Ec é constante para todas as cores e revela uma propriedade fundamental do metal. Registre sua resposta!',
+    dica: 'Para sair do metal, o elétron precisa receber energia?',
+    focoAlvo: 'readoutParams',
+    detector: () => filtrosDistintosRegistrados() >= 4 || state.dados.length >= 2
+  },
+  {
+    id: 'a3_1', missao: 3, tag: 'Etapa 3 · Atividade 1 de 4',
+    titulo: 'Construindo o gráfico U₀ × ν',
+    humor: 'Descoberta!', expressao: 'eureka', destaque: 'panelGrafico',
+    fala: 'Chegamos à análise gráfica! Com os quatro filtros registrados, observe os pontos alinhados no gráfico U₀ × ν. Por que eles formam uma linha reta perfeita?',
+    experimentar: 'Observe o gráfico U₀ × ν gerado com os quatro filtros registrados e compare a linha de ajuste com a equação do balanço de energia do efeito fotoelétrico.',
+    investigar: '1. Por que foi obtida uma reta? Explique com base na conservação de energia.',
+    reacaoOk: 'Muito bem! Os quatro pontos definem claramente a reta U₀ = (h/e)·ν − W/e. Registre sua explicação e vamos calcular h!',
+    dica: 'Lembre-se do “balanço de energia” envolvido entre um fóton e um elétron e compare com a forma da equação de primeiro grau (y = ax + b).',
+    focoAlvo: 'panelGrafico',
+    detector: () => filtrosDistintosRegistrados() >= 4
+  },
+  {
+    id: 'a3_2', missao: 3, tag: 'Etapa 3 · Atividade 2 de 4',
+    titulo: 'Calculando a constante de Planck (h)',
+    humor: 'Precisão!', expressao: 'empolgado', destaque: 'resultados',
+    fala: 'Agora é a sua vez de reproduzir uma das medições mais famosas da Física Moderna! Use a inclinação da reta U₀ × ν no painel de resultados para determinar a constante de Planck h.',
+    experimentar: 'Leia o coeficiente angular ΔU₀/Δν no painel "5 · Resultados do ajuste", converta THz para Hz (1 THz = 10¹² Hz) e multiplique pela carga elementar e = 1,602 × 10⁻¹⁹ C.',
+    investigar: '2. Qual o coeficiente angular obtido? Qual o valor da constante de Planck?',
+    reacaoOk: 'Cálculo pronto para conferência! Anote o coeficiente angular e o valor de h encontrados no seu Diário de Bordo!',
+    dica: 'Lembre-se de que a inclinação vale h/e e fique atento à conversão de THz para Hz.',
+    focoAlvo: 'resultados',
+    detector: () => filtrosDistintosRegistrados() >= 4
+  },
+  {
+    id: 'a3_3', missao: 3, tag: 'Etapa 3 · Atividade 3 de 4',
+    titulo: 'Determinando a função trabalho do metal (W)',
+    humor: 'Conexão!', expressao: 'pensativo', destaque: 'resultados',
+    fala: 'Olhe agora para o coeficiente linear da reta no painel de resultados! Ele guarda a função trabalho W do metal da fotocélula. Compare o valor obtido aqui com a subtração E − Ec que você fez na Etapa 2.',
+    experimentar: 'Verifique a função trabalho W (em eV e em joules) no painel "5 · Resultados do ajuste" e compare-a com a diferença E − Ec calculada na Etapa 2.',
+    investigar: '3. Com base no coeficiente linear da reta, qual a função trabalho do metal? Ela é igual ao valor calculado na Etapa 2? Por quê?',
+    reacaoOk: 'Conexão fechada! O coeficiente linear da reta reproduz exatamente a função trabalho W = 1,38 eV encontrada na Etapa 2. Registre sua conclusão!',
+    dica: 'A função trabalho é uma propriedade do metal.',
+    focoAlvo: 'resultados',
+    detector: () => filtrosDistintosRegistrados() >= 4
+  },
+  {
+    id: 'a3_4', missao: 3, tag: 'Etapa 3 · Atividade 4 de 4',
+    titulo: 'Frequência de corte (ν₀) e função trabalho',
+    humor: 'Cientista em ação!', expressao: 'comemorando', destaque: 'panelGrafico',
+    fala: 'Última atividade da expedição! Olhe o ponto vermelho "×" onde a reta do gráfico U₀ × ν cruza o eixo horizontal em U₀ = 0. Que limite físico esse ponto representa para o efeito fotoelétrico?',
+    experimentar: 'Localize o cruzamento da reta com o eixo das frequências (U₀ = 0) no gráfico e confira o valor de ν₀ no painel de resultados.',
+    investigar: '4. Por que a frequência de corte corresponde ao ponto em que U₀ = 0? Existe efeito fotoelétrico para frequências abaixo dela? Qual a relação disso com a função trabalho do metal?',
+    reacaoOk: 'Expedição completa! Registre sua explicação final sobre a frequência de corte para concluir as 3 etapas e desbloquear seu certificado!',
+    dica: 'Pense na conservação de energia.',
+    focoAlvo: 'panelGrafico',
+    detector: () => filtrosDistintosRegistrados() >= 4
+  }
+];
+
+let etapaAtualId = 'a1_1';
+let modoGuia = 'atividades';
+let progresso = { feitas: {}, notas: {} };
+let toastTimer = null;
+let fotonToastTimer = null;
+
+function etapaPorId(id){ return ETAPAS.find(e => e.id === id) || ETAPAS[0]; }
+
+function mostrarToast(msg){
+  const t = $('toastSim');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('mostrar');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('mostrar'), 3000);
+}
+
+function mostrarFalaFoton(msg, expressao = 'empolgado'){
+  const box = $('fotonToast');
+  if (!box || !window.ProfFoton) return;
+  $('fotonToastAvatar').innerHTML = ProfFoton.avatarSVG(expressao, 46);
+  $('fotonToastTexto').textContent = msg;
+  box.classList.add('mostrar');
+  clearTimeout(fotonToastTimer);
+  fotonToastTimer = setTimeout(() => box.classList.remove('mostrar'), 6000);
+}
+
+function aplicarModoGuia(novoModo, avisar = false){
+  modoGuia = novoModo === 'livre' ? 'livre' : 'atividades';
+  const livre = modoGuia === 'livre';
+  $('fotonHud').classList.toggle('oculto', livre);
+  $('btnToggleModoGuia').classList.toggle('ativo-livre', livre);
+  $('txtToggleModoGuia').textContent = livre ? 'Seguir etapas' : 'Modo livre';
+
+  if (livre){
+    destacarControle(null);
+    if (avisar){
+      mostrarFalaFoton('Ok, você está trocando para o modo livre, mas se precisar de mim estou aqui! Se divirta e busque conhecimento sempre!', 'empolgado');
+    }
+  } else {
+    atualizarHUD();
+    if (avisar){
+      mostrarFalaFoton('De volta às etapas guiadas! Vamos continuar nossa investigação juntos!', 'eureka');
+    }
+  }
+}
+
+function salvarProgresso(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progresso)); } catch (e) {}
+}
+function carregarProgresso(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d && typeof d === 'object'){
+      progresso.feitas = d.feitas || {};
+      progresso.notas = d.notas || {};
+    }
+  } catch (e) {}
+}
+
+function destacarControle(idGrupo){
+  document.querySelectorAll('.destaque-missao').forEach(el => el.classList.remove('destaque-missao'));
+  if (!idGrupo || modoGuia === 'livre') return;
+  const el = $(idGrupo);
+  if (el) el.classList.add('destaque-missao');
+}
+
+function atualizarHUD(){
+  const et = etapaPorId(etapaAtualId);
+  if (window.ProfFoton) $('hudAvatar').innerHTML = ProfFoton.avatarSVG(et.expressao, 56);
+  $('hudBadge').textContent = et.tag;
+  $('hudHumor').textContent = et.humor;
+  $('hudTitulo').textContent = et.titulo;
+  $('hudInvestigateText').textContent = et.investigar;
+
+  const btnPreset = $('btnAjustarPreset');
+  if (et.focoAlvo === 'panelGrafico') btnPreset.textContent = 'Ir ao gráfico U₀ × ν';
+  else if (et.focoAlvo === 'resultados') btnPreset.textContent = 'Ir aos resultados';
+  else if (et.focoAlvo === 'readoutParams') btnPreset.textContent = 'Ver energias (eV)';
+  else btnPreset.textContent = 'Ajustar para mim';
+
+  destacarControle(et.destaque);
+  avaliarDetectorAtividade();
+}
+
+function avaliarDetectorAtividade(){
+  const et = etapaPorId(etapaAtualId);
+  const hud = $('fotonHud');
+  const pill = $('hudStatusPill');
+  const fala = $('hudFala');
+  const btnReg = $('btnAbrirRegistro');
+  if (!et || !hud) return;
+
+  const ok = !!et.detector();
+  hud.classList.toggle('ajuste-ok', ok);
+  if (ok){
+    pill.textContent = 'Ajuste verificado!';
+    fala.textContent = et.reacaoOk;
+    btnReg.classList.remove('ouro');
+    btnReg.classList.add('ok-pulso');
+  } else {
+    pill.textContent = progresso.feitas[et.id] ? 'Atividade concluída' : 'Ajuste pendente';
+    fala.textContent = 'Execute o experimento no controle destacado para cumprir esta atividade e registrar sua descoberta.';
+    btnReg.classList.remove('ok-pulso');
+    btnReg.classList.add('ouro');
+  }
+}
+
+function abrirExplicacao(idEtapa){
+  etapaAtualId = idEtapa;
+  if (modoGuia === 'livre') aplicarModoGuia('atividades', false);
+  const et = etapaPorId(idEtapa);
+  if (window.ProfFoton) $('expModalAvatar').innerHTML = ProfFoton.avatarSVG(et.expressao, 62);
+  $('expModalBadge').textContent = et.tag;
+  $('expModalHumor').textContent = et.humor;
+  $('expModalTitulo').textContent = et.titulo;
+  $('expModalFala').textContent = et.fala;
+  $('expModalExperimentar').textContent = et.experimentar;
+  $('explicacaoModal').classList.add('aberto');
+  atualizarHUD();
+  renderizarMapaAtividades();
+}
+function fecharExplicacao(){ $('explicacaoModal').classList.remove('aberto'); }
+
+function abrirRegistro(){
+  const et = etapaPorId(etapaAtualId);
+  if (window.ProfFoton) $('regModalAvatar').innerHTML = ProfFoton.avatarSVG('pensativo', 62);
+  $('regModalBadge').textContent = et.tag;
+  $('regModalHumor').textContent = 'Diário de Bordo';
+  $('regModalTitulo').textContent = et.titulo;
+  $('regModalInvestigar').textContent = et.investigar;
+  $('regModalTextarea').value = progresso.notas[et.id] || '';
+  const dicaBox = $('regModalDica');
+  dicaBox.classList.remove('visivel');
+  dicaBox.textContent = '';
+  $('btnPedirDica').classList.toggle('oculto', !et.dica);
+  $('registroModal').classList.add('aberto');
+}
+function fecharRegistro(){ $('registroModal').classList.remove('aberto'); }
+
+function renderizarMapaAtividades(){
+  let concluidas = 0;
+  ETAPAS.forEach(et => { if (progresso.feitas[et.id]) concluidas++; });
+  $('progTexto').textContent = `${concluidas} / ${ETAPAS.length} atividades`;
+  $('progFill').style.width = `${Math.round((concluidas / ETAPAS.length) * 100)}%`;
+
+  if (window.MapaExpedicao && typeof MapaExpedicao.renderizar === 'function'){
+    MapaExpedicao.renderizar('#missoesGrid', {
+      estiloTrilha: 'feixe',
+      missoes: ATIVIDADES_META,
+      etapas: ETAPAS,
+      progresso: progresso,
+      etapaAtivaId: etapaAtualId,
+      aoClicarEtapa: (id) => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        abrirExplicacao(id);
+      },
+      aoEditarNota: (id) => {
+        etapaAtualId = id;
+        atualizarHUD();
+        renderizarMapaAtividades();
+        abrirRegistro();
+      }
+    });
+  }
+}
+
+function exportarDiario(){
+  const linhas = [
+    'DIÁRIO DE ANOTAÇÕES — DETERMINAÇÃO DA CONSTANTE DE PLANCK (PROF. FÓTON)',
+    '=======================================================================',
+    ''
+  ];
+  ATIVIDADES_META.forEach(a => {
+    linhas.push(`ETAPA ${a.id} — ${a.titulo.toUpperCase()}`);
+    linhas.push('-'.repeat(64));
+    ETAPAS.filter(e => e.missao === a.id).forEach(et => {
+      const nota = (progresso.notas[et.id] || '').trim();
+      linhas.push(`${et.tag} · ${et.titulo}`);
+      linhas.push(`Pergunta: ${et.investigar}`);
+      linhas.push(`Anotação: ${nota || '(não preenchida)'}`);
+      linhas.push('');
+    });
+  });
+  const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/plain;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'diario_de_anotacoes_constante_de_planck.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+$('btnToggleModoGuia').addEventListener('click', () => aplicarModoGuia(modoGuia === 'livre' ? 'atividades' : 'livre', true));
+$('btnFecharFotonToast').addEventListener('click', () => { $('fotonToast').classList.remove('mostrar'); clearTimeout(fotonToastTimer); });
+$('btnReverExplicacao').addEventListener('click', () => abrirExplicacao(etapaAtualId));
+$('btnComecarEtapa').addEventListener('click', fecharExplicacao);
+$('btnFecharExplicacao').addEventListener('click', fecharExplicacao);
+$('btnAbrirRegistro').addEventListener('click', abrirRegistro);
+$('btnCancelarRegistro').addEventListener('click', fecharRegistro);
+$('btnIrMapa').addEventListener('click', () => $('roteiro-investigacao').scrollIntoView({ behavior: 'smooth' }));
+
+$('btnAjustarPreset').addEventListener('click', () => {
+  const et = etapaPorId(etapaAtualId);
+  if (!et) return;
+  if (et.focoAlvo){
+    const alvoEl = $(et.focoAlvo);
+    if (alvoEl) alvoEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    mostrarToast('Painel em destaque para sua análise!');
+    return;
+  }
+  if (et.preset){
+    if (et.preset.intensidade !== undefined){
+      state.intensidade = et.preset.intensidade;
+      $('sliderInt').value = state.intensidade;
+      $('lblInt').textContent = Math.round(state.intensidade * 100) + ' %';
+    }
+    if (et.preset.filtro !== undefined){
+      selecionarFiltro(et.preset.filtro);
+    } else {
+      atualizarFeixes();
+      atualizarValores();
+    }
+    state.U = alvoU();
+    avaliarDetectorAtividade();
+    mostrarToast('Parâmetros sugeridos da atividade aplicados.');
+  }
+});
+
+$('btnPedirDica').addEventListener('click', () => {
+  const et = etapaPorId(etapaAtualId);
+  if (!et.dica) return;
+  const dicaBox = $('regModalDica');
+  dicaBox.textContent = et.dica;
+  dicaBox.classList.add('visivel');
+});
+
+$('btnSalvarRegistro').addEventListener('click', () => {
+  const et = etapaPorId(etapaAtualId);
+  const nota = $('regModalTextarea').value.trim();
+  const ehDev = Boolean(window.LabPerfil && typeof window.LabPerfil.ehModoDev === 'function' && window.LabPerfil.ehModoDev());
+  if (!ehDev && nota.length < 10){
+    mostrarToast('Escreva uma breve observação no Diário (mínimo de 10 caracteres) para registrar esta atividade.');
+    $('regModalTextarea').focus();
+    return;
+  }
+  progresso.notas[et.id] = nota || 'Registro rápido (Modo Desenvolvedor)';
+  progresso.feitas[et.id] = true;
+  salvarProgresso();
+  fecharRegistro();
+  renderizarMapaAtividades();
+
+  const todasConcluidas = ETAPAS.every(e => progresso.feitas[e.id]);
+  const idx = ETAPAS.findIndex(e => e.id === et.id);
+
+  if (todasConcluidas){
+    if (window.ProfFoton) $('concModalAvatar').innerHTML = ProfFoton.avatarSVG('comemorando', 62);
+    const slot = $('concEstrelasSlot');
+    if (window.LabEstrelas && typeof LabEstrelas.concluirSimulacao === 'function'){
+      const res = LabEstrelas.concluirSimulacao('planck', 3, obterMetaCertificadoSimulacao());
+      if (slot) slot.innerHTML = LabEstrelas.montarBannerConclusaoHTML(res);
+    }
+    atualizarBotaoCertificadoSim();
+    $('conclusaoModal').classList.add('aberto');
+  } else if (idx >= 0 && idx < ETAPAS.length - 1){
+    mostrarToast('Descoberta salva! Avançando para a próxima atividade.');
+    abrirExplicacao(ETAPAS[idx + 1].id);
+  } else {
+    const pendente = ETAPAS.find(e => !progresso.feitas[e.id]);
+    mostrarToast('Atividade salva! Conclua as atividades pendentes do roteiro para ganhar as 3 estrelas.');
+    if (pendente) abrirExplicacao(pendente.id);
+  }
+});
+
+function obterMetaCertificadoSimulacao(){
+  return {
+    titulo: 'Determinação da Constante de Planck (Efeito Fotoelétrico)',
+    totalEtapas: ATIVIDADES_META.length,
+    totalAtividades: ETAPAS.length,
+    etapas: ATIVIDADES_META.map(m => ({ titulo: m.titulo, tag: 'Etapa ' + m.id + ' ✓' }))
+  };
+}
+function abrirCertificadoSimulacaoAtual(){
+  if (window.LabEstrelas && typeof LabEstrelas.abrirCertificadoSimulacao === 'function'){
+    LabEstrelas.abrirCertificadoSimulacao('planck', obterMetaCertificadoSimulacao());
+  }
+}
+function atualizarBotaoCertificadoSim(){
+  const btn = $('btnBaixarCertificadoSim');
+  if (!btn) return;
+  const concluida = ETAPAS.every(e => progresso.feitas[e.id]) ||
+    (window.LabEstrelas && typeof LabEstrelas.simulacaoConcluida === 'function' && LabEstrelas.simulacaoConcluida('planck'));
+  btn.style.display = concluida ? '' : 'none';
+}
+
+$('btnFecharConclusao').addEventListener('click', () => $('conclusaoModal').classList.remove('aberto'));
+$('btnBaixarDiarioFinal').addEventListener('click', exportarDiario);
+$('btnBaixarCertificadoFinal').addEventListener('click', abrirCertificadoSimulacaoAtual);
+$('btnBaixarCertificadoSim').addEventListener('click', abrirCertificadoSimulacaoAtual);
+$('btnExportarDiario').addEventListener('click', exportarDiario);
+$('btnLimparRoteiro').addEventListener('click', () => {
+  if (!confirm('Limpar todas as marcações e anotações do Diário de Bordo?')) return;
+  progresso = { feitas: {}, notas: {} };
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  etapaAtualId = 'a1_1';
+  renderizarMapaAtividades();
+  atualizarHUD();
+  mostrarToast('Progresso limpo.');
+});
+
+/* =====================================================================
+   6. TOUR INICIAL DE CARACTERIZAÇÃO (15 PASSOS · prof-foton.js)
+   ===================================================================== */
+const PASSOS_TOUR = [
+  {
+    secao: 'Boas-vindas', humor: 'Empolgado!', expressao: 'empolgado',
+    titulo: 'Olá! Eu sou o Prof. Fóton!',
+    texto: 'Olá! Eu sou o Prof. Fóton e vou guiar você na Determinação da Constante de Planck. Antes das etapas, vamos conhecer rapidamente cada parte da bancada óptica e do circuito de medição!',
+    pos: 'pos-centro'
+  },
+  {
+    secao: 'Bancada 1/7', humor: 'Fonte de luz!', expressao: 'neutro',
+    titulo: 'Lâmpada de Mercúrio (Hg)',
+    texto: 'Esta é a lâmpada de mercúrio, nossa fonte luminosa. Ela emite luz com comprimentos de onda bem definidos, que serão selecionados pelos filtros mais adiante na bancada.',
+    dom: 'benchSvg', svgAlvo: 'lamp', pos: 'pos-abaixo'
+  },
+  {
+    secao: 'Bancada 2/7', humor: 'Abertura!', expressao: 'pensativo',
+    titulo: 'Diafragma de Íris',
+    texto: 'O diafragma de íris controla a quantidade de luz que passa para o restante da bancada, regulando a intensidade luminosa do feixe sem mudar a cor da luz.',
+    dom: 'benchSvg', svgAlvo: 'iris', pos: 'pos-abaixo'
+  },
+  {
+    secao: 'Bancada 3/7', humor: 'Foco!', expressao: 'neutro',
+    titulo: 'Lente Convergente',
+    texto: 'A lente convergente (f = 100 mm) direciona e concentra o feixe de luz ao longo do trilho óptico para que ele chegue bem alinhado aos filtros e à fotocélula.',
+    dom: 'benchSvg', svgAlvo: 'lente', pos: 'pos-abaixo'
+  },
+  {
+    secao: 'Bancada 4/7', humor: 'Cores!', expressao: 'empolgado',
+    titulo: 'Tambor de Filtros Interferenciais',
+    texto: 'O tambor de filtros permite escolher uma única cor de luz por vez: Amarelo (578 nm), Verde (546 nm), Azul (436 nm) ou Violeta (405 nm), selecionando exatamente a frequência dos fótons.',
+    dom: 'benchSvg', svgAlvo: 'tambor', pos: 'pos-abaixo'
+  },
+  {
+    secao: 'Bancada 5/7', humor: 'Quântico!', expressao: 'eureka',
+    titulo: 'Fotocélula e Fotoelétrons',
+    texto: 'Na fotocélula acontece o efeito fotoelétrico! Quando os fótons atingem o cátodo metálico, elétrons são ejetados: essas partículas azuis em movimento lá dentro são os fotoelétrons viajando em direção ao ânodo. A quantidade delas cresce com a intensidade da luz, sua velocidade depende da cor (frequência) do filtro e, quando o capacitor atinge a tensão de corte U₀, o campo elétrico contrário freia esses elétrons e os faz retornar ao cátodo!',
+    dom: 'benchSvg', svgAlvo: 'fotocelula', pos: 'pos-abaixo'
+  },
+  {
+    secao: 'Bancada 6/7', humor: 'Teste!', expressao: 'pensativo',
+    titulo: 'Controle de Intensidade Luminosa',
+    texto: 'Com este controle deslizante você abre ou fecha o diafragma de íris entre 15 % e 100 %. Assim podemos testar se a intensidade luminosa altera ou não a tensão de corte U₀.',
+    dom: 'ctrlIntensidade', pos: 'pos-abaixo'
+  },
+  {
+    secao: 'Bancada 7/7', humor: 'Leituras!', expressao: 'eureka',
+    titulo: 'Parâmetros da Luz e Energia',
+    texto: 'Estes quatro cartões mostram em tempo real o comprimento de onda λ, a frequência ν, a energia de cada fóton (E = hν) e a energia cinética máxima correspondente à tensão medida (e·U₀ = Ec).',
+    dom: 'readoutParams', pos: 'pos-abaixo'
+  },
+  {
+    secao: 'Circuito 1/3', humor: 'Medição!', expressao: 'neutro',
+    titulo: 'Voltímetro e Display Digital',
+    texto: 'O voltímetro analógico e o visor digital acompanham a tensão no capacitor do amplificador eletrométrico. Quando o ponteiro estabiliza, temos o valor da tensão de corte U₀.',
+    dom: 'boxVoltimetro', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Circuito 2/3', humor: 'Zerar!', expressao: 'pensativo',
+    titulo: 'Descarregar Capacitor',
+    texto: 'Segurando este botão, você fecha a chave de descarga e zera a tensão do capacitor. Ao soltá-lo, os fotoelétrons voltam a carregar o capacitor até U₀.',
+    dom: 'btnChave', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Circuito 3/3', humor: 'Coleta!', expressao: 'empolgado',
+    titulo: 'Registrar Medição',
+    texto: 'Assim que o capacitor estabilizar, clique em Registrar medição para salvar o filtro, a intensidade, a tensão de corte U₀ e a energia cinética na tabela e no gráfico.',
+    dom: 'btnRegistrar', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Dados 1/2', humor: 'Gráfico!', expressao: 'eureka',
+    titulo: 'Gráfico U₀ × ν',
+    texto: 'Cada medição registrada aparece aqui no gráfico da tensão de corte U₀ em função da frequência ν. Com dois ou mais filtros, a reta ajustada e a frequência de corte ν₀ surgem automaticamente!',
+    dom: 'panelGrafico', pos: 'pos-direita'
+  },
+  {
+    secao: 'Dados 2/2', humor: 'Organizado!', expressao: 'neutro',
+    titulo: 'Tabela de Medições',
+    texto: 'Todas as suas leituras ficam organizadas nesta tabela com filtro, comprimento de onda, frequência, intensidade, tensão de corte U₀ e energia cinética Ec.',
+    dom: 'boxTabela', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Painel 1/2', humor: 'Ajuste!', expressao: 'empolgado',
+    titulo: 'Resultados do Ajuste Linear',
+    texto: 'Este quadro resume o coeficiente angular ΔU₀/Δν (= h/e), o valor calculado da constante de Planck h, a função trabalho W do metal e a frequência de corte ν₀.',
+    dom: 'resultados', pos: 'pos-esquerda'
+  },
+  {
+    secao: 'Painel 2/2', humor: 'Pronto!', expressao: 'comemorando',
+    titulo: 'Exportar CSV e Resetar Tudo',
+    texto: 'Por fim, aqui você pode exportar sua tabela em CSV ou reiniciar toda a simulação. Agora você já conhece cada detalhe da bancada, vamos começar as três etapas!',
+    dom: 'boxAcoesDados', pos: 'pos-esquerda'
+  }
+];
+
+if (window.ProfFoton && typeof ProfFoton.iniciarTour === 'function'){
+  ProfFoton.iniciarTour(PASSOS_TOUR, {
+    botaoAbrir: 'btnExplicarExperimento',
+    textoConcluir: 'Iniciar Etapa 1 →',
+    aoEntrar: (passo) => {
+      aplicarDestaqueSvg(passo.svgAlvo || null);
+    },
+    aoEncerrar: () => {
+      aplicarDestaqueSvg(null);
+      abrirExplicacao(etapaAtualId);
+    }
+  });
+}
+
+/* =====================================================================
+   7. INICIALIZAÇÃO
    ===================================================================== */
 (function init(){
-  state.offset = novoOffset();
+  carregarProgresso();
+  const primeiraPendente = ETAPAS.find(e => !progresso.feitas[e.id]);
+  if (primeiraPendente) etapaAtualId = primeiraPendente.id;
+
   selecionarFiltro(0);
   atualizarFeixes();
   atualizarValores();
   atualizarTabela();
   atualizarGrafico();
   atualizarResultados();
-  atualizarStatus('Ligue a lâmpada de mercúrio e aguarde ~10 min para estabilizar.', 'wait');
+  renderizarMapaAtividades();
+  atualizarHUD();
+  atualizarBotaoCertificadoSim();
   requestAnimationFrame(loop);
 })();
+
+window.addEventListener('load', () => {
+  if (window.ProfFoton && typeof ProfFoton.abrirTour === 'function') {
+    ProfFoton.abrirTour();
+  }
+});
 
 /* ===================== SISTEMA DE TEMA SINCRONIZADO ===================== */
 (function initTema(){
@@ -1287,7 +2031,5 @@ function atualizarResultados(){
   atualizarRotulo();
 })();
 </script>
-<script src="../../banco-estrelas.js"></script>
-<script src="../../sistema-insignias.js"></script>
 </body>
 </html>

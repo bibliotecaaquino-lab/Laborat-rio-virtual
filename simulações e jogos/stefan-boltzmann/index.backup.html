@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lei de Stefan-Boltzmann — Laboratório Virtual de Estrutura da Matéria (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
+
+<!-- Aplica o tema salvo antes da primeira pintura (evita flash de cor) -->
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
+</script>
+
+<!-- Tipografia editorial (Google Fonts) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Configuração e carregamento do MathJax para renderização de fórmulas físicas -->
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+  :root, [data-tema="escuro"] {
+    --bg: #0c1017;
+    --bg-elevado: #121822;
+    --bg-card: #141b26;
+    --bg-card-hover: #192230;
+    --bg-topbar: rgba(12, 16, 23, 0.86);
+    --bg-item: rgba(12, 16, 23, 0.55);
+    --grade-cor: rgba(255, 255, 255, 0.022);
+    --grade-tam: 64px;
+    --borda: rgba(226, 232, 240, 0.09);
+    --borda-forte: rgba(226, 232, 240, 0.18);
+    --txt: #f1efe9;
+    --txt-2: #b6c0cf;
+    --muted: #7c889b;
+    --accent: #6cb4ee;
+    --ouro: #e5a93c;
+    --btn-pri-bg: #f1efe9;
+    --btn-pri-txt: #0c1017;
+
+    --accent-soft: rgba(108, 180, 238, 0.12);
+    --accent-borda: rgba(108, 180, 238, 0.34);
+    --ouro-soft: rgba(229, 169, 60, 0.12);
+    --ouro-borda: rgba(229, 169, 60, 0.34);
+    --ok-txt: #86efac;
+    --err-txt: #fca5a5;
+    --err-bg: rgba(239, 68, 68, 0.10);
+    --err-borda: rgba(248, 113, 113, 0.32);
+    --luz-1: rgba(108, 180, 238, 0.055);
+    --luz-2: rgba(229, 169, 60, 0.04);
+    --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+
+    --panel: var(--bg-card);
+    --panel-2: var(--bg-item);
+    --border: var(--borda);
+    --text: var(--txt);
+    --accent-2: var(--accent);
+    --danger: var(--err-txt);
+    --ok: var(--ok-txt);
+  }
+
+  [data-tema="claro"] {
+    --bg: #f6f4ee;
+    --bg-elevado: #fbfaf6;
+    --bg-card: #fffdf9;
+    --bg-card-hover: #ffffff;
+    --bg-topbar: rgba(246, 244, 238, 0.88);
+    --bg-item: #f6f4ee;
+    --grade-cor: rgba(20, 50, 90, 0.045);
+    --grade-tam: 48px;
+    --borda: rgba(24, 38, 58, 0.11);
+    --borda-forte: rgba(24, 38, 58, 0.22);
+    --txt: #18202c;
+    --txt-2: #465366;
+    --muted: #6c788b;
+    --accent: #14539a;
+    --ouro: #b46918;
+    --btn-pri-bg: #18202c;
+    --btn-pri-txt: #fffdf9;
+
+    --accent-soft: rgba(20, 83, 154, 0.08);
+    --accent-borda: rgba(20, 83, 154, 0.28);
+    --ouro-soft: rgba(180, 105, 24, 0.09);
+    --ouro-borda: rgba(180, 105, 24, 0.30);
+    --ok-txt: #166534;
+    --err-txt: #991b1b;
+    --err-bg: rgba(185, 28, 28, 0.06);
+    --err-borda: rgba(185, 28, 28, 0.26);
+    --luz-1: rgba(20, 83, 154, 0.045);
+    --luz-2: rgba(180, 105, 24, 0.035);
+    --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+
+    --panel: var(--bg-card);
+    --panel-2: var(--bg-item);
+    --border: var(--borda);
+    --text: var(--txt);
+    --accent-2: var(--accent);
+    --danger: var(--err-txt);
+    --ok: var(--ok-txt);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--txt);
+    line-height: 1.6;
+    min-height: 100vh;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    background-image:
+      linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+    background-size: var(--grade-tam) var(--grade-tam);
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+      radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+  }
+
+  .ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+  .ico-sm { width: 14px; height: 14px; }
+
+  /* ===================== TOPBAR INSTITUCIONAL ===================== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: var(--bg-topbar);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--borda);
+  }
+  .topbar__inner {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topbar__marca {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--txt);
+    min-width: 0;
+  }
+  .topbar__icone {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--borda-forte);
+    background: var(--bg-card);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .topbar__icone img { width: 26px; height: 26px; object-fit: contain; display: block; }
+  .topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
+  .topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
+  .topbar__inst { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.02em; }
+  .topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--borda);
+    background: var(--bg-card);
+    color: var(--txt-2);
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+    white-space: nowrap;
+  }
+  .btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+  .btn-tema .ico-lua { display: none; }
+  .btn-tema .ico-sol { display: inline-block; }
+  [data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+  [data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+  /* ===================== CABEÇALHO EDITORIAL ===================== */
+  .exp-header {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 24px 28px 12px;
+  }
+  .exp-header__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ouro);
+    margin-bottom: 8px;
+  }
+  .exp-header h1 {
+    margin: 0 0 6px;
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--txt);
+  }
+  .exp-header h1 em { font-style: italic; color: var(--accent); }
+  .exp-header__sub { margin: 0; color: var(--txt-2); font-size: 0.92rem; max-width: 78ch; }
+
+  .app {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 16px;
+    padding: 14px 28px 18px;
+    max-width: 1520px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1250px) {
+    .app { grid-template-columns: 290px 1fr; }
+    .graph-panel { grid-column: 1 / -1; }
+  }
+  @media (max-width: 780px) {
+    .app { grid-template-columns: 1fr; padding: 12px 16px; }
+    .exp-header, .topbar__inner { padding-left: 16px; padding-right: 16px; }
+    .graph-panel { grid-column: auto; }
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--sombra-card);
+  }
+
+  .panel h2 {
+    margin: 0 0 12px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .control-group { margin-bottom: 16px; }
+  .control-group label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--txt-2);
+    margin-bottom: 2px;
+  }
+  .control-group .value {
+    display: block;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: var(--ouro);
+    font-weight: 500;
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 6px;
+  }
+  .control-group.amb .value { color: var(--accent); }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--ouro);
+    height: 24px;
+  }
+  input[type="range"].cool { accent-color: var(--accent); }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .btn-row.full { grid-template-columns: 1fr; }
+
+  .panel button {
+    background: var(--bg-item);
+    color: var(--txt);
+    border: 1px solid var(--borda-forte);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    font-family: inherit;
+  }
+  .panel button:hover:not(:disabled) {
+    background: var(--bg-card-hover);
+    border-color: var(--accent-borda);
+  }
+  .panel button:active:not(:disabled) { transform: translateY(1px); }
+  .panel button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .panel button.primary { background: var(--btn-pri-bg); border-color: var(--btn-pri-bg); color: var(--btn-pri-txt); font-weight: 600; }
+  .panel button.primary:hover:not(:disabled) { opacity: 0.92; }
+  .panel button.cool { border-color: var(--accent-borda); color: var(--accent); background: var(--accent-soft); }
+  .panel button.cool:hover:not(:disabled) { border-color: var(--accent); }
+  .panel button.danger { border-color: var(--err-borda); color: var(--err-txt); background: var(--err-bg); }
+  .panel button.danger:hover:not(:disabled) { filter: brightness(1.06); }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--txt-2);
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .checkbox-row input { accent-color: var(--accent); cursor: pointer; }
+
+  select {
+    width: 100%;
+    background: var(--bg-item);
+    color: var(--txt);
+    border: 1px solid var(--borda-forte);
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 0.82rem;
+    font-family: inherit;
+  }
+
+  .visual-panel { display: flex; flex-direction: column; gap: 10px; }
+
+  #scene {
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    display: block;
+    border-radius: 10px;
+    background: #0d1117;
+    border: 1px solid var(--borda);
+  }
+
+  .readouts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .readout {
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-width: 0;
+  }
+  .readout .label {
+    display: block;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.66rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .readout .value {
+    display: block;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.96rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--txt);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .readout .value.accent { color: var(--ouro); }
+  .readout .value.accent-2 { color: var(--accent); }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--txt-2);
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .status-bar #valStatus { flex: 1; }
+  .status-bar #sweepTime {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    color: var(--ouro);
+    font-weight: 600;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--muted); flex-shrink: 0;
+  }
+  .dot.on { background: var(--ok-txt); }
+  .dot.heat { background: var(--ouro); }
+  .dot.cool { background: var(--accent); }
+
+  .sweep-track {
+    display: none;
+    height: 4px;
+    background: var(--borda);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .sweep-track.active { display: block; }
+  .sweep-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--ouro);
+    border-radius: 2px;
+    transition: width 0.15s linear;
+  }
+  .sweep-fill.cool { background: var(--accent); }
+
+  .intensity-track {
+    height: 8px;
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .intensity-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #7a2a00, #d97706, #e5a93c);
+    border-radius: 4px;
+    transition: width 0.2s ease;
+  }
+
+  .graph-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--txt-2);
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+  .graph-meta span strong { color: var(--txt); font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+  #plot { width: 100%; height: 390px; }
+
+  /* Tabela de valores coletados abaixo do gráfico */
+  .table-box {
+    margin-top: 14px;
+    border-top: 1px solid var(--borda);
+    padding-top: 12px;
+  }
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .table-header h3 {
+    margin: 0;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .table-wrap {
+    max-height: 220px;
+    overflow: auto;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: var(--bg-item);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--borda);
+    white-space: nowrap;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-elevado);
+    color: var(--accent);
+    font-weight: 500;
+    z-index: 1;
+  }
+  tr:last-child td { border-bottom: none; }
+  .empty-row {
+    text-align: center;
+    color: var(--muted);
+    padding: 16px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  .btn-del {
+    padding: 2px 7px;
+    font-size: 0.72rem;
+    border-radius: 5px;
+    background: transparent;
+    border-color: var(--err-borda);
+    color: var(--err-txt);
+  }
+  .btn-del:hover {
+    background: var(--err-bg);
+    border-color: var(--err-txt);
+  }
+
+  .theory, .tasks {
+    max-width: 1520px;
+    margin: 0 auto 16px;
+    padding: 0 28px;
+  }
+  @media (max-width: 780px) {
+    .theory, .tasks { padding: 0 16px; }
+  }
+  .theory .panel, .tasks .panel { padding: 22px 26px; }
+  .theory h3 {
+    margin: 18px 0 8px;
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 600;
+    font-size: 1.12rem;
+    color: var(--txt);
+  }
+  .theory h3:first-child { margin-top: 0; }
+  .theory p { margin: 8px 0; color: var(--txt-2); font-size: 0.92rem; }
+  .theory ul { color: var(--txt-2); font-size: 0.92rem; padding-left: 22px; }
+  .theory li { margin: 4px 0; }
+  .eq {
+    background: var(--bg-item);
+    border-left: 3px solid var(--accent);
+    padding: 10px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0;
+    overflow-x: auto;
+    font-size: 1.05rem;
+  }
+
+  .tasks ol { color: var(--txt-2); font-size: 0.92rem; padding-left: 22px; }
+  .tasks li { margin: 10px 0; }
+
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg-card);
+    border: 1px solid var(--ouro-borda);
+    color: var(--txt);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 100;
+    max-width: 90vw;
+    text-align: center;
+    box-shadow: var(--sombra-card);
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .flash { animation: flash 0.5s ease; }
+  @keyframes flash {
+    0% { background: var(--ouro-soft); }
+    100% { background: transparent; }
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 20px;
+  }
+  @media (max-width: 640px) { .btn-top__txt-hide { display: none; } }
+</style>
+</head>
+<body>
+
+<!-- ============================ TOPBAR ============================ -->
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html">
+      <span class="topbar__icone" aria-hidden="true">
+        <img src="../../logo_atomo.png" alt="">
+      </span>
+      <span class="topbar__texto">
+        <span class="topbar__nome">Laboratório Virtual de Estrutura da Matéria</span>
+        <span class="topbar__inst">FCT Unesp · Presidente Prudente</span>
+      </span>
+    </a>
+
+    <div class="topbar__acoes">
+      <a class="btn-top" href="../../experimentos.html?id=lei-stefan-boltzmann">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span class="btn-top__txt-hide">Voltar à teoria</span>
+      </a>
+
+      <button class="btn-top btn-tema" id="btnTema" type="button" aria-label="Alternar tema claro ou escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Claro</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============================ CABEÇALHO EDITORIAL ============================ -->
+<section class="exp-header">
+  <div class="exp-header__kicker">
+    <span>Radiação Térmica</span>
+    <span>·</span>
+    <span>Licenciatura em Física · Física Moderna</span>
+  </div>
+  <h1>Lei de <em>Stefan-Boltzmann</em></h1>
+  <p class="exp-header__sub">
+    Medição da intensidade radiante de um corpo negro em função da temperatura absoluta T com termopilha de Moll.
+  </p>
+</section>
+
+<main class="app">
+
+  <aside class="panel controls">
+    <h2>Controles</h2>
+
+    <!-- CORREÇÃO 4: Atributo min do slider de temperatura alterado de 293 para 300 K -->
+    <div class="control-group">
+      <label for="tempSlider">Temperatura do forno (T)</label>
+      <span class="value" id="tempLabel" aria-live="polite">26,9 °C (300,0 K)</span>
+      <input type="range" id="tempSlider" min="300" max="750" step="1" value="300" aria-label="Temperatura do forno">
+    </div>
+
+    <div class="control-group amb">
+      <label for="ambSlider">Temperatura ambiente (T₀)</label>
+      <span class="value" id="ambLabel" aria-live="polite">23,9 °C (297,0 K)</span>
+      <input type="range" id="ambSlider" class="cool" min="280" max="310" step="0.5" value="297" aria-label="Temperatura ambiente">
+    </div>
+
+    <!-- CORREÇÃO 10: Seletor de velocidade da varredura -->
+    <div class="control-group">
+      <label for="speedSelect">Velocidade da varredura</label>
+      <select id="speedSelect">
+        <option value="0.5">×0,5 (Lenta - 10 min)</option>
+        <option value="1" selected>×1 (Normal - 5 min)</option>
+        <option value="2">×2 (Rápida - 2,5 min)</option>
+      </select>
+    </div>
+
+    <div class="btn-row">
+      <button id="btnHeat" class="primary" title="Varredura automática até 750 K, registrando a cada 25 K">▶ Aquecer</button>
+      <button id="btnCool" class="cool" title="Varredura automática até 300 K, registrando a cada 25 K">◀ Resfriar</button>
+    </div>
+    <div class="btn-row">
+      <button id="btnMeasure" title="Registrar a leitura atual manualmente">📌 Medir agora</button>
+      <button id="btnStop" title="Interromper a varredura em andamento">■ Parar</button>
+    </div>
+
+    <div class="control-group" style="margin-top:16px;">
+      <label for="xAxisSelect">Eixo X do gráfico</label>
+      <select id="xAxisSelect">
+        <option value="T4" selected>T⁴ − T₀⁴ (×10¹⁰ K⁴)</option>
+        <option value="T">Temperatura T (K)</option>
+      </select>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="deviationCheck" checked>
+      Simular desvios sistemáticos (com / sem)
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="showTheory" checked>
+      Mostrar curva teórica
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="showFit" checked>
+      Mostrar ajuste linear (em T⁴ − T₀⁴)
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="glassCheck">
+      Janela de vidro instalada
+    </label>
+
+    <div class="btn-row full" style="margin-top:14px;">
+      <button id="btnExport" title="Baixar os pontos medidos em CSV">⬇ Exportar dados (CSV)</button>
+    </div>
+    <div class="btn-row full">
+      <button id="btnReset" class="danger" title="Restaurar todos os valores iniciais">⟲ Resetar</button>
+    </div>
+
+    <div style="margin-top:16px; font-size:0.78rem; color:var(--muted);">
+      <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+        <span>Intensidade relativa (em relação a 750 K)</span>
+        <span id="intensityPct">0 %</span>
+      </div>
+      <div class="intensity-track"><div class="intensity-fill" id="intensityBar"></div></div>
+    </div>
+  </aside>
+
+  <section class="panel visual-panel">
+    <h2>Montagem experimental</h2>
+    <canvas id="scene" role="img" aria-label="Esquema animado do forno de corpo negro, tela, termopilha e microvoltímetro"></canvas>
+
+    <!-- v3.2: aria-live removido de valT, valdT4, valU e sweepTime para não sobrecarregar leitores de tela no loop -->
+    <div class="readouts">
+      <div class="readout">
+        <span class="label">Temperatura do forno (T)</span>
+        <span class="value accent" id="valT">26,9 °C (300,0 K)</span>
+      </div>
+      <div class="readout">
+        <span class="label">Temperatura ambiente (T₀)</span>
+        <span class="value accent-2" id="valT0">23,9 °C (297,0 K)</span>
+      </div>
+      <div class="readout">
+        <span class="label">T⁴ − T₀⁴</span>
+        <span class="value" id="valdT4">0,00 ×10¹⁰ K⁴</span>
+      </div>
+      <div class="readout" id="uReadout">
+        <span class="label">Tensão na termopilha (U)</span>
+        <span class="value accent" id="valU">0,000 mV</span>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span class="dot" id="statusDot"></span>
+      <span id="valStatus">Forno desligado — em equilíbrio com o ambiente</span>
+      <span id="sweepTime"></span>
+    </div>
+    <div class="sweep-track" id="sweepTrack">
+      <div class="sweep-fill" id="sweepFill"></div>
+    </div>
+  </section>
+
+  <section class="panel graph-panel">
+    <h2 id="plotTitle">U (mV) em função de T⁴ − T₀⁴</h2>
+    <!-- CORREÇÃO 5: Rótulos esclarecendo que o ajuste linear pertence a T⁴ - T₀⁴ -->
+    <div class="graph-meta">
+      <span>Pontos: <strong id="metaCount">0</strong></span>
+      <span id="spanSlope">Inclinação (a) em T⁴ − T₀⁴: <strong id="metaSlope">—</strong></span>
+      <span id="spanR2">R² (ajuste em T⁴): <strong id="metaR2">—</strong></span>
+      <span>Desvios: <strong id="metaDev">Ativados</strong></span>
+    </div>
+    <div id="plot"></div>
+
+    <div class="table-box">
+      <div class="table-header">
+        <h3>Valores coletados</h3>
+        <span style="font-size:0.75rem; color:var(--muted);" id="tableHint">0 registros</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Modo</th>
+              <th>Forno T</th>
+              <th>Ambiente T₀</th>
+              <th>T⁴ − T₀⁴ (×10¹⁰ K⁴)</th>
+              <th>U (mV)</th>
+              <th>Desvio / Vidro</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody">
+            <tr><td colspan="8" class="empty-row">Nenhum valor coletado ainda. Use “Medir agora” ou inicie uma varredura.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<section class="theory">
+  <div class="panel">
+    <h2>Explicação física</h2>
+
+    <h3>Radiação do corpo negro</h3>
+    <p>
+      Todo corpo emite radiação eletromagnética térmica. Um <strong>corpo negro</strong> absorve
+      completamente a radiação em todos os comprimentos de onda e possui a maior emissividade possível
+      na mesma temperatura. A Lei de Stefan-Boltzmann estabelece que a emitância radiante total
+      cresce com a quarta potência da temperatura absoluta:
+    </p>
+    <div class="eq">$$M = \sigma T^4 \qquad \sigma = 5{,}67 \times 10^{-8}\ \frac{\text{W}}{\text{m}^2\,\text{K}^4}$$</div>
+
+    <h3>O papel da temperatura ambiente (T₀) e da termopilha</h3>
+    <p>
+      Ao mesmo tempo em que o corpo negro à temperatura $T$ emite radiação, ele também absorve
+      radiação do ambiente à temperatura $T_0$. A termopilha de Moll possui pontos de medição
+      expostos à radiação e pontos de comparação à temperatura ambiente, fornecendo uma medida
+      relativa da <strong>emitância efetiva</strong> $M'$ (diferença líquida entre emissão e absorção):
+    </p>
+    <div class="eq">$$M' = \sigma\left(T^4 - T_0^4\right) \qquad \Longrightarrow \qquad U = k\,M' = k\,\sigma\left(T^4 - T_0^4\right)$$</div>
+    <p>
+      Quando $T = T_0$, há equilíbrio radiativo com o ambiente e $U = 0$ (na simulação, perto do equilíbrio $T \approx T_0$, a leitura oscila em torno de zero por ruído térmico — a termopilha real também apresenta esse comportamento). Caso o forno esteja mais frio que o ambiente ($T < T_0$),
+      a termopilha absorve mais radiação do que emite, registrando tensões $U < 0$ (valores negativos fisicamente válidos).
+      Ao plotar $U$ contra $(T^4 - T_0^4)$ (com $T_0$ constante), obtém-se uma reta cuja inclinação corresponde a
+      $k\sigma \times 10^{10}\ \text{K}^4$.
+    </p>
+
+    <h3>Detalhes experimentais importantes</h3>
+    <ul>
+      <li>A <strong>tela</strong> do acessório de corpo negro garante que apenas a radiação do cilindro de latão seja medida, bloqueando a parede externa do forno.</li>
+      <li>A <strong>janela de vidro</strong> absorve mais radiação de onda longa do que de onda curta, distorcendo a medição; por isso deve ser removida no experimento acima de 400 °C.</li>
+      <li>Pequenos desvios em relação à reta ideal podem surgir por <strong>perdas por convecção e radiação</strong> para o ambiente e por possível <strong>acúmulo de calor nos pontos de comparação</strong> da termopilha em temperaturas mais altas.</li>
+      <li>A medição é sensível a correntes de ar, variações de $T_0$, calor corporal, reflexões em superfícies claras e luz externa.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="tasks">
+  <div class="panel">
+    <h2>Tarefas e questões para o aluno</h2>
+    <ol>
+      <li>Execute a varredura de aquecimento e a de resfriamento. Compare as duas séries de pontos no gráfico. Elas coincidem? O que isso indica sobre a reprodutibilidade do experimento?</li>
+      <li>Por que a tensão medida é proporcional a $(T^4 - T_0^4)$ e não simplesmente a $T^4$? O que acontece com $U$ para uma mesma temperatura do forno $T$ se a temperatura ambiente $T_0$ aumentar? O que ocorre se $T < T_0$?</li>
+      <li>Observe o ajuste linear em $U \times (T^4 - T_0^4)$. Qual é o significado físico da inclinação da reta?</li>
+      <li>Descreva o papel da tela do acessório de corpo negro. O que seria medido se ela não estivesse presente?</li>
+      <li>Ative e desative a “Janela de vidro instalada”. Explique por que ela distorce a medição e por que o roteiro orienta removê-la em temperaturas elevadas.</li>
+      <li>Calcule, usando $M = \sigma T^4$, a emitância radiante de um corpo negro a $500\ \text{K}$ e a $750\ \text{K}$. Compare a razão entre esses valores com a razão entre as tensões medidas nesses dois pontos.</li>
+      <li>Marque e desmarque “Simular desvios sistemáticos (com / sem)” e observe o gráfico e a tabela. Relacione os desvios observados com perdas por convecção/radiação e aquecimento nos pontos de comparação da termopilha.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  Simulação didática baseada no roteiro “Lei de Stefan-Boltzmann: Medição da intensidade radiante de um corpo negro em função da temperatura”.
+</footer>
+
+<div id="toast"></div>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  // CORREÇÃO 2: Calibração de K_SENS ajustada para 0.220 para bater com a Tabela 1 do roteiro (U ≈ 2,11 mV a 573 K)
+  const K_SENS = 0.220;            // mV por 10^10 K^4
+  const STEP = 25;                 // passo de registro (K)
+  const T_MIN = 300;               // K
+  const T_MAX = 750;               // K
+  const SWEEP_DURATION = 300;      // s base (5 min) para velocidade x1
+  const SWEEP_RATE = (T_MAX - T_MIN) / SWEEP_DURATION;
+
+  const state = {
+    T: 300,                        // v3.2: alinhado com min="300" do tempSlider
+    T0: 297,
+    sweep: null,
+    sweepStartT: null,
+    sweepTargetT: null,
+    nextRecordT: null,
+    glass: false,
+    deviation: true,
+    speed: 1,                      // CORREÇÃO 10: Fator de velocidade inicial
+    warnedGlass: false,            // CORREÇÃO 11: Flag de aviso para o vidro
+    displayU: 0,                   // CORREÇÃO 1: Ruído unificado para os mostradores
+    lastDisplayUpdate: 0,          // CORREÇÃO 1: Controle de atualização a cada ~300ms
+    measures: []                   // { id, T, T0, dT4_1e10, U, mode, glass, deviation, timestamp }
+  };
+  let nextId = 1;
+
+  function gaussian() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function fmt(v, d) {
+    return v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function tempDisplay(K, decimalsC, decimalsK) {
+    const c = K - 273.15;
+    return fmt(c, decimalsC !== undefined ? decimalsC : 1) + ' °C (' +
+           fmt(K, decimalsK !== undefined ? decimalsK : 1) + ' K)';
+  }
+  function fmtTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return m + ':' + s.toString().padStart(2, '0');
+  }
+  function glassFactor(T) {
+    return 1 - 0.30 * Math.exp(-(T - 300) / 120);
+  }
+  function calcDeltaT4_1e10(T, T0) {
+    return (Math.pow(T, 4) - Math.pow(T0, 4)) / 1e10;
+  }
+
+  // CORREÇÃO 2: Ajuste na curva de desvio sistemático (perdas térmicas/convecção)
+  // Calibrada para reproduzir a Tabela 1 do roteiro com erro < 2.5% em 300-750 K
+  function systematicDeviationFactor(Teff, withGlass) {
+    const fracHighT = Math.max(0, (Teff - 300) / (750 - 300));
+    const lossCoeff = withGlass ? 0.05 : 0.10;
+    return 1 - lossCoeff * Math.pow(fracHighT, 1.45);
+  }
+
+  // CORREÇÃO 3: Remoção do clamp Math.max(0, ...) em U_model para aceitar valores negativos
+  // A termopilha mede o fluxo líquido de radiação. Se T < T0, o fluxo é inverso e U é negativo.
+  function U_model(T, T0, opts = {}) {
+    const withGlass = opts.glass !== undefined ? opts.glass : state.glass;
+    const withDev = opts.deviation !== undefined ? opts.deviation : state.deviation;
+    const Teff = Math.max(T, T0);
+    const dT4 = Math.pow(T, 4) - Math.pow(T0, 4);
+    let u = K_SENS * dT4 / 1e10;
+    if (withGlass) u *= glassFactor(Teff);
+    if (withDev) u *= systematicDeviationFactor(Teff, withGlass);
+    return u;
+  }
+
+  // CORREÇÃO 3: Remoção do clamp em U_measured para permitir leituras levemente negativas perto de zero/abaixo de T0
+  function U_measured(T, T0) {
+    const base = U_model(T, T0, { glass: state.glass, deviation: state.deviation });
+    const noise = gaussian() * (0.004 + 0.006 * Math.abs(base));
+    return base + noise;
+  }
+
+  const el = {
+    tempSlider: document.getElementById('tempSlider'),
+    tempLabel: document.getElementById('tempLabel'),
+    ambSlider: document.getElementById('ambSlider'),
+    ambLabel: document.getElementById('ambLabel'),
+    speedSelect: document.getElementById('speedSelect'),
+    valT: document.getElementById('valT'),
+    valT0: document.getElementById('valT0'),
+    valdT4: document.getElementById('valdT4'),
+    valU: document.getElementById('valU'),
+    uReadout: document.getElementById('uReadout'),
+    valStatus: document.getElementById('valStatus'),
+    statusDot: document.getElementById('statusDot'),
+    sweepTrack: document.getElementById('sweepTrack'),
+    sweepFill: document.getElementById('sweepFill'),
+    sweepTime: document.getElementById('sweepTime'),
+    intensityBar: document.getElementById('intensityBar'),
+    intensityPct: document.getElementById('intensityPct'),
+    xAxisSelect: document.getElementById('xAxisSelect'),
+    deviationCheck: document.getElementById('deviationCheck'),
+    showTheory: document.getElementById('showTheory'),
+    showFit: document.getElementById('showFit'),
+    glassCheck: document.getElementById('glassCheck'),
+    btnHeat: document.getElementById('btnHeat'),
+    btnCool: document.getElementById('btnCool'),
+    btnMeasure: document.getElementById('btnMeasure'),
+    btnStop: document.getElementById('btnStop'),
+    btnExport: document.getElementById('btnExport'),
+    btnReset: document.getElementById('btnReset'),
+    plotTitle: document.getElementById('plotTitle'),
+    metaCount: document.getElementById('metaCount'),
+    metaSlope: document.getElementById('metaSlope'),
+    metaR2: document.getElementById('metaR2'),
+    metaDev: document.getElementById('metaDev'),
+    spanSlope: document.getElementById('spanSlope'),
+    spanR2: document.getElementById('spanR2'),
+    dataTableBody: document.getElementById('dataTableBody'),
+    tableHint: document.getElementById('tableHint'),
+    plot: document.getElementById('plot'),
+    canvas: document.getElementById('scene'),
+    toast: document.getElementById('toast')
+  };
+
+  let toastTimer = null;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2800);
+  }
+
+  function renderTable() {
+    const n = state.measures.length;
+    el.tableHint.textContent = n === 1 ? '1 registro' : n + ' registros';
+    if (n === 0) {
+      el.dataTableBody.innerHTML =
+        '<tr><td colspan="8" class="empty-row">Nenhum valor coletado ainda. Use “Medir agora” ou inicie uma varredura.</td></tr>';
+      return;
+    }
+
+    el.dataTableBody.innerHTML = state.measures.map((m, idx) => {
+      const modeLabel = m.mode === 'heat' ? 'Aquec.' : (m.mode === 'cool' ? 'Resfr.' : 'Manual');
+      const tags = [];
+      tags.push(m.deviation ? 'Com desvio' : 'Sem desvio');
+      if (m.glass) tags.push('Vidro');
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${modeLabel}</td>
+          <td>${fmt(m.T - 273.15, 1)} °C (${fmt(m.T, 0)} K)</td>
+          <td>${fmt(m.T0 - 273.15, 1)} °C (${fmt(m.T0, 1)} K)</td>
+          <td>${fmt(m.dT4_1e10, 2)}</td>
+          <td><strong>${fmt(m.U, 3)}</strong></td>
+          <td>${tags.join(' · ')}</td>
+          <td><button class="btn-del" data-del-id="${m.id}" title="Remover linha">✕</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // CORREÇÃO 1: Na medição, utiliza o valor exato exibido atualmente no display (state.displayU)
+  function record(T, mode) {
+    const T0 = state.T0;
+    const dT4_1e10 = calcDeltaT4_1e10(T, T0);
+    const U = state.displayU;
+    state.measures.push({
+      id: nextId++,
+      T,
+      T0,
+      dT4_1e10,
+      U,
+      mode,
+      glass: state.glass,
+      deviation: state.deviation,
+      timestamp: Date.now()
+    });
+    el.uReadout.classList.remove('flash');
+    void el.uReadout.offsetWidth;
+    el.uReadout.classList.add('flash');
+    renderTable();
+    updatePlot();
+  }
+
+  function startSweep(mode) {
+    if (state.sweep) {
+      toast('Já existe uma varredura em andamento. Pare primeiro.');
+      return;
+    }
+    if (mode === 'heat' && state.T >= T_MAX - 0.1) {
+      toast('O forno já está na temperatura máxima (750 K).');
+      return;
+    }
+    if (mode === 'cool' && state.T <= T_MIN + 0.1) {
+      toast('O forno já está na temperatura mínima (300 K).');
+      return;
+    }
+    if (mode === 'heat' && state.T < T_MIN) state.T = T_MIN;
+    if (mode === 'cool' && state.T > T_MAX) state.T = T_MAX;
+
+    state.sweepStartT = state.T;
+    state.sweepTargetT = mode === 'heat' ? T_MAX : T_MIN;
+
+    if (mode === 'heat') {
+      state.nextRecordT = Math.ceil(state.T / STEP) * STEP;
+      if (state.nextRecordT <= state.T + 0.01) state.nextRecordT += STEP;
+    } else {
+      state.nextRecordT = Math.floor(state.T / STEP) * STEP;
+      if (state.nextRecordT >= state.T - 0.01) state.nextRecordT -= STEP;
+    }
+
+    state.sweep = mode;
+    toast(mode === 'heat'
+      ? '↑ Aquecendo até 750 K'
+      : '↓ Resfriando até 300 K');
+  }
+
+  function stopSweep(silent) {
+    if (state.sweep) {
+      state.sweep = null;
+      state.nextRecordT = null;
+      if (!silent) toast('Varredura interrompida.');
+    }
+  }
+
+  // CORREÇÃO 1: Mostrador do valor de tensão reflete state.displayU em vez de U_model()
+  function updateReadouts() {
+    const T = state.T;
+    const T0 = state.T0;
+    const dT4 = calcDeltaT4_1e10(T, T0);
+    const U = state.displayU;
+
+    el.valT.textContent = tempDisplay(T, 1, 1);
+    el.valT0.textContent = tempDisplay(T0, 1, 1);
+    el.valdT4.textContent = fmt(dT4, 2) + ' ×10¹⁰ K⁴';
+    el.valU.textContent = fmt(U, 3) + ' mV';
+
+    el.tempLabel.textContent = tempDisplay(T, 1, 1);
+    el.ambLabel.textContent = tempDisplay(T0, 1, 1);
+    el.metaDev.textContent = state.deviation ? 'Com desvio' : 'Sem desvio';
+
+    const ref = Math.pow(750, 4) - Math.pow(T0, 4);
+    const frac = Math.max(0, Math.min(1, (Math.pow(T, 4) - Math.pow(T0, 4)) / ref));
+    el.intensityBar.style.width = (frac * 100).toFixed(1) + '%';
+    el.intensityPct.textContent = (frac * 100).toFixed(0) + ' %';
+
+    // CORREÇÃO 10: Ajuste da estimativa de tempo baseada na taxa multiplicada pelo seletor de velocidade
+    const rate = SWEEP_RATE * state.speed;
+    if (state.sweep && state.sweepStartT !== null) {
+      el.sweepTrack.classList.add('active');
+      el.sweepFill.className = 'sweep-fill' + (state.sweep === 'cool' ? ' cool' : '');
+      const total = Math.abs(state.sweepTargetT - state.sweepStartT);
+      const remaining = Math.abs(state.sweepTargetT - state.T);
+      const progress = total > 0 ? 1 - remaining / total : 1;
+      el.sweepFill.style.width = (Math.min(1, Math.max(0, progress)) * 100) + '%';
+      el.sweepTime.textContent = '⏱ ' + fmtTime(remaining / rate);
+    } else {
+      el.sweepTrack.classList.remove('active');
+      el.sweepTime.textContent = '';
+    }
+
+    let statusText = '';
+    let dotClass = '';
+    if (state.sweep === 'heat') {
+      statusText = '↑ Aquecendo — registrando a cada 25 K';
+      dotClass = 'heat';
+    } else if (state.sweep === 'cool') {
+      statusText = '↓ Resfriando — registrando a cada 25 K';
+      dotClass = 'cool';
+    } else if (Math.abs(T - T0) > 2) {
+      statusText = state.glass
+        ? 'Forno ligado — janela de vidro atenuando radiação'
+        : 'Forno ligado — aguardando varredura';
+      dotClass = 'on';
+    } else {
+      statusText = 'Forno em equilíbrio térmico com o ambiente (T ≈ T₀)';
+      dotClass = '';
+    }
+    el.valStatus.textContent = statusText;
+    el.statusDot.className = 'dot ' + dotClass;
+
+    if (document.activeElement !== el.tempSlider) {
+      el.tempSlider.value = Math.round(T);
+    }
+  }
+
+  let plotInitialized = false;
+  let lastPlotUpdate = 0;
+
+  function xValue(m, mode) {
+    if (mode === 'T') return m.T;
+    return m.dT4_1e10 !== undefined ? m.dT4_1e10 : calcDeltaT4_1e10(m.T, m.T0);
+  }
+
+  function linearFit(points) {
+    const n = points.length;
+    if (n < 2) return null;
+    let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+    points.forEach(p => {
+      const x = xValue(p, 'T4');
+      const y = p.U;
+      sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y;
+    });
+    const denom = n * sxx - sx * sx;
+    if (Math.abs(denom) < 1e-12) return null;
+    const m = (n * sxy - sx * sy) / denom;
+    const b = (sy - m * sx) / n;
+    const rDenom = Math.sqrt((n * sxx - sx * sx) * (n * syy - sy * sy));
+    const r = rDenom > 0 ? (n * sxy - sx * sy) / rDenom : 0;
+    return { m, b, r2: r * r };
+  }
+
+  function updatePlot() {
+    if (typeof Plotly === 'undefined') return;
+
+    const mode = el.xAxisSelect.value;
+    el.plotTitle.textContent = mode === 'T4'
+      ? 'U (mV) em função de T⁴ − T₀⁴'
+      : 'U (mV) em função da temperatura T (K)';
+
+    // CORREÇÃO 5: Oculta métricas do ajuste T⁴ quando o eixo X selecionado é T (K)
+    if (mode === 'T') {
+      el.spanSlope.style.display = 'none';
+      el.spanR2.style.display = 'none';
+    } else {
+      el.spanSlope.style.display = 'inline';
+      el.spanR2.style.display = 'inline';
+    }
+
+    el.metaCount.textContent = String(state.measures.length);
+
+    // CORREÇÃO 6: Formatação condicional para o eixo X nos tooltips
+    const xFmt = mode === 'T4' ? '.2f' : '.0f';
+
+    const traces = [];
+    const heat = state.measures.filter(p => p.mode === 'heat');
+    const cool = state.measures.filter(p => p.mode === 'cool');
+    const manual = state.measures.filter(p => p.mode === 'manual');
+
+    // CORREÇÃO 12: Tooltips incluem flags individuais de desvio e vidro
+    traces.push({
+      x: heat.map(p => xValue(p, mode)),
+      y: heat.map(p => p.U),
+      text: heat.map(p => `T=${p.T.toFixed(0)} K | T₀=${p.T0.toFixed(1)} K<br>(${p.deviation ? 'c/ desvio' : 's/ desvio'}${p.glass ? ' · vidro' : ''})`),
+      mode: 'markers',
+      type: 'scatter',
+      name: 'Aquecimento',
+      marker: { color: '#ff9d3c', size: 9, symbol: 'circle', line: { color: '#fff', width: 0.5 } },
+      hovertemplate: `<b>Aquecimento</b><br>%{text}<br>x = %{x:${xFmt}}<br>U = %{y:.3f} mV<extra></extra>`
+    });
+
+    traces.push({
+      x: cool.map(p => xValue(p, mode)),
+      y: cool.map(p => p.U),
+      text: cool.map(p => `T=${p.T.toFixed(0)} K | T₀=${p.T0.toFixed(1)} K<br>(${p.deviation ? 'c/ desvio' : 's/ desvio'}${p.glass ? ' · vidro' : ''})`),
+      mode: 'markers',
+      type: 'scatter',
+      name: 'Resfriamento',
+      marker: { color: '#4fc3f7', size: 9, symbol: 'triangle-up', line: { color: '#fff', width: 0.5 } },
+      hovertemplate: `<b>Resfriamento</b><br>%{text}<br>x = %{x:${xFmt}}<br>U = %{y:.3f} mV<extra></extra>`
+    });
+
+    if (manual.length > 0) {
+      traces.push({
+        x: manual.map(p => xValue(p, mode)),
+        y: manual.map(p => p.U),
+        text: manual.map(p => `T=${p.T.toFixed(0)} K | T₀=${p.T0.toFixed(1)} K<br>(${p.deviation ? 'c/ desvio' : 's/ desvio'}${p.glass ? ' · vidro' : ''})`),
+        mode: 'markers',
+        type: 'scatter',
+        name: 'Manual',
+        marker: { color: '#c084fc', size: 10, symbol: 'diamond' },
+        hovertemplate: `<b>Manual</b><br>%{text}<br>x = %{x:${xFmt}}<br>U = %{y:.3f} mV<extra></extra>`
+      });
+    }
+
+    if (el.showTheory.checked) {
+      const xs = [], ys = [];
+      for (let t = T_MIN; t <= T_MAX; t += 3) {
+        xs.push(mode === 'T4' ? calcDeltaT4_1e10(t, state.T0) : t);
+        ys.push(U_model(t, state.T0, { glass: state.glass, deviation: state.deviation }));
+      }
+      traces.push({
+        x: xs,
+        y: ys,
+        mode: 'lines',
+        name: state.deviation ? 'Modelo (com desvio)' : 'Modelo ideal (sem desvio)',
+        line: { color: '#ffffff', width: 1.5, dash: 'dash' },
+        hoverinfo: 'skip'
+      });
+    }
+
+    const fit = linearFit(state.measures);
+    if (fit) {
+      el.metaSlope.textContent = fmt(fit.m, 4) + ' mV/(10¹⁰ K⁴)';
+      el.metaR2.textContent = fmt(fit.r2, 4);
+    } else {
+      el.metaSlope.textContent = '—';
+      el.metaR2.textContent = '—';
+    }
+
+    if (mode === 'T4' && el.showFit.checked && fit) {
+      const all = state.measures;
+      const xmin = Math.min(...all.map(p => xValue(p, 'T4')), 0);
+      const xmax = Math.max(...all.map(p => xValue(p, 'T4')), 1);
+      traces.push({
+        x: [xmin, xmax],
+        y: [fit.m * xmin + fit.b, fit.m * xmax + fit.b],
+        mode: 'lines',
+        name: 'Ajuste linear',
+        line: { color: '#4ade80', width: 2 },
+        hoverinfo: 'skip'
+      });
+    }
+
+    const curX = mode === 'T4' ? calcDeltaT4_1e10(state.T, state.T0) : state.T;
+    traces.push({
+      x: [curX],
+      y: [state.displayU],
+      mode: 'markers',
+      name: 'Atual',
+      marker: { color: '#ff3c3c', size: 13, symbol: 'x-thin', line: { color: '#fff', width: 1.2 } },
+      hoverinfo: 'skip'
+    });
+
+    const claro = document.documentElement.dataset.tema === 'claro';
+    const layout = {
+      uirevision: 'keep', // CORREÇÃO 13: Preserva zoom/pan definido pelo usuário ao re-renderizar
+      paper_bgcolor: 'transparent',
+      plot_bgcolor: claro ? 'rgba(246,244,238,0.6)' : 'rgba(12,16,23,0.45)',
+      font: { color: claro ? '#18202c' : '#f1efe9', size: 12, family: 'Plus Jakarta Sans, system-ui, sans-serif' },
+      margin: { l: 62, r: 20, t: 54, b: 52 },
+      xaxis: {
+        title: mode === 'T4' ? 'T⁴ − T₀⁴ (×10¹⁰ K⁴)' : 'Temperatura do forno T (K)',
+        gridcolor: claro ? 'rgba(24,38,58,0.10)' : 'rgba(226,232,240,0.09)',
+        zerolinecolor: claro ? 'rgba(24,38,58,0.28)' : 'rgba(226,232,240,0.22)',
+        color: claro ? '#465366' : '#b6c0cf'
+      },
+      yaxis: {
+        title: 'Tensão U (mV)',
+        gridcolor: claro ? 'rgba(24,38,58,0.10)' : 'rgba(226,232,240,0.09)',
+        zerolinecolor: claro ? 'rgba(24,38,58,0.28)' : 'rgba(226,232,240,0.22)',
+        color: claro ? '#465366' : '#b6c0cf'
+      },
+      // CORREÇÃO 3: Linha de referência horizontal em y = 0
+      shapes: [{
+        type: 'line',
+        xref: 'paper', x0: 0, x1: 1,
+        yref: 'y', y0: 0, y1: 0,
+        line: { color: claro ? 'rgba(24,38,58,0.25)' : 'rgba(226,232,240,0.22)', width: 1, dash: 'dot' }
+      }],
+      legend: {
+        orientation: 'h',
+        y: 1.16,
+        x: 0.5,
+        xanchor: 'center',
+        font: { size: 11 }
+      },
+      hovermode: 'closest',
+      showlegend: true
+    };
+
+    // CORREÇÃO 9: Configuração de botões para zoom/pan leve no Plotly
+    const config = {
+      responsive: true,
+      displayModeBar: 'hover',
+      modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'],
+      displaylogo: false
+    };
+
+    if (!plotInitialized) {
+      Plotly.newPlot(el.plot, traces, layout, config);
+      plotInitialized = true;
+    } else {
+      Plotly.react(el.plot, traces, layout, config);
+    }
+  }
+
+  const canvas = el.canvas;
+  const ctx = canvas.getContext('2d');
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function bbColor(T, alpha) {
+    const t = Math.max(0, Math.min(1, (T - 400) / 350));
+    const r = 255;
+    const g = Math.round(50 + 180 * t * t);
+    const b = Math.round(10 + 50 * t * t * t);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+
+  function drawScene(now) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(rect.width * dpr) ||
+        canvas.height !== Math.round(rect.height * dpr)) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+
+    const W = rect.width, H = rect.height;
+    const sx = W / 800, sy = H / 400;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.scale(sx, sy);
+
+    const T = state.T;
+    const T0 = state.T0;
+    const inten = Math.max(0, Math.min(1,
+      (Math.pow(T, 4) - Math.pow(T0, 4)) /
+      (Math.pow(750, 4) - Math.pow(T0, 4))
+    ));
+
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, 400);
+    bgGrad.addColorStop(0, '#0a0e13');
+    bgGrad.addColorStop(1, '#151c25');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 800, 400);
+
+    ctx.fillStyle = '#8b98a8';
+    ctx.font = '600 12px "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('ESQUEMA EXPERIMENTAL', 20, 24);
+
+    ctx.fillStyle = '#4fc3f7';
+    ctx.textAlign = 'right';
+    ctx.fillText('T₀ = ' + fmt(T0 - 273.15, 1) + ' °C (' + fmt(T0, 1) + ' K)', 780, 24);
+
+    ctx.strokeStyle = 'rgba(139,152,168,0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(20, 32);
+    ctx.lineTo(780, 32);
+    ctx.stroke();
+
+    ctx.fillStyle = '#2a3138';
+    ctx.fillRect(0, 345, 800, 8);
+    ctx.fillStyle = '#1a2028';
+    ctx.fillRect(0, 353, 800, 47);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(0, 345, 800, 2);
+
+    ctx.fillStyle = 'rgba(139,152,168,0.35)';
+    for (let x = 40; x < 780; x += 40) {
+      ctx.fillRect(x, 350, 1, 3);
+    }
+
+    ctx.fillStyle = '#1a2028';
+    ctx.fillRect(65, 340, 18, 5);
+    ctx.fillRect(185, 340, 18, 5);
+
+    const bodyGrad = ctx.createLinearGradient(55, 135, 215, 345);
+    bodyGrad.addColorStop(0, '#7a8492');
+    bodyGrad.addColorStop(0.4, '#5a6470');
+    bodyGrad.addColorStop(1, '#3a4450');
+    ctx.fillStyle = bodyGrad;
+    roundRect(ctx, 55, 135, 160, 210, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#2a3138';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    roundRect(ctx, 58, 138, 154, 6, 4);
+    ctx.fill();
+
+    ctx.fillStyle = '#2a3138';
+    for (let i = 0; i < 6; i++) {
+      roundRect(ctx, 70 + i * 22, 150, 14, 5, 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#2a3138';
+    roundRect(ctx, 68, 170, 78, 65, 5);
+    ctx.fill();
+    ctx.strokeStyle = '#1a2028';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = '#1a0a00';
+    roundRect(ctx, 74, 178, 66, 24, 3);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,157,60,0.3)';
+    ctx.stroke();
+    ctx.fillStyle = '#ff9d3c';
+    ctx.font = 'bold 13px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(fmt(T - 273.15, 1) + '°C', 107, 195);
+
+    ctx.fillStyle = '#8b98a8';
+    ctx.font = '8px sans-serif';
+    ctx.fillText('FORNO', 107, 214);
+
+    const powered = T > T0 + 2;
+    ctx.fillStyle = powered ? '#4ade80' : '#3a4450';
+    ctx.beginPath();
+    ctx.arc(82, 226, 3, 0, Math.PI * 2);
+    ctx.fill();
+    if (powered) {
+      ctx.shadowColor = '#4ade80';
+      ctx.shadowBlur = 6;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    ctx.fillStyle = '#1a2028';
+    ctx.beginPath();
+    ctx.arc(132, 226, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#4a5568';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.strokeStyle = '#ff9d3c';
+    ctx.beginPath();
+    ctx.moveTo(132, 226);
+    ctx.lineTo(132, 221);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(139,152,168,0.6)';
+    ctx.font = '7px monospace';
+    ctx.fillText('FB-2000', 107, 250);
+
+    const apX = 215, apY = 245, apR = 32;
+    ctx.fillStyle = '#6a7480';
+    ctx.beginPath();
+    ctx.arc(apX, apY, apR + 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#2a3138';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = '#030303';
+    ctx.beginPath();
+    ctx.arc(apX, apY, apR, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (inten > 0.01) {
+      const glow = ctx.createRadialGradient(apX - 4, apY - 2, 2, apX, apY, apR);
+      const a0 = 0.15 + 0.85 * inten;
+      glow.addColorStop(0, bbColor(T, a0));
+      glow.addColorStop(0.45, bbColor(T, a0 * 0.55));
+      glow.addColorStop(1, bbColor(T, 0));
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(apX, apY, apR - 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = 'rgba(160, 120, 50, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(apX, apY, apR - 8, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (inten > 0.2) {
+      ctx.fillStyle = bbColor(T, 0.6 * inten);
+      ctx.beginPath();
+      ctx.arc(apX - 6, apY - 6, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (inten > 0.5) {
+      const halo = ctx.createRadialGradient(apX, apY, apR, apX, apY, apR + 18);
+      halo.addColorStop(0, bbColor(T, 0.25 * inten));
+      halo.addColorStop(1, bbColor(T, 0));
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(apX, apY, apR + 18, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#e6edf3';
+    ctx.font = 'bold 14px "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(fmt(T - 273.15, 1) + ' °C', 58, 122);
+    ctx.fillStyle = '#8b98a8';
+    ctx.font = '10px "Segoe UI", sans-serif';
+    ctx.fillText('(' + fmt(T, 1) + ' K)', 58, 134);
+
+    ctx.fillStyle = '#3a4450';
+    ctx.fillRect(245, 195, 3, 150);
+    ctx.fillStyle = '#2a3138';
+    roundRect(ctx, 238, 335, 16, 10, 2);
+    ctx.fill();
+    ctx.strokeStyle = '#4a5568';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    const shieldGrad = ctx.createLinearGradient(232, 0, 244, 0);
+    shieldGrad.addColorStop(0, '#8a94a0');
+    shieldGrad.addColorStop(0.4, '#c3ccd6');
+    shieldGrad.addColorStop(1, '#e6edf3');
+    ctx.fillStyle = shieldGrad;
+    ctx.fillRect(232, 190, 12, 135);
+    ctx.strokeStyle = '#4a5568';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(232, 190, 12, 135);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(242, 192, 1.5, 131);
+
+    ctx.fillStyle = '#4a5568';
+    [[235, 195], [241, 195], [235, 320], [241, 320]].forEach(([x, y]) => {
+      ctx.beginPath();
+      ctx.arc(x, y, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = '#3a4450';
+    ctx.fillRect(363, 280, 3, 65);
+    ctx.fillStyle = '#2a3138';
+    roundRect(ctx, 356, 335, 16, 10, 2);
+    ctx.fill();
+    ctx.strokeStyle = '#4a5568';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    const thGrad = ctx.createLinearGradient(0, 210, 0, 285);
+    thGrad.addColorStop(0, '#4a5568');
+    thGrad.addColorStop(0.5, '#3a4550');
+    thGrad.addColorStop(1, '#222a33');
+    ctx.fillStyle = thGrad;
+    roundRect(ctx, 305, 210, 85, 75, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#1a2028';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#5a6470';
+    roundRect(ctx, 315, 202, 65, 14, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#2a3138';
+    ctx.stroke();
+
+    ctx.fillStyle = '#2a3138';
+    [[322, 209], [372, 209]].forEach(([x, y]) => {
+      ctx.beginPath();
+      ctx.arc(x, y, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    const winX = 305, winY = 247, winRx = 7, winRy = 22;
+    ctx.fillStyle = '#050505';
+    ctx.beginPath();
+    ctx.ellipse(winX, winY, winRx, winRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(200, 150, 80, 0.5)';
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.arc(winX - 1, winY + i * 7, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = '#8a94a0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(winX, winY, winRx + 1.5, winRy + 1.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (state.glass) {
+      ctx.fillStyle = 'rgba(120, 180, 255, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(winX, winY, winRx, winRy, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(120, 180, 255, 0.75)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(winX - 2, winY - 8, 1.5, 4, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(139,152,168,0.4)';
+    ctx.fillRect(313, 270, 70, 1);
+    ctx.fillRect(313, 274, 70, 1);
+    ctx.fillRect(313, 278, 70, 1);
+
+    ctx.fillStyle = '#8b98a8';
+    ctx.font = '9px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('THERMOPILE', 347, 298);
+
+    ctx.strokeStyle = '#1a2028';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(390, 240);
+    ctx.bezierCurveTo(430, 240, 470, 295, 540, 305);
+    ctx.lineTo(555, 308);
+    ctx.stroke();
+
+    const mvX = 555, mvY = 288, mvW = 175, mvH = 52;
+    const mvGrad = ctx.createLinearGradient(0, mvY, 0, mvY + mvH);
+    mvGrad.addColorStop(0, '#4a5568');
+    mvGrad.addColorStop(1, '#222a33');
+    ctx.fillStyle = mvGrad;
+    roundRect(ctx, mvX, mvY, mvW, mvH, 5);
+    ctx.fill();
+    ctx.strokeStyle = '#1a2028';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#3a4550';
+    roundRect(ctx, mvX + 5, mvY + 5, mvW - 10, 4, 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0a0500';
+    roundRect(ctx, mvX + 12, mvY + 14, mvW - 24, 24, 3);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,157,60,0.25)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // CORREÇÃO 1: Display do microvoltímetro no canvas usa state.displayU
+    const Udisp = state.displayU;
+    ctx.fillStyle = '#ff9d3c';
+    ctx.font = 'bold 15px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(fmt(Udisp, 3), mvX + mvW - 42, mvY + 32);
+    ctx.font = '10px monospace';
+    ctx.fillText('mV', mvX + mvW - 14, mvY + 32);
+
+    ctx.fillStyle = 'rgba(255,157,60,0.55)';
+    ctx.font = '7px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('DC', mvX + 15, mvY + 32);
+
+    ctx.fillStyle = '#1a2028';
+    [mvX + 22, mvX + 42, mvX + 62].forEach((x) => {
+      ctx.beginPath();
+      ctx.arc(x, mvY + 46, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#4a5568';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = '#ff5c5c';
+    ctx.beginPath();
+    ctx.arc(mvX - 2, mvY + 20, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1a2028';
+    ctx.beginPath();
+    ctx.arc(mvX - 2, mvY + 32, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#8b98a8';
+    ctx.font = '8px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('MICROVOLTÍMETRO', mvX + mvW / 2, mvY + mvH + 12);
+
+    if (inten > 0.02) {
+      ctx.save();
+      const rayAlpha = 0.15 + 0.75 * inten;
+      ctx.strokeStyle = bbColor(T, rayAlpha);
+      ctx.lineWidth = 1.8;
+      ctx.shadowColor = bbColor(T, 0.6 * inten);
+      ctx.shadowBlur = 10;
+
+      const nRays = 7;
+      for (let i = 0; i < nRays; i++) {
+        const yBase = 222 + i * 7.5;
+        ctx.beginPath();
+        for (let x = apX + 30; x <= winX - 2; x += 2) {
+          const phase = x * 0.12 + now * 0.005 + i * 0.9;
+          const y = yBase + Math.sin(phase) * 2.2;
+          if (x === apX + 30) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ctx.fillStyle = '#8b98a8';
+    ctx.font = '600 11px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Forno elétrico', 135, 380);
+    ctx.fillText('Tela', 238, 380);
+    ctx.fillText('Termopilha de Moll', 347, 380);
+    ctx.fillText('Microvoltímetro', mvX + mvW / 2, 380);
+
+    ctx.strokeStyle = 'rgba(139,152,168,0.35)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(apX, 385);
+    ctx.lineTo(winX, 385);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(apX, 382); ctx.lineTo(apX, 388);
+    ctx.moveTo(winX, 382); ctx.lineTo(winX, 388);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(139,152,168,0.7)';
+    ctx.font = '8px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('~15 cm', (apX + winX) / 2, 395);
+
+    ctx.restore();
+  }
+
+  let lastTime = performance.now();
+
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.1);
+    lastTime = now;
+
+    // CORREÇÃO 10: Taxa de varredura multiplicada pela velocidade do seletor
+    const rate = SWEEP_RATE * state.speed;
+
+    if (state.sweep === 'heat') {
+      state.T = Math.min(state.T + rate * dt, T_MAX);
+      let guard = 0;
+      while (state.nextRecordT !== null && state.T >= state.nextRecordT &&
+             state.nextRecordT <= T_MAX && guard < 5) {
+        // CORREÇÃO 1: Garante atualização da leitura no ponto de registro
+        state.displayU = U_measured(state.nextRecordT, state.T0);
+        record(state.nextRecordT, 'heat');
+        state.nextRecordT += STEP;
+        guard++;
+      }
+      if (state.T >= T_MAX - 0.01) {
+        state.T = T_MAX;
+        stopSweep(true);
+        toast('✓ Aquecimento concluído — 750 K atingidos.');
+      }
+    } else if (state.sweep === 'cool') {
+      state.T = Math.max(state.T - rate * dt, T_MIN);
+      let guard = 0;
+      while (state.nextRecordT !== null && state.T <= state.nextRecordT &&
+             state.nextRecordT >= T_MIN && guard < 5) {
+        // CORREÇÃO 1: Garante atualização da leitura no ponto de registro
+        state.displayU = U_measured(state.nextRecordT, state.T0);
+        record(state.nextRecordT, 'cool');
+        state.nextRecordT -= STEP;
+        guard++;
+      }
+      if (state.T <= T_MIN + 0.01) {
+        state.T = T_MIN;
+        stopSweep(true);
+        toast('✓ Resfriamento concluído — 300 K atingidos.');
+      }
+    }
+
+    // CORREÇÃO 11: Alerta didático sobre remoção do vidro acima de ~400 °C (673 K)
+    if (state.glass && state.T > 673 && !state.warnedGlass) {
+      toast('⚠ Roteiro: remova a janela de vidro acima de ~400 °C.');
+      state.warnedGlass = true;
+    }
+    if (state.T < 650) {
+      state.warnedGlass = false;
+    }
+
+    // CORREÇÃO 1: Atualiza state.displayU a cada ~300 ms com ruído gaussiano unificado
+    if (now - state.lastDisplayUpdate > 300) {
+      state.displayU = U_measured(state.T, state.T0);
+      state.lastDisplayUpdate = now;
+    }
+
+    updateReadouts();
+    drawScene(now);
+
+    if (now - lastPlotUpdate > 250) {
+      updatePlot();
+      lastPlotUpdate = now;
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  el.tempSlider.addEventListener('input', () => {
+    stopSweep(true);
+    let T = parseFloat(el.tempSlider.value);
+    state.T = T;
+    state.displayU = U_measured(state.T, state.T0);
+    updateReadouts();
+  });
+
+  el.ambSlider.addEventListener('input', () => {
+    state.T0 = parseFloat(el.ambSlider.value);
+    state.displayU = U_measured(state.T, state.T0);
+    updateReadouts();
+    updatePlot();
+  });
+
+  // CORREÇÃO 10: Listener para o seletor de velocidade
+  el.speedSelect.addEventListener('change', () => {
+    state.speed = parseFloat(el.speedSelect.value);
+    updateReadouts();
+  });
+
+  el.deviationCheck.addEventListener('change', () => {
+    state.deviation = el.deviationCheck.checked;
+    state.displayU = U_measured(state.T, state.T0);
+    updateReadouts();
+    updatePlot();
+    toast(state.deviation ? 'Desvios sistemáticos ativados.' : 'Desvios sistemáticos desativados.');
+  });
+
+  el.glassCheck.addEventListener('change', () => {
+    state.glass = el.glassCheck.checked;
+    state.displayU = U_measured(state.T, state.T0);
+    updateReadouts();
+    updatePlot();
+    toast(state.glass ? 'Janela de vidro instalada — radiação atenuada.' : 'Janela de vidro removida.');
+  });
+
+  el.showTheory.addEventListener('change', updatePlot);
+  el.showFit.addEventListener('change', updatePlot);
+  el.xAxisSelect.addEventListener('change', updatePlot);
+
+  el.btnHeat.addEventListener('click', () => startSweep('heat'));
+  el.btnCool.addEventListener('click', () => startSweep('cool'));
+  el.btnStop.addEventListener('click', () => stopSweep(false));
+
+  el.btnMeasure.addEventListener('click', () => {
+    record(state.T, 'manual');
+    toast('📌 Medição: ' + fmt(state.T - 273.15, 1) + ' °C (' + fmt(state.T, 1) + ' K)');
+  });
+
+  el.dataTableBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-del-id]');
+    if (!btn) return;
+    const id = parseInt(btn.dataset.delId, 10);
+    state.measures = state.measures.filter(m => m.id !== id);
+    renderTable();
+    updatePlot();
+  });
+
+  // CORREÇÃO 7: Reset completo de estados térmicos e controles de interface para os valores padrão
+  el.btnReset.addEventListener('click', () => {
+    state.T = 300;
+    state.T0 = 297;
+    state.sweep = null;
+    state.nextRecordT = null;
+    state.sweepStartT = null;
+    state.sweepTargetT = null;
+    state.glass = false;
+    state.deviation = true;
+    state.speed = 1;
+    state.warnedGlass = false;
+    state.measures = [];
+
+    el.tempSlider.value = 300;
+    el.ambSlider.value = 297;
+    el.speedSelect.value = "1";
+    el.glassCheck.checked = false;
+    el.deviationCheck.checked = true;
+    el.xAxisSelect.value = "T4";
+    el.showTheory.checked = true;
+    el.showFit.checked = true;
+
+    state.displayU = U_measured(state.T, state.T0);
+
+    renderTable();
+    updateReadouts();
+    updatePlot();
+    toast('Simulação resetada.');
+  });
+
+  el.btnExport.addEventListener('click', () => {
+    if (state.measures.length === 0) {
+      toast('Nenhum dado para exportar. Realize medições primeiro.');
+      return;
+    }
+
+    let csv = 'modo,T_K,T_C,T0_K,T0_C,T4_menos_T04_x1e10,U_mV,desvio_sistematico,janela_vidro,timestamp_iso\n';
+    state.measures.forEach(m => {
+      const dT4 = m.dT4_1e10 !== undefined ? m.dT4_1e10 : calcDeltaT4_1e10(m.T, m.T0);
+      csv += [
+        m.mode === 'heat' ? 'aquecimento' : (m.mode === 'cool' ? 'resfriamento' : 'manual'),
+        m.T.toFixed(2),
+        (m.T - 273.15).toFixed(2),
+        m.T0.toFixed(2),
+        (m.T0 - 273.15).toFixed(2),
+        dT4.toFixed(4),
+        m.U.toFixed(4),
+        m.deviation ? 'com_desvio' : 'sem_desvio',
+        m.glass ? 'sim' : 'nao',
+        new Date(m.timestamp).toISOString()
+      ].join(',') + '\n';
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'stefan_boltzmann_dados.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    toast('⬇ CSV exportado (' + state.measures.length + ' pontos).');
+  });
+
+  window.addEventListener('resize', () => {
+    if (plotInitialized) Plotly.Plots.resize(el.plot);
+  });
+
+  function obterTema() { return document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro'; }
+  function atualizarRotuloTema() {
+    const txt = document.getElementById('txtTema');
+    if (txt) txt.textContent = obterTema() === 'claro' ? 'Escuro' : 'Claro';
+  }
+  function aplicarTema(tema, salvar) {
+    const valido = (tema === 'claro' || tema === 'escuro') ? tema : 'escuro';
+    document.documentElement.dataset.tema = valido;
+    if (salvar) { try { localStorage.setItem('lab-tema', valido); } catch (e) {} }
+    atualizarRotuloTema();
+    updatePlot();
+  }
+  const btnTema = document.getElementById('btnTema');
+  if (btnTema) btnTema.addEventListener('click', () => aplicarTema(obterTema() === 'claro' ? 'escuro' : 'claro', true));
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      aplicarTema(e.newValue, false);
+    }
+  });
+  atualizarRotuloTema();
+
+  function init() {
+    state.displayU = U_measured(state.T, state.T0);
+    renderTable();
+    updateReadouts();
+    updatePlot();
+    requestAnimationFrame(loop);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+<script src="../../banco-estrelas.js"></script>
+<script src="../../sistema-insignias.js"></script>
+</body>
+</html>
