@@ -246,34 +246,39 @@ const EXPERIMENTOS = [
     autor: "Lab. Estrutura da Matéria",
     simulacao: "simulações e jogos/michelson/index.html",
     jogo:      "",
-    teoria: `
+    teoria: String.raw`
       <h3>Princípio do Interferômetro de Michelson</h3>
       <p>
         O interferômetro de Michelson é um dispositivo óptico de divisão de amplitude que opera com luz coerente
-        (laser He-Ne de comprimento de onda <code>λ = 632,8 nm</code>). O feixe emitido incide em um
-        <strong>divisor de feixe</strong> a 45°, que separa a onda luminosa em dois feixes: um transmitido
-        em direção ao espelho plano móvel <code>M₁</code> e outro refletido para o espelho fixo <code>M₂</code>.
+        (laser He-Ne de comprimento de onda $\lambda = 632{,}8\text{ nm}$). O feixe emitido incide em um
+        <strong>divisor de feixe</strong> a $45^\circ$, que separa a onda luminosa em dois feixes: um transmitido
+        em direção ao espelho plano móvel $M_1$ e outro refletido para o espelho fixo $M_2$.
       </p>
 
       <h3>Diferença de caminho óptico e franjas de interferência</h3>
       <p>
         Após refletirem nos espelhos, os feixes retornam ao divisor e se recombinam em direção à tela translúcida.
-        Quando o espelho móvel é deslocado por uma distância <code>Δs</code>, o caminho óptico ida-e-volta varia
-        em <code>2·Δs</code>. Cada deslocamento de <code>λ/2</code> faz com que exatamente um máximo de intensidade
+        A diferença de caminho geométrico percorrida pelos dois feixes gera uma diferença de fase $\Delta\phi$:
+      </p>
+      <div class="eq">$$\Delta\phi = \frac{2\pi}{\lambda}\cdot(2\,\Delta s)$$</div>
+      <p>
+        Quando o espelho móvel é deslocado por uma distância $\Delta s$, o caminho óptico ida-e-volta varia
+        em $2\,\Delta s$. Cada deslocamento de $\lambda/2$ faz com que exatamente um máximo de intensidade
         (franja brilhante) passe pelo ponto fixo de referência:
       </p>
-      <p style="text-align:center;font-size:1.15rem"><code>Z · λ = 2 · Δs  ⟹  λ = 2 · Δs / Z</code></p>
+      <div class="eq">$$Z\cdot\lambda = 2\cdot\Delta s \quad\Longrightarrow\quad \boxed{\;\lambda = \frac{2\,\Delta s}{Z}\;}$$</div>
       <p>
-        Com a engrenagem redutora acoplada ao micrômetro, cada volta completa (<code>N = 1</code>) avança
-        <code>Δs = 5,0 μm</code>.
+        Com a engrenagem redutora acoplada ao micrômetro, cada volta completa ($N = 1$) avança
+        $\Delta s = 5{,}0\,\mu\text{m}$:
       </p>
+      <div class="eq">$$\Delta s = 5{,}0\,\mu\text{m}\cdot N$$</div>
 
       <h3>Roteiro do experimento</h3>
       <ol>
-        <li>Gire a engrenagem redutora por <code>N = 1</code>, <code>N = 2</code> e <code>N = 3</code> voltas completas.</li>
-        <li>Registre o número de máximos contados (<code>Z</code>) no ponto de referência da tela.</li>
-        <li>Calcule <code>λ = 2·Δs / Z</code> e compare com o valor de referência (<code>632,8 nm</code>).</li>
-        <li>Explore o efeito do desalinhamento angular (<code>θ</code>), da lente divergente e da vibração mecânica.</li>
+        <li>Gire a engrenagem redutora por $N = 1$, $N = 2$ e $N = 3$ voltas completas.</li>
+        <li>Registre o número de máximos contados ($Z$) no ponto de referência da tela.</li>
+        <li>Calcule $\lambda = 2\,\Delta s / Z$ e compare com o valor de referência ($\lambda = 632{,}8\text{ nm}$).</li>
+        <li>Explore o efeito do desalinhamento angular ($\theta$), da lente divergente e da vibração mecânica.</li>
       </ol>
     `
   },
@@ -573,6 +578,188 @@ const EXPERIMENTOS = [
         <li><b>Reversibilidade e idealização experimental.</b> Execute o resfriamento de $750\ \text{K}$ até $300\ \text{K}$ e compare as séries laranja (aquecimento) e azul (resfriamento). Por que elas coincidem na simulação e o que pode quebrar essa simetria no laboratório real?</li>
         <li><b>Atenuação pela janela de vidro.</b> Em $400\ \text{K}$ e em $750\ \text{K}$, compare a média de 5 medições com a janela de vidro removida e instalada. Em qual temperatura a distorção relativa é maior e como a absorção do vidro no infravermelho explica esse resultado?</li>
         <li><b>Linearização gráfica e calibração.</b> Compare lado a lado os gráficos $U \times T$ e $U \times (T^4 - T_0^4)$ com o ajuste linear ativado. Interprete o valor de $R^2$ e explique por que o coeficiente angular $a$ não coincide numericamente com a constante $\sigma$.</li>
+      </ol>
+    `
+  },
+
+  {
+    id: "cubo-de-leslie",
+    titulo: "Confirmando as Leis da Radiação com o Cubo de Leslie",
+    descricao: "Gire o Cubo de Leslie para comparar a radiação térmica emitida pelas faces preta, branca, metálica fosca e metálica polida, verificando a Lei de Kirchhoff e os corpos cinzentos.",
+    categoria: "Radiação Térmica",
+    tags: ["cubo de leslie", "kirchhoff", "emissividade", "corpo cinzento", "termopilha"],
+    icone: "🧊",
+    cor: "#f59e0b",
+    data: "2026",
+    autor: "Lab. Estrutura da Matéria",
+    simulacao: "simulações e jogos/cubo-de-leslie/index.html",
+    jogo:      "",
+    teoria: String.raw`
+      <h3>Objetivos do experimento</h3>
+      <ul>
+        <li>Realizar medições relativas da intensidade radiante emitida pelas quatro faces do <strong>Cubo de Leslie</strong> em função da temperatura, utilizando uma termopilha de Moll.</li>
+        <li>Construir o gráfico de $U$ em função de $(T^4 - T_0^4)$ para cada superfície do cubo.</li>
+        <li>Confirmar a <strong>Lei da Radiação de Kirchhoff</strong> ($\varepsilon = \alpha$) e identificar as faces do cubo como <strong>corpos cinzentos</strong> na faixa de temperatura medida.</li>
+      </ul>
+
+      <h4>1. Emissividade, absorção e Lei de Kirchhoff</h4>
+      <p>
+        Todos os corpos acima do zero absoluto irradiam energia eletromagnética térmica, cuja intensidade depende da temperatura e das características da superfície. Segundo a <strong>Lei de Kirchhoff</strong>, a uma dada temperatura, quanto melhor um corpo absorve radiação, melhor ele a emite:
+      </p>
+      <div class="eq">$$\varepsilon = \alpha \qquad \text{com} \qquad \varepsilon = \frac{M}{M_B} \quad\text{e}\quad \alpha = \frac{\Phi}{\Phi_0}$$</div>
+      <p>
+        onde $M$ é a emitância radiante do corpo, $M_B$ é a emitância de um corpo negro ideal à mesma temperatura ($\varepsilon = \alpha = 1$), $\Phi$ é a potência absorvida e $\Phi_0$ é a potência total incidente.
+      </p>
+
+      <h4>2. Corpos cinzentos e emitância efetiva</h4>
+      <p>
+        Na faixa de temperatura deste experimento, cada face do Cubo de Leslie comporta-se como um <strong>corpo cinzento</strong>, apresentando distribuição espectral semelhante à de um corpo negro, porém multiplicada por uma emissividade constante $0 < \varepsilon < 1$. Considerando a absorção da radiação proveniente do ambiente à temperatura $T_0$, a emitância efetiva líquida é:
+      </p>
+      <div class="eq">$$M' = \varepsilon\,\sigma\left(T^4 - T_0^4\right)$$</div>
+      <p>
+        com $\sigma = 5{,}67 \times 10^{-8}\ \text{W}\cdot\text{m}^{-2}\cdot\text{K}^{-4}$. Como a tensão $U$ na termopilha de Moll é proporcional a $M'$, obtém-se uma relação linear de $U$ com $(T^4 - T_0^4)$ cujo coeficiente angular é diretamente proporcional à emissividade $\varepsilon$ de cada face.
+      </p>
+
+      <h4>3. O Cubo de Leslie e o comportamento no infravermelho</h4>
+      <p>
+        O Cubo de Leslie possui quatro faces distintas: <strong>preta</strong>, <strong>branca</strong>, <strong>metálica fosca</strong> e <strong>metálica polida</strong>. Como previsto pela Lei de Kirchhoff, a superfície metálica polida (altamente refletora) emite muito menos radiação do que a metálica fosca.
+      </p>
+      <div class="destaque">
+        <strong>Atenção ao espectro infravermelho:</strong> as faces pintadas de <strong>preto</strong> e de <strong>branco</strong> apresentam emissividades quase idênticas neste experimento! Os termos “branco” e “preto” referem-se à região visível ($400\text{–}700\ \text{nm}$), mas entre $45\ ^\circ\text{C}$ e $85\ ^\circ\text{C}$ o pico da radiação térmica situa-se no infravermelho em torno de $7\ \mu\text{m}$, onde ambas as tintas possuem absortividade e emissividade muito próximas de $1$.
+      </div>
+
+      <h4>4. Montagem e procedimentos do roteiro</h4>
+      <ul>
+        <li>Centralize o Cubo de Leslie no suporte giratório mantendo a mesma distância ($s \approx 10\ \text{cm}$) entre cada face perpendicular e a termopilha de Moll (sem janela de vidro).</li>
+        <li>Preencha o cubo com água quente ($85\text{–}90\ ^\circ\text{C}$) e registre a tensão $U$ ($\mu\text{V}$) e a temperatura $\vartheta$ ($^\circ\text{C}$) a cada queda de cerca de $5\ ^\circ\text{C}$ até aproximadamente $45\text{–}50\ ^\circ\text{C}$.</li>
+        <li>Repita o procedimento para as quatro faces (preta, branca, metálica fosca e metálica polida) mantendo a distância $s$ fixa, e compare as retas obtidas no gráfico $U \times (T^4 - T_0^4)$.</li>
+      </ul>
+      <div class="destaque">
+        <strong>Por que remover a janela de vidro da termopilha?</strong> Diferentemente do experimento da <strong>Lei de Stefan-Boltzmann</strong> — no qual a janela de vidro pode ser inserida justamente para demonstrar o bloqueio do infravermelho térmico —, no <strong>Cubo de Leslie</strong> a água opera entre $45\ ^\circ\text{C}$ e $85\ ^\circ\text{C}$, emitindo radiação com pico em torno de $7\ \mu\text{m}$. Como o vidro comum é praticamente opaco a esses comprimentos de onda, manter a janela instalada atenuaria quase todo o sinal termoelétrico e impediria a comparação fiel entre as quatro faces.
+      </div>
+
+      <hr class="teoria-sep">
+
+      <h3>Tarefas do roteiro</h3>
+      <ol class="tarefas">
+        <li><b>Curvas das quatro faces.</b> Registre o resfriamento de $85\ ^\circ\text{C}$ até $45\ ^\circ\text{C}$ para cada uma das quatro faces mantendo $s = 10\ \text{cm}$ e compare as quatro retas no gráfico $U \times (T^4 - T_0^4)$.</li>
+        <li><b>Metálica polida vs. metálica fosca.</b> Compare as inclinações obtidas para as duas faces metálicas e explique o resultado à luz da Lei de Kirchhoff ($\varepsilon = \alpha$).</li>
+        <li><b>Face preta vs. face branca.</b> Explique por que as retas das superfícies preta e branca praticamente se sobrepõem, apesar de parecerem opostas na luz visível.</li>
+        <li><b>Efeito da distância.</b> Mantendo temperatura e face fixas, varie a distância $s$ entre o cubo e a termopilha e verifique como a tensão $U$ responde ao afastamento.</li>
+      </ol>
+    `
+  },
+  {
+    id: "gota-de-oleo-millikan",
+    titulo: "Determinação da Carga Elementar pelo Método da Gota de Óleo de Millikan",
+    descricao: "Borrife gotículas de óleo entre as placas de um capacitor, meça os tempos de queda e subida pela ocular micrométrica e verifique a quantização da carga elétrica (q = n·e).",
+    categoria: "Física Atômica",
+    tags: ["millikan", "carga elementar", "quantização", "stokes", "cunningham"],
+    icone: "💧",
+    cor: "#6cb4ee",
+    data: "2026",
+    autor: "Lab. Estrutura da Matéria",
+    simulacao: "simulações e jogos/gota-de-oleo-millikan/index.html",
+    jogo:      "",
+    teoria: String.raw`
+      <h3>Objetivos do experimento</h3>
+      <ul>
+        <li>Observar o movimento de gotículas de óleo carregadas sob ação da gravidade, do empuxo, da força viscosa de Stokes e de um campo elétrico uniforme em um capacitor de placas paralelas.</li>
+        <li>Determinar a carga elétrica $q$ de diversas gotículas pelos métodos de <strong>flutuação</strong> ($v_2 = 0$) e de <strong>queda/subida</strong> ($t_1$ e $t_2$).</li>
+        <li>Aplicar a <strong>correção de Cunningham</strong> e verificar experimentalmente que toda carga medida é um múltiplo inteiro da carga elementar $e \approx 1{,}6022 \times 10^{-19}\ \text{C}$.</li>
+      </ul>
+
+      <h4>1. Equilíbrio de forças e Lei de Stokes</h4>
+      <p>
+        Entre as placas paralelas de um capacitor separadas por uma distância $d = 6{,}0\ \text{mm}$ e submetidas à tensão $U$, atua um campo elétrico uniforme $E = U/d$. Sem campo elétrico ($U = 0$), uma gotícula esférica de óleo de raio $r_0$ atinge rapidamente uma velocidade terminal de queda $v_1$, na qual a força de atrito viscoso de Stokes equilibra o peso aparente (peso menos empuxo do ar):
+      </p>
+      <div class="eq">$$F_1 = 6\pi\eta r_0 v_1 = \frac{4}{3}\pi r_0^3 (\rho_{\text{óleo}} - \rho_{\text{ar}})\,g \quad\Longrightarrow\quad r_0 = \sqrt{\frac{9\,\eta\,v_1}{2\,(\rho_{\text{óleo}} - \rho_{\text{ar}})\,g}}$$</div>
+      <p>
+        Ao aplicar a tensão $U$ de modo que a força elétrica $qE$ aponte para cima, a gotícula sobe com velocidade terminal $v_2$ (ou permanece em repouso, $v_2 = 0$, no <strong>método da flutuação</strong>). Combinando as equações de queda e subida, obtém-se a carga não corrigida $q_0$:
+      </p>
+      <div class="eq">$$q_0 = \frac{6\pi\eta r_0 d\,(v_1 + v_2)}{U}$$</div>
+
+      <h4>2. Correção de Cunningham</h4>
+      <p>
+        Como o raio das gotículas de óleo ($\sim 0{,}5\text{–}1{,}0\ \mu\text{m}$) é comparável ao livre caminho médio das moléculas de ar à pressão atmosférica ($p = 1{,}013 \times 10^5\ \text{Pa}$), o ar não se comporta como um meio perfeitamente contínuo. A força de arrasto de Stokes deve ser corrigida pelo fator de Cunningham:
+      </p>
+      <div class="eq">$$F = \frac{6\pi\eta r v}{1 + \dfrac{b}{p\,r}} \qquad\Longrightarrow\qquad q = \frac{q_0}{\left(1 + \dfrac{b}{p\,r}\right)^{3/2}}$$</div>
+      <p>
+        Parâmetros do roteiro a $25\ ^\circ\text{C}$: $\eta = 1{,}82 \times 10^{-5}\ \text{N}\cdot\text{s/m}^2$, $\rho_{\text{óleo}} = 900\ \text{kg/m}^3$, $\rho_{\text{ar}} = 1{,}2\ \text{kg/m}^3$, $g = 9{,}8\ \text{m/s}^2$ e constante de Cunningham $b = 8{,}20 \times 10^{-3}\ \text{Pa}\cdot\text{m}$ ($6{,}17 \times 10^{-5}\ \text{m}\cdot\text{Torr}$).
+      </p>
+
+      <h4>3. Procedimentos do roteiro e imagem invertida</h4>
+      <ul>
+        <li><strong>Escala micrométrica:</strong> as medições de $t_1$ e $t_2$ são feitas cronometrando a travessia da gota por <strong>20 divisões</strong> da ocular, equivalentes a $1{,}00\ \text{mm}$.</li>
+        <li><strong>Método da flutuação:</strong> ajuste $U$ até equilibrar uma gota ($v_2 = 0$), desligue a chave $U$ e cronometre a queda livre $t_1$ sobre 20 divisões.</li>
+        <li><strong>Método da queda/subida:</strong> com a chave $U$ desligada, meça o tempo de queda $t_1$ sobre 20 divisões; em seguida, ligue $U$ (faixa típica de $400\text{–}600\ \text{V}$) e meça o tempo de subida $t_2$ no sentido oposto.</li>
+      </ul>
+      <div class="destaque">
+        <strong>Ocular vs. câmera de vídeo:</strong> ao observar diretamente pela ocular do microscópio, a imagem é <strong>invertida</strong> (gotas em queda parecem subir na escala). No simulador, você pode alternar entre a visão pela <strong>ocular (invertida)</strong> e pela <strong>câmera (imagem direita)</strong>.
+      </div>
+
+      <hr class="teoria-sep">
+
+      <h3>Tarefas do roteiro</h3>
+      <ol class="tarefas">
+        <li><b>Método da flutuação.</b> Equilibre pelo menos 5 gotículas distintas ajustando $U$ até $v_2 = 0$, desligue a chave $U$ para medir $t_1$ sobre 20 divisões ($1{,}00\ \text{mm}$) e registre $q_0$ e $q$.</li>
+        <li><b>Método da queda e subida.</b> Repita o procedimento medindo $t_1$ (com $U$ desligada) e $t_2$ (com $U$ ligada entre $400\ \text{V}$ e $600\ \text{V}$) para novas gotículas.</li>
+        <li><b>Efeito da correção de Cunningham.</b> Alterne a caixa “Aplicar correção de Cunningham no gráfico” e compare o alinhamento dos pontos com os múltiplos inteiros $n\cdot e$.</li>
+        <li><b>Estimativa de $e$.</b> Com 10 ou mais gotículas registradas, verifique o valor médio estimado $\bar{e}$ e discuta o desvio relativo em relação a $1{,}6022 \times 10^{-19}\ \text{C}$.</li>
+      </ol>
+    `
+  },
+  {
+    id: "geiger-muller-radiacao",
+    titulo: "Detecção da Radiação Emitida por um Manto de Gás Radioativo",
+    descricao: "Utilize o tubo Geiger-Müller nas três etapas do roteiro: taxa de contagem e radiação de fundo, proporcionalidade com a área de diafragmas de chumbo e distribuição angular de uma fonte de rádio.",
+    categoria: "Física Nuclear",
+    tags: ["geiger-müller", "radioatividade", "manto de gás", "tório", "distribuição angular"],
+    icone: "☢️",
+    cor: "#22c55e",
+    data: "2026",
+    autor: "Lab. Estrutura da Matéria",
+    simulacao: "simulações e jogos/geiger-muller-radiacao/index.html",
+    jogo:      "",
+    teoria: String.raw`
+      <h3>Objetivos do experimento</h3>
+      <ul>
+        <li>Detectar a radiação ionizante emitida por um <strong>manto de gás radioativo</strong> (contendo tório) utilizando um tubo contador <strong>Geiger-Müller (G-M)</strong> e verificar a proporcionalidade entre o número de pulsos $n$ e o tempo de medição $t$.</li>
+        <li>Avaliar a influência da orientação da janela do tubo G-M e quantificar a <strong>radiação de fundo ($N_0$)</strong> em diferentes pontos do laboratório.</li>
+        <li>Demonstrar que a intensidade detectada cresce proporcionalmente à <strong>área efetiva</strong> de diafragmas circulares de chumbo e mapear a <strong>distribuição angular</strong> da radiação emitida por uma fonte de rádio ($\text{Ra}$).</li>
+      </ul>
+
+      <h4>1. Funcionamento do tubo Geiger-Müller e estatística de contagem</h4>
+      <p>
+        Quando uma partícula ionizante atravessa a fina janela frontal de mica do tubo Geiger-Müller, ioniza o gás interno e desencadeia uma avalanche eletrônica que produz um pulso elétrico mensurável no contador digital. Para uma fonte de atividade constante, o número médio de pulsos $n$ acumulados durante um intervalo $t$ é proporcional ao tempo de medição:
+      </p>
+      <div class="eq">$$n = R\cdot t \qquad\text{com incerteza estatística de Poisson}\qquad \sigma_n = \sqrt{n}$$</div>
+      <p>
+        Como o decaimento radioativo é um processo aleatório, medições repetidas no mesmo intervalo de $30\ \text{s}$ apresentam flutuações naturais em torno da média. Ao girar o tubo $90^\circ$ (posição lateral), a parede metálica lateral absorve grande parte das partículas, reduzindo drasticamente a taxa registrada; removendo o manto, mede-se apenas a <strong>radiação de fundo ($N_0$)</strong>, originada por raios cósmicos e radioisótopos naturais do ambiente.
+      </p>
+
+      <h4>2. Proporcionalidade com a área efetiva (diafragmas de chumbo)</h4>
+      <p>
+        Envolvendo o manto de gás em uma garrafa de chumbo com uma abertura frontal limitada por diafragmas circulares intercambiáveis de diâmetro $\phi$, a área emissora efetiva é $A = \pi(\phi/2)^2$:
+      </p>
+      <ul>
+        <li><strong>Chumbo sólido (sem diafragma):</strong> fornece a referência $N_2$ (radiação de fundo mais parcela residual que atravessa o chumbo).</li>
+        <li><strong>Diafragmas de $\phi = 3{,}0\ \text{mm}$ ($A = 7{,}07\ \text{mm}^2$), $4{,}2\ \text{mm}$ ($13{,}85\ \text{mm}^2$) e $5{,}2\ \text{mm}$ ($21{,}24\ \text{mm}^2$):</strong> subtraindo $N_2$, a contagem líquida $(N_1 - N_2)$ é diretamente proporcional à área $A$.</li>
+      </ul>
+
+      <h4>3. Distribuição angular da fonte de rádio ($\text{Ra}$)</h4>
+      <p>
+        Posicionando um tubo contendo fonte de rádio a $1{,}5\ \text{cm}$ da janela do tubo Geiger-Müller e variando o ângulo $\theta$ entre $-90^\circ$ e $+90^\circ$, a contagem líquida $(N - N_0)$ apresenta máximo simétrico em $\theta = 0^\circ$ e decai rapidamente à medida que a fonte se afasta do eixo da janela, formando um lóbulo característico no <strong>diagrama polar</strong>.
+      </p>
+
+      <hr class="teoria-sep">
+
+      <h3>Tarefas do roteiro</h3>
+      <ol class="tarefas">
+        <li><b>Parte 1 — Curva $n \times t$ e flutuações.</b> Com o tubo G-M na posição frontal a $2{,}0\ \text{cm}$ do manto, meça $n$ para $t = 30, 60, 90, 120, 150$ e $180\ \text{s}$; faça também 5 repetições de $30\ \text{s}$ e compare com a posição lateral ($90^\circ$) e com o fundo $N_0$.</li>
+        <li><b>Parte 2 — Diafragmas de chumbo.</b> Meça a contagem $N_2$ com o chumbo sólido e as contagens $N_1$ para $\phi = 3{,}0$, $4{,}2$ e $5{,}2\ \text{mm}$, verificando a linearidade de $(N_1 - N_2)$ em função da área $A$.</li>
+        <li><b>Parte 3 — Diagrama polar.</b> Com a fonte de rádio ($\text{Ra}$) a $1{,}5\ \text{cm}$, meça a contagem de $-90^\circ$ a $+90^\circ$ em passos de $15^\circ$ (ou $30^\circ$) e analise a simetria do diagrama polar $(N - N_0)$.</li>
+        <li><b>Radiação de fundo.</b> Meça $N_0$ em diferentes locais (mesa, banco, parede e folha) na Parte 1 e discuta por que é indispensável subtrair $N_0$ das contagens experimentais.</li>
       </ol>
     `
   }

@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cubo de Leslie — Laboratório Virtual de Estrutura da Matéria (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root, [data-tema="escuro"] {
+    --bg: #0c1017;
+    --bg-elevado: #121822;
+    --bg-card: #141b26;
+    --bg-card-hover: #192230;
+    --bg-topbar: rgba(12, 16, 23, 0.86);
+    --bg-item: rgba(12, 16, 23, 0.55);
+    --grade-cor: rgba(255, 255, 255, 0.022);
+    --grade-tam: 64px;
+    --borda: rgba(226, 232, 240, 0.09);
+    --borda-forte: rgba(226, 232, 240, 0.18);
+    --txt: #f1efe9;
+    --txt-2: #b6c0cf;
+    --muted: #7c889b;
+    --accent: #6cb4ee;
+    --ouro: #e5a93c;
+    --btn-pri-bg: #f1efe9;
+    --btn-pri-txt: #0c1017;
+    --accent-soft: rgba(108, 180, 238, 0.12);
+    --accent-borda: rgba(108, 180, 238, 0.34);
+    --ouro-soft: rgba(229, 169, 60, 0.12);
+    --ouro-borda: rgba(229, 169, 60, 0.34);
+    --ok-bg: rgba(34, 197, 94, 0.09);
+    --ok-borda: rgba(74, 222, 128, 0.32);
+    --ok-txt: #86efac;
+    --err-bg: rgba(239, 68, 68, 0.10);
+    --err-borda: rgba(248, 113, 113, 0.34);
+    --err-txt: #fca5a5;
+    --luz-1: rgba(245, 158, 11, 0.06);
+    --luz-2: rgba(108, 180, 238, 0.045);
+    --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  }
+
+  [data-tema="claro"] {
+    --bg: #f6f4ee;
+    --bg-elevado: #fbfaf6;
+    --bg-card: #fffdf9;
+    --bg-card-hover: #ffffff;
+    --bg-topbar: rgba(246, 244, 238, 0.88);
+    --bg-item: #f6f4ee;
+    --grade-cor: rgba(20, 50, 90, 0.045);
+    --grade-tam: 48px;
+    --borda: rgba(24, 38, 58, 0.11);
+    --borda-forte: rgba(24, 38, 58, 0.22);
+    --txt: #18202c;
+    --txt-2: #465366;
+    --muted: #6c788b;
+    --accent: #14539a;
+    --ouro: #b46918;
+    --btn-pri-bg: #18202c;
+    --btn-pri-txt: #fffdf9;
+    --accent-soft: rgba(20, 83, 154, 0.08);
+    --accent-borda: rgba(20, 83, 154, 0.28);
+    --ouro-soft: rgba(180, 105, 24, 0.09);
+    --ouro-borda: rgba(180, 105, 24, 0.30);
+    --ok-bg: rgba(21, 128, 61, 0.08);
+    --ok-borda: rgba(21, 128, 61, 0.28);
+    --ok-txt: #166534;
+    --err-bg: rgba(185, 28, 28, 0.06);
+    --err-borda: rgba(185, 28, 28, 0.28);
+    --err-txt: #991b1b;
+    --luz-1: rgba(180, 105, 24, 0.05);
+    --luz-2: rgba(20, 83, 154, 0.045);
+    --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--txt);
+    line-height: 1.55;
+    min-height: 100vh;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    background-image:
+      linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+    background-size: var(--grade-tam) var(--grade-tam);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+      radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+  }
+
+  .ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+  .ico-sm { width: 14px; height: 14px; }
+
+  /* TOPBAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: var(--bg-topbar);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--borda);
+  }
+  .topbar__inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topbar__marca {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--txt);
+    min-width: 0;
+  }
+  .topbar__icone {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--borda-forte);
+    background: var(--bg-card);
+    flex-shrink: 0;
+  }
+  .topbar__icone img { width: 26px; height: 26px; object-fit: contain; display: block; }
+  .topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
+  .topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
+  .topbar__inst { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.02em; }
+  .topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--borda);
+    background: var(--bg-card);
+    color: var(--txt-2);
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+    white-space: nowrap;
+  }
+  .btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+  .btn-tema svg { color: var(--ouro); }
+  [data-tema="claro"] .btn-tema svg { color: var(--accent); }
+  .btn-tema .ico-lua { display: none; }
+  .btn-tema .ico-sol { display: inline-block; }
+  [data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+  [data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+  /* CABEÇALHO EDITORIAL */
+  .exp-header {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 22px 28px 14px;
+  }
+  .exp-header__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .exp-header h1 {
+    margin: 0 0 6px;
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--txt);
+  }
+  .exp-header h1 em { font-style: italic; color: var(--ouro); }
+  .exp-header__sub {
+    margin: 0;
+    max-width: 820px;
+    font-size: 0.94rem;
+    color: var(--txt-2);
+  }
+
+  /* LAYOUT PRINCIPAL (PADRÃO THOMSON / STEFAN-BOLTZMANN) */
+  .container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 8px 28px 40px;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1020px) {
+    .app { grid-template-columns: 1fr; }
+  }
+  .workspace-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--sombra-card);
+    min-width: 0;
+  }
+  .painel__titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  /* PAINEL DE CONTROLE */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .grupo label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--txt-2);
+  }
+  .val {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .val--ouro { color: var(--ouro); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--ouro);
+    cursor: pointer;
+  }
+  input[type="range"].cool { accent-color: var(--accent); }
+  select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--borda-forte);
+    background: var(--bg-item);
+    color: var(--txt);
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  /* Seletor visual das 4 faces do Cubo de Leslie */
+  .faces-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .face-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--borda);
+    background: var(--bg-item);
+    color: var(--txt-2);
+    font-family: inherit;
+    font-size: 0.79rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.16s ease;
+  }
+  .face-btn:hover { border-color: var(--borda-forte); color: var(--txt); }
+  .face-btn.ativo {
+    border-color: var(--ouro);
+    background: var(--ouro-soft);
+    color: var(--txt);
+    box-shadow: 0 0 0 1px var(--ouro-borda);
+  }
+  .face-swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    border: 1px solid rgba(148, 163, 184, 0.55);
+  }
+  .swatch-preta { background: #181a1f; }
+  .swatch-branca { background: #f1f5f9; }
+  .swatch-fosca { background: linear-gradient(135deg, #64748b, #94a3b8); }
+  .swatch-polida { background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 45%, #ffffff 70%, #64748b 100%); }
+
+  .botoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--borda-forte);
+    background: var(--bg-item);
+    color: var(--txt);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .btn:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+  .btn.full { grid-column: 1 / -1; }
+  .btn.primario {
+    background: var(--ouro-soft);
+    border-color: var(--ouro-borda);
+    color: var(--ouro);
+  }
+  .btn.primario:hover { border-color: var(--ouro); color: var(--txt); }
+  .btn.cool {
+    background: var(--accent-soft);
+    border-color: var(--accent-borda);
+    color: var(--accent);
+  }
+  .btn.cool:hover { border-color: var(--accent); color: var(--txt); }
+  .btn.perigo {
+    border-color: var(--err-borda);
+    color: var(--err-txt);
+    background: transparent;
+  }
+  .btn.perigo:hover { background: var(--err-bg); border-color: var(--err-txt); }
+
+  .grupo--checks {
+    padding-top: 8px;
+    border-top: 1px solid var(--borda);
+    gap: 8px;
+  }
+  .checkbox-row {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500 !important;
+    cursor: pointer;
+  }
+  .checkbox-row input { accent-color: var(--accent); cursor: pointer; }
+
+  /* APARATO VISUAL */
+  .visual-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #scene {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    max-height: 410px;
+    border-radius: 10px;
+    border: 1px solid var(--borda);
+    background: #070c14;
+    display: block;
+  }
+
+  .intensity-box {
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .intensity-box__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--txt-2);
+  }
+  .intensity-box__head strong {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: var(--ouro);
+  }
+  .intensity-track {
+    height: 9px;
+    background: var(--bg-elevado);
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .intensity-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #9a3412, #d97706, #f59e0b);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 1120px) {
+    .readouts { grid-template-columns: 1fr 1fr; }
+  }
+  .readout {
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 9px 12px;
+    min-width: 0;
+  }
+  .readout .label {
+    display: block;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .readout .value {
+    display: block;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.98rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--txt);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .readout .value.accent { color: var(--ouro); }
+  .readout .value.accent-2 { color: var(--accent); }
+  .readout.flash { animation: flashBox 0.45s ease; }
+  @keyframes flashBox {
+    0% { border-color: var(--ouro); box-shadow: 0 0 0 2px var(--ouro-soft); }
+    100% { border-color: var(--borda); box-shadow: none; }
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--txt-2);
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .status-bar #valStatus { flex: 1; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok-txt); flex-shrink: 0; }
+  .dot.cool { background: var(--accent); }
+
+  /* GRÁFICO E TABELA */
+  .graph-meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 900px) {
+    .graph-meta { grid-template-columns: 1fr 1fr; }
+  }
+  .meta-face {
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.76rem;
+    color: var(--txt-2);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .meta-face__head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--txt);
+  }
+  .meta-face__mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .plot-card {
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 10px 10px 6px;
+  }
+  .plot-card__title {
+    margin: 0 0 6px 6px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--txt-2);
+  }
+  .plot-canvas { width: 100%; height: 360px; }
+
+  .table-box {
+    margin-top: 14px;
+    border-top: 1px solid var(--borda);
+    padding-top: 12px;
+  }
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .table-header h3 {
+    margin: 0;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .table-wrap {
+    max-height: 230px;
+    overflow: auto;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: var(--bg-item);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--borda);
+    white-space: nowrap;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-elevado);
+    color: var(--accent);
+    font-weight: 500;
+    z-index: 1;
+  }
+  tr:last-child td { border-bottom: none; }
+  .empty-row {
+    text-align: center;
+    color: var(--muted);
+    padding: 16px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  .btn-del {
+    padding: 2px 7px;
+    font-size: 0.72rem;
+    border-radius: 5px;
+    background: transparent;
+    border: 1px solid var(--err-borda);
+    color: var(--err-txt);
+    cursor: pointer;
+  }
+  .btn-del:hover { background: var(--err-bg); border-color: var(--err-txt); }
+
+  .rodape {
+    border-top: 1px solid var(--borda);
+    margin-top: 28px;
+    padding: 18px 28px 28px;
+  }
+  .rodape__inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .rodape__mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.72rem; }
+
+  #toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--bg-elevado);
+    border: 1px solid var(--ouro-borda);
+    color: var(--txt);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 120;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html" title="Página inicial do Laboratório Virtual">
+      <div class="topbar__icone"><img src="../../logo_atomo.png" alt="Logo FCT Unesp"></div>
+      <div class="topbar__texto">
+        <span class="topbar__nome">Cubo de Leslie · Leis da Radiação</span>
+        <span class="topbar__inst">FCT Unesp · Radiação Térmica</span>
+      </div>
+    </a>
+
+    <div class="topbar__acoes">
+      <a class="btn-top" href="../../experimentos.html?id=cubo-de-leslie">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Voltar à teoria</span>
+      </a>
+
+      <button class="btn-top btn-tema" id="btnTema" type="button" aria-label="Alternar tema claro ou escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Claro</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="exp-header">
+  <div class="exp-header__kicker">
+    <span>Radiação Térmica</span>
+    <span>·</span>
+    <span>Licenciatura em Física · Óptica</span>
+  </div>
+  <h1>Confirmando as Leis da Radiação com o <em>Cubo de Leslie</em></h1>
+  <p class="exp-header__sub">
+    Gire o cubo para posicionar cada uma das quatro superfícies (preta, branca, metálica fosca e metálica polida) em frente à termopilha de Moll, acompanhe o resfriamento da água e compare as curvas U × (T<sup>4</sup> − T<sub>0</sub><sup>4</sup>).
+  </p>
+</section>
+
+<div class="container">
+  <main class="app">
+
+    <aside class="panel controls" id="painelControle">
+      <h2 class="painel__titulo">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+          <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+          <line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>
+        </svg>
+        Painel de controle
+      </h2>
+
+      <div class="grupo">
+        <label>
+          <span>Face voltada à termopilha</span>
+          <span class="val val--ouro" id="faceLabel">Preta</span>
+        </label>
+        <div class="faces-grid" id="facesGrid">
+          <button type="button" class="face-btn ativo" data-face="preta">
+            <span class="face-swatch swatch-preta"></span>
+            <span>Preta</span>
+          </button>
+          <button type="button" class="face-btn" data-face="branca">
+            <span class="face-swatch swatch-branca"></span>
+            <span>Branca</span>
+          </button>
+          <button type="button" class="face-btn" data-face="fosca">
+            <span class="face-swatch swatch-fosca"></span>
+            <span>Metálica fosca</span>
+          </button>
+          <button type="button" class="face-btn" data-face="polida">
+            <span class="face-swatch swatch-polida"></span>
+            <span>Metálica polida</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <label for="tempSlider">
+          <span>Água no cubo (&vartheta;)</span>
+          <span class="val val--ouro" id="tempLabel">85,0 °C (358,2 K)</span>
+        </label>
+        <input type="range" id="tempSlider" min="25" max="95" step="0.5" value="85">
+      </div>
+
+      <div class="grupo">
+        <label for="ambSlider">
+          <span>Ambiente (&vartheta;<sub>0</sub>)</span>
+          <span class="val" id="ambLabel">26,4 °C (299,6 K)</span>
+        </label>
+        <input type="range" id="ambSlider" class="cool" min="18" max="32" step="0.1" value="26.4">
+      </div>
+
+      <div class="grupo">
+        <label for="distSlider">
+          <span>Distância cubo–termopilha (s)</span>
+          <span class="val" id="distLabel">10,0 cm</span>
+        </label>
+        <input type="range" id="distSlider" class="cool" min="6" max="20" step="0.5" value="10">
+      </div>
+
+      <div class="grupo">
+        <label for="speedSelect"><span>Velocidade do resfriamento</span></label>
+        <select id="speedSelect">
+          <option value="1">×1 (Normal)</option>
+          <option value="2" selected>×2 (Rápida)</option>
+          <option value="5">×5 (Acelerada)</option>
+        </select>
+      </div>
+
+      <div class="botoes">
+        <button id="btnCool" class="btn cool" type="button" title="Resfriar automaticamente até 45 °C registrando a cada 5 °C">▼ Resfriar (45 °C)</button>
+        <button id="btnStop" class="btn" type="button" title="Interromper o resfriamento">■ Parar</button>
+        <button id="btnMeasure" class="btn primario" type="button" title="Registrar ponto atual na tabela e no gráfico">📌 Medir agora</button>
+        <button id="btnRefill" class="btn" type="button" title="Reaquecer / encher com água quente a 85 °C">🔥 Água 85 °C</button>
+      </div>
+
+      <div class="grupo grupo--checks">
+        <label class="checkbox-row">
+          <input type="checkbox" id="showTheory" checked>
+          <span>Mostrar retas teóricas (4 faces)</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="showFit" checked>
+          <span>Mostrar ajuste linear dos pontos</span>
+        </label>
+      </div>
+
+      <div class="botoes">
+        <button id="btnExport" class="btn full" type="button">⬇ Exportar dados (CSV)</button>
+        <button id="btnReset" class="btn perigo full" type="button">⟲ Resetar simulação</button>
+      </div>
+    </aside>
+
+    <div class="workspace-col">
+      <section class="panel visual-panel">
+        <h2 class="painel__titulo">Montagem experimental · Bancada Óptica Leybold</h2>
+        <canvas id="scene" role="img" aria-label="Esquema animado do Cubo de Leslie giratório, termopilha de Moll, termômetro digital e microvoltímetro"></canvas>
+
+        <div class="intensity-box">
+          <div class="intensity-box__head">
+            <span>Intensidade radiante relativa (ref.: face preta a 85 °C, s = 10 cm)</span>
+            <strong id="intensityPct">0 %</strong>
+          </div>
+          <div class="intensity-track"><div class="intensity-fill" id="intensityBar"></div></div>
+        </div>
+
+        <div class="readouts">
+          <div class="readout">
+            <span class="label">Temperatura do cubo (T)</span>
+            <span class="value accent" id="valT">85,0 °C (358,2 K)</span>
+          </div>
+          <div class="readout">
+            <span class="label">Temperatura ambiente (T<sub>0</sub>)</span>
+            <span class="value accent-2" id="valT0">26,4 °C (299,6 K)</span>
+          </div>
+          <div class="readout">
+            <span class="label">T<sup>4</sup> − T<sub>0</sub><sup>4</sup></span>
+            <span class="value" id="valdT4">8,38 ×10<sup>9</sup> K<sup>4</sup></span>
+          </div>
+          <div class="readout" id="uReadout">
+            <span class="label">Tensão na termopilha (U)</span>
+            <span class="value accent" id="valU">29,40 μV</span>
+          </div>
+        </div>
+
+        <div class="status-bar">
+          <span class="dot" id="statusDot"></span>
+          <span id="valStatus">Cubo aquecido — gire entre as 4 faces ou inicie o resfriamento automático.</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="painel__titulo">Gráfico linearizado · U (μV) × (T⁴ − T₀⁴)</h2>
+        <div class="graph-meta" id="graphMeta">
+          <div class="meta-face">
+            <div class="meta-face__head"><span class="face-swatch swatch-preta"></span> Preta</div>
+            <div class="meta-face__mono" id="meta-preta">0 pts · a = —</div>
+          </div>
+          <div class="meta-face">
+            <div class="meta-face__head"><span class="face-swatch swatch-branca"></span> Branca</div>
+            <div class="meta-face__mono" id="meta-branca">0 pts · a = —</div>
+          </div>
+          <div class="meta-face">
+            <div class="meta-face__head"><span class="face-swatch swatch-fosca"></span> Metálica fosca</div>
+            <div class="meta-face__mono" id="meta-fosca">0 pts · a = —</div>
+          </div>
+          <div class="meta-face">
+            <div class="meta-face__head"><span class="face-swatch swatch-polida"></span> Metálica polida</div>
+            <div class="meta-face__mono" id="meta-polida">0 pts · a = —</div>
+          </div>
+        </div>
+
+        <div class="plot-card">
+          <h3 class="plot-card__title">Tensão de saída U (μV) em função de T<sup>4</sup> − T<sub>0</sub><sup>4</sup> (×10<sup>9</sup> K<sup>4</sup>)</h3>
+          <div id="plotLeslie" class="plot-canvas"></div>
+        </div>
+
+        <div class="table-box">
+          <div class="table-header">
+            <h3>Valores coletados</h3>
+            <span style="font-size:0.75rem; color:var(--muted);" id="tableHint">0 registros</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Face do cubo</th>
+                  <th>&vartheta; (°C)</th>
+                  <th>T (K)</th>
+                  <th>T<sup>4</sup> − T<sub>0</sub><sup>4</sup> (×10<sup>9</sup> K<sup>4</sup>)</th>
+                  <th>U (μV)</th>
+                  <th>s (cm)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="dataTableBody">
+                <tr><td colspan="8" class="empty-row">Nenhum valor coletado ainda. Use “Medir agora” ou inicie o resfriamento automático.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+<footer class="rodape">
+  <div class="rodape__inner">
+    <span><strong>Laboratório Virtual de Estrutura da Matéria</strong> · FCT Unesp — Presidente Prudente</span>
+    <span class="rodape__mono">Licenciatura em Física · Cubo de Leslie</span>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  // Calibração fiel à Tabela 1 do roteiro (FCT Unesp):
+  // Em 81,5 °C (T = 354,65 K, T0 = 299,55 K => ΔT^4 = 7,77 × 10^9 K^4), s = 10 cm:
+  // Preta ≈ 27,2 μV | Branca ≈ 26,6 μV | Metálica fosca ≈ 7,00 μV | Metálica polida ≈ 1,00 μV
+  const K_REF = 3.62; // μV por 10^9 K^4 para corpo negro ideal (ε = 1) a s = 10 cm
+
+  const FACES = {
+    preta:  { nome: 'Preta',           eps: 0.97,  corPlot: '#f59e0b', corClaro: '#18202c', symbol: 'square',        corFaceTop: '#262932', corFaceMid: '#181a20', corFaceBot: '#0e1014', borda: '#475569' },
+    branca: { nome: 'Branca',          eps: 0.95,  corPlot: '#e2e8f0', corClaro: '#475569', symbol: 'square-open',   corFaceTop: '#ffffff', corFaceMid: '#e2e8f0', corFaceBot: '#cbd5e1', borda: '#94a3b8' },
+    fosca:  { nome: 'Metálica fosca',  eps: 0.26,  corPlot: '#a78bfa', corClaro: '#7c3aed', symbol: 'circle',        corFaceTop: '#94a3b8', corFaceMid: '#64748b', corFaceBot: '#475569', borda: '#cbd5e1' },
+    polida: { nome: 'Metálica polida', eps: 0.036, corPlot: '#38bdf8', corClaro: '#0284c7', symbol: 'circle-open',   corFaceTop: '#f8fafc', corFaceMid: '#cbd5e1', corFaceBot: '#64748b', borda: '#ffffff' }
+  };
+
+  const FACE_ORDER = ['preta', 'branca', 'fosca', 'polida'];
+  const FACE_TARGET_ANGLE = {
+    preta: 0,
+    branca: -Math.PI / 2,
+    fosca: -Math.PI,
+    polida: Math.PI / 2
+  };
+
+  const state = {
+    face: 'preta',
+    tempC: 85.0,
+    ambC: 26.4,
+    distCm: 10.0,
+    speed: 2,
+    cooling: false,
+    nextRecordC: null,
+    displayU: 0,
+    lastDisplayUpdate: 0,
+    rotFlash: 0,
+    rotAngle: 0,
+    measures: []
+  };
+  let nextId = 1;
+  let plotInitialized = false;
+  let lastPlotUpdate = 0;
+
+  function gaussian() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function fmt(v, d) {
+    return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function toK(c) { return c + 273.15; }
+  function calcDeltaT4_1e9(tempC, ambC) {
+    return (Math.pow(toK(tempC), 4) - Math.pow(toK(ambC), 4)) / 1e9;
+  }
+  function U_model(tempC, ambC, faceKey, distCm) {
+    const f = FACES[faceKey] || FACES.preta;
+    const dT4 = calcDeltaT4_1e9(tempC, ambC);
+    const geom = Math.pow(10.0 / distCm, 2);
+    return K_REF * f.eps * dT4 * geom;
+  }
+  function U_measured(tempC, ambC, faceKey, distCm) {
+    const base = U_model(tempC, ambC, faceKey, distCm);
+    const noise = gaussian() * (0.03 + 0.005 * Math.abs(base));
+    return base + noise;
+  }
+
+  const el = {
+    facesGrid: document.getElementById('facesGrid'),
+    faceLabel: document.getElementById('faceLabel'),
+    tempSlider: document.getElementById('tempSlider'),
+    tempLabel: document.getElementById('tempLabel'),
+    ambSlider: document.getElementById('ambSlider'),
+    ambLabel: document.getElementById('ambLabel'),
+    distSlider: document.getElementById('distSlider'),
+    distLabel: document.getElementById('distLabel'),
+    speedSelect: document.getElementById('speedSelect'),
+    btnCool: document.getElementById('btnCool'),
+    btnStop: document.getElementById('btnStop'),
+    btnMeasure: document.getElementById('btnMeasure'),
+    btnRefill: document.getElementById('btnRefill'),
+    showTheory: document.getElementById('showTheory'),
+    showFit: document.getElementById('showFit'),
+    btnExport: document.getElementById('btnExport'),
+    btnReset: document.getElementById('btnReset'),
+    intensityBar: document.getElementById('intensityBar'),
+    intensityPct: document.getElementById('intensityPct'),
+    valT: document.getElementById('valT'),
+    valT0: document.getElementById('valT0'),
+    valdT4: document.getElementById('valdT4'),
+    valU: document.getElementById('valU'),
+    uReadout: document.getElementById('uReadout'),
+    valStatus: document.getElementById('valStatus'),
+    statusDot: document.getElementById('statusDot'),
+    plotLeslie: document.getElementById('plotLeslie'),
+    dataTableBody: document.getElementById('dataTableBody'),
+    tableHint: document.getElementById('tableHint'),
+    canvas: document.getElementById('scene'),
+    toast: document.getElementById('toast')
+  };
+
+  let toastTimer = null;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2600);
+  }
+
+  function linearFit(points) {
+    const n = points.length;
+    if (n < 2) return null;
+    let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+    points.forEach(p => {
+      const x = p.dT4;
+      const y = p.U;
+      sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y;
+    });
+    const denom = n * sxx - sx * sx;
+    if (Math.abs(denom) < 1e-12) return null;
+    const m = (n * sxy - sx * sy) / denom;
+    const b = (sy - m * sx) / n;
+    const rDenom = Math.sqrt((n * sxx - sx * sx) * (n * syy - sy * sy));
+    const r = rDenom > 0 ? (n * sxy - sx * sy) / rDenom : 0;
+    return { m, b, r2: r * r };
+  }
+
+  function renderTable() {
+    const n = state.measures.length;
+    el.tableHint.textContent = n === 1 ? '1 registro' : n + ' registros';
+    if (n === 0) {
+      el.dataTableBody.innerHTML =
+        '<tr><td colspan="8" class="empty-row">Nenhum valor coletado ainda. Use “Medir agora” ou inicie o resfriamento automático.</td></tr>';
+      return;
+    }
+    el.dataTableBody.innerHTML = state.measures.map((m, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${FACES[m.face].nome}</td>
+        <td>${fmt(m.tempC, 1)}</td>
+        <td>${fmt(toK(m.tempC), 1)}</td>
+        <td>${fmt(m.dT4, 2)}</td>
+        <td><strong>${fmt(m.U, 2)}</strong></td>
+        <td>${fmt(m.distCm, 1)}</td>
+        <td><button class="btn-del" data-del-id="${m.id}" title="Remover linha">✕</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function record(tempC) {
+    const dT4 = calcDeltaT4_1e9(tempC, state.ambC);
+    const U = state.displayU;
+    state.measures.push({
+      id: nextId++,
+      face: state.face,
+      tempC,
+      ambC: state.ambC,
+      distCm: state.distCm,
+      dT4,
+      U,
+      timestamp: Date.now()
+    });
+    el.uReadout.classList.remove('flash');
+    void el.uReadout.offsetWidth;
+    el.uReadout.classList.add('flash');
+    renderTable();
+    updatePlot();
+  }
+
+  function updateReadouts() {
+    const f = FACES[state.face];
+    const dT4 = calcDeltaT4_1e9(state.tempC, state.ambC);
+    const U = state.displayU;
+
+    el.faceLabel.textContent = f.nome;
+    el.tempLabel.textContent = fmt(state.tempC, 1) + ' °C (' + fmt(toK(state.tempC), 1) + ' K)';
+    el.ambLabel.textContent = fmt(state.ambC, 1) + ' °C (' + fmt(toK(state.ambC), 1) + ' K)';
+    el.distLabel.textContent = fmt(state.distCm, 1) + ' cm';
+
+    el.valT.textContent = fmt(state.tempC, 1) + ' °C (' + fmt(toK(state.tempC), 1) + ' K)';
+    el.valT0.textContent = fmt(state.ambC, 1) + ' °C (' + fmt(toK(state.ambC), 1) + ' K)';
+    el.valdT4.innerHTML = fmt(dT4, 2) + ' ×10<sup>9</sup> K<sup>4</sup>';
+    el.valU.textContent = fmt(U, 2) + ' μV';
+
+    const refU = U_model(85.0, state.ambC, 'preta', 10.0);
+    const frac = refU > 0 ? Math.max(0, Math.min(1, U / refU)) : 0;
+    el.intensityBar.style.width = (frac * 100).toFixed(1) + '%';
+    el.intensityPct.textContent = (frac * 100).toFixed(0) + ' %';
+
+    if (state.cooling) {
+      el.valStatus.textContent = '↓ Resfriando cubo (' + f.nome + ') — registrando a cada 5 °C até 45 °C';
+      el.statusDot.className = 'dot cool';
+    } else if (Math.abs(state.tempC - state.ambC) <= 0.6) {
+      el.valStatus.textContent = 'Cubo em equilíbrio térmico com o ambiente (T ≈ T₀)';
+      el.statusDot.className = 'dot';
+    } else {
+      el.valStatus.textContent = 'Face ' + f.nome + ' voltada à termopilha (s = ' + fmt(state.distCm, 1) + ' cm)';
+      el.statusDot.className = 'dot';
+    }
+
+    if (document.activeElement !== el.tempSlider) {
+      el.tempSlider.value = state.tempC.toFixed(1);
+    }
+  }
+
+  function updatePlot() {
+    if (typeof Plotly === 'undefined') return;
+    const claro = document.documentElement.dataset.tema === 'claro';
+    const traces = [];
+    const faceKeys = ['preta', 'branca', 'fosca', 'polida'];
+    const ptsByFace = {};
+    const fitsByFace = {};
+    faceKeys.forEach(fk => {
+      ptsByFace[fk] = state.measures.filter(m => m.face === fk);
+      fitsByFace[fk] = linearFit(ptsByFace[fk]);
+    });
+    const refSlope = fitsByFace.preta && fitsByFace.preta.m > 0 ? fitsByFace.preta.m : null;
+
+    faceKeys.forEach(fk => {
+      const f = FACES[fk];
+      const pts = ptsByFace[fk];
+      const fit = fitsByFace[fk];
+      const metaEl = document.getElementById('meta-' + fk);
+      if (metaEl) {
+        if (fit) {
+          const relEps = (fk !== 'preta' && refSlope) ? ' · ε/εₚ = ' + fmt(Math.max(0, fit.m / refSlope), 2) : '';
+          metaEl.textContent = pts.length + ' pts · a = ' + fmt(fit.m, 2) + ' · R² = ' + fmt(fit.r2, 4) + relEps;
+        } else {
+          metaEl.textContent = pts.length + (pts.length === 1 ? ' pt · a = —' : ' pts · a = —');
+        }
+      }
+
+      const cor = claro ? f.corClaro : f.corPlot;
+
+      if (el.showTheory.checked) {
+        const xs = [0, 9.5];
+        const geom = Math.pow(10.0 / state.distCm, 2);
+        const ys = xs.map(x => K_REF * f.eps * x * geom);
+        traces.push({
+          x: xs,
+          y: ys,
+          mode: 'lines',
+          name: f.nome + ' (teórica)',
+          line: { color: cor, width: 1.4, dash: 'dot' },
+          opacity: 0.65,
+          hoverinfo: 'skip'
+        });
+      }
+
+      traces.push({
+        x: pts.map(p => p.dT4),
+        y: pts.map(p => p.U),
+        text: pts.map(p => `${f.nome}<br>ϑ = ${fmt(p.tempC, 1)} °C (${fmt(toK(p.tempC), 1)} K)<br>s = ${fmt(p.distCm, 1)} cm`),
+        mode: 'markers',
+        type: 'scatter',
+        name: f.nome,
+        marker: {
+          color: cor,
+          size: 9,
+          symbol: f.symbol,
+          line: { color: cor, width: 1.8 }
+        },
+        hovertemplate: '<b>%{text}</b><br>ΔT⁴ = %{x:.2f} ×10⁹ K⁴<br>U = %{y:.2f} μV<extra></extra>'
+      });
+
+      if (el.showFit.checked && fit) {
+        const xmin = Math.min(0, ...pts.map(p => p.dT4));
+        const xmax = Math.max(...pts.map(p => p.dT4), 1);
+        traces.push({
+          x: [xmin, xmax],
+          y: [fit.m * xmin + fit.b, fit.m * xmax + fit.b],
+          mode: 'lines',
+          name: 'Ajuste ' + f.nome,
+          line: { color: cor, width: 2 },
+          showlegend: false,
+          hoverinfo: 'skip'
+        });
+      }
+    });
+
+    // Ponto atual
+    traces.push({
+      x: [calcDeltaT4_1e9(state.tempC, state.ambC)],
+      y: [state.displayU],
+      mode: 'markers',
+      name: 'Leitura atual',
+      marker: { color: '#ef4444', size: 12, symbol: 'x-thin', line: { color: claro ? '#18202c' : '#fff', width: 1.4 } },
+      hoverinfo: 'skip'
+    });
+
+    const layout = {
+      uirevision: 'leslie-plot',
+      paper_bgcolor: 'transparent',
+      plot_bgcolor: claro ? 'rgba(246,244,238,0.6)' : 'rgba(12,16,23,0.45)',
+      font: { color: claro ? '#18202c' : '#f1efe9', size: 11.5, family: 'Plus Jakarta Sans, system-ui, sans-serif' },
+      margin: { l: 56, r: 18, t: 36, b: 48 },
+      xaxis: {
+        title: 'T<sup>4</sup> − T<sub>0</sub><sup>4</sup> (×10<sup>9</sup> K<sup>4</sup>)',
+        gridcolor: claro ? 'rgba(24,38,58,0.10)' : 'rgba(226,232,240,0.09)',
+        zerolinecolor: claro ? 'rgba(24,38,58,0.28)' : 'rgba(226,232,240,0.22)',
+        color: claro ? '#465366' : '#b6c0cf'
+      },
+      yaxis: {
+        title: 'Tensão U (μV)',
+        gridcolor: claro ? 'rgba(24,38,58,0.10)' : 'rgba(226,232,240,0.09)',
+        zerolinecolor: claro ? 'rgba(24,38,58,0.28)' : 'rgba(226,232,240,0.22)',
+        color: claro ? '#465366' : '#b6c0cf'
+      },
+      legend: { orientation: 'h', y: 1.13, x: 0, font: { size: 10.5 } }
+    };
+
+    const config = {
+      responsive: true,
+      displayModeBar: 'hover',
+      modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'],
+      displaylogo: false
+    };
+
+    if (!plotInitialized) {
+      Plotly.newPlot(el.plotLeslie, traces, layout, config);
+      plotInitialized = true;
+    } else {
+      Plotly.react(el.plotLeslie, traces, layout, config);
+    }
+  }
+
+  /* =========================================================================
+     DESENHO DO APARATO LEYBOLD — CUBO DE LESLIE (800×400, FUNDO #070c14)
+     ========================================================================= */
+  const canvas = el.canvas;
+  const ctx = canvas.getContext('2d');
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function drawScene(now) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(rect.width * dpr) ||
+        canvas.height !== Math.round(rect.height * dpr)) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+
+    const W = rect.width, H = rect.height;
+    const scale = Math.min(W / 800, H / 400);
+    const offX = (W - 800 * scale) / 2;
+    const offY = (H - 400 * scale) / 2;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#070c14';
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(offX, offY);
+    ctx.scale(scale, scale);
+
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, 400);
+    bgGrad.addColorStop(0, '#070c14');
+    bgGrad.addColorStop(1, '#0b1220');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 800, 400);
+
+    // Cabeçalho
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 12.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('CUBO DE LESLIE · BANCADA ÓPTICA LEYBOLD', 20, 23);
+
+    ctx.fillStyle = '#6cb4ee';
+    ctx.textAlign = 'right';
+    ctx.fillText('T₀ = ' + fmt(state.ambC, 1) + ' °C (' + fmt(toK(state.ambC), 1) + ' K)', 780, 23);
+
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(20, 31);
+    ctx.lineTo(780, 31);
+    ctx.stroke();
+
+    const axisY = 136;
+    const railY = 224;
+    const railH = 14;
+
+    // Posição horizontal dinâmica da termopilha conforme distância s (6 a 20 cm)
+    const cubeRightX = 308;
+    const tpFrontX = Math.round(430 + (state.distCm - 6) * (135 / 14)); // ~470 em 10 cm, ~565 em 20 cm
+    const tpMountX = tpFrontX + 74;
+
+    // Eixo óptico tracejado
+    ctx.save();
+    ctx.strokeStyle = 'rgba(108, 180, 238, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(cubeRightX, axisY);
+    ctx.lineTo(tpFrontX, axisY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Trilho metálico Leybold (sem marcações)
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.fillRect(48, railY + railH + 8, 704, 4);
+    ctx.fillStyle = '#161c24';
+    roundRect(ctx, 56, railY + railH - 1, 22, 11, 2);
+    ctx.fill();
+    roundRect(ctx, 722, railY + railH - 1, 22, 11, 2);
+    ctx.fill();
+
+    const railGrad = ctx.createLinearGradient(0, railY, 0, railY + railH);
+    railGrad.addColorStop(0, '#7a8797');
+    railGrad.addColorStop(0.5, '#515d6d');
+    railGrad.addColorStop(1, '#333d4a');
+    ctx.fillStyle = railGrad;
+    roundRect(ctx, 44, railY, 712, railH, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#0f141b';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = '#1b222c';
+    ctx.fillRect(48, railY + 5, 704, 4);
+
+    // Cabos de ligação
+    ctx.save();
+    // Sonda NiCr-Ni (topo do cubo) -> Termômetro Digital
+    ctx.strokeStyle = '#7c8ba1';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(234, 65);
+    ctx.bezierCurveTo(175, 58, 134, 148, 130, 246);
+    ctx.bezierCurveTo(129, 266, 128, 272, 128, 279);
+    ctx.stroke();
+
+    // Cabos vermelho (+) e preto (−) da Termopilha -> Microvoltímetro
+    const tpBackX = tpFrontX + 124;
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(tpBackX, axisY - 10);
+    ctx.bezierCurveTo(tpBackX + 55, axisY - 10, 742, 246, 686, 264);
+    ctx.bezierCurveTo(672, 269, 672, 272, 672, 279);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(tpBackX, axisY + 10);
+    ctx.bezierCurveTo(tpBackX + 68, axisY + 10, 756, 252, 702, 268);
+    ctx.bezierCurveTo(690, 272, 690, 274, 690, 279);
+    ctx.stroke();
+    ctx.restore();
+
+    function drawMount(cx, topY) {
+      const rodGrad = ctx.createLinearGradient(cx - 3, 0, cx + 3, 0);
+      rodGrad.addColorStop(0, '#64748b');
+      rodGrad.addColorStop(0.45, '#cbd5e1');
+      rodGrad.addColorStop(1, '#64748b');
+      ctx.fillStyle = rodGrad;
+      ctx.fillRect(cx - 3, topY, 6, railY - topY + 2);
+
+      ctx.fillStyle = '#2b3646';
+      roundRect(ctx, cx - 12, railY - 6, 24, 24, 3);
+      ctx.fill();
+      ctx.strokeStyle = '#0f141b';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.arc(cx, railY + 6, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // MINI-DIAGRAMA: VISTA SUPERIOR DO CUBO (4 faces giratórias)
+    ctx.save();
+    const topX = 20, topY = 44, topW = 94, topH = 104;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    roundRect(ctx, topX, topY, topW, topH, 8);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 8.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('VISTA SUPERIOR', topX + topW / 2, topY + 14);
+
+    const sqCx = topX + topW / 2 - 4, sqCy = topY + 56, sqHalf = 21;
+    ctx.save();
+    ctx.translate(sqCx, sqCy);
+    ctx.rotate(state.rotAngle);
+
+    // Corpo superior do cubo (tampa metálica)
+    ctx.fillStyle = '#26303d';
+    roundRect(ctx, -sqHalf, -sqHalf, sqHalf * 2, sqHalf * 2, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Tampa circular central no topo
+    ctx.fillStyle = '#3b4758';
+    ctx.beginPath();
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 4 faces coloridas nas bordas do quadrado (direita = preta, baixo = branca, esquerda = fosca, topo = polida)
+    const edgeSpecs = [
+      { key: 'preta',  x1: sqHalf,  y1: -sqHalf + 2, x2: sqHalf,  y2: sqHalf - 2,  col: '#111318', hi: '#475569' },
+      { key: 'branca', x1: -sqHalf + 2, y1: sqHalf,  x2: sqHalf - 2, y2: sqHalf,   col: '#f1f5f9', hi: '#ffffff' },
+      { key: 'fosca',  x1: -sqHalf, y1: -sqHalf + 2, x2: -sqHalf, y2: sqHalf - 2,  col: '#64748b', hi: '#94a3b8' },
+      { key: 'polida', x1: -sqHalf + 2, y1: -sqHalf, x2: sqHalf - 2, y2: -sqHalf,  col: '#e2e8f0', hi: '#38bdf8' }
+    ];
+    edgeSpecs.forEach(es => {
+      ctx.strokeStyle = es.col;
+      ctx.lineWidth = es.key === state.face ? 5.2 : 3.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(es.x1, es.y1);
+      ctx.lineTo(es.x2, es.y2);
+      ctx.stroke();
+      if (es.key === state.face) {
+        ctx.strokeStyle = '#e5a93c';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    });
+    ctx.restore();
+
+    // Seta fixa apontando para a termopilha à direita
+    ctx.strokeStyle = '#fb923c';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(sqCx + sqHalf + 6, sqCy);
+    ctx.lineTo(sqCx + sqHalf + 18, sqCy);
+    ctx.lineTo(sqCx + sqHalf + 14, sqCy - 3.5);
+    ctx.moveTo(sqCx + sqHalf + 18, sqCy);
+    ctx.lineTo(sqCx + sqHalf + 14, sqCy + 3.5);
+    ctx.stroke();
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 8.5px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('→ Termopilha', topX + topW / 2, topY + topH - 9);
+    ctx.restore();
+
+    // Suporte giratório do Cubo de Leslie (com duas presilhas Leybold)
+    const cubeCx = 252;
+    drawMount(cubeCx, 188);
+    // Base giratória metálica sob o cubo
+    const platGrad = ctx.createLinearGradient(0, 181, 0, 190);
+    platGrad.addColorStop(0, '#64748b');
+    platGrad.addColorStop(1, '#334155');
+    ctx.fillStyle = platGrad;
+    roundRect(ctx, 192, 182, 120, 8, 2.5);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // Presilhas laterais (a) e (b) segurando a base do cubo
+    ctx.fillStyle = '#94a3b8';
+    roundRect(ctx, 194, 174, 7, 10, 1.5);
+    ctx.fill();
+    roundRect(ctx, 303, 174, 7, 10, 1.5);
+    ctx.fill();
+
+    // Suporte da termopilha
+    drawMount(tpMountX, 168);
+
+    // CUBO DE LESLIE — VISTA LATERAL ORTOGRÁFICA LIMPA (face ativa projetada na lateral direita)
+    const f = FACES[state.face];
+    const cubeX = 200, cubeY = 90, cubeW = 94, cubeH = 92;
+    const plateW = 14; // Espessura visual limpa da placa emissora lateral
+
+    // Sombra sutil do cubo sobre a base
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.fillRect(cubeX + 2, cubeY + cubeH - 2, cubeW + plateW - 4, 4);
+
+    // Corpo metálico lateral do cubo (vista em perfil limpo)
+    const bodyGrad = ctx.createLinearGradient(cubeX, cubeY, cubeX, cubeY + cubeH);
+    bodyGrad.addColorStop(0, '#4f5d70');
+    bodyGrad.addColorStop(0.28, '#394556');
+    bodyGrad.addColorStop(0.78, '#283240');
+    bodyGrad.addColorStop(1, '#1d2530');
+    ctx.fillStyle = bodyGrad;
+    roundRect(ctx, cubeX, cubeY, cubeW, cubeH, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    // Frisos metálicos superior e inferior do gabinete do cubo
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+    ctx.fillRect(cubeX + 2, cubeY + 2, cubeW - 4, 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+    ctx.fillRect(cubeX + 2, cubeY + cubeH - 4, cubeW - 4, 2);
+
+    // Visor térmico vertical discreto de nível de água (lado esquerdo do corpo)
+    const hotFrac = Math.max(0, Math.min(1, (state.tempC - 25) / 70));
+    const gx = cubeX + 12, gy = cubeY + 14, gw = 16, gh = cubeH - 28;
+    ctx.fillStyle = '#0d131d';
+    roundRect(ctx, gx, gy, gw, gh, 4);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    const waterH = Math.round((gh - 6) * 0.82);
+    const wGrad = ctx.createLinearGradient(0, gy + gh - waterH, 0, gy + gh);
+    const rCol = Math.round(56 + 193 * hotFrac);
+    const gCol = Math.round(140 - 30 * hotFrac);
+    const bCol = Math.round(230 - 208 * hotFrac);
+    wGrad.addColorStop(0, 'rgba(' + rCol + ',' + gCol + ',' + bCol + ',0.92)');
+    wGrad.addColorStop(1, 'rgba(' + Math.round(rCol * 0.72) + ',' + Math.round(gCol * 0.65) + ',' + Math.round(bCol * 0.7) + ',0.85)');
+    ctx.fillStyle = wGrad;
+    roundRect(ctx, gx + 2, gy + gh - waterH - 2, gw - 4, waterH, 2.5);
+    ctx.fill();
+
+    // Etiqueta limpa de temperatura da água no corpo do cubo
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('H₂O', gx + gw + 9, cubeY + 42);
+    ctx.fillStyle = hotFrac > 0.35 ? '#fdba74' : '#93c5fd';
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    ctx.fillText(fmt(state.tempC, 0) + ' °C', gx + gw + 9, cubeY + 58);
+
+    // Gargalo / tampa superior do cubo
+    const lidGrad = ctx.createLinearGradient(cubeX + 14, 0, cubeX + cubeW - 14, 0);
+    lidGrad.addColorStop(0, '#475569');
+    lidGrad.addColorStop(0.5, '#94a3b8');
+    lidGrad.addColorStop(1, '#475569');
+    ctx.fillStyle = lidGrad;
+    roundRect(ctx, cubeX + 18, cubeY - 9, cubeW - 36, 10, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    // Haste da sonda NiCr-Ni entrando pelo topo
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(232, 65, 3.5, 25);
+    ctx.fillStyle = '#1e293b';
+    roundRect(ctx, 228, 59, 11.5, 9, 2.5);
+    ctx.fill();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    // Haste do agitador entrando pelo topo (movimento suave durante o resfriamento)
+    const stirOffset = state.cooling ? Math.sin(now * 0.0065) * 4.5 : 0;
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(260, 69 + stirOffset, 2.8, 21 - stirOffset);
+    ctx.fillStyle = '#e5a93c';
+    roundRect(ctx, 255, 63 + stirOffset, 13, 6.5, 2.5);
+    ctx.fill();
+
+    // FACE ATIVA NA LATERAL DIREITA (alinhada perpendicularmente à Termopilha)
+    const fx = cubeX + cubeW;
+    const fy = cubeY + 1;
+    const fh = cubeH - 2;
+    const faceGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+    faceGrad.addColorStop(0, f.corFaceTop);
+    faceGrad.addColorStop(0.5, f.corFaceMid);
+    faceGrad.addColorStop(1, f.corFaceBot);
+    ctx.fillStyle = faceGrad;
+    roundRect(ctx, fx, fy, plateW, fh, 2);
+    ctx.fill();
+
+    // Textura específica de cada superfície na placa lateral
+    if (state.face === 'preta') {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      for (let py = fy + 6; py < fy + fh - 4; py += 7) {
+        ctx.fillRect(fx + 3, py, plateW - 6, 1);
+      }
+    } else if (state.face === 'branca') {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.fillRect(fx + 2, fy + 2, 3, fh - 4);
+    } else if (state.face === 'fosca') {
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.28)';
+      ctx.lineWidth = 0.9;
+      for (let py = fy + 5; py < fy + fh - 3; py += 5) {
+        ctx.beginPath();
+        ctx.moveTo(fx + 2, py);
+        ctx.lineTo(fx + plateW - 2, py);
+        ctx.stroke();
+      }
+    } else if (state.face === 'polida') {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+      ctx.beginPath();
+      ctx.moveTo(fx + 1, fy + 16);
+      ctx.lineTo(fx + plateW - 1, fy + 8);
+      ctx.lineTo(fx + plateW - 1, fy + 24);
+      ctx.lineTo(fx + 1, fy + 34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(fx + 1, fy + 54);
+      ctx.lineTo(fx + plateW - 1, fy + 46);
+      ctx.lineTo(fx + plateW - 1, fy + 56);
+      ctx.lineTo(fx + 1, fy + 64);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = state.rotFlash > 0 ? '#e5a93c' : f.borda;
+    ctx.lineWidth = state.rotFlash > 0 ? 2.2 : 1.3;
+    roundRect(ctx, fx, fy, plateW, fh, 2);
+    ctx.stroke();
+
+    // Ondas de radiação térmica saindo da face ativa até a termopilha
+    const refU = U_model(85.0, state.ambC, 'preta', 10.0);
+    const relInt = refU > 0 ? Math.max(0, Math.min(1, U_model(state.tempC, state.ambC, state.face, state.distCm) / refU)) : 0;
+
+    if (state.tempC > state.ambC + 0.5 && relInt > 0.01) {
+      ctx.save();
+      const alpha = 0.14 + 0.80 * Math.pow(relInt, 0.55);
+      ctx.strokeStyle = 'rgba(251, 146, 60, ' + alpha.toFixed(3) + ')';
+      ctx.shadowColor = 'rgba(249, 115, 22, ' + (0.45 * relInt).toFixed(3) + ')';
+      ctx.shadowBlur = 7;
+      ctx.lineWidth = 1.2 + 1.1 * Math.pow(relInt, 0.5);
+
+      const nRays = relInt < 0.08 ? 2 : (relInt < 0.35 ? 3 : 5);
+      for (let i = 0; i < nRays; i++) {
+        const yBase = axisY + (i - (nRays - 1) / 2) * 11;
+        ctx.beginPath();
+        for (let x = cubeRightX + 4; x <= tpFrontX - 4; x += 2) {
+          const phase = x * 0.12 - now * 0.006 + i * 0.9;
+          const y = yBase + Math.sin(phase) * (1.5 + 1.3 * relInt);
+          if (x === cubeRightX + 4) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (Math.abs(state.tempC - state.ambC) <= 0.6) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'italic 11px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Equilíbrio (T ≈ T₀)', (cubeRightX + tpFrontX) / 2, axisY - 12);
+    }
+
+    // Cota de distância s entre a face ativa e a termopilha
+    ctx.save();
+    const dimY = 204;
+    ctx.strokeStyle = 'rgba(108, 180, 238, 0.55)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(cubeRightX, dimY);
+    ctx.lineTo(tpFrontX, dimY);
+    ctx.moveTo(cubeRightX, dimY - 4);
+    ctx.lineTo(cubeRightX, dimY + 4);
+    ctx.moveTo(tpFrontX, dimY - 4);
+    ctx.lineTo(tpFrontX, dimY + 4);
+    ctx.stroke();
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = '600 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('s = ' + fmt(state.distCm, 1) + ' cm', (cubeRightX + tpFrontX) / 2, dimY - 5);
+    ctx.restore();
+
+    // TERMOPILHA DE MOLL (padrão Leybold idêntico a Stefan-Boltzmann)
+    const coneGrad = ctx.createLinearGradient(0, axisY - 26, 0, axisY + 26);
+    coneGrad.addColorStop(0, '#334155');
+    coneGrad.addColorStop(0.3, '#64748b');
+    coneGrad.addColorStop(0.75, '#1e293b');
+    coneGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = coneGrad;
+    ctx.beginPath();
+    ctx.moveTo(tpFrontX, axisY - 25);
+    ctx.lineTo(tpFrontX + 32, axisY - 18);
+    ctx.lineTo(tpFrontX + 32, axisY + 18);
+    ctx.lineTo(tpFrontX, axisY + 25);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#05070a';
+    ctx.beginPath();
+    ctx.ellipse(tpFrontX, axisY, 6.5, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(234, 179, 8, 0.72)';
+    for (let j = -2; j <= 2; j++) {
+      ctx.beginPath();
+      ctx.arc(tpFrontX + 1, axisY + j * 6.5, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const tpBodyGrad = ctx.createLinearGradient(0, axisY - 32, 0, axisY + 32);
+    tpBodyGrad.addColorStop(0, '#334155');
+    tpBodyGrad.addColorStop(0.25, '#526071');
+    tpBodyGrad.addColorStop(0.55, '#2b3544');
+    tpBodyGrad.addColorStop(1, '#141a23');
+    ctx.fillStyle = tpBodyGrad;
+    roundRect(ctx, tpFrontX + 30, axisY - 32, 92, 64, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(tpFrontX + 114, axisY - 26, 4, 52);
+
+    ctx.fillStyle = '#dc2626';
+    roundRect(ctx, tpFrontX + 121, axisY - 14, 7, 8, 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    roundRect(ctx, tpFrontX + 121, axisY + 6, 7, 8, 2);
+    ctx.fill();
+
+    // Rótulos superiores
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '700 13.5px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Cubo de Leslie', cubeCx + 6, 52);
+    ctx.fillText('Termopilha de Moll', tpMountX, 52);
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '600 11.5px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Face ativa: ' + f.nome, cubeCx + 6, 255);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+    ctx.fillRect(36, 381, 728, 2);
+
+    // INSTRUMENTO 1: Termômetro Digital (cinza metálico)
+    const tmX = 76, tmY = 276, tmW = 286, tmH = 104;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    roundRect(ctx, tmX + 3, tmY + 4, tmW, tmH, 9);
+    ctx.fill();
+
+    const instGradL = ctx.createLinearGradient(0, tmY, 0, tmY + tmH);
+    instGradL.addColorStop(0, '#697687');
+    instGradL.addColorStop(0.5, '#525d6d');
+    instGradL.addColorStop(1, '#3d4654');
+    ctx.fillStyle = instGradL;
+    roundRect(ctx, tmX, tmY, tmW, tmH, 9);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    roundRect(ctx, tmX + 3, tmY + 2, tmW - 6, 4, 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#94a3b8';
+    roundRect(ctx, 122, tmY - 4, 12, 6, 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 11.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('TERMÔMETRO DIGITAL', tmX + 14, tmY + 21);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '700 10.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('NiCr-Ni', tmX + tmW - 14, tmY + 21);
+
+    ctx.fillStyle = '#070b10';
+    roundRect(ctx, tmX + 14, tmY + 30, tmW - 28, 46, 6);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#6cb4ee';
+    ctx.font = '700 22px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(fmt(state.tempC, 1) + ' °C', tmX + 24, tmY + 60);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 13.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(fmt(toK(state.tempC), 1) + ' K', tmX + tmW - 22, tmY + 59);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Temperatura interna da face ativa', tmX + 14, tmY + 93);
+
+    // INSTRUMENTO 2: Microvoltímetro Digital (cinza metálico)
+    const mvX = 434, mvY = 276, mvW = 290, mvH = 104;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    roundRect(ctx, mvX + 3, mvY + 4, mvW, mvH, 9);
+    ctx.fill();
+
+    const instGradR = ctx.createLinearGradient(0, mvY, 0, mvY + mvH);
+    instGradR.addColorStop(0, '#697687');
+    instGradR.addColorStop(0.5, '#525d6d');
+    instGradR.addColorStop(1, '#3d4654');
+    ctx.fillStyle = instGradR;
+    roundRect(ctx, mvX, mvY, mvW, mvH, 9);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    roundRect(ctx, mvX + 3, mvY + 2, mvW - 6, 4, 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#dc2626';
+    roundRect(ctx, 667, mvY - 4, 10, 6, 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    roundRect(ctx, 685, mvY - 4, 10, 6, 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 11.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('MICROVOLTÍMETRO', mvX + 14, mvY + 21);
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('10⁻⁴ V', mvX + mvW - 62, mvY + 21);
+
+    ctx.fillStyle = '#0a0704';
+    roundRect(ctx, mvX + 14, mvY + 30, mvW - 28, 46, 6);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.78)';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('DC', mvX + 24, mvY + 58);
+
+    ctx.fillStyle = '#ffaa3b';
+    ctx.font = '700 22px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(fmt(state.displayU, 2), mvX + mvW - 62, mvY + 60);
+
+    ctx.fillStyle = '#f59e0b';
+    ctx.font = '700 13.5px "JetBrains Mono", monospace';
+    ctx.fillText('μV', mvX + mvW - 24, mvY + 60);
+
+    ctx.fillStyle = '#2d3748';
+    roundRect(ctx, mvX + 14, mvY + 81, 74, 16, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '700 9.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('auto comp', mvX + 51, mvY + 92);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('Tensão termoelétrica (U)', mvX + mvW - 14, mvY + 93);
+
+    ctx.restore();
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.1);
+    lastTime = now;
+
+    if (state.rotFlash > 0) state.rotFlash = Math.max(0, state.rotFlash - dt);
+
+    // Interpolação suave do ângulo na Vista Superior ao girar o cubo
+    const targetAng = FACE_TARGET_ANGLE[state.face] || 0;
+    let diffAng = targetAng - state.rotAngle;
+    while (diffAng > Math.PI) diffAng -= Math.PI * 2;
+    while (diffAng < -Math.PI) diffAng += Math.PI * 2;
+    state.rotAngle += diffAng * Math.min(1, dt * 10);
+
+    if (state.cooling) {
+      const rateC = 0.9 * state.speed; // °C/s
+      state.tempC = Math.max(45.0, state.tempC - rateC * dt);
+      let guard = 0;
+      while (state.nextRecordC !== null && state.tempC <= state.nextRecordC && state.nextRecordC >= 45.0 && guard < 4) {
+        state.displayU = U_measured(state.nextRecordC, state.ambC, state.face, state.distCm);
+        record(state.nextRecordC);
+        state.nextRecordC -= 5.0;
+        guard++;
+      }
+      if (state.tempC <= 45.01) {
+        state.tempC = 45.0;
+        state.cooling = false;
+        state.nextRecordC = null;
+        toast('✓ Resfriamento concluído até 45 °C (' + FACES[state.face].nome + ').');
+      }
+    }
+
+    if (now - state.lastDisplayUpdate > 300) {
+      state.displayU = U_measured(state.tempC, state.ambC, state.face, state.distCm);
+      state.lastDisplayUpdate = now;
+    }
+
+    updateReadouts();
+    drawScene(now);
+
+    if (now - lastPlotUpdate > 260) {
+      updatePlot();
+      lastPlotUpdate = now;
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  function setFace(faceKey) {
+    if (!FACES[faceKey]) return;
+    state.face = faceKey;
+    state.rotFlash = 0.65;
+    el.facesGrid.querySelectorAll('.face-btn').forEach(b => b.classList.toggle('ativo', b.dataset.face === faceKey));
+    state.displayU = U_measured(state.tempC, state.ambC, state.face, state.distCm);
+    updateReadouts();
+    updatePlot();
+    toast('Cubo girado para a face: ' + FACES[state.face].nome);
+  }
+
+  function isOverCubeHotspot(evt) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+    const scale = Math.min(rect.width / 800, rect.height / 400);
+    const offX = (rect.width - 800 * scale) / 2;
+    const offY = (rect.height - 400 * scale) / 2;
+    const x = (evt.clientX - rect.left - offX) / scale;
+    const y = (evt.clientY - rect.top - offY) / scale;
+    const onCube = x >= 194 && x <= 314 && y >= 78 && y <= 188;
+    const onTopView = x >= 20 && x <= 114 && y >= 44 && y <= 148;
+    return onCube || onTopView;
+  }
+
+  canvas.addEventListener('mousemove', (e) => {
+    canvas.style.cursor = isOverCubeHotspot(e) ? 'pointer' : 'default';
+  });
+
+  canvas.addEventListener('click', (e) => {
+    if (!isOverCubeHotspot(e)) return;
+    const idx = FACE_ORDER.indexOf(state.face);
+    const nextFace = FACE_ORDER[(idx + 1) % FACE_ORDER.length];
+    setFace(nextFace);
+  });
+
+  // Eventos dos controles
+  el.facesGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-face]');
+    if (!btn) return;
+    setFace(btn.dataset.face);
+  });
+
+  el.tempSlider.addEventListener('input', () => {
+    state.cooling = false;
+    state.tempC = parseFloat(el.tempSlider.value);
+    state.displayU = U_measured(state.tempC, state.ambC, state.face, state.distCm);
+    updateReadouts();
+  });
+
+  el.ambSlider.addEventListener('input', () => {
+    state.ambC = parseFloat(el.ambSlider.value);
+    state.displayU = U_measured(state.tempC, state.ambC, state.face, state.distCm);
+    updateReadouts();
+    updatePlot();
+  });
+
+  el.distSlider.addEventListener('input', () => {
+    state.distCm = parseFloat(el.distSlider.value);
+    state.displayU = U_measured(state.tempC, state.ambC, state.face, state.distCm);
+    updateReadouts();
+    updatePlot();
+  });
+
+  el.speedSelect.addEventListener('change', () => {
+    state.speed = parseFloat(el.speedSelect.value);
+  });
+
+  el.btnCool.addEventListener('click', () => {
+    if (state.cooling) {
+      toast('Resfriamento já está em andamento.');
+      return;
+    }
+    if (state.tempC <= 45.5) {
+      toast('A água já está em 45 °C. Clique em "Água 85 °C" para reaquecer.');
+      return;
+    }
+    state.cooling = true;
+    state.nextRecordC = Math.floor(state.tempC / 5) * 5;
+    if (state.nextRecordC >= state.tempC - 0.1) state.nextRecordC -= 5;
+    state.displayU = U_measured(state.tempC, state.ambC, state.face, state.distCm);
+    record(state.tempC);
+    toast('↓ Resfriando face ' + FACES[state.face].nome + ' até 45 °C...');
+  });
+
+  el.btnStop.addEventListener('click', () => {
+    if (state.cooling) {
+      state.cooling = false;
+      state.nextRecordC = null;
+      toast('Resfriamento pausado.');
+    }
+  });
+
+  el.btnMeasure.addEventListener('click', () => {
+    record(state.tempC);
+    toast('📌 Medição salva: ' + FACES[state.face].nome + ' · ' + fmt(state.tempC, 1) + ' °C');
+  });
+
+  el.btnRefill.addEventListener('click', () => {
+    state.cooling = false;
+    state.nextRecordC = null;
+    state.tempC = 85.0;
+    el.tempSlider.value = '85';
+    state.displayU = U_measured(state.tempC, state.ambC, state.face, state.distCm);
+    updateReadouts();
+    updatePlot();
+    toast('🔥 Cubo preenchido com água quente (85,0 °C).');
+  });
+
+  el.showTheory.addEventListener('change', updatePlot);
+  el.showFit.addEventListener('change', updatePlot);
+
+  el.dataTableBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-del-id]');
+    if (!btn) return;
+    const id = parseInt(btn.dataset.delId, 10);
+    state.measures = state.measures.filter(m => m.id !== id);
+    renderTable();
+    updatePlot();
+  });
+
+  el.btnExport.addEventListener('click', () => {
+    if (state.measures.length === 0) {
+      toast('Nenhum dado coletado para exportar.');
+      return;
+    }
+    let csv = 'face,temp_C,temp_K,amb_C,amb_K,T4_menos_T04_x1e9,U_uV,distancia_cm\n';
+    state.measures.forEach(m => {
+      csv += [
+        FACES[m.face].nome,
+        m.tempC.toFixed(2),
+        toK(m.tempC).toFixed(2),
+        m.ambC.toFixed(2),
+        toK(m.ambC).toFixed(2),
+        m.dT4.toFixed(4),
+        m.U.toFixed(3),
+        m.distCm.toFixed(1)
+      ].join(',') + '\n';
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cubo_de_leslie_dados.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('⬇ CSV exportado (' + state.measures.length + ' pontos).');
+  });
+
+  el.btnReset.addEventListener('click', () => {
+    state.cooling = false;
+    state.nextRecordC = null;
+    state.face = 'preta';
+    state.tempC = 85.0;
+    state.ambC = 26.4;
+    state.distCm = 10.0;
+    state.speed = 2;
+    state.measures = [];
+    el.tempSlider.value = '85';
+    el.ambSlider.value = '26.4';
+    el.distSlider.value = '10';
+    el.speedSelect.value = '2';
+    el.showTheory.checked = true;
+    el.showFit.checked = true;
+    el.facesGrid.querySelectorAll('.face-btn').forEach(b => b.classList.toggle('ativo', b.dataset.face === 'preta'));
+    state.displayU = U_measured(state.tempC, state.ambC, state.face, state.distCm);
+    renderTable();
+    updateReadouts();
+    updatePlot();
+    toast('Simulação resetada.');
+  });
+
+  // Tema claro/escuro
+  function obterTema() { return document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro'; }
+  function atualizarRotuloTema() {
+    const txt = document.getElementById('txtTema');
+    if (txt) txt.textContent = obterTema() === 'claro' ? 'Escuro' : 'Claro';
+  }
+  function aplicarTema(tema, salvar) {
+    const valido = (tema === 'claro' || tema === 'escuro') ? tema : 'escuro';
+    document.documentElement.dataset.tema = valido;
+    if (salvar) { try { localStorage.setItem('lab-tema', valido); } catch (e) {} }
+    atualizarRotuloTema();
+    updatePlot();
+  }
+  document.getElementById('btnTema').addEventListener('click', () => aplicarTema(obterTema() === 'claro' ? 'escuro' : 'claro', true));
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      aplicarTema(e.newValue, false);
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (plotInitialized && el.plotLeslie) Plotly.Plots.resize(el.plotLeslie);
+  });
+
+  atualizarRotuloTema();
+  state.displayU = U_measured(state.tempC, state.ambC, state.face, state.distCm);
+  renderTable();
+  updateReadouts();
+  updatePlot();
+  requestAnimationFrame(loop);
+})();
+</script>
+<script src="../../sistema-audio.js"></script>
+</body>
+</html>

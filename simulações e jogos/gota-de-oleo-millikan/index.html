@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gota de Óleo de Millikan — Laboratório Virtual de Estrutura da Matéria (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root, [data-tema="escuro"] {
+    --bg: #0c1017;
+    --bg-elevado: #121822;
+    --bg-card: #141b26;
+    --bg-card-hover: #192230;
+    --bg-topbar: rgba(12, 16, 23, 0.86);
+    --bg-item: rgba(12, 16, 23, 0.55);
+    --grade-cor: rgba(255, 255, 255, 0.022);
+    --grade-tam: 64px;
+    --borda: rgba(226, 232, 240, 0.09);
+    --borda-forte: rgba(226, 232, 240, 0.18);
+    --txt: #f1efe9;
+    --txt-2: #b6c0cf;
+    --muted: #7c889b;
+    --accent: #6cb4ee;
+    --ouro: #e5a93c;
+    --btn-pri-bg: #f1efe9;
+    --btn-pri-txt: #0c1017;
+    --accent-soft: rgba(108, 180, 238, 0.12);
+    --accent-borda: rgba(108, 180, 238, 0.34);
+    --ouro-soft: rgba(229, 169, 60, 0.12);
+    --ouro-borda: rgba(229, 169, 60, 0.34);
+    --ok-bg: rgba(34, 197, 94, 0.09);
+    --ok-borda: rgba(74, 222, 128, 0.32);
+    --ok-txt: #86efac;
+    --err-bg: rgba(239, 68, 68, 0.10);
+    --err-borda: rgba(248, 113, 113, 0.34);
+    --err-txt: #fca5a5;
+    --luz-1: rgba(245, 158, 11, 0.06);
+    --luz-2: rgba(108, 180, 238, 0.045);
+    --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  }
+
+  [data-tema="claro"] {
+    --bg: #f6f4ee;
+    --bg-elevado: #fbfaf6;
+    --bg-card: #fffdf9;
+    --bg-card-hover: #ffffff;
+    --bg-topbar: rgba(246, 244, 238, 0.88);
+    --bg-item: #f6f4ee;
+    --grade-cor: rgba(20, 50, 90, 0.045);
+    --grade-tam: 48px;
+    --borda: rgba(24, 38, 58, 0.11);
+    --borda-forte: rgba(24, 38, 58, 0.22);
+    --txt: #18202c;
+    --txt-2: #465366;
+    --muted: #6c788b;
+    --accent: #14539a;
+    --ouro: #b46918;
+    --btn-pri-bg: #18202c;
+    --btn-pri-txt: #fffdf9;
+    --accent-soft: rgba(20, 83, 154, 0.08);
+    --accent-borda: rgba(20, 83, 154, 0.28);
+    --ouro-soft: rgba(180, 105, 24, 0.09);
+    --ouro-borda: rgba(180, 105, 24, 0.30);
+    --ok-bg: rgba(21, 128, 61, 0.08);
+    --ok-borda: rgba(21, 128, 61, 0.28);
+    --ok-txt: #166534;
+    --err-bg: rgba(185, 28, 28, 0.06);
+    --err-borda: rgba(185, 28, 28, 0.28);
+    --err-txt: #991b1b;
+    --luz-1: rgba(180, 105, 24, 0.05);
+    --luz-2: rgba(20, 83, 154, 0.045);
+    --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--txt);
+    line-height: 1.55;
+    min-height: 100vh;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    background-image:
+      linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+    background-size: var(--grade-tam) var(--grade-tam);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+      radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+  }
+
+  .ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+  .ico-sm { width: 14px; height: 14px; }
+
+  /* TOPBAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: var(--bg-topbar);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--borda);
+  }
+  .topbar__inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topbar__marca {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--txt);
+    min-width: 0;
+  }
+  .topbar__icone {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--borda-forte);
+    background: var(--bg-card);
+    flex-shrink: 0;
+  }
+  .topbar__icone img { width: 26px; height: 26px; object-fit: contain; display: block; }
+  .topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
+  .topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
+  .topbar__inst { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.02em; }
+  .topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--borda);
+    background: var(--bg-card);
+    color: var(--txt-2);
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+    white-space: nowrap;
+  }
+  .btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+  .btn-tema svg { color: var(--ouro); }
+  [data-tema="claro"] .btn-tema svg { color: var(--accent); }
+  .btn-tema .ico-lua { display: none; }
+  .btn-tema .ico-sol { display: inline-block; }
+  [data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+  [data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+  /* CABEÇALHO EDITORIAL */
+  .exp-header {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 22px 28px 14px;
+  }
+  .exp-header__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .exp-header h1 {
+    margin: 0 0 6px;
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--txt);
+  }
+  .exp-header h1 em { font-style: italic; color: var(--ouro); }
+  .exp-header__sub {
+    margin: 0;
+    max-width: 840px;
+    font-size: 0.94rem;
+    color: var(--txt-2);
+  }
+
+  /* LAYOUT PRINCIPAL */
+  .container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 8px 28px 40px;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 336px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1040px) {
+    .app { grid-template-columns: 1fr; }
+  }
+  .workspace-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--sombra-card);
+    min-width: 0;
+  }
+  .painel__titulo {
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .painel__titulo svg { color: var(--accent); }
+
+  /* CONTROLES */
+  .controls { display: flex; flex-direction: column; gap: 13px; }
+  .grupo { display: flex; flex-direction: column; gap: 6px; }
+  .grupo label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.81rem;
+    font-weight: 500;
+    color: var(--txt-2);
+  }
+  .grupo .val {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.77rem;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .grupo .val--ouro { color: var(--ouro); }
+
+  .seg-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .seg-btn {
+    padding: 8px 9px;
+    border-radius: 9px;
+    border: 1px solid var(--borda);
+    background: var(--bg-item);
+    color: var(--txt-2);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+  .seg-btn:hover { border-color: var(--borda-forte); color: var(--txt); }
+  .seg-btn.ativo {
+    border-color: var(--ouro);
+    background: var(--ouro-soft);
+    color: var(--txt);
+  }
+  .seg-btn.ativo-cool {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--txt);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--borda-forte);
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--ouro);
+    border: 2px solid var(--bg-card);
+    box-shadow: 0 0 0 1px var(--ouro-borda);
+    cursor: pointer;
+  }
+  input[type="range"].cool::-webkit-slider-thumb {
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent-borda);
+  }
+
+  .fine-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .btn-fine {
+    padding: 5px 4px;
+    border-radius: 7px;
+    border: 1px solid var(--borda);
+    background: var(--bg-item);
+    color: var(--txt-2);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.14s, color 0.14s;
+  }
+  .btn-fine:hover { border-color: var(--ouro); color: var(--txt); }
+
+  select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--borda);
+    background: var(--bg-item);
+    color: var(--txt);
+    font-family: inherit;
+    font-size: 0.82rem;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .botoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .btn {
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--borda);
+    background: var(--bg-item);
+    color: var(--txt);
+    font-family: inherit;
+    font-size: 0.79rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, transform 0.08s;
+  }
+  .btn:hover { border-color: var(--borda-forte); background: var(--bg-card-hover); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primario {
+    background: var(--btn-pri-bg);
+    color: var(--btn-pri-txt);
+    border-color: var(--btn-pri-bg);
+  }
+  .btn.ouro {
+    background: var(--ouro-soft);
+    border-color: var(--ouro-borda);
+    color: var(--ouro);
+  }
+  .btn.cool {
+    background: var(--accent-soft);
+    border-color: var(--accent-borda);
+    color: var(--accent);
+  }
+  .btn.ok {
+    background: var(--ok-bg);
+    border-color: var(--ok-borda);
+    color: var(--ok-txt);
+  }
+  .btn.perigo {
+    background: var(--err-bg);
+    border-color: var(--err-borda);
+    color: var(--err-txt);
+  }
+  .btn.full { grid-column: 1 / -1; }
+
+  .timer-card {
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .timer-card__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--txt-2);
+  }
+  .timer-card__val {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .timer-slots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .slot-box {
+    background: var(--bg-card);
+    border: 1px solid var(--borda);
+    border-radius: 7px;
+    padding: 6px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.74rem;
+    color: var(--txt-2);
+  }
+  .slot-box strong { color: var(--ouro); }
+
+  .grupo--checks {
+    padding-top: 8px;
+    border-top: 1px solid var(--borda);
+    gap: 7px;
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.79rem;
+    color: var(--txt-2);
+    cursor: pointer;
+    justify-content: flex-start !important;
+  }
+  .checkbox-row input { accent-color: var(--ouro); cursor: pointer; }
+
+  /* CANVAS DO APARATO */
+  .visual-panel canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    display: block;
+    border-radius: 10px;
+    border: 1px solid var(--borda);
+    background: #070c14;
+  }
+
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 720px) {
+    .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .readout {
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .readout .label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .readout .value {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--txt);
+  }
+  .readout .value.accent { color: var(--ouro); }
+  .readout .value.accent-2 { color: var(--accent); }
+  .readout.flash { animation: pulseReadout 0.45s ease; }
+  @keyframes pulseReadout {
+    0% { border-color: var(--ouro); box-shadow: 0 0 0 2px var(--ouro-soft); }
+    100% { border-color: var(--borda); box-shadow: none; }
+  }
+
+  .status-bar {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    font-size: 0.8rem;
+    color: var(--txt-2);
+  }
+  .status-bar .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ouro);
+    flex-shrink: 0;
+  }
+  .status-bar .dot.cool { background: var(--accent); }
+  .status-bar .dot.ok { background: #22c55e; }
+
+  /* GRÁFICO E RESUMO */
+  .summary-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 720px) {
+    .summary-meta { grid-template-columns: 1fr; }
+  }
+  .meta-card {
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .meta-card__lbl {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .meta-card__val {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--txt);
+  }
+  .meta-card__val.ouro { color: var(--ouro); }
+  .meta-card__val.cool { color: var(--accent); }
+
+  .plot-card {
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 12px 12px 6px;
+  }
+  .plot-card__title {
+    margin: 0 0 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--txt-2);
+  }
+  .plot-canvas {
+    width: 100%;
+    height: 310px;
+  }
+
+  /* TABELA */
+  .table-box {
+    margin-top: 14px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-item);
+  }
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 13px;
+    border-bottom: 1px solid var(--borda);
+  }
+  .table-header h3 {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--txt);
+  }
+  .table-wrap { max-height: 240px; overflow: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.77rem;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-elevado);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--borda);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--borda);
+    color: var(--txt-2);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  .empty-row {
+    text-align: center;
+    color: var(--muted);
+    font-family: inherit;
+    padding: 18px 12px;
+  }
+  .btn-del {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  .btn-del:hover { color: var(--err-txt); background: var(--err-bg); }
+
+  /* RODAPÉ */
+  .rodape {
+    border-top: 1px solid var(--borda);
+    margin-top: 24px;
+    background: var(--bg-elevado);
+  }
+  .rodape__inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 16px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .rodape__mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.72rem; }
+
+  #toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 200;
+    background: var(--bg-card);
+    color: var(--txt);
+    border: 1px solid var(--borda-forte);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html">
+      <span class="topbar__icone">
+        <img src="../../logo_atomo.png" alt="Logo Laboratório Virtual">
+      </span>
+      <span class="topbar__texto">
+        <span class="topbar__nome">Laboratório Virtual de Estrutura da Matéria</span>
+        <span class="topbar__inst">FCT Unesp · Presidente Prudente</span>
+      </span>
+    </a>
+
+    <div class="topbar__acoes">
+      <a class="btn-top" href="../../experimentos.html?id=gota-de-oleo-millikan">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+        </svg>
+        Voltar à teoria
+      </a>
+      <button id="btnTema" class="btn-top btn-tema" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Tema</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="exp-header">
+  <div class="exp-header__kicker">
+    <span>Física Atômica · Quantização da Carga</span>
+    <span>·</span>
+    <span>Licenciatura em Física · Leybold</span>
+  </div>
+  <h1>Determinação da Carga Elementar pelo Método da <em>Gota de Óleo de Millikan</em></h1>
+  <p class="exp-header__sub">
+    Borrife gotículas de óleo no capacitor de placas paralelas (d = 6,0 mm), observe o movimento pela ocular micrométrica (20 divisões = 1,00 mm) e determine a carga q pelos métodos de queda/subida ou flutuação com correção de Cunningham.
+  </p>
+</section>
+
+<div class="container">
+  <main class="app">
+
+    <aside class="panel controls" id="painelControle">
+      <h2 class="painel__titulo">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+          <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+          <line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>
+        </svg>
+        Painel de controle
+      </h2>
+
+      <div class="grupo">
+        <label>
+          <span>Método experimental</span>
+          <span class="val val--ouro" id="methodLabel">Queda / Subida</span>
+        </label>
+        <div class="seg-grid" id="methodGrid">
+          <button type="button" class="seg-btn ativo" data-method="queda-subida">Queda / Subida</button>
+          <button type="button" class="seg-btn" data-method="flutuacao">Flutuação (v₂ = 0)</button>
+        </div>
+      </div>
+
+      <div class="botoes">
+        <button id="btnSpray" class="btn ouro full" type="button" title="Injetar nova nuvem de gotículas de óleo no capacitor">💨 Borrifar óleo no capacitor</button>
+      </div>
+
+      <div class="grupo">
+        <label for="voltSlider">
+          <span>Tensão do capacitor (U)</span>
+          <span class="val val--ouro" id="voltLabel">420 V</span>
+        </label>
+        <input type="range" id="voltSlider" min="0" max="600" step="1" value="420">
+        <div class="fine-row">
+          <button type="button" class="btn-fine" data-dv="-10">−10 V</button>
+          <button type="button" class="btn-fine" data-dv="-1">−1 V</button>
+          <button type="button" class="btn-fine" data-dv="1">+1 V</button>
+          <button type="button" class="btn-fine" data-dv="10">+10 V</button>
+        </div>
+      </div>
+
+      <div class="botoes">
+        <button id="btnToggleU" class="btn ok full" type="button">⚡ Chave U: LIGADA (campo ativo)</button>
+      </div>
+
+      <div class="timer-card">
+        <div class="timer-card__row">
+          <span>Cronômetro (chave t · 20 div = 1 mm)</span>
+          <span class="timer-card__val" id="timerDisplay">0,00 s</span>
+        </div>
+        <div class="botoes">
+          <button id="btnTimer" class="btn cool" type="button">▶ Iniciar t</button>
+          <button id="btnTimerReset" class="btn" type="button">↺ Zerar t</button>
+          <button id="btnSaveT1" class="btn" type="button" title="Guardar o tempo atual como tempo de queda t₁">Salvar t₁ (queda)</button>
+          <button id="btnSaveT2" class="btn" type="button" title="Guardar o tempo atual como tempo de subida t₂">Salvar t₂ (subida)</button>
+        </div>
+        <div class="timer-slots">
+          <div class="slot-box"><span>t₁:</span><strong id="slotT1">—</strong></div>
+          <div class="slot-box"><span>t₂:</span><strong id="slotT2">—</strong></div>
+        </div>
+      </div>
+
+      <div class="botoes">
+        <button id="btnRecord" class="btn primario full" type="button" title="Calcular q₀ e q com os tempos registrados e salvar na tabela">📌 Registrar medição da gota</button>
+        <button id="btnAutoMeasure" class="btn cool full" type="button" title="Medir automaticamente t₁ e t₂ (ou U de equilíbrio) da gota selecionada">⚡ Medida assistida da gota selecionada</button>
+      </div>
+
+      <div class="grupo">
+        <label>
+          <span>Visualização do microscópio</span>
+          <span class="val" id="viewLabel">Ocular (invertida)</span>
+        </label>
+        <div class="seg-grid" id="viewGrid">
+          <button type="button" class="seg-btn ativo-cool" data-view="ocular">Ocular (invertida)</button>
+          <button type="button" class="seg-btn" data-view="camera">Câmera (direita)</button>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <label for="speedSelect"><span>Velocidade da simulação</span></label>
+        <select id="speedSelect">
+          <option value="1" selected>×1 (Tempo real)</option>
+          <option value="2">×2 (Rápida)</option>
+          <option value="4">×4 (Acelerada)</option>
+        </select>
+      </div>
+
+      <div class="grupo grupo--checks">
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkCunningham" checked>
+          <span>Aplicar correção de Cunningham no gráfico</span>
+        </label>
+      </div>
+
+      <div class="botoes">
+        <button id="btnExport" class="btn full" type="button">⬇ Exportar dados (CSV)</button>
+        <button id="btnReset" class="btn perigo full" type="button">⟲ Resetar simulação</button>
+      </div>
+    </aside>
+
+    <div class="workspace-col">
+      <section class="panel visual-panel">
+        <h2 class="painel__titulo">Aparato de Millikan (Leybold) · Ocular Micrométrica</h2>
+        <canvas id="scene" role="img" aria-label="Aparato de Millikan com câmara de placas paralelas, atomizador de óleo, fonte de tensão, cronômetro e ocular micrométrica com gotículas em movimento"></canvas>
+
+        <div class="readouts">
+          <div class="readout">
+            <span class="label">Campo elétrico (E = U/d)</span>
+            <span class="value accent" id="valE">70,0 kV/m</span>
+          </div>
+          <div class="readout">
+            <span class="label">Gota selecionada (y)</span>
+            <span class="value accent-2" id="valDropPos">Gota #1 · 12,0 div</span>
+          </div>
+          <div class="readout">
+            <span class="label">Velocidade vertical (v)</span>
+            <span class="value" id="valVel">0,000 mm/s</span>
+          </div>
+          <div class="readout" id="qReadout">
+            <span class="label">Última carga medida (q)</span>
+            <span class="value accent" id="valLastQ">—</span>
+          </div>
+        </div>
+
+        <div class="status-bar">
+          <span class="dot ok" id="statusDot"></span>
+          <span id="valStatus">Clique em qualquer gotícula na ocular para acompanhá-la; use a chave U e o cronômetro t sobre 20 divisões (1,00 mm).</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="painel__titulo">Quantização da Carga · Distribuição de q (×10⁻¹⁹ C)</h2>
+        <div class="summary-meta">
+          <div class="meta-card">
+            <div class="meta-card__lbl">Gotas medidas</div>
+            <div class="meta-card__val" id="metaCount">0 gotas</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card__lbl">Carga elementar estimada (ē)</div>
+            <div class="meta-card__val ouro" id="metaE">—</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card__lbl">Desvio relativo vs. 1,602×10⁻¹⁹ C</div>
+            <div class="meta-card__val cool" id="metaErr">—</div>
+          </div>
+        </div>
+
+        <div class="plot-card">
+          <h3 class="plot-card__title">Cargas medidas q (×10<sup>−19</sup> C) comparadas aos múltiplos inteiros n·e</h3>
+          <div id="plotMillikan" class="plot-canvas"></div>
+        </div>
+
+        <div class="table-box">
+          <div class="table-header">
+            <h3>Medições registradas</h3>
+            <span style="font-size:0.75rem; color:var(--muted);" id="tableHint">0 registros</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Método</th>
+                  <th>U (V)</th>
+                  <th>t₁ (s)</th>
+                  <th>t₂ (s)</th>
+                  <th>r (μm)</th>
+                  <th>q₀ (10⁻¹⁹ C)</th>
+                  <th>q (10⁻¹⁹ C)</th>
+                  <th>n ≈ q/e</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="dataTableBody">
+                <tr><td colspan="10" class="empty-row">Nenhuma gota registrada ainda. Meça t₁ e t₂ (ou equilibre a gota na flutuação) e clique em “Registrar medição da gota”.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+<footer class="rodape">
+  <div class="rodape__inner">
+    <span><strong>Laboratório Virtual de Estrutura da Matéria</strong> · FCT Unesp — Presidente Prudente</span>
+    <span class="rodape__mono">Licenciatura em Física · Gota de Óleo de Millikan</span>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  // Constantes físicas exatas do roteiro (FCT Unesp / Leybold)
+  const ETA = 1.82e-5;        // Viscosidade do ar a 25 °C [N·s/m²]
+  const RHO_OIL = 900.0;      // Densidade do óleo [kg/m³]
+  const RHO_AIR = 1.2;        // Densidade do ar [kg/m³]
+  const DELTA_RHO = RHO_OIL - RHO_AIR;
+  const G = 9.8;              // Aceleração da gravidade [m/s²]
+  const P_ATM = 1.013e5;      // Pressão atmosférica [Pa]
+  const B_CUNN = 8.20e-3;     // Constante de Cunningham [Pa·m] (= 6,17e-5 m·Torr)
+  const E_TRUE = 1.6022e-19;  // Carga elementar [C]
+  const D_PLATE = 6.0e-3;     // Distância entre placas do capacitor Leybold [m] (6,0 mm)
+  const L_MEAS = 1.0e-3;      // Distância de medição: 20 divisões = 1,00 mm [m]
+  const DIV_PER_MM = 20;      // 20 divisões = 1 mm -> 0,05 mm/div
+  const TOTAL_DIVS = 24;      // Escala visível na ocular: 0 a 24 divisões (faixa útil 2 a 22)
+
+  const state = {
+    method: 'queda-subida', // 'queda-subida' | 'flutuacao'
+    viewMode: 'ocular',     // 'ocular' (imagem invertida) | 'camera' (imagem direita)
+    voltage: 420,
+    uOn: true,
+    speed: 1,
+    timerRunning: false,
+    timerSec: 0,
+    savedT1: null,
+    savedT2: null,
+    sprayFlash: 0,
+    drops: [],
+    selectedDropId: 1,
+    measures: []
+  };
+
+  let nextDropId = 1;
+  let nextMeasureId = 1;
+  let plotInitialized = false;
+
+  function fmt(v, d) {
+    return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  function gaussian() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  // Física de uma gota: velocidade vertical física (+ = para baixo, - = para cima) [m/s]
+  function dropPhysics(drop, U, uOn) {
+    const r = drop.r;
+    const C = 1 + B_CUNN / (P_ATM * r);
+    const kDrag = (6 * Math.PI * ETA * r) / C;
+    const pEff = (4 / 3) * Math.PI * Math.pow(r, 3) * DELTA_RHO * G;
+    const q = drop.n * E_TRUE;
+    const fElec = uOn ? (q * (U / D_PLATE)) : 0;
+    const vDown = (pEff - fElec) / kDrag; // m/s (+ desce, - sobe)
+    const vFall = pEff / kDrag;
+    const uEq = (pEff * D_PLATE) / q;
+    return { vDown, vFall, uEq, C };
+  }
+
+  // Cálculo inverso a partir de t1, t2 e U conforme equações do roteiro
+  function computeChargeFromTimes(t1, t2, U) {
+    const v1 = L_MEAS / t1;
+    const v2 = (t2 && t2 > 0) ? (L_MEAS / t2) : 0;
+    const r0 = Math.sqrt((9 * ETA * v1) / (2 * DELTA_RHO * G));
+    const q0 = (6 * Math.PI * ETA * r0 * D_PLATE * (v1 + v2)) / U;
+    // Correção de Cunningham (r e q)
+    const halfB = B_CUNN / (2 * P_ATM);
+    const r = Math.sqrt(r0 * r0 + halfB * halfB) - halfB;
+    const C = 1 + B_CUNN / (P_ATM * r);
+    const q = q0 / Math.pow(C, 1.5);
+    return { v1, v2, r0, r, q0, q, nEst: Math.max(1, Math.round(q / E_TRUE)) };
+  }
+
+  function generateDroplets() {
+    state.drops = [];
+    const nPool = [1, 1, 2, 2, 3, 3, 4, 5];
+    const count = 8;
+    for (let i = 0; i < count; i++) {
+      const n = nPool[i % nPool.length];
+      // Escolhe raio tal que U_eq fique na faixa realista de 190–560 V
+      // U_eq = (4/3 pi r^3 deltaRho g d) / (n e) => r = ((3 n e U_eq)/(4 pi deltaRho g d))^(1/3)
+      const targetUeq = 210 + Math.random() * 320;
+      const r = Math.cbrt((3 * n * E_TRUE * targetUeq) / (4 * Math.PI * DELTA_RHO * G * D_PLATE));
+      state.drops.push({
+        id: nextDropId++,
+        n,
+        r,
+        // Posição na ocular: xFrac em [-0.72, 0.72], yDiv em [3, 21] (0 = topo físico, 24 = base física)
+        xFrac: (i - (count - 1) / 2) * 0.18 + (Math.random() - 0.5) * 0.08,
+        yDiv: 5 + Math.random() * 14,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+    state.selectedDropId = state.drops[Math.floor(count / 2)].id;
+    state.sprayFlash = 0.8;
+    state.savedT1 = null;
+    state.savedT2 = null;
+    updateTimerSlots();
+  }
+
+  function getSelectedDrop() {
+    return state.drops.find(d => d.id === state.selectedDropId) || state.drops[0] || null;
+  }
+
+  const el = {
+    methodGrid: document.getElementById('methodGrid'),
+    methodLabel: document.getElementById('methodLabel'),
+    btnSpray: document.getElementById('btnSpray'),
+    voltSlider: document.getElementById('voltSlider'),
+    voltLabel: document.getElementById('voltLabel'),
+    btnToggleU: document.getElementById('btnToggleU'),
+    timerDisplay: document.getElementById('timerDisplay'),
+    btnTimer: document.getElementById('btnTimer'),
+    btnTimerReset: document.getElementById('btnTimerReset'),
+    btnSaveT1: document.getElementById('btnSaveT1'),
+    btnSaveT2: document.getElementById('btnSaveT2'),
+    slotT1: document.getElementById('slotT1'),
+    slotT2: document.getElementById('slotT2'),
+    btnRecord: document.getElementById('btnRecord'),
+    btnAutoMeasure: document.getElementById('btnAutoMeasure'),
+    viewGrid: document.getElementById('viewGrid'),
+    viewLabel: document.getElementById('viewLabel'),
+    speedSelect: document.getElementById('speedSelect'),
+    chkCunningham: document.getElementById('chkCunningham'),
+    btnExport: document.getElementById('btnExport'),
+    btnReset: document.getElementById('btnReset'),
+    valE: document.getElementById('valE'),
+    valDropPos: document.getElementById('valDropPos'),
+    valVel: document.getElementById('valVel'),
+    valLastQ: document.getElementById('valLastQ'),
+    qReadout: document.getElementById('qReadout'),
+    valStatus: document.getElementById('valStatus'),
+    statusDot: document.getElementById('statusDot'),
+    metaCount: document.getElementById('metaCount'),
+    metaE: document.getElementById('metaE'),
+    metaErr: document.getElementById('metaErr'),
+    plotMillikan: document.getElementById('plotMillikan'),
+    dataTableBody: document.getElementById('dataTableBody'),
+    tableHint: document.getElementById('tableHint'),
+    canvas: document.getElementById('scene'),
+    toast: document.getElementById('toast'),
+    btnTema: document.getElementById('btnTema'),
+    txtTema: document.getElementById('txtTema')
+  };
+
+  let toastTimer = null;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2800);
+  }
+
+  function updateTemaUI() {
+    const claro = document.documentElement.dataset.tema === 'claro';
+    el.txtTema.textContent = claro ? 'Escuro' : 'Claro';
+  }
+  el.btnTema.addEventListener('click', () => {
+    const atual = document.documentElement.dataset.tema;
+    const novo = atual === 'claro' ? 'escuro' : 'claro';
+    document.documentElement.dataset.tema = novo;
+    try { localStorage.setItem('lab-tema', novo); } catch (e) {}
+    updateTemaUI();
+    updatePlot();
+  });
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      document.documentElement.dataset.tema = e.newValue;
+      updateTemaUI();
+      updatePlot();
+    }
+  });
+  updateTemaUI();
+
+  function updateVoltageUI() {
+    el.voltSlider.value = String(state.voltage);
+    el.voltLabel.textContent = state.voltage + ' V';
+    if (state.uOn) {
+      el.btnToggleU.textContent = '⚡ Chave U: LIGADA (campo ativo)';
+      el.btnToggleU.className = 'btn ok full';
+    } else {
+      el.btnToggleU.textContent = '○ Chave U: DESLIGADA (queda livre)';
+      el.btnToggleU.className = 'btn full';
+    }
+  }
+
+  function updateTimerSlots() {
+    el.slotT1.textContent = state.savedT1 !== null ? fmt(state.savedT1, 2) + ' s' : '—';
+    el.slotT2.textContent = state.method === 'flutuacao'
+      ? 'v₂ = 0'
+      : (state.savedT2 !== null ? fmt(state.savedT2, 2) + ' s' : '—');
+    el.btnSaveT2.disabled = state.method === 'flutuacao';
+    el.btnSaveT2.style.opacity = state.method === 'flutuacao' ? '0.45' : '1';
+  }
+
+  function renderTable() {
+    el.tableHint.textContent = state.measures.length + (state.measures.length === 1 ? ' registro' : ' registros');
+    if (state.measures.length === 0) {
+      el.dataTableBody.innerHTML = '<tr><td colspan="10" class="empty-row">Nenhuma gota registrada ainda. Meça t₁ e t₂ (ou equilibre a gota na flutuação) e clique em “Registrar medição da gota”.</td></tr>';
+      return;
+    }
+    el.dataTableBody.innerHTML = state.measures.map((m, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${m.method === 'flutuacao' ? 'Flutuação' : 'Queda/Subida'}</td>
+        <td>${fmt(m.U, 0)}</td>
+        <td>${fmt(m.t1, 2)}</td>
+        <td>${m.t2 ? fmt(m.t2, 2) : '—'}</td>
+        <td>${fmt(m.r * 1e6, 2)}</td>
+        <td>${fmt(m.q0 / 1e-19, 2)}</td>
+        <td><strong>${fmt(m.q / 1e-19, 2)}</strong></td>
+        <td>${m.nEst}</td>
+        <td><button class="btn-del" data-del-id="${m.id}" title="Remover linha">✕</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function updateSummary() {
+    const n = state.measures.length;
+    el.metaCount.textContent = n + (n === 1 ? ' gota' : ' gotas');
+    if (n === 0) {
+      el.metaE.textContent = '—';
+      el.metaErr.textContent = '—';
+      return;
+    }
+    const useCunn = el.chkCunningham.checked;
+    let sumQ = 0, sumN = 0;
+    state.measures.forEach(m => {
+      const qVal = useCunn ? m.q : m.q0;
+      const nInt = Math.max(1, Math.round(qVal / E_TRUE));
+      sumQ += qVal;
+      sumN += nInt;
+    });
+    const eEst = sumQ / sumN;
+    const errPct = ((eEst - E_TRUE) / E_TRUE) * 100;
+    el.metaE.textContent = fmt(eEst / 1e-19, 3) + ' ×10⁻¹⁹ C';
+    el.metaErr.textContent = (errPct >= 0 ? '+' : '') + fmt(errPct, 2) + ' %';
+  }
+
+  function updatePlot() {
+    if (typeof Plotly === 'undefined') return;
+    const claro = document.documentElement.dataset.tema === 'claro';
+    const useCunn = el.chkCunningham.checked;
+
+    const qVals = state.measures.map(m => (useCunn ? m.q : m.q0) / 1e-19);
+    const idxs = state.measures.map((_, i) => i + 1);
+    const hoverTxt = state.measures.map((m, i) =>
+      `Gota #${i + 1} (${m.method === 'flutuacao' ? 'Flutuação' : 'Queda/Subida'})<br>` +
+      `U = ${fmt(m.U, 0)} V · r = ${fmt(m.r * 1e6, 2)} μm<br>` +
+      `q = ${fmt((useCunn ? m.q : m.q0) / 1e-19, 2)} ×10⁻¹⁹ C (n ≈ ${m.nEst})`
+    );
+
+    const traces = [
+      {
+        x: qVals,
+        y: idxs,
+        text: hoverTxt,
+        mode: 'markers',
+        type: 'scatter',
+        name: useCunn ? 'q (com Cunningham)' : 'q₀ (sem Cunningham)',
+        marker: {
+          color: claro ? '#b46918' : '#e5a93c',
+          size: 11,
+          line: { color: claro ? '#18202c' : '#fff', width: 1.4 }
+        },
+        hovertemplate: '%{text}<extra></extra>'
+      }
+    ];
+
+    const maxQ = Math.max(8.5, ...qVals.map(v => v + 1.0));
+    const maxN = Math.ceil(maxQ / 1.6022);
+    const shapes = [];
+    const annotations = [];
+    for (let k = 1; k <= Math.min(maxN, 8); k++) {
+      const xk = k * 1.6022;
+      shapes.push({
+        type: 'line',
+        x0: xk, x1: xk,
+        y0: 0, y1: 1,
+        yref: 'paper',
+        line: { color: claro ? 'rgba(20,83,154,0.35)' : 'rgba(108,180,238,0.35)', width: 1.3, dash: 'dot' }
+      });
+      annotations.push({
+        x: xk,
+        y: 1.04,
+        yref: 'paper',
+        text: k + 'e',
+        showarrow: false,
+        font: { size: 10.5, color: claro ? '#14539a' : '#6cb4ee', family: 'JetBrains Mono, monospace' }
+      });
+    }
+
+    const layout = {
+      uirevision: 'millikan-plot',
+      paper_bgcolor: 'transparent',
+      plot_bgcolor: claro ? 'rgba(246,244,238,0.6)' : 'rgba(12,16,23,0.45)',
+      font: { color: claro ? '#18202c' : '#f1efe9', size: 11.5, family: 'Plus Jakarta Sans, system-ui, sans-serif' },
+      margin: { l: 54, r: 18, t: 30, b: 46 },
+      xaxis: {
+        title: (useCunn ? 'Carga q' : 'Carga q<sub>0</sub>') + ' (×10<sup>−19</sup> C)',
+        range: [0, maxQ],
+        gridcolor: claro ? 'rgba(24,38,58,0.10)' : 'rgba(226,232,240,0.09)',
+        zerolinecolor: claro ? 'rgba(24,38,58,0.28)' : 'rgba(226,232,240,0.22)',
+        color: claro ? '#465366' : '#b6c0cf'
+      },
+      yaxis: {
+        title: 'Medição (#)',
+        dtick: 1,
+        rangemode: 'tozero',
+        gridcolor: claro ? 'rgba(24,38,58,0.10)' : 'rgba(226,232,240,0.09)',
+        color: claro ? '#465366' : '#b6c0cf'
+      },
+      shapes,
+      annotations,
+      showlegend: false
+    };
+
+    const config = {
+      responsive: true,
+      displayModeBar: 'hover',
+      modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'],
+      displaylogo: false
+    };
+
+    if (!plotInitialized) {
+      Plotly.newPlot(el.plotMillikan, traces, layout, config);
+      plotInitialized = true;
+    } else {
+      Plotly.react(el.plotMillikan, traces, layout, config);
+    }
+    updateSummary();
+  }
+
+  function updateReadouts() {
+    const E_kVm = state.uOn ? (state.voltage / D_PLATE) / 1000 : 0;
+    el.valE.textContent = fmt(E_kVm, 1) + ' kV/m';
+    el.timerDisplay.textContent = fmt(state.timerSec, 2) + ' s';
+
+    const drop = getSelectedDrop();
+    if (drop) {
+      const phys = dropPhysics(drop, state.voltage, state.uOn);
+      const dispDiv = (state.viewMode === 'ocular' ? (TOTAL_DIVS - drop.yDiv) : drop.yDiv) - 2;
+      el.valDropPos.textContent = 'Gota #' + drop.id + ' · ' + fmt(dispDiv, 1) + ' div';
+      const vMmS = -phys.vDown * 1000; // + sobe fisicamente, - desce fisicamente
+      const dirTxt = Math.abs(vMmS) < 0.002 ? ' (equilíbrio)' : (vMmS > 0 ? ' ↑' : ' ↓');
+      el.valVel.textContent = fmt(Math.abs(vMmS), 3) + ' mm/s' + dirTxt;
+
+      if (Math.abs(vMmS) < 0.002 && state.uOn) {
+        el.valStatus.textContent = 'Gota #' + drop.id + ' em flutuação (v₂ ≈ 0) com U = ' + state.voltage + ' V — desligue a chave U para cronometrar a queda t₁.';
+        el.statusDot.className = 'dot ok';
+      } else if (!state.uOn) {
+        el.valStatus.textContent = 'Chave U desligada — gotas caindo sob gravidade e arrasto de Stokes (meça t₁ sobre 20 divisões = 1,00 mm).';
+        el.statusDot.className = 'dot cool';
+      } else {
+        el.valStatus.textContent = 'Campo elétrico ativo (E = ' + fmt(E_kVm, 1) + ' kV/m) — ajuste U ou clique em outra gota na ocular.';
+        el.statusDot.className = 'dot';
+      }
+    }
+  }
+
+  /* =========================================================================
+     DESENHO DO APARATO LEYBOLD DE MILLIKAN + OCULAR (800×400, FUNDO #070c14)
+     ========================================================================= */
+  const canvas = el.canvas;
+  const ctx = canvas.getContext('2d');
+
+  // Geometria da ocular (em coordenadas lógicas 800×400) para hit-testing de clique nas gotas
+  const EYE = { cx: 616, cy: 204, r: 146 };
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function dropToEyeCoords(drop) {
+    // Mapeia yDiv (0..24) para y na ocular (invertido no modo ocular, direito no modo câmera)
+    const spanY = EYE.r * 1.56;
+    const topY = EYE.cy - spanY / 2;
+    const frac = state.viewMode === 'ocular' ? (1 - drop.yDiv / TOTAL_DIVS) : (drop.yDiv / TOTAL_DIVS);
+    return {
+      x: EYE.cx + drop.xFrac * (EYE.r * 0.72),
+      y: topY + frac * spanY
+    };
+  }
+
+  function drawScene(now) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(rect.width * dpr) ||
+        canvas.height !== Math.round(rect.height * dpr)) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+
+    const W = rect.width, H = rect.height;
+    const scale = Math.min(W / 800, H / 400);
+    const offX = (W - 800 * scale) / 2;
+    const offY = (H - 400 * scale) / 2;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#070c14';
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(offX, offY);
+    ctx.scale(scale, scale);
+
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, 400);
+    bgGrad.addColorStop(0, '#070c14');
+    bgGrad.addColorStop(1, '#0b1220');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 800, 400);
+
+    // Cabeçalho interno
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('APARATO DE MILLIKAN · LEYBOLD (d = 6,0 mm)', 20, 22);
+
+    ctx.fillStyle = '#6cb4ee';
+    ctx.textAlign = 'right';
+    ctx.fillText(state.viewMode === 'ocular' ? 'OCULAR MICROMÉTRICA (IMAGEM INVERTIDA)' : 'CÂMERA DE VÍDEO (IMAGEM DIREITA)', 780, 22);
+
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(20, 30);
+    ctx.lineTo(780, 30);
+    ctx.stroke();
+
+    // =========================================================================
+    // LADO ESQUERDO: CÂMARA DE MILLIKAN + ATOMIZADOR + FONTE DC + CRONÔMETRO
+    // =========================================================================
+    const chX = 114, chY = 104, chW = 196, chH = 122;
+
+    // Lâmpada de iluminação à esquerda da câmara
+    ctx.fillStyle = '#334155';
+    roundRect(ctx, 26, 144, 48, 42, 6);
+    ctx.fill();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '700 9px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('LUZ', 50, 168);
+
+    // Feixe luminoso entrando na câmara
+    const beamGrad = ctx.createLinearGradient(74, 165, chX + chW, 165);
+    beamGrad.addColorStop(0, 'rgba(253, 224, 71, 0.30)');
+    beamGrad.addColorStop(1, 'rgba(253, 224, 71, 0.03)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(74, 152);
+    ctx.lineTo(chX + chW - 14, 136);
+    ctx.lineTo(chX + chW - 14, 194);
+    ctx.lineTo(74, 178);
+    ctx.closePath();
+    ctx.fill();
+
+    // Atomizador de óleo no topo da câmara (com animação de compressão ao borrifar)
+    const squeeze = state.sprayFlash > 0.25 ? Math.sin(((state.sprayFlash - 0.25) / 0.55) * Math.PI) : 0;
+    ctx.fillStyle = '#475569';
+    roundRect(ctx, 198, 78, 28, 28, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.stroke();
+    // Tubo conectando a pera ao bico do atomizador
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(239, 68);
+    ctx.lineTo(212, 68);
+    ctx.lineTo(212, 78);
+    ctx.stroke();
+    // Pera de borracha do atomizador (comprime suavemente ao acionar)
+    const bulbRx = 22 + squeeze * 2.4;
+    const bulbRy = 14 - squeeze * 5.2;
+    const bulbGrad = ctx.createRadialGradient(256, 60 + squeeze * 2, 3, 260, 65, 24);
+    bulbGrad.addColorStop(0, squeeze > 0.2 ? '#fbbf24' : '#f59e0b');
+    bulbGrad.addColorStop(1, '#92400e');
+    ctx.fillStyle = bulbGrad;
+    ctx.beginPath();
+    ctx.ellipse(260, 66, bulbRx, bulbRy, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = squeeze > 0.2 ? '#fde68a' : '#451a03';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    // Reflexo sutil na pera
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(255, 62 + squeeze * 1.5, bulbRx * 0.42, bulbRy * 0.28, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Atomizador (clique)', 288, 70);
+
+    // Corpo externo da câmara de Millikan
+    const chGrad = ctx.createLinearGradient(chX, chY, chX, chY + chH);
+    chGrad.addColorStop(0, '#334155');
+    chGrad.addColorStop(0.5, '#1e293b');
+    chGrad.addColorStop(1, '#141c28');
+    ctx.fillStyle = chGrad;
+    roundRect(ctx, chX, chY, chW, chH, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Cavidade interna entre as placas
+    ctx.fillStyle = '#070b12';
+    roundRect(ctx, chX + 14, chY + 14, chW - 28, chH - 28, 4);
+    ctx.fill();
+
+    // Placa superior (+) e placa inferior (−) do capacitor
+    const pTopY = chY + 24, pBotY = chY + chH - 34;
+    const pGrad = ctx.createLinearGradient(0, pTopY, 0, pTopY + 10);
+    pGrad.addColorStop(0, '#e5a93c');
+    pGrad.addColorStop(1, '#9a6b17');
+    ctx.fillStyle = pGrad;
+    roundRect(ctx, chX + 24, pTopY, chW - 48, 10, 2);
+    ctx.fill();
+    roundRect(ctx, chX + 24, pBotY, chW - 48, 10, 2);
+    ctx.fill();
+
+    // Furo central na placa superior para entrada das gotículas
+    ctx.fillStyle = '#070b12';
+    ctx.fillRect(chX + chW / 2 - 4, pTopY, 8, 10);
+
+    // Névoa animada ao borrifar
+    if (state.sprayFlash > 0) {
+      ctx.fillStyle = 'rgba(251, 191, 36, ' + (state.sprayFlash * 0.45).toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.moveTo(chX + chW / 2, pTopY + 10);
+      ctx.lineTo(chX + chW / 2 - 28, pBotY - 6);
+      ctx.lineTo(chX + chW / 2 + 28, pBotY - 6);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Linhas de campo elétrico E quando U está ligado e > 0
+    if (state.uOn && state.voltage > 0) {
+      const eAlpha = 0.14 + 0.32 * (state.voltage / 600);
+      ctx.strokeStyle = 'rgba(108, 180, 238, ' + eAlpha.toFixed(2) + ')';
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < 5; i++) {
+        const lx = chX + 42 + i * 28;
+        ctx.beginPath();
+        ctx.moveTo(lx, pTopY + 13);
+        ctx.lineTo(lx, pBotY - 4);
+        ctx.lineTo(lx - 3, pBotY - 9);
+        ctx.moveTo(lx, pBotY - 4);
+        ctx.lineTo(lx + 3, pBotY - 9);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#f87171';
+      ctx.font = '700 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('+', chX + chW - 22, pTopY + 9);
+      ctx.fillStyle = '#6cb4ee';
+      ctx.fillText('−', chX + chW - 22, pBotY + 9);
+    }
+
+    // Mini gotículas visíveis dentro da câmara
+    state.drops.forEach(d => {
+      const mx = chX + chW / 2 + d.xFrac * 52;
+      const my = pTopY + 14 + (d.yDiv / TOTAL_DIVS) * (pBotY - pTopY - 18);
+      ctx.fillStyle = d.id === state.selectedDropId ? '#fde047' : 'rgba(251, 191, 36, 0.72)';
+      ctx.beginPath();
+      ctx.arc(mx, my, d.id === state.selectedDropId ? 2.4 : 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Tubo do microscópio à direita da câmara apontando para a ocular
+    ctx.fillStyle = '#475569';
+    roundRect(ctx, chX + chW, 152, 54, 26, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = '#1e293b';
+    roundRect(ctx, chX + chW + 48, 148, 16, 34, 3);
+    ctx.fill();
+
+    // Linhas tracejadas de ampliação ligando o microscópio à ocular
+    ctx.save();
+    ctx.strokeStyle = 'rgba(108, 180, 238, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(chX + chW + 64, 150);
+    ctx.lineTo(EYE.cx - EYE.r + 18, EYE.cy - EYE.r + 22);
+    ctx.moveTo(chX + chW + 64, 180);
+    ctx.lineTo(EYE.cx - EYE.r + 18, EYE.cy + EYE.r - 22);
+    ctx.stroke();
+    ctx.restore();
+
+    // Cabos da câmara para a Fonte DC
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(chX + 24, pTopY + 5);
+    ctx.bezierCurveTo(78, pTopY + 5, 76, 246, 86, 276);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(chX + 24, pBotY + 5);
+    ctx.bezierCurveTo(92, pBotY + 5, 96, 250, 108, 276);
+    ctx.stroke();
+
+    // INSTRUMENTO 1: Fonte DC Alta Tensão (cinza metálico)
+    const psX = 22, psY = 276, psW = 200, psH = 104;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    roundRect(ctx, psX + 3, psY + 4, psW, psH, 9);
+    ctx.fill();
+    const gInst = ctx.createLinearGradient(0, psY, 0, psY + psH);
+    gInst.addColorStop(0, '#697687');
+    gInst.addColorStop(0.5, '#525d6d');
+    gInst.addColorStop(1, '#3d4654');
+    ctx.fillStyle = gInst;
+    roundRect(ctx, psX, psY, psW, psH, 9);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 10.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('FONTE DC (U)', psX + 12, psY + 20);
+
+    // LED Chave U
+    ctx.fillStyle = state.uOn ? '#22c55e' : '#475569';
+    ctx.beginPath();
+    ctx.arc(psX + psW - 18, psY + 16, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#090704';
+    roundRect(ctx, psX + 12, psY + 28, psW - 24, 46, 6);
+    ctx.fill();
+    ctx.fillStyle = state.uOn ? '#ffaa3b' : '#64748b';
+    ctx.font = '700 22px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText((state.uOn ? state.voltage : 0) + ' V', psX + psW - 22, psY + 59);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(state.uOn ? 'Chave U: LIGADA' : 'Chave U: DESLIGADA', psX + 12, psY + 92);
+
+    // INSTRUMENTO 2: Cronômetro Digital (cinza metálico)
+    const tmX = 234, tmY = 276, tmW = 200, tmH = 104;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    roundRect(ctx, tmX + 3, tmY + 4, tmW, tmH, 9);
+    ctx.fill();
+    ctx.fillStyle = gInst;
+    roundRect(ctx, tmX, tmY, tmW, tmH, 9);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 10.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('CRONÔMETRO (t)', tmX + 12, tmY + 20);
+
+    ctx.fillStyle = state.timerRunning ? '#38bdf8' : '#475569';
+    ctx.beginPath();
+    ctx.arc(tmX + tmW - 18, tmY + 16, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#070b10';
+    roundRect(ctx, tmX + 12, tmY + 28, tmW - 24, 46, 6);
+    ctx.fill();
+    ctx.fillStyle = '#6cb4ee';
+    ctx.font = '700 22px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(fmt(state.timerSec, 2) + ' s', tmX + tmW - 20, tmY + 59);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(state.timerRunning ? 'Contando tempo...' : 'Espaço: iniciar/parar', tmX + 12, tmY + 92);
+
+    // =========================================================================
+    // LADO DIREITO: OCULAR DO MICROSCÓPIO COM ESCALA MICROMÉTRICA (20 div = 1 mm)
+    // =========================================================================
+    // Aro externo metálico da ocular
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(EYE.cx, EYE.cy, EYE.r + 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Campo escuro iluminado da ocular (com clipping circular)
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(EYE.cx, EYE.cy, EYE.r, 0, Math.PI * 2);
+    ctx.clip();
+
+    const eyeGrad = ctx.createRadialGradient(EYE.cx, EYE.cy, 12, EYE.cx, EYE.cy, EYE.r);
+    eyeGrad.addColorStop(0, '#131b2b');
+    eyeGrad.addColorStop(0.75, '#0b101a');
+    eyeGrad.addColorStop(1, '#05080f');
+    ctx.fillStyle = eyeGrad;
+    ctx.fillRect(EYE.cx - EYE.r, EYE.cy - EYE.r, EYE.r * 2, EYE.r * 2);
+
+    // Faixa destacada de medição (20 divisões = 1,00 mm, entre div 2 e div 22)
+    const spanY = EYE.r * 1.56;
+    const topY = EYE.cy - spanY / 2;
+    const yDiv2 = topY + (2 / TOTAL_DIVS) * spanY;
+    const yDiv22 = topY + (22 / TOTAL_DIVS) * spanY;
+
+    ctx.fillStyle = 'rgba(108, 180, 238, 0.05)';
+    ctx.fillRect(EYE.cx - EYE.r, yDiv2, EYE.r * 2, yDiv22 - yDiv2);
+
+    // Escala micrométrica vertical central
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(EYE.cx, topY);
+    ctx.lineTo(EYE.cx, topY + spanY);
+    ctx.stroke();
+
+    for (let d = 0; d <= TOTAL_DIVS; d++) {
+      const y = topY + (d / TOTAL_DIVS) * spanY;
+      const relDiv = d - 2;
+      const isBound = (relDiv === 0 || relDiv === 20);
+      const isMajor = (relDiv >= 0 && relDiv <= 20 && relDiv % 5 === 0);
+      const halfTick = isBound ? 105 : (isMajor ? 22 : 11);
+
+      ctx.strokeStyle = isBound
+        ? 'rgba(229, 169, 60, 0.72)'
+        : (isMajor ? 'rgba(203, 213, 225, 0.55)' : 'rgba(148, 163, 184, 0.28)');
+      ctx.lineWidth = isBound ? 1.4 : 1;
+      ctx.beginPath();
+      ctx.moveTo(EYE.cx - halfTick, y);
+      ctx.lineTo(EYE.cx + halfTick, y);
+      ctx.stroke();
+
+      if (isBound) {
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '700 9.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(relDiv === 0 ? '0,00 mm' : '1,00 mm', EYE.cx + 58, y - 3);
+        ctx.fillStyle = 'rgba(253, 230, 138, 0.85)';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(relDiv), EYE.cx - 26, y + 3);
+      } else if (isMajor) {
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.80)';
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(relDiv), EYE.cx - 26, y + 3);
+      }
+    }
+
+    // Desenho das gotículas brilhantes na ocular
+    state.drops.forEach(drop => {
+      const pt = dropToEyeCoords(drop);
+      const isSel = drop.id === state.selectedDropId;
+      const jitterX = Math.sin(now * 0.004 + drop.phase) * 0.8;
+      const jitterY = Math.cos(now * 0.0033 + drop.phase * 1.3) * 0.6;
+      const dx = pt.x + jitterX;
+      const dy = pt.y + jitterY;
+      const rad = 2.4 + (drop.r * 1e6 - 0.4) * 2.2;
+
+      // Halo luminoso da gota
+      const glow = ctx.createRadialGradient(dx, dy, 0.5, dx, dy, rad * 3.2);
+      glow.addColorStop(0, isSel ? 'rgba(254, 240, 138, 0.95)' : 'rgba(251, 191, 36, 0.80)');
+      glow.addColorStop(0.4, isSel ? 'rgba(245, 158, 11, 0.45)' : 'rgba(245, 158, 11, 0.22)');
+      glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(dx, dy, rad * 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Núcleo da gota
+      ctx.fillStyle = isSel ? '#fef9c3' : '#fde68a';
+      ctx.beginPath();
+      ctx.arc(dx, dy, rad, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Retículo de seleção na gota acompanhada
+      if (isSel) {
+        ctx.strokeStyle = '#6cb4ee';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(dx, dy, rad + 6.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = '700 9.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('#' + drop.id, dx + rad + 9, dy + 3);
+      }
+    });
+
+    ctx.restore();
+
+    // Legenda sob a ocular
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Clique em uma gota para acompanhar · Faixa dourada = 20 div (1,00 mm)', EYE.cx, 376);
+
+    ctx.restore();
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.1);
+    lastTime = now;
+    const simDt = dt * state.speed;
+
+    if (state.sprayFlash > 0) state.sprayFlash = Math.max(0, state.sprayFlash - dt);
+    if (state.timerRunning) state.timerSec += simDt;
+
+    // Integra posição vertical de cada gota (em divisões: 1 mm = 20 div)
+    state.drops.forEach(drop => {
+      const phys = dropPhysics(drop, state.voltage, state.uOn);
+      const dDiv = phys.vDown * 1000 * DIV_PER_MM * simDt; // + desce fisicamente
+      drop.yDiv += dDiv;
+      // Mantém gotas circulando dentro do campo visível se saírem muito fora das bordas
+      if (drop.yDiv > TOTAL_DIVS + 2) drop.yDiv = -1.5;
+      if (drop.yDiv < -2) drop.yDiv = TOTAL_DIVS + 1.5;
+    });
+
+    updateReadouts();
+    drawScene(now);
+    requestAnimationFrame(loop);
+  }
+
+  // Seleção de gota clicando diretamente na ocular
+  function getCanvasLogical(evt) {
+    const rect = canvas.getBoundingClientRect();
+    const scale = Math.min(rect.width / 800, rect.height / 400);
+    const offX = (rect.width - 800 * scale) / 2;
+    const offY = (rect.height - 400 * scale) / 2;
+    return {
+      x: (evt.clientX - rect.left - offX) / scale,
+      y: (evt.clientY - rect.top - offY) / scale
+    };
+  }
+
+  canvas.addEventListener('mousemove', (e) => {
+    const p = getCanvasLogical(e);
+    const onEye = Math.hypot(p.x - EYE.cx, p.y - EYE.cy) <= EYE.r;
+    const onBulb = Math.hypot(p.x - 260, p.y - 66) <= 26;
+    canvas.style.cursor = (onEye || onBulb) ? 'pointer' : 'default';
+  });
+
+  canvas.addEventListener('click', (e) => {
+    const p = getCanvasLogical(e);
+    // Clique direto na pera do atomizador borrifa novas gotículas
+    if (Math.hypot(p.x - 260, p.y - 66) <= 26) {
+      generateDroplets();
+      toast('💨 Nova nuvem de gotículas de óleo borrifada no capacitor.');
+      return;
+    }
+    if (Math.hypot(p.x - EYE.cx, p.y - EYE.cy) > EYE.r) return;
+    let best = null, bestD = 26;
+    state.drops.forEach(d => {
+      const pt = dropToEyeCoords(d);
+      const dist = Math.hypot(pt.x - p.x, pt.y - p.y);
+      if (dist < bestD) { bestD = dist; best = d; }
+    });
+    if (best) {
+      state.selectedDropId = best.id;
+      state.savedT1 = null;
+      state.savedT2 = null;
+      updateTimerSlots();
+      toast('Gota #' + best.id + ' selecionada para acompanhamento.');
+    }
+  });
+
+  // Eventos dos controles
+  el.methodGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-method]');
+    if (!btn) return;
+    state.method = btn.dataset.method;
+    el.methodGrid.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('ativo', b === btn));
+    el.methodLabel.textContent = state.method === 'flutuacao' ? 'Flutuação (v₂ = 0)' : 'Queda / Subida';
+    updateTimerSlots();
+  });
+
+  el.viewGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-view]');
+    if (!btn) return;
+    state.viewMode = btn.dataset.view;
+    el.viewGrid.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('ativo-cool', b === btn));
+    el.viewLabel.textContent = state.viewMode === 'ocular' ? 'Ocular (invertida)' : 'Câmera (direita)';
+  });
+
+  el.btnSpray.addEventListener('click', () => {
+    generateDroplets();
+    toast('💨 Nova nuvem de gotículas de óleo borrifada no capacitor.');
+  });
+
+  el.voltSlider.addEventListener('input', () => {
+    state.voltage = parseInt(el.voltSlider.value, 10);
+    updateVoltageUI();
+  });
+
+  document.querySelectorAll('.btn-fine').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const dv = parseInt(btn.dataset.dv, 10);
+      state.voltage = Math.max(0, Math.min(600, state.voltage + dv));
+      updateVoltageUI();
+    });
+  });
+
+  el.btnToggleU.addEventListener('click', () => {
+    state.uOn = !state.uOn;
+    updateVoltageUI();
+  });
+
+  function toggleTimer() {
+    state.timerRunning = !state.timerRunning;
+    el.btnTimer.textContent = state.timerRunning ? '■ Parar t' : '▶ Iniciar t';
+  }
+  el.btnTimer.addEventListener('click', toggleTimer);
+
+  el.btnTimerReset.addEventListener('click', () => {
+    state.timerRunning = false;
+    state.timerSec = 0;
+    el.btnTimer.textContent = '▶ Iniciar t';
+    updateReadouts();
+  });
+
+  el.btnSaveT1.addEventListener('click', () => {
+    if (state.timerSec < 0.2) {
+      toast('Inicie o cronômetro para medir o tempo de queda t₁.');
+      return;
+    }
+    state.savedT1 = state.timerSec;
+    state.timerRunning = false;
+    state.timerSec = 0;
+    el.btnTimer.textContent = '▶ Iniciar t';
+    updateTimerSlots();
+    toast('t₁ salvo: ' + fmt(state.savedT1, 2) + ' s');
+  });
+
+  el.btnSaveT2.addEventListener('click', () => {
+    if (state.method === 'flutuacao') return;
+    if (state.timerSec < 0.2) {
+      toast('Inicie o cronômetro para medir o tempo de subida t₂.');
+      return;
+    }
+    state.savedT2 = state.timerSec;
+    state.timerRunning = false;
+    state.timerSec = 0;
+    el.btnTimer.textContent = '▶ Iniciar t';
+    updateTimerSlots();
+    toast('t₂ salvo: ' + fmt(state.savedT2, 2) + ' s');
+  });
+
+  function saveMeasurement(method, U, t1, t2) {
+    const res = computeChargeFromTimes(t1, t2, U);
+    state.measures.push({
+      id: nextMeasureId++,
+      method,
+      U,
+      t1,
+      t2: method === 'flutuacao' ? null : t2,
+      r0: res.r0,
+      r: res.r,
+      q0: res.q0,
+      q: res.q,
+      nEst: res.nEst
+    });
+    el.valLastQ.textContent = fmt(res.q / 1e-19, 2) + ' ×10⁻¹⁹ C (n=' + res.nEst + ')';
+    el.qReadout.classList.remove('flash');
+    void el.qReadout.offsetWidth;
+    el.qReadout.classList.add('flash');
+    renderTable();
+    updatePlot();
+  }
+
+  el.btnRecord.addEventListener('click', () => {
+    if (state.voltage <= 0) {
+      toast('Ajuste a tensão U > 0 V antes de registrar a medição.');
+      return;
+    }
+    if (state.savedT1 === null || state.savedT1 <= 0) {
+      toast('Meça e salve o tempo de queda t₁ (sobre 20 divisões = 1 mm).');
+      return;
+    }
+    if (state.method === 'queda-subida' && (state.savedT2 === null || state.savedT2 <= 0)) {
+      toast('No método Queda/Subida, meça e salve também o tempo de subida t₂.');
+      return;
+    }
+    saveMeasurement(state.method, state.voltage, state.savedT1, state.method === 'flutuacao' ? 0 : state.savedT2);
+    state.savedT1 = null;
+    state.savedT2 = null;
+    updateTimerSlots();
+    toast('📌 Medição da gota registrada na tabela e no gráfico!');
+  });
+
+  // Medida assistida: executa a leitura física exata (com pequeno ruído experimental realista de ±1,5%) da gota selecionada
+  el.btnAutoMeasure.addEventListener('click', () => {
+    const drop = getSelectedDrop();
+    if (!drop) return;
+    const phys = dropPhysics(drop, state.voltage, state.uOn);
+    const noise1 = 1 + gaussian() * 0.014;
+    const t1 = (L_MEAS / phys.vFall) * noise1;
+
+    if (state.method === 'flutuacao') {
+      const uEqMeas = Math.max(10, Math.min(600, Math.round(phys.uEq * (1 + gaussian() * 0.01))));
+      state.voltage = uEqMeas;
+      state.uOn = true;
+      updateVoltageUI();
+      saveMeasurement('flutuacao', uEqMeas, t1, 0);
+      toast('⚡ Flutuação medida na Gota #' + drop.id + ' (U = ' + uEqMeas + ' V, t₁ = ' + fmt(t1, 2) + ' s).');
+    } else {
+      // Garante U suficiente para a gota subir
+      let uUse = state.voltage;
+      if (uUse <= phys.uEq * 1.15) {
+        uUse = Math.min(600, Math.round(phys.uEq * 1.45));
+        state.voltage = uUse;
+        state.uOn = true;
+        updateVoltageUI();
+      }
+      const physUp = dropPhysics(drop, uUse, true);
+      const vUp = -physUp.vDown;
+      if (vUp <= 1e-7) {
+        toast('A tensão máxima (600 V) não elevou esta gota. Borrife ou selecione outra gota.');
+        return;
+      }
+      const t2 = (L_MEAS / vUp) * (1 + gaussian() * 0.014);
+      saveMeasurement('queda-subida', uUse, t1, t2);
+      toast('⚡ Gota #' + drop.id + ' medida: t₁ = ' + fmt(t1, 2) + ' s · t₂ = ' + fmt(t2, 2) + ' s.');
+    }
+  });
+
+  el.speedSelect.addEventListener('change', () => {
+    state.speed = parseFloat(el.speedSelect.value);
+  });
+
+  el.chkCunningham.addEventListener('change', updatePlot);
+
+  el.dataTableBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-del-id]');
+    if (!btn) return;
+    const id = parseInt(btn.dataset.delId, 10);
+    state.measures = state.measures.filter(m => m.id !== id);
+    renderTable();
+    updatePlot();
+  });
+
+  el.btnExport.addEventListener('click', () => {
+    if (state.measures.length === 0) {
+      toast('Nenhum dado coletado para exportar.');
+      return;
+    }
+    let csv = 'indice,metodo,U_V,t1_s,t2_s,r_um,q0_1e-19C,q_cunningham_1e-19C,n_est\n';
+    state.measures.forEach((m, i) => {
+      csv += [
+        i + 1,
+        m.method,
+        m.U.toFixed(1),
+        m.t1.toFixed(3),
+        m.t2 ? m.t2.toFixed(3) : '',
+        (m.r * 1e6).toFixed(3),
+        (m.q0 / 1e-19).toFixed(3),
+        (m.q / 1e-19).toFixed(3),
+        m.nEst
+      ].join(',') + '\n';
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'gota_de_oleo_millikan_dados.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    toast('⬇ CSV exportado com ' + state.measures.length + ' medições.');
+  });
+
+  el.btnReset.addEventListener('click', () => {
+    state.voltage = 420;
+    state.uOn = true;
+    state.timerRunning = false;
+    state.timerSec = 0;
+    state.savedT1 = null;
+    state.savedT2 = null;
+    state.measures = [];
+    el.btnTimer.textContent = '▶ Iniciar t';
+    el.valLastQ.textContent = '—';
+    updateVoltageUI();
+    updateTimerSlots();
+    generateDroplets();
+    renderTable();
+    updatePlot();
+    toast('Simulação resetada.');
+  });
+
+  // Atalho de teclado: barra de espaço liga/para o cronômetro
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement.tagName)) {
+      e.preventDefault();
+      toggleTimer();
+    }
+  });
+
+  // Inicialização
+  generateDroplets();
+  updateVoltageUI();
+  updateTimerSlots();
+  renderTable();
+  updateReadouts();
+  updatePlot();
+  requestAnimationFrame(loop);
+})();
+</script>
+<script src="../../sistema-audio.js"></script>
+</body>
+</html>

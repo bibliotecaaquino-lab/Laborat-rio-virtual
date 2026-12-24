@@ -121,53 +121,52 @@
       raroFala: 'Radiação térmica dominada da simulação guiada ao minigame!'
     },
 
-    /* ---------------- SLOTS RESERVADOS (+3 EXPERIMENTOS E +3 JOGOS) ----------------
-       Para ativar um novo tema no futuro, preencha os campos e altere `ativo: true`. */
     {
-      id: 'experimento-futuro-1',
+      id: 'cubo-de-leslie',
       cod: '07',
-      ativo: false,
-      nome: 'Experimento Futuro #1',
-      icone: 'futuro',
-      simIds: ['experimento-futuro-1'],
-      jogoIds: ['experimento-futuro-1'],
-      simNome: 'Explorador Futuro #1',
-      simFala: 'Novo experimento concluído com sucesso!',
-      jogoNome: 'Desafiante Futuro #1',
-      jogoFala: 'Novo minigame vencido com maestria!',
-      raroNome: 'Domínio Futuro #1',
-      raroFala: 'Você dominou os dois modos deste novo experimento!'
+      ativo: true,
+      nome: 'Cubo de Leslie',
+      icone: 'leslie',
+      simIds: ['cubo-de-leslie', 'leslie'],
+      jogoIds: ['cubo-de-leslie', 'leslie'],
+      simNome: 'Mestre da Emissividade',
+      simFala: 'Você comparou todas as faces do Cubo de Leslie e comprovou a lei de Stefan-Boltzmann!',
+      jogoNome: 'Desafiante Térmico',
+      jogoFala: 'Reflexo térmico afiado! Você venceu o desafio de radiação do Cubo de Leslie.',
+      raroNome: 'Domínio do Cubo de Leslie',
+      raroFala: 'Simulação e desafio térmico dominados — nenhuma face radiante escapa da sua análise!'
     },
     {
-      id: 'experimento-futuro-2',
+      id: 'gota-de-oleo-millikan',
       cod: '08',
-      ativo: false,
-      nome: 'Experimento Futuro #2',
-      icone: 'futuro',
-      simIds: ['experimento-futuro-2'],
-      jogoIds: ['experimento-futuro-2'],
-      simNome: 'Explorador Futuro #2',
-      simFala: 'Novo experimento concluído com sucesso!',
-      jogoNome: 'Desafiante Futuro #2',
-      jogoFala: 'Novo minigame vencido com maestria!',
-      raroNome: 'Domínio Futuro #2',
-      raroFala: 'Você dominou os dois modos deste novo experimento!'
+      ativo: true,
+      nome: 'Gota de Óleo de Millikan',
+      icone: 'millikan',
+      simIds: ['gota-de-oleo-millikan', 'millikan'],
+      jogoIds: ['gota-de-oleo-millikan', 'millikan'],
+      simNome: 'Equilibrista de Cargas',
+      simFala: 'Você suspendeu gotas microscópicas no campo elétrico e mediu a carga elementar e!',
+      jogoNome: 'Caçador do Quantum e',
+      jogoFala: 'Precisão microscópica no minigame de Millikan — cada elétron contado!',
+      raroNome: 'Domínio de Millikan',
+      raroFala: 'Você dominou a bancada e o desafio da Gota de Óleo com rigor digno de Nobel!'
     },
     {
-      id: 'experimento-futuro-3',
+      id: 'geiger-muller-radiacao',
       cod: '09',
-      ativo: false,
-      nome: 'Experimento Futuro #3',
-      icone: 'futuro',
-      simIds: ['experimento-futuro-3'],
-      jogoIds: ['experimento-futuro-3'],
-      simNome: 'Explorador Futuro #3',
-      simFala: 'Novo experimento concluído com sucesso!',
-      jogoNome: 'Desafiante Futuro #3',
-      jogoFala: 'Novo minigame vencido com maestria!',
-      raroNome: 'Domínio Futuro #3',
-      raroFala: 'Você dominou os dois modos deste novo experimento!'
+      ativo: true,
+      nome: 'Tubo Geiger-Müller',
+      icone: 'geiger',
+      simIds: ['geiger-muller-radiacao', 'geiger-muller', 'geiger'],
+      jogoIds: ['geiger-muller-radiacao', 'geiger-muller', 'geiger'],
+      simNome: 'Detector de Radiação',
+      simFala: 'Contagem de fundo, diafragmas de chumbo e diagrama polar concluídos com segurança!',
+      jogoNome: 'Sentinela Geiger-Müller',
+      jogoFala: 'Você decifrou pulsos, colimação e decaimento no desafio Geiger-Müller!',
+      raroNome: 'Domínio da Radiação',
+      raroFala: 'Bancada nuclear e minigame concluídos — domínio completo do tubo Geiger-Müller!'
     }
+    /* Para adicionar futuros temas em preparação, basta incluir um novo objeto com `ativo: false` */
   ];
 
   /* ==========================================================================
@@ -352,6 +351,30 @@
       '<ellipse cx="50" cy="50" rx="28" ry="11" fill="none" stroke="currentColor" stroke-width="2.5" transform="rotate(60 50 50)"/>' +
       '<ellipse cx="50" cy="50" rx="28" ry="11" fill="none" stroke="currentColor" stroke-width="2.5" transform="rotate(120 50 50)"/>' +
       '<circle cx="50" cy="50" r="7" fill="currentColor"/>',
+    leslie:
+      '<polygon points="36,30 56,22 72,30 52,38" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<polygon points="36,30 52,38 52,66 36,58" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/>' +
+      '<polygon points="52,38 72,30 72,58 52,66" fill="currentColor" opacity="0.45" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/>' +
+      '<path d="M77 36 Q82 39 77 42 Q72 45 77 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M77 48 Q82 51 77 54 Q72 57 77 60" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M22 40 Q27 43 22 46 Q17 49 22 52" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" opacity="0.7"/>',
+    millikan:
+      '<line x1="24" y1="26" x2="76" y2="26" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<line x1="24" y1="74" x2="76" y2="74" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<text x="72" y="21" text-anchor="end" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">+</text>' +
+      '<text x="72" y="84" text-anchor="end" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">−</text>' +
+      '<circle cx="50" cy="50" r="9.5" fill="currentColor" opacity="0.32" stroke="currentColor" stroke-width="2.5"/>' +
+      '<circle cx="47" cy="47" r="2.2" fill="currentColor"/>' +
+      '<line x1="50" y1="38" x2="50" y2="30" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>' +
+      '<polyline points="46.5,33.5 50,29.5 53.5,33.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<line x1="50" y1="62" x2="50" y2="70" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>' +
+      '<polyline points="46.5,66.5 50,70.5 53.5,66.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    geiger:
+      '<circle cx="50" cy="50" r="6" fill="currentColor"/>' +
+      '<path d="M50 40 L40 24 A28 28 0 0 1 60 24 Z" fill="currentColor" opacity="0.88"/>' +
+      '<path d="M41.5 54.5 L23 55 A28 28 0 0 0 33 72 Z" fill="currentColor" opacity="0.88"/>' +
+      '<path d="M58.5 54.5 L77 55 A28 28 0 0 1 67 72 Z" fill="currentColor" opacity="0.88"/>' +
+      '<circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.55"/>',
     futuro:
       '<circle cx="50" cy="50" r="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="5 5"/>' +
       '<line x1="50" y1="40" x2="50" y2="60" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>' +
@@ -741,6 +764,12 @@
 
       if (!opts.silencioso) {
         if (desbloqueouMisticoAgora) misticoPendenteAnimacao = true;
+        if (global.LabAudio) {
+          var temEpica = desbloqueouMisticoAgora || novas.some(function (n) {
+            return n.raridade === 'raro' || n.raridade === 'lendario' || n.raridade === 'mistico';
+          });
+          global.LabAudio.tocarSFX(temEpica ? 'conquista_epica' : 'conquista_curta');
+        }
         exibirFilaEntrega(novas);
       }
     } else if (!misticoJaConquistado(dados) && verificarTodasInsigniasConquistadas(dados, catalogo)) {

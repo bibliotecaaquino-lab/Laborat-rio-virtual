@@ -1104,7 +1104,10 @@
       atualizarHUD();
       dispararEfeitoFissao();
       if (!ehModoDev() && estado.vidas === 0) {
+        if (global.LabAudio) global.LabAudio.tocarSFX('gameover');
         setTimeout(mostrarAlertaContencao, 560);
+      } else {
+        if (global.LabAudio) global.LabAudio.tocarSFX('erro');
       }
     }
 
@@ -1312,6 +1315,12 @@
       pararTimer();
       limparAnimacoesAtivas();
       estado.tela = 'mapa';
+      if (global.LabAudio) {
+        global.LabAudio.tocarCena('jogo_menu');
+        if (opts.mundoConcluidoIdx !== undefined && opts.mundoConcluidoIdx >= 0) {
+          global.LabAudio.tocarSFX('conquista_curta');
+        }
+      }
       atualizarHUD();
 
       var infoMundos = calcularEstadoMundos();
@@ -1430,6 +1439,7 @@
       estado.mundoAtualIdx = mIdx;
       estado.subIdx = primeiraPendente >= 0 ? primeiraPendente : 0;
       estado.tela = 'jogando';
+      if (global.LabAudio) global.LabAudio.tocarCena('jogo_fase');
       carregarMissaoAtual();
     }
 
@@ -1800,6 +1810,10 @@
 
       var venceu = estado.vidas > 0 && mundoConcluido(cfg.mundos.length - 1);
       if (venceu) estado.jogoJaConcluido = true;
+      if (global.LabAudio) {
+        global.LabAudio.tocarCena('jogo_menu');
+        if (venceu) global.LabAudio.tocarSFX('conquista_epica');
+      }
       var semErros = Boolean(venceu && estado.vidas === estado.maxVidas);
       if (semErros) {
         desbloquearConquista('ouro-perfeito');

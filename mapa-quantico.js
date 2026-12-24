@@ -457,6 +457,10 @@
       ".mq-island.bloqueado .mq-island__body { background: var(--mq-ilha-lock-bg); border-color: var(--mq-borda-forte); filter: saturate(0.25); opacity: 0.72; animation: none; }",
       ".mq-island.shake .mq-island__body, .mq-fase-card.shake { animation: mqShake 0.3s ease; }",
       "@keyframes mqShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }",
+      "@keyframes mqFlowDash { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -22; } }",
+      "@keyframes mqFlowDashSub { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -18; } }",
+      ".mq-trail-flow { animation: mqFlowDash 1.6s linear infinite; }",
+      ".mq-trail-flow-sub { animation: mqFlowDashSub 1.4s linear infinite; }",
 
       ".mq-island__plate { font-family: var(--mq-font-pixel); font-size: 1.04rem; font-weight: 700; letter-spacing: 0.05em; color: var(--mundo-cor, var(--mq-accent)); padding: 2px 10px; border-radius: 4px; border: 1.5px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-bg-item); }",
       ".mq-island.completo .mq-island__plate { color: var(--mq-ouro-vivo); border-color: var(--mq-ouro-vivo); }",
@@ -1096,7 +1100,7 @@
         var stProx = estadoMundos[i + 1] || {};
         var aberto = !!stProx.desbloqueado;
         var strokeCor = aberto ? corMundo : "var(--mq-path-idle)";
-        path += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + strokeCor + '" stroke-width="' + (aberto ? 8 : 6) + '" stroke-dasharray="10 8" stroke-linecap="square" opacity="' + (aberto ? 0.85 : 0.45) + '"/>';
+        path += '<line class="mq-trail-flow-sub" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + strokeCor + '" stroke-width="' + (aberto ? 8 : 6) + '" stroke-dasharray="10 8" stroke-linecap="square" opacity="' + (aberto ? 0.85 : 0.45) + '"/>';
       }
       svg.innerHTML = path;
     }
@@ -1551,7 +1555,7 @@
         var cx = (a.x + b.x) / 2;
         var aberto = mundoDesbloqueado(i + 1);
         var cor = aberto ? mundos[i + 1].cor : "var(--mq-path-idle)";
-        path += '<path d="M ' + a.x.toFixed(1) + " " + a.y.toFixed(1) + " C " + cx.toFixed(1) + " " + a.y.toFixed(1) + ", " + cx.toFixed(1) + " " + b.y.toFixed(1) + ", " + b.x.toFixed(1) + " " + b.y.toFixed(1) + '" fill="none" stroke="' + cor + '" stroke-width="' + (aberto ? 8 : 6) + '" stroke-dasharray="12 10" stroke-linecap="square" opacity="' + (aberto ? 0.85 : 0.45) + '"/>';
+        path += '<path class="mq-trail-flow" d="M ' + a.x.toFixed(1) + " " + a.y.toFixed(1) + " C " + cx.toFixed(1) + " " + a.y.toFixed(1) + ", " + cx.toFixed(1) + " " + b.y.toFixed(1) + ", " + b.x.toFixed(1) + " " + b.y.toFixed(1) + '" fill="none" stroke="' + cor + '" stroke-width="' + (aberto ? 8 : 6) + '" stroke-dasharray="12 10" stroke-linecap="square" opacity="' + (aberto ? 0.85 : 0.45) + '"/>';
       }
       svg.innerHTML = path;
     }
@@ -1723,7 +1727,7 @@
         var y1 = a.top - ir.top + a.height / 2;
         var x2 = b.left - ir.left + b.width / 2;
         var y2 = b.top - ir.top + b.height / 2;
-        path += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + cor + '" stroke-width="8" stroke-dasharray="10 8" stroke-linecap="square" opacity="0.82"/>';
+        path += '<line class="mq-trail-flow-sub" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + cor + '" stroke-width="8" stroke-dasharray="10 8" stroke-linecap="square" opacity="0.82"/>';
       }
       svg.innerHTML = path;
     }

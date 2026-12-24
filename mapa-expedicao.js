@@ -9,7 +9,7 @@
  *   MapaExpedicao.renderizar(alvo, opcoes)
  *     alvo: seletor CSS ou elemento DOM onde o mapa será montado (ex.: '#missoesGrid')
  *     opcoes: {
- *       estiloTrilha: 'feixe' | 'onda' | 'curva',
+ *       estiloTrilha: 'feixe' | 'onda' | 'curva' | 'atomica' | 'nuclear',
  *       missoes: [{ id, kicker, titulo, sub, cor, mag }],
  *       etapas: [{ id, missao, tag, titulo, investigar, ... }],
  *       progresso: { feitas: {}, notas: {} },
@@ -206,12 +206,13 @@
       '  opacity: 1;',
       '}',
 
-      /* Animações físicas da trajetória */
+      /* Animações físicas da trajetória (linha pontilhada fluindo em todos os mapas) */
       '@keyframes meFlowDash {',
+      '  from { stroke-dashoffset: 0; }',
       '  to { stroke-dashoffset: -22; }',
       '}',
       '.me-track-future {',
-      '  animation: meFlowDash 2.6s linear infinite;',
+      '  animation: meFlowDash 2s linear infinite;',
       '}',
       '@keyframes meShockwave {',
       '  0% { r: 14; opacity: 0.95; stroke-width: 2.6; }',
@@ -228,7 +229,7 @@
       '  animation: meShockwaveInner 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;',
       '}',
       '@media (prefers-reduced-motion: reduce) {',
-      '  .me-track-future, .me-shock-outer, .me-shock-inner { animation: none !important; }',
+      '  .me-shock-outer, .me-shock-inner { animation: none !important; }',
       '}',
 
       /* Cartão de Inspeção da Etapa */
@@ -630,11 +631,13 @@
   }
 
   /* =========================================================================
-     3. GEOMETRIA PARAMÉTRICA DAS 3 TRILHAS FÍSICAS (ESPAÇAMENTO POR ARCO)
+     3. GEOMETRIA PARAMÉTRICA DAS 5 TRILHAS FÍSICAS (ESPAÇAMENTO POR ARCO)
      ========================================================================= */
+  var NUCLEAR_DECAY_K = Math.LN2 * 3.2; // 3,2 meias-vidas ao longo da trilha
+
   function avaliarCurva(estilo, t, W, H) {
-    var padL = 76;
-    var padR = 76;
+    var padL = (estilo === 'atomica' || estilo === 'nuclear') ? 82 : 76;
+    var padR = (estilo === 'atomica' || estilo === 'nuclear') ? 82 : 76;
     var x = padL + t * (W - padL - padR);
     var yMid = H * 0.54;
     var y = yMid;
@@ -654,6 +657,13 @@
       // Pacote de onda senoidal com envoltória suave
       var env = 0.72 + 0.28 * Math.sin(t * Math.PI);
       y = yMid - Math.sin(t * Math.PI * 2.5) * 60 * env;
+    } else if (estilo === 'atomica') {
+      // Arco Orbital (Física Atômica · Camadas de Bohr): base y=214, topo y=110
+      y = 214 - Math.sin(t * Math.PI) * 96 + Math.sin(t * Math.PI * 3) * 8;
+    } else if (estilo === 'nuclear') {
+      // Curva Exponencial (Física Nuclear · Meia-Vida Calibrada): N(t) = N0 * e^(-λt)
+      var decay = Math.exp(-NUCLEAR_DECAY_K * t);
+      y = 248 - 144 * decay;
     } else {
       // Curva espectral de radiação térmica (Planck/Wien)
       var uPlanck = t * 5.2 + 0.15;
@@ -791,6 +801,98 @@
         out += '<line x1="' + fr + '" y1="0" x2="' + fr + '" y2="7" stroke="var(--accent, #6cb4ee)" stroke-width="2" opacity="' + op + '"/>';
       }
 
+    } else if (estilo === 'atomica') {
+      // Física Atômica — Camadas de Bohr (n=1..4) à esquerda + Espectro de emissão à direita
+      out += '<defs>' +
+        '<clipPath id="' + uid + '-bohr-clip"><rect x="0" y="48" width="' + W + '" height="' + (H - 48) + '"/></clipPath>' +
+        '<linearGradient id="' + uid + '-specbar" x1="0%" y1="0%" x2="0%" y2="100%">' +
+          '<stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.55"/>' +
+          '<stop offset="32%" stop-color="#38bdf8" stop-opacity="0.55"/>' +
+          '<stop offset="65%" stop-color="#4ade80" stop-opacity="0.45"/>' +
+          '<stop offset="100%" stop-color="#f97316" stop-opacity="0.55"/>' +
+        '</linearGradient>' +
+      '</defs>';
+
+      out += '<g clip-path="url(#' + uid + '-bohr-clip)" opacity="0.42">';
+      var shells = [
+        { r: 78,  lbl: 'n=1' },
+        { r: 138, lbl: 'n=2' },
+        { r: 198, lbl: 'n=3' },
+        { r: 258, lbl: 'n=4' }
+      ];
+      for (var sIdx = 0; sIdx < shells.length; sIdx++) {
+        var sh = shells[sIdx];
+        out += '<circle cx="48" cy="272" r="' + sh.r + '" fill="none" stroke="' + (sIdx % 2 === 0 ? 'var(--accent, #6cb4ee)' : 'var(--me-svg-axis)') + '" stroke-width="1.1" stroke-dasharray="' + (sIdx === 0 ? '0' : '5 5') + '"/>';
+        var lx = 48 + sh.r * 0.72;
+        var ly = 272 - sh.r * 0.69;
+        out += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" fill="var(--muted, #7c889b)" font-family="\'JetBrains Mono\', monospace" font-size="8.8">' + sh.lbl + '</text>';
+      }
+      out += '<circle cx="48" cy="272" r="10" fill="var(--ouro, #e5a93c)" opacity="0.55"/>';
+      out += '</g>';
+
+      out += '<rect x="' + (W - 36) + '" y="76" width="10" height="172" rx="5" fill="url(#' + uid + '-specbar)"/>';
+      out += '<text x="' + (W - 44) + '" y="86" text-anchor="end" fill="var(--muted, #7c889b)" font-family="\'JetBrains Mono\', monospace" font-size="8.5" opacity="0.75">410 nm</text>';
+      out += '<text x="' + (W - 44) + '" y="246" text-anchor="end" fill="var(--muted, #7c889b)" font-family="\'JetBrains Mono\', monospace" font-size="8.5" opacity="0.75">656 nm</text>';
+      out += '<path d="M ' + (W - 92) + ' 238 Q ' + (W - 84) + ' 231 ' + (W - 76) + ' 238 T ' + (W - 60) + ' 238 T ' + (W - 46) + ' 238" fill="none" stroke="var(--ouro, #e5a93c)" stroke-width="1.4" opacity="0.6"/>';
+      out += '<text x="' + (W - 70) + '" y="226" text-anchor="middle" fill="var(--ouro, #e5a93c)" font-family="\'JetBrains Mono\', monospace" font-size="8.5" opacity="0.8">ΔE = hν</text>';
+
+    } else if (estilo === 'nuclear') {
+      // Física Nuclear — Meia-Vida Calibrada (N0 -> N0/2 -> N0/4 -> N0/8) + Núcleo α/β/γ
+      var baseNucY = 248;
+      var fullNucD = construirPathD(amostra.pts);
+      var lastNucP = amostra.pts[amostra.pts.length - 1];
+      var firstNucP = amostra.pts[0];
+      var areaNucD = fullNucD + ' L ' + lastNucP.x.toFixed(1) + ' ' + baseNucY + ' L ' + firstNucP.x.toFixed(1) + ' ' + baseNucY + ' Z';
+
+      out += '<defs>' +
+        '<linearGradient id="' + uid + '-nuc" x1="0%" y1="0%" x2="100%" y2="0%">' +
+          '<stop offset="0%" stop-color="#c084fc" stop-opacity="0.18"/>' +
+          '<stop offset="50%" stop-color="#6cb4ee" stop-opacity="0.11"/>' +
+          '<stop offset="100%" stop-color="#e5a93c" stop-opacity="0.04"/>' +
+        '</linearGradient>' +
+      '</defs>';
+      out += '<path d="' + areaNucD + '" fill="url(#' + uid + '-nuc)"/>';
+
+      out += '<g stroke="var(--me-svg-axis)" stroke-width="1.2">' +
+        '<line x1="56" y1="68" x2="56" y2="' + (baseNucY + 6) + '"/>' +
+        '<line x1="48" y1="' + baseNucY + '" x2="' + (W - 44) + '" y2="' + baseNucY + '"/>' +
+      '</g>';
+      out += '<text x="56" y="60" text-anchor="middle" fill="var(--muted, #7c889b)" font-family="\'JetBrains Mono\', monospace" font-size="9">N(t)</text>';
+      out += '<text x="' + (W - 44) + '" y="' + (baseNucY + 16) + '" text-anchor="end" fill="var(--muted, #7c889b)" font-family="\'JetBrains Mono\', monospace" font-size="9">t (tempo)</text>';
+      out += '<text x="48" y="107" text-anchor="end" fill="var(--muted, #7c889b)" font-family="\'JetBrains Mono\', monospace" font-size="8.8">N₀</text>';
+
+      var meias = [
+        { k: 1, lblX: 't₁/₂',  lblY: 'N₀/2' },
+        { k: 2, lblX: '2t₁/₂', lblY: 'N₀/4' },
+        { k: 3, lblX: '3t₁/₂', lblY: 'N₀/8' }
+      ];
+      for (var mvIdx = 0; mvIdx < meias.length; mvIdx++) {
+        var mv = meias[mvIdx];
+        var ptMv = avaliarCurva('nuclear', mv.k / 3.2, W, H);
+        out += '<line x1="56" y1="' + ptMv.y.toFixed(1) + '" x2="' + ptMv.x.toFixed(1) + '" y2="' + ptMv.y.toFixed(1) + '" stroke="var(--me-svg-guide)" stroke-width="1" stroke-dasharray="3 4"/>';
+        out += '<line x1="' + ptMv.x.toFixed(1) + '" y1="' + ptMv.y.toFixed(1) + '" x2="' + ptMv.x.toFixed(1) + '" y2="' + baseNucY + '" stroke="var(--me-svg-guide)" stroke-width="1" stroke-dasharray="3 4"/>';
+        out += '<circle cx="' + ptMv.x.toFixed(1) + '" cy="' + ptMv.y.toFixed(1) + '" r="3" fill="var(--mag, #c084fc)" opacity="0.65"/>';
+        out += '<text x="48" y="' + (ptMv.y + 3).toFixed(1) + '" text-anchor="end" fill="var(--muted, #7c889b)" font-family="\'JetBrains Mono\', monospace" font-size="8.5" opacity="0.85">' + mv.lblY + '</text>';
+        out += '<text x="' + ptMv.x.toFixed(1) + '" y="' + (baseNucY + 16) + '" text-anchor="middle" fill="var(--muted, #7c889b)" font-family="\'JetBrains Mono\', monospace" font-size="9" opacity="0.85">' + mv.lblX + '</text>';
+      }
+
+      out += '<g opacity="0.52" transform="translate(812, 118)">' +
+        '<circle cx="0" cy="0" r="34" fill="none" stroke="var(--mag, #c084fc)" stroke-width="1.1" stroke-dasharray="4 4" opacity="0.6"/>' +
+        '<circle cx="0" cy="0" r="22" fill="var(--mag-soft, rgba(192,132,252,0.14))" stroke="var(--mag, #c084fc)" stroke-width="1"/>' +
+        '<circle cx="-7" cy="-5" r="5.5" fill="var(--mag, #c084fc)"/>' +
+        '<circle cx="6" cy="-6" r="5.5" fill="var(--ouro, #e5a93c)"/>' +
+        '<circle cx="-1" cy="5" r="5.5" fill="var(--accent, #6cb4ee)"/>' +
+        '<circle cx="9" cy="4" r="5" fill="var(--mag, #c084fc)" opacity="0.8"/>' +
+        '<circle cx="-9" cy="6" r="4.8" fill="var(--ouro, #e5a93c)" opacity="0.8"/>' +
+        '<path d="M 28 -16 L 86 -30" fill="none" stroke="var(--ouro, #e5a93c)" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<polygon points="88,-30 80,-33 82,-25" fill="var(--ouro, #e5a93c)"/>' +
+        '<text x="96" y="-26" fill="var(--ouro, #e5a93c)" font-family="\'JetBrains Mono\', monospace" font-size="10.5" font-weight="600">α (⁴He)</text>' +
+        '<path d="M 32 0 Q 62 -10 88 2" fill="none" stroke="var(--mag, #c084fc)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<text x="96" y="6" fill="var(--mag, #c084fc)" font-family="\'JetBrains Mono\', monospace" font-size="10.5" font-weight="600">β⁻ (e⁻)</text>' +
+        '<path d="M 28 16 Q 36 10 44 16 T 60 16 T 76 16 T 90 16" fill="none" stroke="var(--accent, #6cb4ee)" stroke-width="1.5"/>' +
+        '<text x="96" y="20" fill="var(--accent, #6cb4ee)" font-family="\'JetBrains Mono\', monospace" font-size="10.5" font-weight="600">γ (fóton)</text>' +
+      '</g>';
+
     } else {
       var baseY = H * 0.54 + 68;
       var fullD = construirPathD(amostra.pts);
@@ -840,7 +942,7 @@
     if (!container) return;
 
     var cfg = Object.assign({
-      estiloTrilha: 'feixe', // 'feixe' | 'onda' | 'curva'
+      estiloTrilha: 'feixe', // 'feixe' | 'onda' | 'curva' | 'atomica' | 'nuclear'
       missoes: [],
       etapas: [],
       progresso: { feitas: {}, notas: {} },
@@ -850,7 +952,7 @@
       aoAlternarConcluida: null
     }, opcoes || {});
 
-    var estilo = (cfg.estiloTrilha === 'onda' || cfg.estiloTrilha === 'curva')
+    var estilo = (cfg.estiloTrilha === 'onda' || cfg.estiloTrilha === 'curva' || cfg.estiloTrilha === 'atomica' || cfg.estiloTrilha === 'nuclear')
       ? cfg.estiloTrilha
       : 'feixe';
 
@@ -1040,7 +1142,7 @@
         var temNota = !!(notas[et.id] && String(notas[et.id]).trim());
 
         var embaixo;
-        if (p.y < 95) {
+        if (p.y < 114) {
           embaixo = true;
         } else if (p.y > H - 85) {
           embaixo = false;

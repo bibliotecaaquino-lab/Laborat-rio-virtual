@@ -373,6 +373,9 @@
     if (global.ProfFoton && typeof global.ProfFoton.avatarSVG === 'function') {
       return global.ProfFoton.avatarSVG(expressao || 'empolgado', tam);
     }
+    if (global.FotonVisual && typeof global.FotonVisual.renderDoUsuario === 'function') {
+      return global.FotonVisual.renderDoUsuario(expressao || 'empolgado', tam, { quadrado: true });
+    }
     return (
       '<svg width="' + tam + '" height="' + tam + '" viewBox="0 0 80 80" aria-hidden="true">' +
       '<rect width="80" height="80" rx="12" fill="#0e1624"/>' +

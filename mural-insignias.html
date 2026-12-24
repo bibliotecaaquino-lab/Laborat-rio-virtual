@@ -1299,6 +1299,22 @@ body::after {
 
     var catalogo = window.LabInsignias.listarCatalogoCompleto();
     var ativas = catalogo.filter(function (i) { return i.raridade !== 'futuro'; });
+    var futuros = catalogo.filter(function (i) { return i.raridade === 'futuro'; });
+    var chipFuturo = document.querySelector('#filtrosRaridade [data-filtro="futuro"]');
+    if (chipFuturo) {
+      if (futuros.length > 0) {
+        chipFuturo.style.display = '';
+        chipFuturo.textContent = 'Em Preparação (+' + futuros.length + ')';
+      } else {
+        chipFuturo.style.display = 'none';
+        if (filtroRaridade === 'futuro') {
+          filtroRaridade = 'todas';
+          document.querySelectorAll('#filtrosRaridade .chip').forEach(function (c) {
+            c.classList.toggle('ativo', c.getAttribute('data-filtro') === 'todas');
+          });
+        }
+      }
+    }
     var desb = ativas.filter(function (i) { return i.desbloqueada; }).length;
     var pct = ativas.length ? Math.round((desb / ativas.length) * 100) : 0;
 
@@ -1878,5 +1894,6 @@ body::after {
   renderizar();
 })();
 </script>
+<script src="sistema-audio.js"></script>
 </body>
 </html>

@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detecção de Radiação (Geiger-Müller) — Laboratório Virtual de Estrutura da Matéria (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root, [data-tema="escuro"] {
+    --bg: #0c1017;
+    --bg-elevado: #121822;
+    --bg-card: #141b26;
+    --bg-card-hover: #192230;
+    --bg-topbar: rgba(12, 16, 23, 0.86);
+    --bg-item: rgba(12, 16, 23, 0.55);
+    --grade-cor: rgba(255, 255, 255, 0.022);
+    --grade-tam: 64px;
+    --borda: rgba(226, 232, 240, 0.09);
+    --borda-forte: rgba(226, 232, 240, 0.18);
+    --txt: #f1efe9;
+    --txt-2: #b6c0cf;
+    --muted: #7c889b;
+    --accent: #6cb4ee;
+    --ouro: #e5a93c;
+    --btn-pri-bg: #f1efe9;
+    --btn-pri-txt: #0c1017;
+    --accent-soft: rgba(108, 180, 238, 0.12);
+    --accent-borda: rgba(108, 180, 238, 0.34);
+    --ouro-soft: rgba(229, 169, 60, 0.12);
+    --ouro-borda: rgba(229, 169, 60, 0.34);
+    --ok-bg: rgba(34, 197, 94, 0.09);
+    --ok-borda: rgba(74, 222, 128, 0.32);
+    --ok-txt: #86efac;
+    --err-bg: rgba(239, 68, 68, 0.10);
+    --err-borda: rgba(248, 113, 113, 0.34);
+    --err-txt: #fca5a5;
+    --luz-1: rgba(245, 158, 11, 0.06);
+    --luz-2: rgba(108, 180, 238, 0.045);
+    --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  }
+
+  [data-tema="claro"] {
+    --bg: #f6f4ee;
+    --bg-elevado: #fbfaf6;
+    --bg-card: #fffdf9;
+    --bg-card-hover: #ffffff;
+    --bg-topbar: rgba(246, 244, 238, 0.88);
+    --bg-item: #f6f4ee;
+    --grade-cor: rgba(20, 50, 90, 0.045);
+    --grade-tam: 48px;
+    --borda: rgba(24, 38, 58, 0.11);
+    --borda-forte: rgba(24, 38, 58, 0.22);
+    --txt: #18202c;
+    --txt-2: #465366;
+    --muted: #6c788b;
+    --accent: #14539a;
+    --ouro: #b46918;
+    --btn-pri-bg: #18202c;
+    --btn-pri-txt: #fffdf9;
+    --accent-soft: rgba(20, 83, 154, 0.08);
+    --accent-borda: rgba(20, 83, 154, 0.28);
+    --ouro-soft: rgba(180, 105, 24, 0.09);
+    --ouro-borda: rgba(180, 105, 24, 0.30);
+    --ok-bg: rgba(21, 128, 61, 0.08);
+    --ok-borda: rgba(21, 128, 61, 0.28);
+    --ok-txt: #166534;
+    --err-bg: rgba(185, 28, 28, 0.06);
+    --err-borda: rgba(185, 28, 28, 0.28);
+    --err-txt: #991b1b;
+    --luz-1: rgba(180, 105, 24, 0.05);
+    --luz-2: rgba(20, 83, 154, 0.045);
+    --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--txt);
+    line-height: 1.55;
+    min-height: 100vh;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    background-image:
+      linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+    background-size: var(--grade-tam) var(--grade-tam);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+      radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+  }
+
+  .ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+  .ico-sm { width: 14px; height: 14px; }
+
+  /* TOPBAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: var(--bg-topbar);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--borda);
+  }
+  .topbar__inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topbar__marca {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--txt);
+    min-width: 0;
+  }
+  .topbar__icone {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--borda-forte);
+    background: var(--bg-card);
+    flex-shrink: 0;
+  }
+  .topbar__icone img { width: 26px; height: 26px; object-fit: contain; display: block; }
+  .topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
+  .topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
+  .topbar__inst { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.02em; }
+  .topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--borda);
+    background: var(--bg-card);
+    color: var(--txt-2);
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+    white-space: nowrap;
+  }
+  .btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+  .btn-tema svg { color: var(--ouro); }
+  [data-tema="claro"] .btn-tema svg { color: var(--accent); }
+  .btn-tema .ico-lua { display: none; }
+  .btn-tema .ico-sol { display: inline-block; }
+  [data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+  [data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+  /* CABEÇALHO EDITORIAL */
+  .exp-header {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 22px 28px 14px;
+  }
+  .exp-header__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .exp-header h1 {
+    margin: 0 0 6px;
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--txt);
+  }
+  .exp-header h1 em { font-style: italic; color: var(--ouro); }
+  .exp-header__sub {
+    margin: 0;
+    max-width: 860px;
+    font-size: 0.94rem;
+    color: var(--txt-2);
+  }
+
+  /* LAYOUT PRINCIPAL */
+  .container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 8px 28px 40px;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 336px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1040px) {
+    .app { grid-template-columns: 1fr; }
+  }
+  .workspace-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--sombra-card);
+    min-width: 0;
+  }
+  .painel__titulo {
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .painel__titulo svg { color: var(--accent); }
+
+  /* CONTROLES */
+  .controls { display: flex; flex-direction: column; gap: 13px; }
+  .grupo { display: flex; flex-direction: column; gap: 6px; }
+  .grupo.hidden { display: none; }
+  .grupo label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.81rem;
+    font-weight: 500;
+    color: var(--txt-2);
+  }
+  .grupo .val {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.77rem;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .grupo .val--ouro { color: var(--ouro); }
+
+  .part-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .seg-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .seg-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .seg-btn {
+    padding: 8px 7px;
+    border-radius: 9px;
+    border: 1px solid var(--borda);
+    background: var(--bg-item);
+    color: var(--txt-2);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+  .seg-btn:hover { border-color: var(--borda-forte); color: var(--txt); }
+  .seg-btn.ativo {
+    border-color: var(--ouro);
+    background: var(--ouro-soft);
+    color: var(--txt);
+  }
+  .seg-btn.ativo-cool {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--txt);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--borda-forte);
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--ouro);
+    border: 2px solid var(--bg-card);
+    box-shadow: 0 0 0 1px var(--ouro-borda);
+    cursor: pointer;
+  }
+
+  select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--borda);
+    background: var(--bg-item);
+    color: var(--txt);
+    font-family: inherit;
+    font-size: 0.82rem;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .botoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .btn {
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--borda);
+    background: var(--bg-item);
+    color: var(--txt);
+    font-family: inherit;
+    font-size: 0.79rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, transform 0.08s;
+  }
+  .btn:hover { border-color: var(--borda-forte); background: var(--bg-card-hover); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primario {
+    background: var(--btn-pri-bg);
+    color: var(--btn-pri-txt);
+    border-color: var(--btn-pri-bg);
+  }
+  .btn.ouro {
+    background: var(--ouro-soft);
+    border-color: var(--ouro-borda);
+    color: var(--ouro);
+  }
+  .btn.cool {
+    background: var(--accent-soft);
+    border-color: var(--accent-borda);
+    color: var(--accent);
+  }
+  .btn.perigo {
+    background: var(--err-bg);
+    border-color: var(--err-borda);
+    color: var(--err-txt);
+  }
+  .btn.full { grid-column: 1 / -1; }
+
+  .gate-progress {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--borda);
+    overflow: hidden;
+  }
+  .gate-progress__fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--ouro));
+    transition: width 0.08s linear;
+  }
+
+  /* CANVAS DO APARATO */
+  .visual-panel canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    display: block;
+    border-radius: 10px;
+    border: 1px solid var(--borda);
+    background: #070c14;
+  }
+
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 720px) {
+    .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .readout {
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .readout .label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .readout .value {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--txt);
+  }
+  .readout .value.accent { color: var(--ouro); }
+  .readout .value.accent-2 { color: var(--accent); }
+  .readout.flash { animation: pulseReadout 0.45s ease; }
+  @keyframes pulseReadout {
+    0% { border-color: var(--ouro); box-shadow: 0 0 0 2px var(--ouro-soft); }
+    100% { border-color: var(--borda); box-shadow: none; }
+  }
+
+  .status-bar {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    font-size: 0.8rem;
+    color: var(--txt-2);
+  }
+  .status-bar .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ouro);
+    flex-shrink: 0;
+  }
+  .status-bar .dot.cool { background: var(--accent); }
+  .status-bar .dot.ok { background: #22c55e; }
+
+  /* GRÁFICO E RESUMO */
+  .summary-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 720px) {
+    .summary-meta { grid-template-columns: 1fr; }
+  }
+  .meta-card {
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .meta-card__lbl {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .meta-card__val {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--txt);
+  }
+  .meta-card__val.ouro { color: var(--ouro); }
+  .meta-card__val.cool { color: var(--accent); }
+
+  .plot-card {
+    background: var(--bg-item);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 12px 12px 6px;
+  }
+  .plot-card__title {
+    margin: 0 0 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--txt-2);
+  }
+  .plot-canvas {
+    width: 100%;
+    height: 325px;
+  }
+
+  /* TABELA */
+  .table-box {
+    margin-top: 14px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-item);
+  }
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 13px;
+    border-bottom: 1px solid var(--borda);
+  }
+  .table-header h3 {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--txt);
+  }
+  .table-wrap { max-height: 240px; overflow: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.77rem;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-elevado);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--borda);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--borda);
+    color: var(--txt-2);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  .empty-row {
+    text-align: center;
+    color: var(--muted);
+    font-family: inherit;
+    padding: 18px 12px;
+  }
+  .btn-del {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  .btn-del:hover { color: var(--err-txt); background: var(--err-bg); }
+
+  /* RODAPÉ */
+  .rodape {
+    border-top: 1px solid var(--borda);
+    margin-top: 24px;
+    background: var(--bg-elevado);
+  }
+  .rodape__inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 16px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .rodape__mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.72rem; }
+
+  #toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 200;
+    background: var(--bg-card);
+    color: var(--txt);
+    border: 1px solid var(--borda-forte);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html">
+      <span class="topbar__icone">
+        <img src="../../logo_atomo.png" alt="Logo Laboratório Virtual">
+      </span>
+      <span class="topbar__texto">
+        <span class="topbar__nome">Laboratório Virtual de Estrutura da Matéria</span>
+        <span class="topbar__inst">FCT Unesp · Presidente Prudente</span>
+      </span>
+    </a>
+
+    <div class="topbar__acoes">
+      <a class="btn-top" href="../../experimentos.html?id=geiger-muller-radiacao">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+        </svg>
+        Voltar à teoria
+      </a>
+      <button id="btnTema" class="btn-top btn-tema" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Tema</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="exp-header">
+  <div class="exp-header__kicker">
+    <span>Física Nuclear · Radioatividade</span>
+    <span>·</span>
+    <span>Licenciatura em Física · Tubo Geiger-Müller</span>
+  </div>
+  <h1>Detecção da Radiação Emitida por um <em>Manto de Gás Radioativo</em></h1>
+  <p class="exp-header__sub">
+    Execute as três etapas do roteiro com o tubo Geiger-Müller: taxa de contagem e fundo (Parte 1), proporcionalidade com a área de diafragmas de chumbo (Parte 2) e distribuição angular de uma fonte de rádio (Parte 3).
+  </p>
+</section>
+
+<div class="container">
+  <main class="app">
+
+    <aside class="panel controls" id="painelControle">
+      <h2 class="painel__titulo">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+          <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+          <line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>
+        </svg>
+        Painel de controle
+      </h2>
+
+      <div class="grupo">
+        <label>
+          <span>Etapa do roteiro</span>
+          <span class="val val--ouro" id="partLabel">Parte 1 · Manto</span>
+        </label>
+        <div class="part-tabs" id="partTabs">
+          <button type="button" class="seg-btn ativo" data-part="1">Parte 1</button>
+          <button type="button" class="seg-btn" data-part="2">Parte 2</button>
+          <button type="button" class="seg-btn" data-part="3">Parte 3</button>
+        </div>
+      </div>
+
+      <!-- CONTROLES DA PARTE 1 -->
+      <div class="grupo" id="ctrlPart1">
+        <label>
+          <span>Arranjo (Figs. 1, 2a e 2b)</span>
+          <span class="val" id="p1ModeLabel">Frontal (2 cm)</span>
+        </label>
+        <div class="seg-grid-3" id="p1ModeGrid">
+          <button type="button" class="seg-btn ativo-cool" data-p1="frontal">Frontal</button>
+          <button type="button" class="seg-btn" data-p1="lateral">Lateral 90°</button>
+          <button type="button" class="seg-btn" data-p1="fundo">Fundo N₀</button>
+        </div>
+      </div>
+
+      <div class="grupo hidden" id="ctrlBgLoc">
+        <label for="bgLocSelect"><span>Local da medição de fundo (N₀)</span></label>
+        <select id="bgLocSelect">
+          <option value="Mesa">Sobre a mesa</option>
+          <option value="Banco">Sobre o banco</option>
+          <option value="Parede">Próximo à parede</option>
+          <option value="Folha">Sobre folha de papel</option>
+        </select>
+      </div>
+
+      <!-- CONTROLES DA PARTE 2 -->
+      <div class="grupo hidden" id="ctrlPart2">
+        <label>
+          <span>Diafragma de chumbo (Fig. 3)</span>
+          <span class="val val--ouro" id="p2DiaphLabel">Ø 3,0 mm (7,07 mm²)</span>
+        </label>
+        <div class="seg-grid" id="p2DiaphGrid">
+          <button type="button" class="seg-btn" data-diaph="solido">Sólido (0 mm²)</button>
+          <button type="button" class="seg-btn ativo" data-diaph="3.0">Ø 3,0 mm</button>
+          <button type="button" class="seg-btn" data-diaph="4.2">Ø 4,2 mm</button>
+          <button type="button" class="seg-btn" data-diaph="5.2">Ø 5,2 mm</button>
+        </div>
+      </div>
+
+      <!-- CONTROLES DA PARTE 3 -->
+      <div class="grupo hidden" id="ctrlPart3">
+        <label for="angleSlider">
+          <span>Ângulo da fonte Ra (Fig. 4)</span>
+          <span class="val val--ouro" id="angleLabel">0°</span>
+        </label>
+        <input type="range" id="angleSlider" min="-90" max="90" step="15" value="0">
+        <div class="seg-grid-3" id="p3QuickAngles">
+          <button type="button" class="seg-btn" data-ang="-45">−45°</button>
+          <button type="button" class="seg-btn ativo" data-ang="0">0°</button>
+          <button type="button" class="seg-btn" data-ang="45">+45°</button>
+        </div>
+      </div>
+
+      <!-- TEMPO DE CONTAGEM (GATE) -->
+      <div class="grupo">
+        <label>
+          <span>Tempo de medição (t)</span>
+          <span class="val" id="gateLabel">30 s</span>
+        </label>
+        <div class="seg-grid-3" id="gateGrid">
+          <button type="button" class="seg-btn ativo-cool" data-gate="30">30 s</button>
+          <button type="button" class="seg-btn" data-gate="60">60 s</button>
+          <button type="button" class="seg-btn" data-gate="90">90 s</button>
+          <button type="button" class="seg-btn" data-gate="120">120 s</button>
+          <button type="button" class="seg-btn" data-gate="150">150 s</button>
+          <button type="button" class="seg-btn" data-gate="180">180 s</button>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <label for="speedSelect"><span>Velocidade da contagem</span></label>
+        <select id="speedSelect">
+          <option value="1">×1 (Tempo real)</option>
+          <option value="5" selected>×5 (Rápida)</option>
+          <option value="15">×15 (Acelerada)</option>
+          <option value="999">Instantânea (1 clique)</option>
+        </select>
+      </div>
+
+      <div class="gate-progress" aria-label="Progresso da contagem">
+        <div class="gate-progress__fill" id="gateProgress"></div>
+      </div>
+
+      <div class="botoes">
+        <button id="btnStart" class="btn primario" type="button">▶ Iniciar contagem</button>
+        <button id="btnStop" class="btn" type="button">■ Parar</button>
+        <button id="btnClearCount" class="btn full" type="button">↺ Zerar contador</button>
+      </div>
+
+      <div class="botoes">
+        <button id="btnExport" class="btn full" type="button">⬇ Exportar dados (CSV)</button>
+        <button id="btnReset" class="btn perigo full" type="button">⟲ Resetar etapa atual</button>
+      </div>
+    </aside>
+
+    <div class="workspace-col">
+      <section class="panel visual-panel">
+        <h2 class="painel__titulo" id="canvasHeading">Parte 1 · Manto de Gás Radioativo e Tubo Geiger-Müller (2,0 cm)</h2>
+        <canvas id="scene" role="img" aria-label="Montagem experimental com tubo Geiger-Müller, fonte radioativa e contador digital de pulsos"></canvas>
+
+        <div class="readouts">
+          <div class="readout" id="countReadout">
+            <span class="label">Pulsos acumulados (n)</span>
+            <span class="value accent" id="valPulses">0</span>
+          </div>
+          <div class="readout">
+            <span class="label">Tempo decorrido (t)</span>
+            <span class="value accent-2" id="valTime">0,0 / 30 s</span>
+          </div>
+          <div class="readout">
+            <span class="label">Taxa média (R = n/t)</span>
+            <span class="value" id="valRate">0,00 s⁻¹</span>
+          </div>
+          <div class="readout">
+            <span class="label">Incerteza Poisson (√n)</span>
+            <span class="value" id="valSigma">± 0,0</span>
+          </div>
+        </div>
+
+        <div class="status-bar">
+          <span class="dot ok" id="statusDot"></span>
+          <span id="valStatus">Pronto para iniciar a contagem — ao completar o tempo t, o ponto é registrado automaticamente.</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="painel__titulo" id="plotSectionTitle">Análise de Dados · Parte 1 (n × t)</h2>
+        <div class="summary-meta">
+          <div class="meta-card">
+            <div class="meta-card__lbl" id="meta1Lbl">Medições nesta etapa</div>
+            <div class="meta-card__val" id="meta1Val">0</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card__lbl" id="meta2Lbl">Fundo de referência (N₀ / 30 s)</div>
+            <div class="meta-card__val cool" id="meta2Val">16 pulsos (padrão)</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card__lbl" id="meta3Lbl">Ajuste / Indicador</div>
+            <div class="meta-card__val ouro" id="meta3Val">—</div>
+          </div>
+        </div>
+
+        <div class="plot-card">
+          <h3 class="plot-card__title" id="plotTitle">Número de pulsos n em função do tempo de medição t (s)</h3>
+          <div id="plotGeiger" class="plot-canvas"></div>
+        </div>
+
+        <div class="table-box">
+          <div class="table-header">
+            <h3 id="tableTitle">Medições registradas — Parte 1</h3>
+            <span style="font-size:0.75rem; color:var(--muted);" id="tableHint">0 registros</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead id="tableHead"></thead>
+              <tbody id="dataTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+<footer class="rodape">
+  <div class="rodape__inner">
+    <span><strong>Laboratório Virtual de Estrutura da Matéria</strong> · FCT Unesp — Presidente Prudente</span>
+    <span class="rodape__mono">Licenciatura em Física · Tubo Geiger-Müller</span>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  // Calibração fiel às 3 partes do roteiro (FCT Unesp):
+  // Parte 1: Frontal ≈ 276/30s (9,20 s^-1), Lateral ≈ 29/30s (0,97 s^-1), Fundo N0 ≈ 16/30s (0,53 s^-1)
+  // Parte 2: Chumbo sólido N2 ≈ 20/30s (0,67 s^-1); Diafragmas Ø 3,0 / 4,2 / 5,2 mm proporcionais à área A
+  // Parte 3: Fonte de Rádio a 1,5 cm: pico em 0° ≈ 3125/30s, ±15° ≈ 2500, ±30° ≈ 1290, ±45° ≈ 420, N0 ≈ 17
+  const DIAPHRAGMS = {
+    'solido': { label: 'Sólido (sem furo)', diam: 0,   area: 0,     netRate: 0.0  },
+    '3.0':    { label: 'Ø 3,0 mm',          diam: 3.0, area: 7.07,  netRate: 3.12 },
+    '4.2':    { label: 'Ø 4,2 mm',          diam: 4.2, area: 13.85, netRate: 6.11 },
+    '5.2':    { label: 'Ø 5,2 mm',          diam: 5.2, area: 21.24, netRate: 9.37 }
+  };
+
+  const state = {
+    part: 1,            // 1, 2 ou 3
+    p1Mode: 'frontal',  // 'frontal' | 'lateral' | 'fundo'
+    bgLoc: 'Mesa',
+    diaph: '3.0',       // 'solido' | '3.0' | '4.2' | '5.2'
+    angleDeg: 0,        // -90 .. +90
+    gateSec: 30,
+    speed: 5,
+    counting: false,
+    elapsedSec: 0,
+    pulses: 0,
+    ledFlash: 0,
+    particles: [],
+    data: { 1: [], 2: [], 3: [] }
+  };
+
+  let nextId = 1;
+  let plotInitialized = false;
+
+  function fmt(v, d) {
+    return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  // Amostragem de Poisson (Knuth para lambda pequeno, aproximação normal para lambda grande)
+  function samplePoisson(lambda) {
+    if (lambda <= 0) return 0;
+    if (lambda < 35) {
+      const L = Math.exp(-lambda);
+      let k = 0, p = 1;
+      do {
+        k++;
+        p *= Math.random();
+      } while (p > L);
+      return k - 1;
+    }
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    const z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    return Math.max(0, Math.round(lambda + Math.sqrt(lambda) * z));
+  }
+
+  function currentExpectedRate() {
+    if (state.part === 1) {
+      if (state.p1Mode === 'frontal') return 9.20;
+      if (state.p1Mode === 'lateral') return 0.97;
+      // Pequena variação realista conforme o local de fundo (Mesa/Banco/Parede/Folha)
+      const bgMap = { Mesa: 0.53, Banco: 0.50, Parede: 0.60, Folha: 0.52 };
+      return bgMap[state.bgLoc] || 0.53;
+    }
+    if (state.part === 2) {
+      const d = DIAPHRAGMS[state.diaph] || DIAPHRAGMS['3.0'];
+      const baseN2Rate = 0.67; // ~20 pulsos em 30 s através do chumbo sólido + fundo
+      return baseN2Rate + d.netRate;
+    }
+    // Parte 3: Fonte de Rádio a 1,5 cm
+    const rad = Math.abs(state.angleDeg) * Math.PI / 180;
+    const cosTerm = Math.max(0, Math.cos(rad));
+    const gaussTerm = Math.exp(-0.5 * Math.pow(state.angleDeg / 24.5, 2));
+    const bgRate = 0.57; // ~17 pulsos em 30 s
+    return bgRate + 103.6 * gaussTerm * cosTerm;
+  }
+
+  function linearFitOrigin(xs, ys) {
+    if (xs.length < 2) return null;
+    let sx = 0, sy = 0, sxx = 0, sxy = 0;
+    const n = xs.length;
+    for (let i = 0; i < n; i++) {
+      sx += xs[i]; sy += ys[i]; sxx += xs[i] * xs[i]; sxy += xs[i] * ys[i];
+    }
+    const den = n * sxx - sx * sx;
+    if (Math.abs(den) < 1e-12) return null;
+    const m = (n * sxy - sx * sy) / den;
+    const b = (sy - m * sx) / n;
+    const my = sy / n;
+    let ssTot = 0, ssRes = 0;
+    for (let i = 0; i < n; i++) {
+      ssTot += Math.pow(ys[i] - my, 2);
+      ssRes += Math.pow(ys[i] - (m * xs[i] + b), 2);
+    }
+    const r2 = ssTot > 0 ? Math.max(0, 1 - ssRes / ssTot) : 1;
+    return { m, b, r2 };
+  }
+
+  const el = {
+    partTabs: document.getElementById('partTabs'),
+    partLabel: document.getElementById('partLabel'),
+    ctrlPart1: document.getElementById('ctrlPart1'),
+    ctrlBgLoc: document.getElementById('ctrlBgLoc'),
+    ctrlPart2: document.getElementById('ctrlPart2'),
+    ctrlPart3: document.getElementById('ctrlPart3'),
+    p1ModeGrid: document.getElementById('p1ModeGrid'),
+    p1ModeLabel: document.getElementById('p1ModeLabel'),
+    bgLocSelect: document.getElementById('bgLocSelect'),
+    p2DiaphGrid: document.getElementById('p2DiaphGrid'),
+    p2DiaphLabel: document.getElementById('p2DiaphLabel'),
+    angleSlider: document.getElementById('angleSlider'),
+    angleLabel: document.getElementById('angleLabel'),
+    p3QuickAngles: document.getElementById('p3QuickAngles'),
+    gateGrid: document.getElementById('gateGrid'),
+    gateLabel: document.getElementById('gateLabel'),
+    speedSelect: document.getElementById('speedSelect'),
+    gateProgress: document.getElementById('gateProgress'),
+    btnStart: document.getElementById('btnStart'),
+    btnStop: document.getElementById('btnStop'),
+    btnClearCount: document.getElementById('btnClearCount'),
+    btnExport: document.getElementById('btnExport'),
+    btnReset: document.getElementById('btnReset'),
+    canvasHeading: document.getElementById('canvasHeading'),
+    countReadout: document.getElementById('countReadout'),
+    valPulses: document.getElementById('valPulses'),
+    valTime: document.getElementById('valTime'),
+    valRate: document.getElementById('valRate'),
+    valSigma: document.getElementById('valSigma'),
+    statusDot: document.getElementById('statusDot'),
+    valStatus: document.getElementById('valStatus'),
+    plotSectionTitle: document.getElementById('plotSectionTitle'),
+    plotTitle: document.getElementById('plotTitle'),
+    meta1Lbl: document.getElementById('meta1Lbl'),
+    meta1Val: document.getElementById('meta1Val'),
+    meta2Lbl: document.getElementById('meta2Lbl'),
+    meta2Val: document.getElementById('meta2Val'),
+    meta3Lbl: document.getElementById('meta3Lbl'),
+    meta3Val: document.getElementById('meta3Val'),
+    tableTitle: document.getElementById('tableTitle'),
+    tableHint: document.getElementById('tableHint'),
+    tableHead: document.getElementById('tableHead'),
+    dataTableBody: document.getElementById('dataTableBody'),
+    plotGeiger: document.getElementById('plotGeiger'),
+    canvas: document.getElementById('scene'),
+    toast: document.getElementById('toast'),
+    btnTema: document.getElementById('btnTema'),
+    txtTema: document.getElementById('txtTema')
+  };
+
+  let toastTimer = null;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2800);
+  }
+
+  function updateTemaUI() {
+    const claro = document.documentElement.dataset.tema === 'claro';
+    el.txtTema.textContent = claro ? 'Escuro' : 'Claro';
+  }
+  el.btnTema.addEventListener('click', () => {
+    const atual = document.documentElement.dataset.tema;
+    const novo = atual === 'claro' ? 'escuro' : 'claro';
+    document.documentElement.dataset.tema = novo;
+    try { localStorage.setItem('lab-tema', novo); } catch (e) {}
+    updateTemaUI();
+    updatePlot();
+  });
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      document.documentElement.dataset.tema = e.newValue;
+      updateTemaUI();
+      updatePlot();
+    }
+  });
+  updateTemaUI();
+
+  function updatePartVisibility() {
+    const p = state.part;
+    el.ctrlPart1.classList.toggle('hidden', p !== 1);
+    el.ctrlBgLoc.classList.toggle('hidden', !(p === 1 && state.p1Mode === 'fundo'));
+    el.ctrlPart2.classList.toggle('hidden', p !== 2);
+    el.ctrlPart3.classList.toggle('hidden', p !== 3);
+
+    if (p === 1) {
+      el.partLabel.textContent = 'Parte 1 · Manto';
+      el.canvasHeading.textContent = 'Parte 1 · Manto de Gás Radioativo e Tubo Geiger-Müller (2,0 cm)';
+      el.plotSectionTitle.textContent = 'Análise de Dados · Parte 1 (n × t)';
+      el.plotTitle.textContent = 'Número de pulsos n em função do tempo de medição t (s)';
+      el.tableTitle.textContent = 'Medições registradas — Parte 1';
+    } else if (p === 2) {
+      el.partLabel.textContent = 'Parte 2 · Diafragmas';
+      el.canvasHeading.textContent = 'Parte 2 · Garrafa de Chumbo e Diafragmas Circulares (Fig. 3)';
+      el.plotSectionTitle.textContent = 'Análise de Dados · Parte 2 ((N₁ − N₂) × Área A)';
+      el.plotTitle.textContent = 'Contagem líquida (N₁ − N₂) em função da área efetiva A (mm²)';
+      el.tableTitle.textContent = 'Medições registradas — Parte 2';
+    } else {
+      el.partLabel.textContent = 'Parte 3 · Fonte Ra';
+      el.canvasHeading.textContent = 'Parte 3 · Distribuição Angular da Fonte de Rádio (1,5 cm · Fig. 4)';
+      el.plotSectionTitle.textContent = 'Análise de Dados · Parte 3 (Diagrama Polar)';
+      el.plotTitle.textContent = 'Distribuição angular da contagem líquida (N − N₀) em função de θ';
+      el.tableTitle.textContent = 'Medições registradas — Parte 3';
+    }
+    renderTable();
+    updatePlot();
+  }
+
+  function recordCompletedMeasurement() {
+    const p = state.part;
+    const t = state.gateSec;
+    const n = state.pulses;
+    const rate = n / t;
+
+    if (p === 1) {
+      const modeName = state.p1Mode === 'frontal'
+        ? 'Frontal (Fig. 2a)'
+        : (state.p1Mode === 'lateral' ? 'Lateral 90° (Fig. 2b)' : 'Fundo (' + state.bgLoc + ')');
+      state.data[1].push({ id: nextId++, mode: state.p1Mode, modeName, t, n, rate });
+    } else if (p === 2) {
+      const d = DIAPHRAGMS[state.diaph];
+      state.data[2].push({ id: nextId++, diaph: state.diaph, label: d.label, area: d.area, t, n, rate });
+    } else {
+      state.data[3].push({ id: nextId++, angle: state.angleDeg, t, n, rate });
+    }
+
+    el.countReadout.classList.remove('flash');
+    void el.countReadout.offsetWidth;
+    el.countReadout.classList.add('flash');
+    renderTable();
+    updatePlot();
+    toast('✓ Contagem concluída: ' + n + ' pulsos em ' + t + ' s.');
+  }
+
+  function getRefN0_30s() {
+    const bgRows = state.data[1].filter(r => r.mode === 'fundo');
+    if (bgRows.length === 0) return 16;
+    const avgRate = bgRows.reduce((s, r) => s + r.rate, 0) / bgRows.length;
+    return avgRate * 30;
+  }
+
+  function getRefN2_30s() {
+    const solRows = state.data[2].filter(r => r.diaph === 'solido');
+    if (solRows.length === 0) return 20;
+    const avgRate = solRows.reduce((s, r) => s + r.rate, 0) / solRows.length;
+    return avgRate * 30;
+  }
+
+  function renderTable() {
+    const rows = state.data[state.part];
+    el.tableHint.textContent = rows.length + (rows.length === 1 ? ' registro' : ' registros');
+
+    if (state.part === 1) {
+      el.tableHead.innerHTML = '<tr><th>#</th><th>Arranjo</th><th>t (s)</th><th>n (pulsos)</th><th>√n</th><th>R (s⁻¹)</th><th></th></tr>';
+      if (rows.length === 0) {
+        el.dataTableBody.innerHTML = '<tr><td colspan="7" class="empty-row">Nenhuma contagem na Parte 1 ainda. Selecione o tempo t (30 a 180 s) e clique em “Iniciar contagem”.</td></tr>';
+        return;
+      }
+      el.dataTableBody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r.modeName}</td>
+          <td>${r.t}</td>
+          <td><strong>${r.n}</strong></td>
+          <td>± ${fmt(Math.sqrt(r.n), 1)}</td>
+          <td>${fmt(r.rate, 2)}</td>
+          <td><button class="btn-del" data-del-id="${r.id}" title="Remover">✕</button></td>
+        </tr>
+      `).join('');
+    } else if (state.part === 2) {
+      const refN2Rate = getRefN2_30s() / 30;
+      el.tableHead.innerHTML = '<tr><th>#</th><th>Diafragma</th><th>A (mm²)</th><th>t (s)</th><th>N (pulsos)</th><th>N₁ − N₂ (30 s)</th><th></th></tr>';
+      if (rows.length === 0) {
+        el.dataTableBody.innerHTML = '<tr><td colspan="7" class="empty-row">Nenhuma contagem na Parte 2 ainda. Meça o chumbo sólido (N₂) e os diafragmas de Ø 3,0 / 4,2 / 5,2 mm.</td></tr>';
+        return;
+      }
+      el.dataTableBody.innerHTML = rows.map((r, i) => {
+        const net30 = Math.max(0, (r.rate - refN2Rate) * 30);
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.label}</td>
+            <td>${fmt(r.area, 2)}</td>
+            <td>${r.t}</td>
+            <td><strong>${r.n}</strong></td>
+            <td>${r.diaph === 'solido' ? 'Ref. N₂' : fmt(net30, 1)}</td>
+            <td><button class="btn-del" data-del-id="${r.id}" title="Remover">✕</button></td>
+          </tr>
+        `;
+      }).join('');
+    } else {
+      const refN0Rate = getRefN0_30s() / 30;
+      el.tableHead.innerHTML = '<tr><th>#</th><th>Ângulo θ</th><th>t (s)</th><th>N (pulsos)</th><th>N − N₀ (30 s)</th><th>R (s⁻¹)</th><th></th></tr>';
+      if (rows.length === 0) {
+        el.dataTableBody.innerHTML = '<tr><td colspan="7" class="empty-row">Nenhuma contagem na Parte 3 ainda. Varie o ângulo de −90° a +90° para montar o diagrama polar.</td></tr>';
+        return;
+      }
+      el.dataTableBody.innerHTML = rows.map((r, i) => {
+        const net30 = Math.max(0, (r.rate - refN0Rate) * 30);
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.angle > 0 ? '+' + r.angle : r.angle}°</td>
+            <td>${r.t}</td>
+            <td><strong>${r.n}</strong></td>
+            <td>${fmt(net30, 0)}</td>
+            <td>${fmt(r.rate, 2)}</td>
+            <td><button class="btn-del" data-del-id="${r.id}" title="Remover">✕</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
+  function updatePlot() {
+    if (typeof Plotly === 'undefined') return;
+    const claro = document.documentElement.dataset.tema === 'claro';
+    const rows = state.data[state.part];
+    const gridCol = claro ? 'rgba(24,38,58,0.10)' : 'rgba(226,232,240,0.09)';
+    const txtCol = claro ? '#18202c' : '#f1efe9';
+    const axisCol = claro ? '#465366' : '#b6c0cf';
+    const bgPlot = claro ? 'rgba(246,244,238,0.6)' : 'rgba(12,16,23,0.45)';
+
+    el.meta1Lbl.textContent = 'Medições na Parte ' + state.part;
+    el.meta1Val.textContent = String(rows.length);
+
+    let traces = [];
+    let layout = {};
+
+    if (state.part === 1) {
+      const refN0 = getRefN0_30s();
+      el.meta2Lbl.textContent = 'Fundo (N₀ em 30 s)';
+      el.meta2Val.textContent = fmt(refN0, 1) + ' pulsos';
+
+      const modes = [
+        { key: 'frontal', name: 'Frontal (Fig. 2a)', col: claro ? '#b46918' : '#e5a93c' },
+        { key: 'lateral', name: 'Lateral 90° (Fig. 2b)', col: claro ? '#14539a' : '#6cb4ee' },
+        { key: 'fundo',   name: 'Fundo (N₀)', col: '#94a3b8' }
+      ];
+
+      let frontFit = null;
+      modes.forEach(m => {
+        const pts = rows.filter(r => r.mode === m.key);
+        if (pts.length === 0) return;
+        traces.push({
+          x: pts.map(r => r.t),
+          y: pts.map(r => r.n),
+          error_y: { type: 'data', array: pts.map(r => Math.sqrt(r.n)), visible: true, color: m.col, thickness: 1.2 },
+          mode: 'markers',
+          type: 'scatter',
+          name: m.name,
+          marker: { color: m.col, size: 9 }
+        });
+        const fit = linearFitOrigin(pts.map(r => r.t), pts.map(r => r.n));
+        if (m.key === 'frontal') frontFit = fit;
+        if (fit) {
+          const xmax = Math.max(...pts.map(r => r.t), 30);
+          traces.push({
+            x: [0, xmax],
+            y: [fit.b, fit.m * xmax + fit.b],
+            mode: 'lines',
+            line: { color: m.col, width: 1.8, dash: 'dot' },
+            showlegend: false,
+            hoverinfo: 'skip'
+          });
+        }
+      });
+
+      el.meta3Lbl.textContent = 'Taxa frontal ajustada (R)';
+      el.meta3Val.textContent = frontFit ? fmt(frontFit.m, 2) + ' s⁻¹ (R²=' + fmt(frontFit.r2, 4) + ')' : '—';
+
+      layout = {
+        paper_bgcolor: 'transparent',
+        plot_bgcolor: bgPlot,
+        font: { color: txtCol, size: 11.5, family: 'Plus Jakarta Sans, system-ui, sans-serif' },
+        margin: { l: 56, r: 18, t: 30, b: 46 },
+        xaxis: { title: 'Tempo de medição t (s)', rangemode: 'tozero', gridcolor: gridCol, color: axisCol },
+        yaxis: { title: 'Número de pulsos n', rangemode: 'tozero', gridcolor: gridCol, color: axisCol },
+        legend: { orientation: 'h', y: 1.13, x: 0, font: { size: 10.5 } }
+      };
+    } else if (state.part === 2) {
+      const refN2 = getRefN2_30s();
+      const refN2Rate = refN2 / 30;
+      el.meta2Lbl.textContent = 'Chumbo sólido (N₂ / 30 s)';
+      el.meta2Val.textContent = fmt(refN2, 1) + ' pulsos';
+
+      const openPts = rows.filter(r => r.diaph !== 'solido');
+      const xs = openPts.map(r => r.area);
+      const ys = openPts.map(r => Math.max(0, (r.rate - refN2Rate) * 30));
+
+      traces.push({
+        x: xs,
+        y: ys,
+        mode: 'markers',
+        type: 'scatter',
+        name: 'Contagem líquida (30 s)',
+        marker: { color: claro ? '#b46918' : '#e5a93c', size: 10 }
+      });
+
+      const fit = linearFitOrigin(xs, ys);
+      if (fit) {
+        traces.push({
+          x: [0, 23],
+          y: [fit.b, fit.m * 23 + fit.b],
+          mode: 'lines',
+          name: 'Ajuste linear',
+          line: { color: claro ? '#14539a' : '#6cb4ee', width: 2, dash: 'dot' }
+        });
+      }
+      el.meta3Lbl.textContent = 'Inclinação (pulsos/mm²)';
+      el.meta3Val.textContent = fit ? fmt(fit.m, 2) + ' (R²=' + fmt(fit.r2, 4) + ')' : '—';
+
+      layout = {
+        paper_bgcolor: 'transparent',
+        plot_bgcolor: bgPlot,
+        font: { color: txtCol, size: 11.5, family: 'Plus Jakarta Sans, system-ui, sans-serif' },
+        margin: { l: 56, r: 18, t: 30, b: 46 },
+        xaxis: { title: 'Área efetiva do diafragma A (mm²)', range: [0, 24], gridcolor: gridCol, color: axisCol },
+        yaxis: { title: 'Contagem líquida N₁ − N₂ (em 30 s)', rangemode: 'tozero', gridcolor: gridCol, color: axisCol },
+        legend: { orientation: 'h', y: 1.13, x: 0, font: { size: 10.5 } }
+      };
+    } else {
+      const hasBg = state.data[1].some(r => r.mode === 'fundo');
+      const refN0 = getRefN0_30s();
+      const refN0Rate = refN0 / 30;
+      el.meta2Lbl.textContent = 'Fundo subtraído (N₀ / 30 s)';
+      el.meta2Val.textContent = fmt(refN0, 1) + ' pulsos (' + (hasBg ? 'medido' : 'padrão') + ')';
+
+      const sorted = [...rows].sort((a, b) => a.angle - b.angle);
+      const thetas = sorted.map(r => (r.angle < 0 ? 360 + r.angle : r.angle));
+      const rs = sorted.map(r => Math.max(0, (r.rate - refN0Rate) * 30));
+
+      const maxVal = rs.length ? Math.max(...rs) : 0;
+      el.meta3Lbl.textContent = 'Pico angular (N − N₀)';
+      el.meta3Val.textContent = rs.length ? fmt(maxVal, 0) + ' pulsos/30 s' : '—';
+
+      traces.push({
+        type: 'scatterpolar',
+        mode: 'lines+markers',
+        r: rs,
+        theta: thetas,
+        text: sorted.map(r => 'θ = ' + (r.angle > 0 ? '+' : '') + r.angle + '°'),
+        hovertemplate: '<b>%{text}</b><br>N − N₀ = %{r:.0f} pulsos/30 s<extra></extra>',
+        name: 'N − N₀ (30 s)',
+        line: { color: claro ? '#b46918' : '#e5a93c', width: 2.2 },
+        marker: { color: claro ? '#14539a' : '#6cb4ee', size: 8 }
+      });
+
+      layout = {
+        paper_bgcolor: 'transparent',
+        font: { color: txtCol, size: 11, family: 'Plus Jakarta Sans, system-ui, sans-serif' },
+        margin: { l: 30, r: 30, t: 28, b: 24 },
+        polar: {
+          bgcolor: bgPlot,
+          sector: [0, 180],
+          radialaxis: { visible: true, gridcolor: gridCol, color: axisCol },
+          angularaxis: {
+            direction: 'clockwise',
+            rotation: 90,
+            tickmode: 'array',
+            tickvals: [270, 300, 315, 330, 345, 0, 15, 30, 45, 60, 90],
+            ticktext: ['−90°', '−60°', '−45°', '−30°', '−15°', '0°', '+15°', '+30°', '+45°', '+60°', '+90°'],
+            gridcolor: gridCol,
+            color: axisCol
+          }
+        },
+        showlegend: false
+      };
+    }
+
+    const config = {
+      responsive: true,
+      displayModeBar: 'hover',
+      modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'],
+      displaylogo: false
+    };
+
+    Plotly.newPlot(el.plotGeiger, traces, layout, config);
+    plotInitialized = true;
+  }
+
+  function updateReadouts() {
+    el.valPulses.textContent = String(state.pulses);
+    el.valTime.textContent = fmt(state.elapsedSec, 1) + ' / ' + state.gateSec + ' s';
+    const rate = state.elapsedSec > 0.05 ? state.pulses / state.elapsedSec : 0;
+    el.valRate.textContent = fmt(rate, 2) + ' s⁻¹';
+    el.valSigma.textContent = '± ' + fmt(Math.sqrt(state.pulses), 1);
+    const pct = Math.min(100, (state.elapsedSec / state.gateSec) * 100);
+    el.gateProgress.style.width = pct.toFixed(1) + '%';
+
+    if (state.counting) {
+      el.statusDot.className = 'dot cool';
+      el.valStatus.textContent = 'Contando pulsos no tubo Geiger-Müller (' + fmt(state.elapsedSec, 1) + ' s / ' + state.gateSec + ' s)...';
+    } else {
+      el.statusDot.className = 'dot ok';
+      el.valStatus.textContent = 'Pronto para iniciar a contagem — ao completar t = ' + state.gateSec + ' s, o ponto é registrado automaticamente.';
+    }
+  }
+
+  /* =========================================================================
+     DESENHO DO APARATO GEIGER-MÜLLER (800×400, FUNDO #070c14)
+     ========================================================================= */
+  const canvas = el.canvas;
+  const ctx = canvas.getContext('2d');
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function drawGMTube(x, y, vertical) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (vertical) ctx.rotate(-Math.PI / 2);
+
+    // Janela de mica frontal (esquerda, x = -64)
+    ctx.fillStyle = '#0f172a';
+    roundRect(ctx, -66, -20, 10, 40, 2);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Corpo cilíndrico do tubo Geiger-Müller
+    const gmGrad = ctx.createLinearGradient(0, -22, 0, 22);
+    gmGrad.addColorStop(0, '#475569');
+    gmGrad.addColorStop(0.3, '#94a3b8');
+    gmGrad.addColorStop(0.75, '#334155');
+    gmGrad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = gmGrad;
+    roundRect(ctx, -56, -21, 114, 42, 5);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    // Conector traseiro (BNC)
+    ctx.fillStyle = '#cbd5e1';
+    roundRect(ctx, 58, -7, 14, 14, 2);
+    ctx.fill();
+
+    // Rótulo no corpo do tubo
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '700 9.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('TUBO G-M', 2, 3);
+
+    // Brilho sutil na janela quando detecta pulso
+    if (state.ledFlash > 0) {
+      ctx.fillStyle = 'rgba(56, 189, 248, ' + (state.ledFlash * 0.55).toFixed(2) + ')';
+      ctx.fillRect(-66, -18, 6, 36);
+    }
+
+    ctx.restore();
+  }
+
+  function drawScene(now) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(rect.width * dpr) ||
+        canvas.height !== Math.round(rect.height * dpr)) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+
+    const W = rect.width, H = rect.height;
+    const scale = Math.min(W / 800, H / 400);
+    const offX = (W - 800 * scale) / 2;
+    const offY = (H - 400 * scale) / 2;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#070c14';
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(offX, offY);
+    ctx.scale(scale, scale);
+
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, 400);
+    bgGrad.addColorStop(0, '#070c14');
+    bgGrad.addColorStop(1, '#0b1220');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 800, 400);
+
+    // Cabeçalho interno
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    const hdrTxt = state.part === 1
+      ? 'PARTE 1 · MANTO DE GÁS RADIOATIVO (TÓRIO) · d = 2,0 cm'
+      : (state.part === 2 ? 'PARTE 2 · GARRAFA DE CHUMBO + DIAFRAGMAS CIRCULARES' : 'PARTE 3 · FONTE DE RÁDIO (Ra) · DISTRIBUIÇÃO ANGULAR');
+    ctx.fillText(hdrTxt, 20, 22);
+
+    ctx.fillStyle = '#6cb4ee';
+    ctx.textAlign = 'right';
+    ctx.fillText('TUBO GEIGER-MÜLLER · CONTADOR DIGITAL', 780, 22);
+
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(20, 30);
+    ctx.lineTo(780, 30);
+    ctx.stroke();
+
+    const benchY = 232;
+    // Bancada metálica
+    ctx.fillStyle = '#1e293b';
+    roundRect(ctx, 44, benchY, 712, 12, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#334155';
+    ctx.stroke();
+
+    // =========================================================================
+    // DESENHO ESPECÍFICO DE CADA PARTE (1, 2 OU 3)
+    // =========================================================================
+    const axisY = 142;
+    let bncX = 542, bncY = axisY, bncVertical = false;
+
+    if (state.part === 1) {
+      // Suporte do manto (se não estiver em modo Fundo N0)
+      if (state.p1Mode !== 'fundo') {
+        // Moldura de alumínio + saco plástico com manto de gás
+        ctx.fillStyle = '#64748b';
+        roundRect(ctx, 214, 82, 14, 150, 2);
+        ctx.fill();
+        ctx.fillStyle = '#475569';
+        roundRect(ctx, 198, benchY - 8, 46, 10, 2);
+        ctx.fill();
+
+        // Saco plástico translúcido preso por clipe
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.10)';
+        roundRect(ctx, 226, 94, 46, 96, 5);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        // Manto de gás (tecido radiativo de tório)
+        ctx.fillStyle = '#e5e7eb';
+        ctx.beginPath();
+        ctx.ellipse(249, 142, 15, 28, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Manto de gás (Th)', 242, 66);
+      } else {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'italic 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Manto removido · Medindo radiação de fundo (' + state.bgLoc + ')', 250, 142);
+      }
+
+      // Tubo G-M (Frontal ou Lateral 90°)
+      const isLat = state.p1Mode === 'lateral';
+      const gmX = isLat ? 450 : 470;
+      const gmY = isLat ? 148 : axisY;
+      // Haste de suporte do tubo G-M
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(gmX - 3, gmY + (isLat ? 64 : 20), 6, benchY - (gmY + (isLat ? 64 : 20)));
+      drawGMTube(gmX, gmY, isLat);
+      bncX = isLat ? gmX : (gmX + 72);
+      bncY = isLat ? (gmY - 72) : gmY;
+      bncVertical = isLat;
+
+      // Cota 2,0 cm
+      if (state.p1Mode !== 'fundo') {
+        ctx.strokeStyle = 'rgba(108, 180, 238, 0.55)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(272, 210);
+        ctx.lineTo(gmX - (isLat ? 22 : 66), 210);
+        ctx.stroke();
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = '600 10.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('d = 2,0 cm', (272 + gmX - (isLat ? 22 : 66)) / 2, 204);
+      }
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 11.5px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = isLat ? 'left' : 'center';
+      ctx.fillText(isLat ? 'Tubo G-M (Lateral 90°)' : 'Tubo G-M (Frontal)', isLat ? gmX + 34 : gmX, 66);
+
+    } else if (state.part === 2) {
+      // Garrafa de chumbo envolvendo o manto + placa de alumínio + diafragma intercambiável
+      ctx.fillStyle = '#475569';
+      roundRect(ctx, 186, 102, 74, 80, 8);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('CHUMBO', 223, 138);
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText('(Manto)', 223, 154);
+
+      // Placa de alumínio frontal + diafragma de chumbo selecionado
+      const d = DIAPHRAGMS[state.diaph];
+      const holeHalf = d.diam > 0 ? Math.max(4, d.diam * 3.4) : 0;
+      ctx.fillStyle = '#94a3b8';
+      if (holeHalf === 0) {
+        roundRect(ctx, 292, 88, 16, 108, 2);
+        ctx.fill();
+      } else {
+        roundRect(ctx, 292, 88, 16, (axisY - holeHalf) - 88, 2);
+        ctx.fill();
+        roundRect(ctx, 292, axisY + holeHalf, 16, 196 - (axisY + holeHalf), 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(297, 196, 6, benchY - 196);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Diafragma: ' + d.label, 300, 68);
+
+      // Tubo G-M
+      const gmX = 486;
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(gmX - 3, axisY + 20, 6, benchY - (axisY + 20));
+      drawGMTube(gmX, axisY, false);
+      bncX = gmX + 72;
+      bncY = axisY;
+      bncVertical = false;
+
+    } else {
+      // Parte 3: Transferidor angular (-90° a +90°) centralizado acima da mesa (sem sobreposição em ±90°)
+      const pivX = 398, pivY = 133, arcR = 64;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(pivX, pivY, arcR, Math.PI / 2, (3 * Math.PI) / 2);
+      ctx.stroke();
+
+      // Marcações angulares -90°, -45°, 0°, +45°, +90°
+      [-90, -45, 0, 45, 90].forEach(ang => {
+        const aRad = Math.PI + (ang * Math.PI) / 180;
+        const x1 = pivX + Math.cos(aRad) * (arcR - 5);
+        const y1 = pivY + Math.sin(aRad) * (arcR - 5);
+        const x2 = pivX + Math.cos(aRad) * (arcR + 5);
+        const y2 = pivY + Math.sin(aRad) * (arcR + 5);
+        ctx.strokeStyle = ang === state.angleDeg ? '#e5a93c' : 'rgba(148, 163, 184, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const lblDist = Math.abs(ang) === 90 ? (arcR + 22) : (arcR + 24);
+        const tx = pivX + Math.cos(aRad) * lblDist;
+        const ty = pivY + Math.sin(aRad) * lblDist + (ang === -90 ? 4 : (ang === 90 ? 2 : 3));
+        ctx.fillStyle = ang === state.angleDeg ? '#fde68a' : '#94a3b8';
+        ctx.font = '600 9.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText((ang > 0 ? '+' : '') + ang + '°', tx, ty);
+      });
+
+      // Tubo da fonte de Rádio (Ra) na posição angular θ
+      const srcRad = Math.PI + (state.angleDeg * Math.PI) / 180;
+      const sx = pivX + Math.cos(srcRad) * arcR;
+      const sy = pivY + Math.sin(srcRad) * arcR;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(srcRad);
+      ctx.fillStyle = '#e5a93c';
+      roundRect(ctx, -14, -8, 28, 16, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('Ra', 0, 3);
+      ctx.restore();
+      ctx.restore();
+
+      // Tubo G-M fixo no centro do transferidor
+      const gmX = pivX + 76;
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(gmX - 3, pivY + 20, 6, benchY - (pivY + 20));
+      drawGMTube(gmX, pivY, false);
+      bncX = gmX + 72;
+      bncY = pivY;
+      bncVertical = false;
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('Fonte Ra · θ = ' + (state.angleDeg > 0 ? '+' : '') + state.angleDeg + '° (1,5 cm)', 24, 54);
+    }
+
+    // Partículas ionizantes animadas (β / γ)
+    state.particles.forEach(p => {
+      ctx.fillStyle = 'rgba(251, 191, 36, ' + p.alpha.toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Cabo coaxial conectado dinamicamente do conector BNC do Tubo G-M até a entrada do Contador
+    ctx.save();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bncX, bncY);
+    if (bncVertical) {
+      ctx.bezierCurveTo(bncX, bncY - 26, 624, 62, 624, 182);
+      ctx.bezierCurveTo(624, 254, 232, 256, 224, 272);
+    } else {
+      ctx.bezierCurveTo(bncX + 68, bncY, 646, 244, 290, 260);
+      ctx.bezierCurveTo(232, 263, 224, 266, 224, 272);
+    }
+    ctx.stroke();
+    // Conector BNC de entrada no topo do Contador
+    ctx.fillStyle = '#94a3b8';
+    roundRect(ctx, 218, 271, 12, 6, 2);
+    ctx.fill();
+    ctx.restore();
+
+    // =========================================================================
+    // INSTRUMENTOS DE BANCADA (CINZA METÁLICO PADRÃO DO SITE)
+    // =========================================================================
+    const instGrad = ctx.createLinearGradient(0, 276, 0, 380);
+    instGrad.addColorStop(0, '#697687');
+    instGrad.addColorStop(0.5, '#525d6d');
+    instGrad.addColorStop(1, '#3d4654');
+
+    // INSTRUMENTO 1: Contador Geiger-Müller
+    const cX = 76, cY = 276, cW = 290, cH = 104;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    roundRect(ctx, cX + 3, cY + 4, cW, cH, 9);
+    ctx.fill();
+    ctx.fillStyle = instGrad;
+    roundRect(ctx, cX, cY, cW, cH, 9);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('CONTADOR GEIGER-MÜLLER', cX + 14, cY + 21);
+
+    // LED indicador de pulso (sem áudio)
+    ctx.fillStyle = state.ledFlash > 0 ? '#38bdf8' : '#334155';
+    ctx.beginPath();
+    ctx.arc(cX + cW - 18, cY + 17, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#090704';
+    roundRect(ctx, cX + 14, cY + 30, cW - 28, 46, 6);
+    ctx.fill();
+    ctx.fillStyle = '#ffaa3b';
+    ctx.font = '700 24px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(String(state.pulses), cX + cW - 72, cY + 61);
+    ctx.fillStyle = '#f59e0b';
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    ctx.fillText('pulsos', cX + cW - 20, cY + 60);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Contagem acumulada (n)', cX + 14, cY + 93);
+
+    // INSTRUMENTO 2: Temporizador / Taxímetro
+    const tX = 434, tY = 276, tW = 290, tH = 104;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    roundRect(ctx, tX + 3, tY + 4, tW, tH, 9);
+    ctx.fill();
+    ctx.fillStyle = instGrad;
+    roundRect(ctx, tX, tY, tW, tH, 9);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('TEMPORIZADOR (GATE)', tX + 14, tY + 21);
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('t = ' + state.gateSec + ' s', tX + tW - 14, tY + 21);
+
+    ctx.fillStyle = '#070b10';
+    roundRect(ctx, tX + 14, tY + 30, tW - 28, 46, 6);
+    ctx.fill();
+    ctx.fillStyle = '#6cb4ee';
+    ctx.font = '700 22px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(fmt(state.elapsedSec, 1) + ' s', tX + 24, tY + 60);
+
+    const liveRate = state.elapsedSec > 0.05 ? state.pulses / state.elapsedSec : 0;
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(fmt(liveRate, 2) + ' s⁻¹', tX + tW - 22, tY + 59);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(state.counting ? 'Medição em andamento...' : 'Aguardando disparo', tX + 14, tY + 93);
+
+    ctx.restore();
+  }
+
+  function spawnVisualParticles(count) {
+    const cap = Math.min(count, 4);
+    for (let i = 0; i < cap; i++) {
+      let sx = 258, sy = 142, ex = 408, ey = 142;
+      if (state.part === 1) {
+        sx = state.p1Mode === 'fundo' ? 350 + Math.random() * 140 : 262;
+        sy = state.p1Mode === 'fundo' ? 75 + Math.random() * 130 : 124 + Math.random() * 36;
+        ex = state.p1Mode === 'lateral' ? 450 : 404;
+        ey = 128 + Math.random() * 28;
+      } else if (state.part === 2) {
+        sx = 296; sy = 136 + Math.random() * 12;
+        ex = 420; ey = 130 + Math.random() * 24;
+      } else {
+        const rad = Math.PI + (state.angleDeg * Math.PI) / 180;
+        sx = 398 + Math.cos(rad) * 56;
+        sy = 133 + Math.sin(rad) * 56;
+        ex = 408; ey = 133 + (Math.random() - 0.5) * 16;
+      }
+      state.particles.push({ x: sx, y: sy, vx: (ex - sx) * 3.8, vy: (ey - sy) * 3.8, alpha: 0.95 });
+    }
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.1);
+    lastTime = now;
+
+    if (state.ledFlash > 0) state.ledFlash = Math.max(0, state.ledFlash - dt * 5);
+
+    // Atualiza partículas visuais
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.alpha -= dt * 3.4;
+      if (p.alpha <= 0) state.particles.splice(i, 1);
+    }
+
+    if (state.counting) {
+      const rate = currentExpectedRate();
+      const stepSec = Math.min(state.gateSec - state.elapsedSec, dt * state.speed);
+      const newPulses = samplePoisson(rate * stepSec);
+      state.pulses += newPulses;
+      state.elapsedSec += stepSec;
+      if (newPulses > 0) {
+        state.ledFlash = 1.0;
+        spawnVisualParticles(newPulses);
+      }
+      if (state.elapsedSec >= state.gateSec - 1e-6) {
+        state.elapsedSec = state.gateSec;
+        state.counting = false;
+        recordCompletedMeasurement();
+      }
+    }
+
+    updateReadouts();
+    drawScene(now);
+    requestAnimationFrame(loop);
+  }
+
+  // Eventos dos controles
+  el.partTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-part]');
+    if (!btn) return;
+    state.part = parseInt(btn.dataset.part, 10);
+    state.counting = false;
+    state.elapsedSec = 0;
+    state.pulses = 0;
+    el.partTabs.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('ativo', b === btn));
+    updatePartVisibility();
+  });
+
+  el.p1ModeGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-p1]');
+    if (!btn) return;
+    state.p1Mode = btn.dataset.p1;
+    state.counting = false;
+    state.elapsedSec = 0;
+    state.pulses = 0;
+    el.p1ModeGrid.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('ativo-cool', b === btn));
+    el.p1ModeLabel.textContent = state.p1Mode === 'frontal' ? 'Frontal (2 cm)' : (state.p1Mode === 'lateral' ? 'Lateral 90°' : 'Fundo N₀');
+    el.ctrlBgLoc.classList.toggle('hidden', state.p1Mode !== 'fundo');
+  });
+
+  el.bgLocSelect.addEventListener('change', () => {
+    state.bgLoc = el.bgLocSelect.value;
+  });
+
+  el.p2DiaphGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-diaph]');
+    if (!btn) return;
+    state.diaph = btn.dataset.diaph;
+    state.counting = false;
+    state.elapsedSec = 0;
+    state.pulses = 0;
+    el.p2DiaphGrid.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('ativo', b === btn));
+    const d = DIAPHRAGMS[state.diaph];
+    el.p2DiaphLabel.textContent = d.diam > 0 ? d.label + ' (' + fmt(d.area, 2) + ' mm²)' : 'Sólido (0 mm²)';
+  });
+
+  function setAngle(deg) {
+    state.angleDeg = deg;
+    el.angleSlider.value = String(deg);
+    el.angleLabel.textContent = (deg > 0 ? '+' : '') + deg + '°';
+    el.p3QuickAngles.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('ativo', parseInt(b.dataset.ang, 10) === deg));
+  }
+  el.angleSlider.addEventListener('input', () => setAngle(parseInt(el.angleSlider.value, 10)));
+  el.p3QuickAngles.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-ang]');
+    if (btn) setAngle(parseInt(btn.dataset.ang, 10));
+  });
+
+  el.gateGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-gate]');
+    if (!btn) return;
+    state.gateSec = parseInt(btn.dataset.gate, 10);
+    state.counting = false;
+    state.elapsedSec = 0;
+    state.pulses = 0;
+    el.gateGrid.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('ativo-cool', b === btn));
+    el.gateLabel.textContent = state.gateSec + ' s';
+  });
+
+  el.speedSelect.addEventListener('change', () => {
+    state.speed = parseFloat(el.speedSelect.value);
+  });
+
+  el.btnStart.addEventListener('click', () => {
+    state.elapsedSec = 0;
+    state.pulses = 0;
+    if (state.speed >= 999) {
+      const rate = currentExpectedRate();
+      state.pulses = samplePoisson(rate * state.gateSec);
+      state.elapsedSec = state.gateSec;
+      state.ledFlash = 1.0;
+      spawnVisualParticles(3);
+      state.counting = false;
+      recordCompletedMeasurement();
+    } else {
+      state.counting = true;
+    }
+  });
+
+  el.btnStop.addEventListener('click', () => {
+    if (state.counting) {
+      state.counting = false;
+      toast('Contagem interrompida.');
+    }
+  });
+
+  el.btnClearCount.addEventListener('click', () => {
+    state.counting = false;
+    state.elapsedSec = 0;
+    state.pulses = 0;
+  });
+
+  el.dataTableBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-del-id]');
+    if (!btn) return;
+    const id = parseInt(btn.dataset.delId, 10);
+    state.data[state.part] = state.data[state.part].filter(r => r.id !== id);
+    renderTable();
+    updatePlot();
+  });
+
+  el.btnExport.addEventListener('click', () => {
+    const rows = state.data[state.part];
+    if (rows.length === 0) {
+      toast('Nenhum dado coletado nesta etapa para exportar.');
+      return;
+    }
+    let csv = '';
+    if (state.part === 1) {
+      csv = 'indice,arranjo,tempo_s,pulsos_n,incerteza_sqrt_n,taxa_s-1\n';
+      rows.forEach((r, i) => {
+        csv += [i + 1, '"' + r.modeName + '"', r.t, r.n, Math.sqrt(r.n).toFixed(2), r.rate.toFixed(3)].join(',') + '\n';
+      });
+    } else if (state.part === 2) {
+      csv = 'indice,diafragma,area_mm2,tempo_s,pulsos_N,taxa_s-1\n';
+      rows.forEach((r, i) => {
+        csv += [i + 1, '"' + r.label + '"', r.area.toFixed(2), r.t, r.n, r.rate.toFixed(3)].join(',') + '\n';
+      });
+    } else {
+      csv = 'indice,angulo_graus,tempo_s,pulsos_N,taxa_s-1\n';
+      rows.forEach((r, i) => {
+        csv += [i + 1, r.angle, r.t, r.n, r.rate.toFixed(3)].join(',') + '\n';
+      });
+    }
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'geiger_muller_parte' + state.part + '_dados.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    toast('⬇ CSV exportado (Parte ' + state.part + ' · ' + rows.length + ' medições).');
+  });
+
+  el.btnReset.addEventListener('click', () => {
+    state.counting = false;
+    state.elapsedSec = 0;
+    state.pulses = 0;
+    state.data[state.part] = [];
+    renderTable();
+    updatePlot();
+    toast('Etapa ' + state.part + ' resetada.');
+  });
+
+  // Inicialização
+  updatePartVisibility();
+  updateReadouts();
+  requestAnimationFrame(loop);
+})();
+</script>
+<script src="../../sistema-audio.js"></script>
+</body>
+</html>
