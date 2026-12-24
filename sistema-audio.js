@@ -386,8 +386,8 @@
     iniciarBgmImediato(cenaAtual);
   }
 
-  ['pointerdown', 'keydown'].forEach(function (ev) {
-    document.addEventListener(ev, desbloquearNoPrimeiroGesto, { passive: true });
+  ['click', 'pointerdown', 'touchend', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, desbloquearNoPrimeiroGesto, { passive: true, capture: true });
   });
 
   // Pausa educadamente quando a aba perde foco e retoma ao voltar
@@ -428,6 +428,11 @@
       '  font-family: "Plus Jakarta Sans", system-ui, sans-serif;',
       '  opacity: 0.86; transition: opacity 0.18s, transform 0.16s, border-color 0.18s;',
       '}',
+      '@keyframes laPulse {',
+      '  0%, 100% { box-shadow: 0 8px 22px rgba(0,0,0,0.30), 0 0 0 0 rgba(229, 169, 60, 0.55); }',
+      '  60% { box-shadow: 0 8px 22px rgba(0,0,0,0.30), 0 0 0 9px rgba(229, 169, 60, 0); }',
+      '}',
+      '.la-dock--pendente { opacity: 1; border-color: var(--ouro, #e5a93c); animation: laPulse 1.8s ease-out infinite; }',
       '.la-dock:hover { opacity: 1; transform: translateY(-1px); border-color: var(--ouro, #e5a93c); }',
       '[data-tema="claro"] .la-dock {',
       '  background: rgba(255, 255, 255, 0.94);',
@@ -665,11 +670,14 @@
   }
 
   function atualizarUI() {
+    if (ui.dock) {
+      ui.dock.classList.toggle('la-dock--pendente', Boolean(cfg.ativo && aguardandoInteracao));
+    }
     if (ui.btnMudo) {
       ui.btnMudo.innerHTML = cfg.ativo ? ICO_SOM : ICO_MUDO;
       ui.btnMudo.classList.toggle('mudo', !cfg.ativo);
       ui.btnMudo.title = cfg.ativo
-        ? (aguardandoInteracao ? 'Clique para ativar o áudio' : 'Silenciar áudio')
+        ? (aguardandoInteracao ? 'Clique em qualquer lugar para iniciar a trilha' : 'Silenciar áudio')
         : 'Ativar áudio';
     }
     if (ui.btnHdrCfg) {

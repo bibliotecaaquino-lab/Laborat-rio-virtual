@@ -611,7 +611,7 @@
       "  .mq-mundo-hcard__right .mq-px-btn { width: 100%; }",
       "}",
       "@media (prefers-reduced-motion: reduce) {",
-      "  .mq-root *, .mq-root *::before, .mq-root *::after, .mq-modal-backdrop, .mq-modal-backdrop * {",
+      "  .mq-root *:not(.mq-trail-flow):not(.mq-trail-flow-sub), .mq-root *::before, .mq-root *::after, .mq-modal-backdrop, .mq-modal-backdrop * {",
       "    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;",
       "  }",
       "}"

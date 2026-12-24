@@ -1384,6 +1384,7 @@
      7. INICIALIZAÇÃO E SINCRONIZAÇÃO AUTOMÁTICA
      ========================================================================== */
   function ehPaginaInicial() {
+    if (document.getElementById('experimentos') && document.getElementById('lista')) return true;
     var p = (global.location && global.location.pathname) ? global.location.pathname.replace(/\\/g, '/') : '';
     if (p.indexOf('/simula') !== -1 || p.indexOf('simula%C3%A7') !== -1) return false;
     return p === '' || p === '/' || /\/index\.html$/i.test(p);
