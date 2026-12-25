@@ -198,9 +198,10 @@ code {
 }
 
 .topbar__inner {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 13px 24px;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -343,6 +344,13 @@ main {
   background: var(--cor, var(--accent));
 }
 
+:root, [data-tema="escuro"] {
+  --cor: var(--cor-escuro, var(--accent));
+}
+[data-tema="claro"] {
+  --cor: var(--cor-claro, var(--cor-escuro, var(--accent)));
+}
+
 .exp-hero h1 {
   margin: 0 0 16px;
   font-family: var(--font-serif);
@@ -351,6 +359,10 @@ main {
   letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--txt);
+}
+.exp-hero h1 em {
+  font-style: italic;
+  color: var(--cor, var(--accent));
 }
 
 .exp-hero__desc {
@@ -382,7 +394,62 @@ main {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 18px;
-  margin-bottom: 52px;
+  margin-bottom: 16px;
+}
+.acesso-mapa-wrap {
+  margin-bottom: 44px;
+}
+.acesso-mapa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  border-radius: var(--raio-g);
+  border: 1px dashed var(--borda-forte);
+  background: var(--bg-card);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.acesso-mapa:hover {
+  border-color: var(--cor, var(--accent));
+  background: var(--bg-card-hover);
+  transform: translateY(-1px);
+}
+.acesso-mapa__info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.acesso-mapa__badge {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--bg-item);
+  border: 1px solid var(--borda-forte);
+  color: var(--cor, var(--accent));
+  white-space: nowrap;
+}
+.acesso-mapa__txt {
+  font-size: 0.85rem;
+  color: var(--txt-2);
+}
+.acesso-mapa__txt strong {
+  color: var(--txt);
+}
+.acesso-mapa__cta {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--cor, var(--accent));
+  white-space: nowrap;
 }
 
 .acesso-card {
@@ -732,6 +799,9 @@ main {
         </svg>
         <span>Experimentos</span>
       </a>
+      <a class="topbar__voltar" href="mapa-mundos.html">
+        <span>Mapa de Mundos</span>
+      </a>
       <a class="topbar__voltar" href="loja-prof-foton.html">
         <span>Loja do Fóton</span>
       </a>
@@ -824,7 +894,31 @@ main {
   }
 
   document.title = `${exp.titulo} · Lab. Virtual de Estrutura da Matéria`;
-  document.documentElement.style.setProperty("--cor", exp.cor || "#6cb4ee");
+  document.documentElement.style.setProperty("--cor-escuro", exp.cor || "#6cb4ee");
+  document.documentElement.style.setProperty("--cor-claro", exp.corClara || exp.cor || "#14539a");
+
+  function formatarTituloHero(titulo, destaque) {
+    const tEsc = esc(titulo);
+    if (!destaque) return tEsc;
+    const dEsc = esc(destaque);
+    const idx = tEsc.toLowerCase().indexOf(dEsc.toLowerCase());
+    if (idx === -1) return tEsc;
+    return tEsc.slice(0, idx) + "<em>" + tEsc.slice(idx, idx + dEsc.length) + "</em>" + tEsc.slice(idx + dEsc.length);
+  }
+
+  /* Mapa oficial das 3 rodadas da FCT Unesp -> número do mundo no Mapa de Mundos */
+  const MAPA_MUNDOS_POR_EXP = {
+    "deflexao-eletrons-campos": { num: 1, rodada: 1 },
+    "carga-especifica-eletron": { num: 2, rodada: 1 },
+    "planck": { num: 3, rodada: 1 },
+    "filtro-wien-carga-especifica": { num: 4, rodada: 2 },
+    "interferometro-michelson": { num: 5, rodada: 2 },
+    "lei-stefan-boltzmann": { num: 6, rodada: 2 },
+    "gota-de-oleo-millikan": { num: 7, rodada: 3 },
+    "cubo-de-leslie": { num: 8, rodada: 3 },
+    "geiger-muller-radiacao": { num: 9, rodada: 3 }
+  };
+  const infoMundo = MAPA_MUNDOS_POR_EXP[exp.id] || null;
 
   /* Garante link do simulador de Thomson mesmo se acessado diretamente */
   const simUrl  = exp.simulacao || (exp.id === "deflexao-eletrons-campos" ? "simulações e jogos/thomson/thomson.html" : "");
@@ -838,9 +932,9 @@ main {
     <section class="exp-hero">
       <div class="exp-hero__eyebrow">
         <span class="exp-hero__dot"></span>
-        <span>${esc(exp.categoria || "Física Moderna")}</span>
+        <span>${esc(exp.categoria || "Física Moderna")}${infoMundo ? ` · Rodada ${infoMundo.rodada} · Mundo ${String(infoMundo.num).padStart(2, "0")}` : ""}</span>
       </div>
-      <h1>${esc(exp.titulo)}</h1>
+      <h1>${formatarTituloHero(exp.titulo, exp.tituloDestaque)}</h1>
       <p class="exp-hero__desc">${esc(exp.descricao)}</p>
       ${exp.tags && exp.tags.length
         ? `<div class="exp-hero__tags">${exp.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join("")}</div>`
@@ -870,6 +964,17 @@ main {
         <svg class="acesso-card__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
       </a>
     </section>
+
+    ${infoMundo ? `
+    <div class="acesso-mapa-wrap">
+      <a class="acesso-mapa" href="mapa-mundos.html#mundo-${infoMundo.num}">
+        <div class="acesso-mapa__info">
+          <span class="acesso-mapa__badge">Rodada ${infoMundo.rodada} · Mundo ${String(infoMundo.num).padStart(2, "0")}</span>
+          <span class="acesso-mapa__txt"><strong>Trilha do Mapa de Mundos:</strong> suas estrelas e simulações concluídas sincronizam automaticamente com o mapa e o certificado.</span>
+        </div>
+        <span class="acesso-mapa__cta">Ver no Mapa de Mundos →</span>
+      </a>
+    </div>` : ""}
 
     <section class="teoria">
       <header class="teoria__cabecalho">
@@ -974,6 +1079,7 @@ main {
   animar();
 })();
 </script>
+<script src="rodape-global.js"></script>
 <script src="sistema-audio.js"></script>
 </body>
 </html>

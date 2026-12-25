@@ -921,7 +921,7 @@
         expressao: 'empolgado',
         eyebrow: 'Boas-vindas · FCT-Unesp',
         titulo: 'Olá! Eu sou o Prof. Fóton!',
-        texto: 'Este laboratório virtual nasceu nas disciplinas <strong>Estrutura da Matéria II</strong> e <strong>Laboratório de Estrutura da Matéria</strong> da Licenciatura em Física da FCT-Unesp. Nosso objetivo é transformar a Física Moderna em uma experiência prática, visual e interativa. Vamos fazer um tour rapidinho?'
+        texto: 'Este laboratório virtual nasceu nas disciplinas <strong>Estrutura da Matéria</strong> e <strong>Laboratório de Estrutura da Matéria</strong> da Licenciatura em Física da FCT-Unesp. Nosso objetivo é transformar a Física Moderna em uma experiência prática, visual e interativa. Vamos fazer um tour rapidinho?'
       },
       {
         seletor: '#lista > :first-child, #experimentos',
@@ -929,6 +929,13 @@
         eyebrow: 'Simulações, Jogos e Teoria',
         titulo: 'Cada experimento tem 3 pilares',
         texto: 'Nos cards de experimentos você acessa a <strong>Simulação Guiada</strong> (bancada virtual passo a passo) e o <strong>Minigame</strong> (desafios interativos). Toda a <strong>teoria necessária está logo abaixo</strong> em cada experimento, e pode deixar que dentro de cada simulação e jogo eu volto para te guiar!'
+      },
+      {
+        seletor: 'a.topbar__link[href*="mapa-mundos"], .topbar__nav',
+        expressao: 'empolgado',
+        eyebrow: 'Ordem sugerida · FCT-Unesp',
+        titulo: 'Mapa de Mundos (Trilha Oficial)',
+        texto: 'Quer seguir a <strong>ordem sugerida de execução</strong> igual fazemos nas 3 rodadas da <strong>FCT-Unesp</strong>? No <strong>Mapa de Mundos</strong> você avança mundo por mundo conectando simuladores e minigames, mantendo as mesmas estrelas, insígnias e certificado!'
       },
       {
         seletor: 'a.topbar__link[href*="mural-insignias"]',
@@ -1156,15 +1163,21 @@
     tourCameraRaf = requestAnimationFrame(passoCamera);
   }
 
+  var tourPassosCustom = null;
+  var tourOpcoesCustom = null;
+
   function fecharTour(marcarPuladoSeSemPerfil) {
     if (!tourAtivo) return;
+    var opCustom = tourOpcoesCustom;
     tourAtivo = false;
     tourAlvoAtual = null;
     tourAnimandoCamera = false;
+    tourPassosCustom = null;
+    tourOpcoesCustom = null;
     document.documentElement.classList.remove('lpt-sem-smooth');
     if (tourTimerScroll) { clearTimeout(tourTimerScroll); tourTimerScroll = null; }
     if (tourCameraRaf) { cancelAnimationFrame(tourCameraRaf); tourCameraRaf = null; }
-    if (marcarPuladoSeSemPerfil && !obterAtivo()) {
+    if (!opCustom && marcarPuladoSeSemPerfil && !obterAtivo()) {
       try { sessionStorage.setItem(SKIP_SESSION_KEY, '1'); } catch (_) {}
     }
     var root = document.getElementById('lab-perfil-tour-root');
@@ -1179,13 +1192,20 @@
     global.removeEventListener('wheel', bloquearScrollUsuario);
     global.removeEventListener('touchmove', bloquearScrollUsuario);
     global.removeEventListener('keydown', bloquearTeclasScroll, true);
+    if (opCustom && typeof opCustom.aoEncerrar === 'function') {
+      try { opCustom.aoEncerrar(Boolean(marcarPuladoSeSemPerfil)); } catch (_) {}
+    }
   }
 
   function renderizarPassoTour() {
-    var passos = obterPassosTour();
+    var passos = Array.isArray(tourPassosCustom) ? tourPassosCustom : obterPassosTour();
     var passo = passos[tourIndice];
     var card = document.getElementById('lpt-card');
     if (!passo || !card) return;
+
+    if (typeof passo.aoEntrar === 'function') {
+      try { passo.aoEntrar(tourIndice); } catch (_) {}
+    }
 
     var total = passos.length;
     var dotsHTML = '<div class="lpt-dots">' + passos.map(function (_, i) {
@@ -1284,8 +1304,12 @@
       return;
     }
 
-    var textoPular = (tourPrecisaCadastro && !obterAtivo()) ? 'Pular para cadastro →' : 'Pular tour ×';
-    var textoProx = tourIndice === 0 ? 'Começar tour →' : 'Próximo →';
+    var ehUltimoPasso = tourIndice === total - 1;
+    var ehCustom = Array.isArray(tourPassosCustom);
+    var textoPular = (!ehCustom && tourPrecisaCadastro && !obterAtivo()) ? 'Pular para cadastro →' : 'Pular tour ×';
+    var textoProx = ehUltimoPasso
+      ? ((tourOpcoesCustom && tourOpcoesCustom.textoConcluir) || 'Concluir tour ✓')
+      : (tourIndice === 0 ? 'Começar tour →' : 'Próximo →');
 
     card.innerHTML = [
       '<div class="lpt-topo">',
@@ -1311,15 +1335,27 @@
 
     tourAlvoAtual = encontrarAlvoTour(passo.seletor);
     moverCameraParaAlvo(tourAlvoAtual);
+    if (passo.seletor) {
+      setTimeout(function () {
+        if (!tourAtivo) return;
+        var novoAlvo = encontrarAlvoTour(passo.seletor);
+        if (novoAlvo && novoAlvo !== tourAlvoAtual) {
+          tourAlvoAtual = novoAlvo;
+          moverCameraParaAlvo(tourAlvoAtual);
+        } else if (tourAlvoAtual) {
+          posicionarHolofoteECard();
+        }
+      }, 120);
+    }
 
     var btnPular = document.getElementById('lpt-btn-pular');
     if (btnPular) {
       btnPular.addEventListener('click', function () {
-        if (tourPrecisaCadastro && !obterAtivo()) {
+        if (!ehCustom && tourPrecisaCadastro && !obterAtivo()) {
           tourIndice = passos.length - 1;
           renderizarPassoTour();
         } else {
-          fecharTour(false);
+          fecharTour(true);
         }
       });
     }
@@ -1333,17 +1369,17 @@
     var btnProx = document.getElementById('lpt-btn-prox');
     if (btnProx) {
       btnProx.addEventListener('click', function () {
+        if (ehUltimoPasso) {
+          fecharTour(false);
+          return;
+        }
         tourIndice = Math.min(passos.length - 1, tourIndice + 1);
         renderizarPassoTour();
       });
     }
   }
 
-  function iniciarTour() {
-    if (!ehPaginaInicial()) {
-      global.location.href = caminhoHomeComTour();
-      return;
-    }
+  function abrirEngineTour(passosCustom, opcoesCustom) {
     injetarEstilos();
     injetarEstilosTour();
     fecharModais();
@@ -1351,9 +1387,11 @@
     var antigo = document.getElementById('lab-perfil-tour-root');
     if (antigo && antigo.parentNode) antigo.parentNode.removeChild(antigo);
 
+    tourPassosCustom = Array.isArray(passosCustom) ? passosCustom : null;
+    tourOpcoesCustom = opcoesCustom || null;
     tourAtivo = true;
     tourIndice = 0;
-    tourPrecisaCadastro = !obterAtivo();
+    tourPrecisaCadastro = !tourPassosCustom && !obterAtivo();
     tourAlvoAtual = null;
     tourScrollTravadoY = global.pageYOffset || document.documentElement.scrollTop || 0;
     tourAnimandoCamera = false;
@@ -1378,6 +1416,19 @@
 
     renderizarPassoTour();
     requestAnimationFrame(function () { root.classList.add('aberto'); });
+  }
+
+  function iniciarTour() {
+    if (!ehPaginaInicial()) {
+      global.location.href = caminhoHomeComTour();
+      return;
+    }
+    abrirEngineTour(null, null);
+  }
+
+  function iniciarTourPersonalizado(passosCustom, opcoesCustom) {
+    if (!Array.isArray(passosCustom) || !passosCustom.length) return;
+    abrirEngineTour(passosCustom, opcoesCustom || {});
   }
 
   /* ==========================================================================
@@ -1486,6 +1537,7 @@
     abrirBoasVindas: abrirBoasVindas,
     abrirBoasVindasDev: abrirBoasVindasDev,
     abrirGerenciador: abrirGerenciador,
-    iniciarTour: iniciarTour
+    iniciarTour: iniciarTour,
+    iniciarTourPersonalizado: iniciarTourPersonalizado
   };
 })(window);

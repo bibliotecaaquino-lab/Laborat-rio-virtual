@@ -157,9 +157,10 @@ body::after {
   border-bottom: 1px solid var(--borda);
 }
 .topbar__inner {
-  max-width: 1380px;
-  margin: 0 auto;
-  padding: 12px 28px;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -469,7 +470,6 @@ footer {
       </span>
       <span class="topbar__texto">
         <span class="topbar__nome">Desafio do Filtro de Wien</span>
-        <span class="topbar__inst">Laboratório Virtual · FCT Unesp</span>
       </span>
     </a>
 
@@ -1803,6 +1803,7 @@ MotorMinigame.iniciar('#minigame-root', {
   ]
 });
 </script>
+<script src="../../rodape-global.js"></script>
 <script src="../../sistema-audio.js"></script>
 </body>
 </html>

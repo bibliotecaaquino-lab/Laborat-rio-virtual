@@ -177,9 +177,10 @@ body::after {
   border-bottom: 1px solid var(--borda);
 }
 .topbar__inner {
-  max-width: 1380px;
-  margin: 0 auto;
-  padding: 12px 28px;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -271,7 +272,8 @@ body::after {
   letter-spacing: -0.015em;
   color: var(--txt);
 }
-.exp-header h1 em { font-style: italic; color: var(--accent); }
+.exp-header h1 em { font-style: italic; color: #a78bfa; }
+[data-tema="claro"] .exp-header h1 em { color: #7c3aed; }
 .exp-header__sub { margin: 0; color: var(--txt-2); font-size: 0.92rem; max-width: 78ch; }
 
 .wrap{max-width:1380px;margin:0 auto;padding:12px 28px 40px;}
@@ -448,8 +450,7 @@ footer{text-align:center;color:var(--muted);font-size:.76rem;padding:20px 10px 3
         <img src="../../logo_atomo.png" alt="">
       </span>
       <span class="topbar__texto">
-        <span class="topbar__nome">Laboratório Virtual de Estrutura da Matéria</span>
-        <span class="topbar__inst">FCT Unesp · Presidente Prudente</span>
+        <span class="topbar__nome">Constante de Planck (h) · Efeito Fotoelétrico</span>
       </span>
     </a>
 
@@ -2031,6 +2032,7 @@ window.addEventListener('load', () => {
   atualizarRotulo();
 })();
 </script>
+<script src="../../rodape-global.js"></script>
 <script src="../../sistema-audio.js"></script>
 </body>
 </html>

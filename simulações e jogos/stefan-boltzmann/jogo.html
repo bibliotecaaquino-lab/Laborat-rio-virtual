@@ -49,12 +49,12 @@
   --txt: #f1efe9;
   --txt-2: #b6c0cf;
   --muted: #7c889b;
-  --accent: #6cb4ee;
+  --accent: #fb923c;
   --ouro: #e5a93c;
   --btn-pri-bg: #f1efe9;
   --btn-pri-txt: #0c1017;
-  --accent-soft: rgba(108, 180, 238, 0.12);
-  --accent-borda: rgba(108, 180, 238, 0.34);
+  --accent-soft: rgba(251, 146, 60, 0.13);
+  --accent-borda: rgba(251, 146, 60, 0.36);
   --ouro-soft: rgba(229, 169, 60, 0.12);
   --ouro-borda: rgba(229, 169, 60, 0.34);
   --mag: #c084fc;
@@ -86,12 +86,12 @@
   --txt: #18202c;
   --txt-2: #465366;
   --muted: #6c788b;
-  --accent: #14539a;
+  --accent: #ea580c;
   --ouro: #b46918;
   --btn-pri-bg: #18202c;
   --btn-pri-txt: #fffdf9;
-  --accent-soft: rgba(20, 83, 154, 0.08);
-  --accent-borda: rgba(20, 83, 154, 0.28);
+  --accent-soft: rgba(234, 88, 12, 0.09);
+  --accent-borda: rgba(234, 88, 12, 0.30);
   --ouro-soft: rgba(180, 105, 24, 0.09);
   --ouro-borda: rgba(180, 105, 24, 0.30);
   --mag: #7e22ce;
@@ -103,7 +103,7 @@
   --err-bg: rgba(185, 28, 28, 0.06);
   --err-borda: rgba(185, 28, 28, 0.28);
   --err-txt: #991b1b;
-  --luz-1: rgba(180, 105, 24, 0.045);
+  --luz-1: rgba(234, 88, 12, 0.055);
   --luz-2: rgba(20, 83, 154, 0.04);
   --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
   --sombra-modal: 0 24px 60px rgba(24, 38, 58, 0.22);
@@ -156,9 +156,10 @@ body::after {
   border-bottom: 1px solid var(--borda);
 }
 .topbar__inner {
-  max-width: 1380px;
-  margin: 0 auto;
-  padding: 12px 28px;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -437,7 +438,6 @@ body::after {
       <div class="topbar__icone"><img src="../../logo_atomo.png" alt="Logo FCT Unesp"></div>
       <div class="topbar__texto">
         <span class="topbar__nome">Desafio de Stefan-Boltzmann</span>
-        <span class="topbar__inst">FCT Unesp · Radiação Térmica</span>
       </div>
     </a>
 
@@ -1812,6 +1812,7 @@ body::after {
   });
 })();
 </script>
+<script src="../../rodape-global.js"></script>
 <script src="../../sistema-audio.js"></script>
 </body>
 </html>

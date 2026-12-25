@@ -163,9 +163,10 @@
     border-bottom: 1px solid var(--borda);
   }
   .topbar__inner {
-    max-width: 1520px;
-    margin: 0 auto;
-    padding: 12px 28px;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 12px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -245,7 +246,8 @@
     letter-spacing: -0.015em;
     color: var(--txt);
   }
-  .exp-header h1 em { font-style: italic; color: var(--accent); }
+  .exp-header h1 em { font-style: italic; color: #f43f5e; }
+  [data-tema="claro"] .exp-header h1 em { color: #dc2626; }
   .exp-header__sub { margin: 0; color: var(--txt-2); font-size: 0.92rem; max-width: 78ch; }
 
   .app {
@@ -633,8 +635,7 @@
         <img src="../../logo_atomo.png" alt="">
       </span>
       <span class="topbar__texto">
-        <span class="topbar__nome">Laboratório Virtual de Estrutura da Matéria</span>
-        <span class="topbar__inst">FCT Unesp · Presidente Prudente</span>
+        <span class="topbar__nome">Interferômetro de Michelson</span>
       </span>
     </a>
 
@@ -1604,6 +1605,7 @@
 <script src="../../sistema-insignias.js"></script>
 <script src="../../foton-visual.js"></script>
 <script src="../../perfil-aluno.js"></script>
+<script src="../../rodape-global.js"></script>
 <script src="../../sistema-audio.js"></script>
 </body>
 </html>

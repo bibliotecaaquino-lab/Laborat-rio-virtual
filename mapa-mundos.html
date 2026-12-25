@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de Mundos · Laboratório Virtual de Estrutura da Matéria</title>
+<link rel="icon" type="image/png" href="logo_atomo.png">
+<link rel="apple-touch-icon" href="logo_atomo.png">
+
+<script>
+  (function () {
+    try {
+      var salvo = localStorage.getItem('lab-tema');
+      if (salvo === 'claro' || salvo === 'escuro') {
+        document.documentElement.dataset.tema = salvo;
+      }
+    } catch (_) {}
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Pixelify+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+
+:root,
+[data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-item: rgba(12, 16, 23, 0.56);
+  --bg-input: rgba(20, 27, 38, 0.82);
+  --bg-modal-backdrop: rgba(6, 9, 14, 0.82);
+
+  --grade-cor: rgba(255, 255, 255, 0.025);
+  --grade-tam: 64px;
+
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --muted-2: #556175;
+
+  --accent: #6cb4ee;
+  --ouro: #e5a93c;
+
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+
+  --sombra-card: none;
+  --sombra-hover: 0 14px 32px -18px rgba(0, 0, 0, 0.72);
+  --sombra-modal: 0 28px 64px -18px rgba(0, 0, 0, 0.85);
+
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, ui-monospace, monospace;
+}
+
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-item: #f0ece2;
+  --bg-input: #fffdf9;
+  --bg-modal-backdrop: rgba(24, 32, 44, 0.46);
+
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --muted-2: #8a95a6;
+
+  --accent: #14539a;
+  --ouro: #b46918;
+
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
+
+  --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  --sombra-hover: 0 14px 28px -18px rgba(24, 38, 58, 0.24);
+  --sombra-modal: 0 28px 64px -18px rgba(24, 38, 58, 0.28);
+}
+
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--txt);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+}
+
+/* ============================ TOPBAR ============================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--txt);
+  font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: -0.01em;
+}
+.topbar__logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.topbar__logo img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+.topbar__acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--txt);
+  color: var(--txt);
+}
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+}
+.btn-tema:hover {
+  background: var(--bg-card-hover);
+  color: var(--txt);
+}
+.btn-tema svg { width: 15px; height: 15px; color: var(--ouro); }
+[data-tema="claro"] .btn-tema svg { color: var(--accent); }
+.btn-tema .ico-lua { display: none; }
+.btn-tema .ico-sol { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+/* ============================ CONTEÚDO ============================ */
+.wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+.mapa-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.mapa-hero__eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  margin-bottom: 6px;
+}
+.mapa-hero__titulo {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 3.4vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--txt);
+}
+.mapa-hero__desc {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 0.94rem;
+  color: var(--txt-2);
+}
+.mapa-hero__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--txt-2);
+}
+.mapa-hero__pill strong {
+  color: var(--txt);
+}
+
+@media (max-width: 680px) {
+  .topbar__inner { padding: 10px 16px; }
+  .wrap { padding: 20px 14px 48px; }
+  .topbar__title { font-size: 0.84rem; }
+}
+</style>
+</head>
+<body data-audio-cena="jogo_menu">
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__brand" href="index.html">
+      <span class="topbar__logo"><img src="logo_atomo.png" alt="Logo Lab. Estrutura da Matéria"></span>
+      <span class="topbar__title">Mapa de Mundos · Lab. Estrutura da Matéria</span>
+    </a>
+    <div class="topbar__acoes">
+      <a class="btn" href="index.html">← Voltar ao Laboratório</a>
+      <a class="btn" href="mural-insignias.html">Mural de Insígnias</a>
+      <a class="btn" href="loja-prof-foton.html">Loja do Fóton</a>
+      <button type="button" id="btn-tour-mapa" class="btn" title="Ver explicação guiada do Prof. Fóton sobre o Mapa de Mundos">🧭 Tour do Mapa</button>
+      <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro/escuro">
+        <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2"/><path d="M12 20v2"/>
+          <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+          <path d="M2 12h2"/><path d="M20 12h2"/>
+          <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+        <svg class="ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+        <span id="btn-tema-texto" class="btn-tema__texto">Claro</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="mapa-hero">
+    <div>
+      <span class="mapa-hero__eyebrow">Trilha Quântica · FCT Unesp · Presidente Prudente</span>
+      <h1 class="mapa-hero__titulo">Mapa de Mundos dos Desafios</h1>
+      <p class="mapa-hero__desc">
+        Siga a trilha oficial da disciplina em 3 rodadas progressivas (FCT Unesp), alterne entre simuladores e minigames com o Prof. Fóton e acumule estrelas, insígnias e progresso para o seu certificado.
+      </p>
+    </div>
+    <div class="mapa-hero__pill" aria-label="Resumo do mapa">
+      <span><strong>3</strong> rodadas</span>
+      <span>·</span>
+      <span><strong>9</strong> mundos</span>
+      <span>·</span>
+      <span><strong>5</strong> jogos ativos</span>
+    </div>
+  </section>
+
+  <div id="mapa-foton-slot" style="margin-bottom:20px;"></div>
+
+  <div id="mapa-quantico-root"></div>
+</main>
+
+<script src="banco-estrelas.js"></script>
+<script src="foton-visual.js"></script>
+<script src="prof-foton.js"></script>
+<script src="perfil-aluno.js"></script>
+<script src="mapa-quantico.js"></script>
+<script>
+(function () {
+  var btnTema = document.getElementById('btn-tema');
+  var txtTema = document.getElementById('btn-tema-texto');
+
+  function atualizarBotaoTema() {
+    var claro = document.documentElement.dataset.tema === 'claro';
+    if (txtTema) txtTema.textContent = claro ? 'Escuro' : 'Claro';
+  }
+
+  atualizarBotaoTema();
+
+  if (btnTema) {
+    btnTema.addEventListener('click', function () {
+      var proximo = document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro';
+      document.documentElement.dataset.tema = proximo;
+      try { localStorage.setItem('lab-tema', proximo); } catch (_) {}
+      atualizarBotaoTema();
+    });
+  }
+
+  var fotonSlot = document.getElementById('mapa-foton-slot');
+  if (fotonSlot && window.ProfFoton && typeof window.ProfFoton.montarCard === 'function') {
+    window.ProfFoton.montarCard(fotonSlot, {
+      expressao: 'empolgado',
+      titulo: 'Prof. Fóton · Trilha das 3 Rodadas da FCT Unesp',
+      fala: 'Bem-vindo ao Mapa de Mundos! A trilha segue as 3 rodadas do laboratório em ordem progressiva. Para avançar ao próximo mundo, conclua tanto o simulador (+3 estrelas) quanto o jogo (até 9 estrelas) de cada experimento. Tudo o que você conquistar aqui ou pela aba Experimentos é 100% compartilhado com suas insígnias e certificado.'
+    });
+  }
+
+  var ctrlMapa = null;
+  if (window.MapaQuantico && typeof window.MapaQuantico.renderizar === 'function') {
+    ctrlMapa = window.MapaQuantico.renderizar('#mapa-quantico-root', {
+      modoInicial: 'cadeados',
+      mostrarCatalogo: true,
+      mostrarBusca: true,
+      usarHash: true
+    });
+  }
+
+  var TOUR_MAPA_KEY = 'lab-tour-mapa-mundos-v1';
+
+  function iniciarTourMapa() {
+    if (!window.LabPerfil || typeof window.LabPerfil.iniciarTourPersonalizado !== 'function') return;
+    var passos = [
+      {
+        seletor: null,
+        expressao: 'empolgado',
+        eyebrow: 'Mapa de Mundos · FCT-Unesp',
+        titulo: 'Bem-vindo à Trilha Oficial!',
+        texto: 'Aqui os 9 experimentos seguem exatamente a <strong>ordem sugerida das 3 rodadas da FCT-Unesp</strong>. Tudo o que você conquista aqui (estrelas, insígnias e certificado) é 100% compartilhado com a aba Experimentos. Vamos conhecer como tudo funciona?'
+      },
+      {
+        seletor: '.mq-island[data-mq-midx="0"], .mq-pan-wrap',
+        expressao: 'explicando',
+        eyebrow: 'Progressão na Trilha',
+        titulo: 'Simulador + Jogo para avançar',
+        texto: 'Cada ilha representa um experimento. Para desbloquear o próximo mundo em ordem, conclua <strong>tanto o simulador (+3 ★) quanto o jogo (até 9 ★)</strong> do mundo anterior. Se você fizer algum experimento por fora na aba Experimentos, suas estrelas já ficam salvas aqui, mas a trilha continua respeitando a ordem oficial.'
+      },
+      {
+        seletor: '.mq-topbar, .mq-quickbar',
+        expressao: 'pensativo',
+        eyebrow: 'Controles e Estrelas',
+        titulo: 'Placar total, atalhos e catálogo',
+        texto: 'Aqui no topo você acompanha suas <strong>estrelas totais (jogo + simulador, até 108 ★)</strong> e usa os atalhos <strong>M1 a M9</strong> ou as setas <strong>← / →</strong> do teclado para navegar. Logo abaixo do mapa há também o <strong>Catálogo dos Mundos</strong> com busca e filtros por categoria.',
+        aoEntrar: function () {
+          if (ctrlMapa && ctrlMapa.obterEstado().mundoAtivo !== null) {
+            ctrlMapa.voltarOverworld();
+          }
+        }
+      },
+      {
+        seletor: '.mq-submapa__banner',
+        expressao: 'empolgado',
+        eyebrow: 'Dentro de um Mundo',
+        titulo: 'Simulador, Teoria e Placar',
+        texto: 'Acabei de abrir o <strong>Mundo 01 (Tubo de Thomson)</strong> para você ver como é por dentro! No banner de cada mundo ficam os botões diretos para o <strong>Simulador</strong>, o <strong>Roteiro e Teoria</strong>, o selo de conclusão do simulador e o placar <strong>Jogo + Sim. (12 ★)</strong>.',
+        aoEntrar: function () {
+          if (ctrlMapa && ctrlMapa.obterEstado().mundoAtivo !== 0) {
+            ctrlMapa.abrirMundo(0);
+          }
+        }
+      },
+      {
+        seletor: '.mq-submapa-track-box',
+        expressao: 'explicando',
+        eyebrow: 'Fases do Desafio',
+        titulo: 'Desbloqueio sequencial das fases',
+        texto: 'Logo abaixo da minha dica ficam as <strong>3 fases do minigame</strong>. Assim como nos jogos pela aba Experimentos, as fases desbloqueiam em sequência: conclua a <strong>Fase 1-1</strong> para liberar a <strong>1-2</strong> e depois o <strong>Chefe Final (1-3)</strong>. Basta clicar em uma fase liberada para jogar!',
+        aoEntrar: function () {
+          if (ctrlMapa && ctrlMapa.obterEstado().mundoAtivo !== 0) {
+            ctrlMapa.abrirMundo(0);
+          }
+        }
+      },
+      {
+        seletor: null,
+        expressao: 'comemorando',
+        eyebrow: 'Tudo pronto!',
+        titulo: 'Boa jornada pela Física Moderna!',
+        texto: 'Clique no <strong>Mundo 01 (Tubo de Thomson)</strong> para iniciar a Rodada 1. Sempre que quiser rever este guia, basta clicar em <strong>Tour do Mapa</strong> lá no topo da página!',
+        aoEntrar: function () {
+          if (ctrlMapa && ctrlMapa.obterEstado().mundoAtivo !== null) {
+            ctrlMapa.voltarOverworld();
+          }
+        }
+      }
+    ];
+
+    var estavaNoOverworld = Boolean(ctrlMapa && ctrlMapa.obterEstado().mundoAtivo === null);
+    window.LabPerfil.iniciarTourPersonalizado(passos, {
+      textoConcluir: 'Começar jornada ✓',
+      aoEncerrar: function () {
+        try { localStorage.setItem(TOUR_MAPA_KEY, '1'); } catch (_) {}
+        if (estavaNoOverworld && ctrlMapa && ctrlMapa.obterEstado().mundoAtivo !== null) {
+          ctrlMapa.voltarOverworld();
+        }
+      }
+    });
+  }
+
+  var btnTourMapa = document.getElementById('btn-tour-mapa');
+  if (btnTourMapa) {
+    btnTourMapa.addEventListener('click', iniciarTourMapa);
+  }
+
+  var tourJaVisto = false;
+  var querTourUrl = false;
+  try {
+    tourJaVisto = localStorage.getItem(TOUR_MAPA_KEY) === '1';
+    querTourUrl = /[?&]tour=1(&|$)/.test(String(window.location.search || ''));
+  } catch (_) {}
+
+  if (querTourUrl || (!tourJaVisto && !window.location.hash)) {
+    setTimeout(iniciarTourMapa, 420);
+  }
+})();
+</script>
+<script src="rodape-global.js"></script>
+<script src="sistema-audio.js"></script>
+</body>
+</html>

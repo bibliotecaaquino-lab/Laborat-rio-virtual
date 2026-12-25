@@ -137,9 +137,10 @@
     border-bottom: 1px solid var(--borda);
   }
   .topbar__inner {
-    max-width: 1380px;
-    margin: 0 auto;
-    padding: 12px 28px;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 12px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -220,7 +221,8 @@
     letter-spacing: -0.02em;
     color: var(--txt);
   }
-  .exp-header h1 em { font-style: italic; color: var(--ouro); }
+  .exp-header h1 em { font-style: italic; color: #fb923c; }
+  [data-tema="claro"] .exp-header h1 em { color: #ea580c; }
   .exp-header__sub {
     margin: 0;
     max-width: 820px;
@@ -683,7 +685,6 @@
       <div class="topbar__icone"><img src="../../logo_atomo.png" alt="Logo FCT Unesp"></div>
       <div class="topbar__texto">
         <span class="topbar__nome">Cubo de Leslie · Leis da Radiação</span>
-        <span class="topbar__inst">FCT Unesp · Radiação Térmica</span>
       </div>
     </a>
 
@@ -2157,6 +2158,7 @@
 <script src="../../banco-estrelas.js"></script>
 <script src="../../foton-visual.js"></script>
 <script src="../../perfil-aluno.js"></script>
+<script src="../../rodape-global.js"></script>
 <script src="../../sistema-audio.js"></script>
 </body>
 </html>

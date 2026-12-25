@@ -417,65 +417,41 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '.la-dock {',
-      '  position: fixed; left: 14px; bottom: 14px; z-index: 9980;',
-      '  display: inline-flex; align-items: center; justify-content: center;',
-      '  padding: 0; border-radius: 50%;',
-      '  background: var(--bg-card, rgba(20, 27, 38, 0.90));',
-      '  border: 1px solid var(--borda-forte, rgba(226, 232, 240, 0.2));',
-      '  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.30);',
-      '  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);',
-      '  font-family: "Plus Jakarta Sans", system-ui, sans-serif;',
-      '  opacity: 0.86; transition: opacity 0.18s, transform 0.16s, border-color 0.18s;',
+      '@keyframes laPulseHdr {',
+      '  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 169, 60, 0.45); }',
+      '  60% { box-shadow: 0 0 0 6px rgba(229, 169, 60, 0); }',
       '}',
-      '@keyframes laPulse {',
-      '  0%, 100% { box-shadow: 0 8px 22px rgba(0,0,0,0.30), 0 0 0 0 rgba(229, 169, 60, 0.55); }',
-      '  60% { box-shadow: 0 8px 22px rgba(0,0,0,0.30), 0 0 0 9px rgba(229, 169, 60, 0); }',
-      '}',
-      '.la-dock--pendente { opacity: 1; border-color: var(--ouro, #e5a93c); animation: laPulse 1.8s ease-out infinite; }',
-      '.la-dock:hover { opacity: 1; transform: translateY(-1px); border-color: var(--ouro, #e5a93c); }',
-      '[data-tema="claro"] .la-dock {',
-      '  background: rgba(255, 255, 255, 0.94);',
-      '  border-color: rgba(26, 30, 38, 0.16);',
-      '  box-shadow: 0 6px 20px rgba(26, 30, 38, 0.14);',
-      '}',
-      '[data-tema="claro"] .la-dock:hover { border-color: var(--accent, #14539a); }',
-      '.la-dock__btn {',
-      '  display: inline-flex; align-items: center; justify-content: center;',
-      '  width: 40px; height: 40px; padding: 0; border-radius: 50%; border: none;',
-      '  background: transparent; color: var(--ouro, #e5a93c);',
-      '  cursor: pointer; transition: background 0.16s, color 0.16s;',
-      '}',
-      '[data-tema="claro"] .la-dock__btn { color: var(--accent, #14539a); }',
-      '.la-dock__btn:hover { background: var(--bg-item, rgba(255, 255, 255, 0.08)); }',
-      '.la-dock__btn.mudo { color: var(--muted, #8a95a8); }',
-      '[data-tema="claro"] .la-dock__btn.mudo { color: var(--muted, #64748b); }',
-
-      '.la-hdr-btn {',
-      '  display: inline-flex; align-items: center; justify-content: center; gap: 6px;',
-      '  padding: 7px 11px; border-radius: 8px;',
+      '.la-hdr-group {',
+      '  display: inline-flex; align-items: stretch; border-radius: 8px;',
       '  border: 1px solid var(--borda-forte, rgba(226, 232, 240, 0.2));',
       '  background: var(--bg-card, #141b26);',
+      '  overflow: hidden; flex-shrink: 0;',
+      '  transition: border-color 0.18s, background 0.18s;',
+      '}',
+      '.la-hdr-group:hover { border-color: var(--txt-2, #b6c0cf); }',
+      '.la-hdr-group--pendente { border-color: var(--ouro, #e5a93c); animation: laPulseHdr 1.8s ease-out infinite; }',
+      '[data-tema="claro"] .la-hdr-group {',
+      '  background: var(--bg-card, #ffffff);',
+      '  border-color: var(--borda-forte, rgba(26, 30, 38, 0.18));',
+      '}',
+      '.la-hdr-seg {',
+      '  display: inline-flex; align-items: center; justify-content: center; gap: 6px;',
+      '  padding: 7px 10px; border: none; background: transparent;',
       '  color: var(--txt-2, #b6c0cf);',
       '  font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);',
       '  font-size: 0.72rem; font-weight: 500; line-height: 1.2;',
-      '  cursor: pointer; flex-shrink: 0; white-space: nowrap;',
-      '  transition: color 0.18s, border-color 0.18s, background 0.18s;',
+      '  cursor: pointer; white-space: nowrap;',
+      '  transition: color 0.16s, background 0.16s;',
       '}',
-      '.la-hdr-btn:hover {',
-      '  color: var(--txt, #eef2f7);',
-      '  border-color: var(--txt-2, #b6c0cf);',
-      '  background: var(--bg-card-hover, rgba(255, 255, 255, 0.06));',
-      '}',
-      '.la-hdr-btn:focus-visible { outline: 2px solid var(--ouro, #e5a93c); outline-offset: 2px; }',
-      '.la-hdr-btn svg { width: 15px; height: 15px; color: var(--ouro, #e5a93c); flex-shrink: 0; }',
-      '[data-tema="claro"] .la-hdr-btn {',
-      '  background: var(--bg-card, #ffffff);',
-      '  border-color: var(--borda-forte, rgba(26, 30, 38, 0.18));',
-      '  color: var(--txt-2, #334155);',
-      '}',
-      '[data-tema="claro"] .la-hdr-btn svg { color: var(--accent, #14539a); }',
-      '.la-hdr-btn.mudo svg { color: var(--muted, #8a95a8); }',
+      '.la-hdr-seg--mudo { padding: 7px 9px; }',
+      '.la-hdr-seg:hover { color: var(--txt, #eef2f7); background: var(--bg-card-hover, rgba(255, 255, 255, 0.06)); }',
+      '.la-hdr-seg:focus-visible { outline: 2px solid var(--ouro, #e5a93c); outline-offset: -2px; }',
+      '.la-hdr-seg svg { width: 15px; height: 15px; color: var(--ouro, #e5a93c); flex-shrink: 0; }',
+      '[data-tema="claro"] .la-hdr-seg { color: var(--txt-2, #334155); }',
+      '[data-tema="claro"] .la-hdr-seg:hover { color: var(--txt, #0f172a); background: var(--bg-card-hover, rgba(15, 23, 42, 0.05)); }',
+      '[data-tema="claro"] .la-hdr-seg svg { color: var(--accent, #14539a); }',
+      '.la-hdr-seg.mudo svg { color: var(--muted, #8a95a8); }',
+      '.la-hdr-sep { width: 1px; background: var(--borda-forte, rgba(226, 232, 240, 0.18)); align-self: stretch; }',
 
       '.la-backdrop {',
       '  position: fixed; inset: 0; z-index: 9995;',
@@ -579,10 +555,7 @@
       '.la-cred-links a:hover { text-decoration: underline; }',
       '@media (max-width: 760px) {',
       '  .la-hdr-btn__txt { display: none; }',
-      '  .la-hdr-btn { padding: 7px 9px; }',
-      '}',
-      '@media (max-width: 540px) {',
-      '  .la-dock { left: 10px; bottom: 10px; }',
+      '  .la-hdr-seg { padding: 7px 8px; }',
       '}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
@@ -671,13 +644,13 @@
 
   function atualizarUI() {
     if (ui.dock) {
-      ui.dock.classList.toggle('la-dock--pendente', Boolean(cfg.ativo && aguardandoInteracao));
+      ui.dock.classList.toggle('la-hdr-group--pendente', Boolean(cfg.ativo && aguardandoInteracao));
     }
     if (ui.btnMudo) {
       ui.btnMudo.innerHTML = cfg.ativo ? ICO_SOM : ICO_MUDO;
       ui.btnMudo.classList.toggle('mudo', !cfg.ativo);
       ui.btnMudo.title = cfg.ativo
-        ? (aguardandoInteracao ? 'Clique em qualquer lugar para iniciar a trilha' : 'Silenciar áudio')
+        ? (aguardandoInteracao ? 'Clique em qualquer lugar para iniciar a trilha' : 'Silenciar áudio rapidamente')
         : 'Ativar áudio';
     }
     if (ui.btnHdrCfg) {
@@ -703,48 +676,41 @@
   }
 
   function montarBotaoCabecalho() {
-    var existente = document.getElementById('laHdrCfg');
+    var existente = document.getElementById('laHdrGroup');
     if (existente) return existente;
 
     var alvoTema = document.getElementById('btn-tema') || document.getElementById('btnTema');
     var containerAcoes = document.querySelector('.topbar__acoes') || document.querySelector('.topbar__inner');
     if (!alvoTema && !containerAcoes) return null;
 
-    var btnCfg = document.createElement('button');
-    btnCfg.type = 'button';
-    btnCfg.id = 'laHdrCfg';
-    btnCfg.className = 'la-hdr-btn';
-    btnCfg.setAttribute('aria-label', 'Configurações de áudio e créditos musicais');
-    btnCfg.setAttribute('title', 'Configurações de áudio e créditos musicais');
-    btnCfg.innerHTML = ICO_CFG + '<span class="la-hdr-btn__txt">Áudio</span>';
-    btnCfg.addEventListener('click', function () {
-      abrirConfiguracoes('audio');
-    });
+    var grupo = document.createElement('div');
+    grupo.id = 'laHdrGroup';
+    grupo.className = 'la-hdr-group';
+    grupo.setAttribute('role', 'group');
+    grupo.setAttribute('aria-label', 'Controles de áudio e créditos musicais');
+    grupo.innerHTML =
+      '<button type="button" class="la-hdr-seg la-hdr-seg--mudo" id="laHdrMudo" aria-label="Silenciar ou ativar som">' +
+        (cfg.ativo ? ICO_SOM : ICO_MUDO) +
+      '</button>' +
+      '<span class="la-hdr-sep" aria-hidden="true"></span>' +
+      '<button type="button" class="la-hdr-seg la-hdr-seg--cfg" id="laHdrCfg" title="Configurações de áudio e créditos musicais" aria-label="Configurações de áudio e créditos musicais">' +
+        ICO_CFG + '<span class="la-hdr-btn__txt">Áudio</span>' +
+      '</button>';
 
     if (alvoTema && alvoTema.parentNode) {
-      alvoTema.insertAdjacentElement('afterend', btnCfg);
+      alvoTema.insertAdjacentElement('afterend', grupo);
     } else if (containerAcoes) {
-      containerAcoes.appendChild(btnCfg);
+      containerAcoes.appendChild(grupo);
     }
-    return btnCfg;
+    return grupo;
   }
 
   function montarUI() {
-    if (ui.dock || !document.body) return;
+    if (ui.backdrop || !document.body) return;
     injetarEstilos();
 
-    // Botão de Configurações de Áudio no cabeçalho, logo após o botão de tema
-    var btnHdrCfg = montarBotaoCabecalho();
-
-    // Apenas a caixa de som (silenciar/ativar) fica flutuando de forma discreta
-    var dock = document.createElement('div');
-    dock.className = 'la-dock';
-    dock.setAttribute('aria-label', 'Silenciar ou ativar áudio');
-    dock.innerHTML =
-      '<button type="button" class="la-dock__btn" id="laDockMudo" aria-label="Alternar som">' +
-        (cfg.ativo ? ICO_SOM : ICO_MUDO) +
-      '</button>';
-    document.body.appendChild(dock);
+    // Grupo unido de Áudio (mudo rápido + configurações) no cabeçalho, logo após o botão de tema
+    var grupo = montarBotaoCabecalho();
 
     var backdrop = document.createElement('div');
     backdrop.className = 'la-backdrop';
@@ -765,13 +731,18 @@
       '</div>';
     document.body.appendChild(backdrop);
 
-    ui.dock = dock;
-    ui.btnMudo = dock.querySelector('#laDockMudo');
-    ui.btnHdrCfg = btnHdrCfg;
+    ui.dock = grupo;
+    ui.btnMudo = grupo ? grupo.querySelector('#laHdrMudo') : null;
+    ui.btnHdrCfg = grupo ? grupo.querySelector('#laHdrCfg') : null;
     ui.backdrop = backdrop;
     ui.body = backdrop.querySelector('#laModalBody');
 
-    ui.btnMudo.addEventListener('click', alternarMudo);
+    if (ui.btnMudo) ui.btnMudo.addEventListener('click', alternarMudo);
+    if (ui.btnHdrCfg) {
+      ui.btnHdrCfg.addEventListener('click', function () {
+        abrirConfiguracoes('audio');
+      });
+    }
     backdrop.querySelector('#laClose').addEventListener('click', fecharConfiguracoes);
     backdrop.addEventListener('click', function (e) {
       if (e.target === backdrop) fecharConfiguracoes();

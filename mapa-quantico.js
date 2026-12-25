@@ -12,146 +12,285 @@
  *     lado a lado, trilha conectada, estrelas pixel art conquistadas, cadeados sequenciais
  *     e o Prof. Fóton oficial flutuando sobre o mundo em foco.
  *  2) Modo Overworld Geral (quando chamado sem aoEntrarMundo):
- *     Renderiza o Overworld Panorâmico dos 6 Mundos (M1 → M6), sub-mapas e catálogo horizontal.
+ *     Renderiza o Overworld Panorâmico dos 9 Mundos (M1 → M9), sub-mapas e catálogo horizontal.
  */
 (function (global) {
   "use strict";
 
-  var STYLE_ID = "mapa-quantico-styles-v2-1";
+  var STYLE_ID = "mapa-quantico-styles-v2-2";
   var FONTS_ID = "mapa-quantico-fonts-v2";
-  var DEFAULT_STORAGE_KEY = "lab-mapa-quantico-v3-zerado";
+  var DEFAULT_STORAGE_KEY = "lab-mapa-quantico-9mundos-v1";
+  var MINIGAME_STORAGE_KEY = "lab_minigames_v1";
   var MODAL_ID = "mq-modal-fase-global";
   var TOAST_ID = "mq-toast-global";
 
   var instanciasPorEl = new WeakMap();
 
   /* ============================================================================
-     1. DADOS OFICIAIS DOS 6 MUNDOS E 18 FASES (ORDEM OFICIAL DO LABORATÓRIO)
+     1. DADOS OFICIAIS DOS 9 MUNDOS E 27 FASES (ORDEM OFICIAL DO LABORATÓRIO)
      ============================================================================ */
   var MUNDOS_PADRAO = [
+    /* ===================== RODADA 1 ===================== */
     {
       numero: 1,
+      rodada: 1,
       rotulo: "MUNDO 01",
-      curto: "MUNDO 1",
+      curto: "R1 · MUNDO 1",
       atalho: "M1",
-      id: "mundo01-fotoeletrico",
-      categoria: "EFEITO FOTOELÉTRICO",
+      id: "mundo02-deflexao",
+      minigameId: "thomson",
+      experimentoId: "deflexao-eletrons-campos",
+      simuladorUrl: "simulações e jogos/thomson/thomson.html",
+      experimentoUrl: "experimentos.html?id=deflexao-eletrons-campos",
+      categoria: "ELÉTRON",
       cor: "#38bdf8",
-      titulo: "Determinação da Constante de Planck",
-      descricao: "Simulação interativa do efeito fotoelétrico: mede-se a tensão de corte U₀ para diferentes filtros interferenciais e ajusta-se a reta U₀ × ν para obter a constante de Planck.",
-      tags: ["planck", "fotoelétrico", "fóton"],
+      corClara: "#0284c7",
+      titulo: "Investigando a deflexão de elétrons em campos elétricos e magnéticos",
+      descricao: "Tubo de Thomson interativo: investigue a trajetória parabólica de elétrons em campo elétrico, a deflexão circular em campo magnético e o equilíbrio entre os dois campos.",
+      falaFoton: "Bem-vindo à <strong>Rodada 1</strong>! Comece observando como campos elétricos e magnéticos desviam o feixe no Tubo de Thomson. Você pode explorar o simulador primeiro ou partir direto para as 3 fases do desafio.",
+      tags: ["deflexão de elétrons", "campo elétrico", "campo magnético"],
       fases: [
-        { id: "mundo01-fase1", codigo: "1-1", titulo: "Intensidade & Efeito Fotoelétrico", desc: "Quiz e previsão sobre fótons, intensidade luminosa e carregamento do capacitor.", emblema: "filtro", jogoUrl: "simulações e jogos/planck/jogo.html" },
-        { id: "mundo01-fase2", codigo: "1-2", titulo: "Desafios na Bancada Óptica", desc: "Medição prática da tensão de corte U₀ com filtros interferenciais e conservação de energia.", emblema: "tensao", jogoUrl: "simulações e jogos/planck/jogo.html" },
-        { id: "mundo01-fase3", codigo: "1-3", titulo: "Chefe Final · Constante de Planck", desc: "Análise gráfica U₀ × ν, cálculo de h, função trabalho W e frequência de corte ν₀.", emblema: "reta", jogoUrl: "simulações e jogos/planck/jogo.html" }
+        { id: "mundo02-fase1", codigo: "1-1", titulo: "Fundamentos & Previsão", desc: "Quiz e previsão física sobre o feixe de elétrons no tubo.", emblema: "parabola", jogoUrl: "simulações e jogos/thomson/jogo.html" },
+        { id: "mundo02-fase2", codigo: "1-2", titulo: "Desafios no Tubo", desc: "Calibração prática de campo elétrico e bobinas de Helmholtz.", emblema: "arco", jogoUrl: "simulações e jogos/thomson/jogo.html" },
+        { id: "mundo02-fase3", codigo: "1-3", titulo: "Chefe Final · Razão e/m", desc: "Desafio final para determinar a razão carga-massa do elétron.", emblema: "equilibrio", jogoUrl: "simulações e jogos/thomson/jogo.html" }
       ]
     },
     {
       numero: 2,
+      rodada: 1,
       rotulo: "MUNDO 02",
-      curto: "MUNDO 2",
+      curto: "R1 · MUNDO 2",
       atalho: "M2",
-      id: "mundo02-deflexao",
+      id: "mundo04-carga-especifica",
+      minigameId: "carga-especifica",
+      experimentoId: "carga-especifica-eletron",
+      simuladorUrl: "simulações e jogos/carga especifica do eletron/index.html",
+      experimentoUrl: "experimentos.html?id=carga-especifica-eletron",
       categoria: "ELÉTRON",
-      cor: "#a855f7",
-      titulo: "Investigando a deflexão de elétrons em campos elétricos e magnéticos",
-      descricao: "Tubo de Thomson interativo: investigue a trajetória parabólica de elétrons em campo elétrico, a deflexão circular em campo magnético e o equilíbrio entre os dois campos.",
-      tags: ["deflexão de elétrons", "campo elétrico", "campo magnético"],
+      cor: "#38bdf8",
+      corClara: "#0284c7",
+      titulo: "Determinação da Carga Específica do Elétron",
+      descricao: "Simulação didática com tubo de feixe fino e bobinas de Helmholtz: ajuste a tensão de aceleração U e a corrente I para medir o raio da órbita circular e determinar e/m.",
+      falaFoton: "Agora que você domina a deflexão magnética, use as bobinas de Helmholtz para fechar a órbita do feixe no bulbo e medir a razão <strong>e/m</strong>. O progresso aqui vale igualmente para suas estrelas e insígnias!",
+      tags: ["carga específica", "e/m", "elétron"],
       fases: [
-        { id: "mundo02-fase1", codigo: "2-1", titulo: "Fundamentos & Previsão", desc: "Quiz e previsão física sobre o feixe de elétrons no tubo.", emblema: "parabola", jogoUrl: "simulações e jogos/thomson/jogo.html" },
-        { id: "mundo02-fase2", codigo: "2-2", titulo: "Desafios no Tubo", desc: "Calibração prática de campo elétrico e bobinas de Helmholtz.", emblema: "arco", jogoUrl: "simulações e jogos/thomson/jogo.html" },
-        { id: "mundo02-fase3", codigo: "2-3", titulo: "Chefe Final · Razão e/m", desc: "Desafio final para determinar a razão carga-massa do elétron.", emblema: "equilibrio", jogoUrl: "simulações e jogos/thomson/jogo.html" }
+        { id: "mundo04-fase1", codigo: "2-1", titulo: "Ação do Campo Magnético & Previsão", desc: "Feixe livre, força centrípeta, variação da tensão U e força magnética no bulbo.", emblema: "feixe", jogoUrl: "simulações e jogos/carga especifica do eletron/jogo.html" },
+        { id: "mundo04-fase2", codigo: "2-2", titulo: "Desafios nas Bobinas de Helmholtz", desc: "Calibração prática da corrente I e tensão U para encaixar a órbita no cursor.", emblema: "bobina", jogoUrl: "simulações e jogos/carga especifica do eletron/jogo.html" },
+        { id: "mundo04-fase3", codigo: "2-3", titulo: "Chefe Final · Razão Carga-Massa e/m", desc: "Linearização U × I², coeficiente angular α e determinação de e/mₑ.", emblema: "orbita", jogoUrl: "simulações e jogos/carga especifica do eletron/jogo.html" }
       ]
     },
     {
       numero: 3,
+      rodada: 1,
       rotulo: "MUNDO 03",
-      curto: "MUNDO 3",
+      curto: "R1 · MUNDO 3",
       atalho: "M3",
-      id: "mundo03-michelson",
-      categoria: "ÓPTICA",
-      cor: "#ef4444",
-      titulo: "Interferômetro de Michelson",
-      descricao: "Simulação interativa com laser He-Ne: observe franjas de interferência na tela, ajuste o micrômetro com engrenagem redutora e determine o comprimento de onda λ.",
-      tags: ["michelson", "interferometria", "laser"],
+      id: "mundo01-fotoeletrico",
+      minigameId: "planck",
+      experimentoId: "planck",
+      simuladorUrl: "simulações e jogos/planck/index.html",
+      experimentoUrl: "experimentos.html?id=planck",
+      categoria: "EFEITO FOTOELÉTRICO",
+      cor: "#a78bfa",
+      corClara: "#7c3aed",
+      titulo: "Determinação da Constante de Planck",
+      descricao: "Simulação interativa do efeito fotoelétrico: mede-se a tensão de corte U₀ para diferentes filtros interferenciais e ajusta-se a reta U₀ × ν para obter a constante de Planck.",
+      falaFoton: "Fechando a <strong>Rodada 1</strong> com chave de ouro! Meça a tensão de corte U₀ com diferentes filtros interferenciais para descobrir a constante de Planck <strong>h</strong> no simulador e no jogo.",
+      tags: ["planck", "fotoelétrico", "fóton"],
       fases: [
-        { id: "mundo03-fase1", codigo: "3-1", titulo: "Slot de Jogo 1 · Em preparação", desc: "Espaço reservado para o primeiro jogo deste mundo.", emblema: "franjas", jogoUrl: null },
-        { id: "mundo03-fase2", codigo: "3-2", titulo: "Slot de Jogo 2 · Em preparação", desc: "Espaço reservado para o segundo jogo deste mundo.", emblema: "engrenagem", jogoUrl: null },
-        { id: "mundo03-fase3", codigo: "3-3", titulo: "Slot de Jogo 3 · Em preparação", desc: "Espaço reservado para o terceiro jogo deste mundo.", emblema: "onda", jogoUrl: null }
+        { id: "mundo01-fase1", codigo: "3-1", titulo: "Intensidade & Efeito Fotoelétrico", desc: "Quiz e previsão sobre fótons, intensidade luminosa e carregamento do capacitor.", emblema: "filtro", jogoUrl: "simulações e jogos/planck/jogo.html" },
+        { id: "mundo01-fase2", codigo: "3-2", titulo: "Desafios na Bancada Óptica", desc: "Medição prática da tensão de corte U₀ com filtros interferenciais e conservação de energia.", emblema: "tensao", jogoUrl: "simulações e jogos/planck/jogo.html" },
+        { id: "mundo01-fase3", codigo: "3-3", titulo: "Chefe Final · Constante de Planck", desc: "Análise gráfica U₀ × ν, cálculo de h, função trabalho W e frequência de corte ν₀.", emblema: "reta", jogoUrl: "simulações e jogos/planck/jogo.html" }
       ]
     },
+    /* ===================== RODADA 2 ===================== */
     {
       numero: 4,
+      rodada: 2,
       rotulo: "MUNDO 04",
-      curto: "MUNDO 4",
+      curto: "R2 · MUNDO 4",
       atalho: "M4",
-      id: "mundo04-carga-especifica",
+      id: "mundo05-filtro-wien",
+      minigameId: "filtro-wien",
+      experimentoId: "filtro-wien-carga-especifica",
+      simuladorUrl: "simulações e jogos/filtro-wien/index.html",
+      experimentoUrl: "experimentos.html?id=filtro-wien-carga-especifica",
       categoria: "ELÉTRON",
       cor: "#38bdf8",
-      titulo: "Determinação da Carga Específica do Elétron",
-      descricao: "Simulação didática com tubo de feixe fino e bobinas de Helmholtz: ajuste a tensão de aceleração U e a corrente I para medir o raio da órbita circular e determinar e/m.",
-      tags: ["carga específica", "e/m", "elétron"],
+      corClara: "#0284c7",
+      titulo: "Filtro de Wien para determinar a carga específica do elétron",
+      descricao: "Simulação interativa do filtro de velocidade (filtro de Wien) no tubo de Thomson: ajuste os campos elétrico e magnético cruzados para compensar a deflexão do feixe e determinar e/m.",
+      falaFoton: "Bem-vindo à <strong>Rodada 2</strong>! Aqui você equilibra força elétrica e magnética (Fₑ = F_B) no Filtro de Wien para selecionar velocidades e confirmar a razão e/m. Experimente a bancada ou encare as fases!",
+      tags: ["filtro de wien", "velocidade", "e/m"],
       fases: [
-        { id: "mundo04-fase1", codigo: "4-1", titulo: "Ação do Campo Magnético & Previsão", desc: "Feixe livre, força centrípeta, variação da tensão U e força magnética no bulbo.", emblema: "feixe", jogoUrl: "simulações e jogos/carga especifica do eletron/jogo.html" },
-        { id: "mundo04-fase2", codigo: "4-2", titulo: "Desafios nas Bobinas de Helmholtz", desc: "Calibração prática da corrente I e tensão U para encaixar a órbita no cursor.", emblema: "bobina", jogoUrl: "simulações e jogos/carga especifica do eletron/jogo.html" },
-        { id: "mundo04-fase3", codigo: "4-3", titulo: "Chefe Final · Razão Carga-Massa e/m", desc: "Linearização U × I², coeficiente angular α e determinação de e/mₑ.", emblema: "orbita", jogoUrl: "simulações e jogos/carga especifica do eletron/jogo.html" }
+        { id: "mundo05-fase1", codigo: "4-1", titulo: "Força Resultante & Equilíbrio", desc: "Compensação FE = FB, proporcionalidade I × Up e sentidos de deflexão no tubo.", emblema: "cruzados", jogoUrl: "simulações e jogos/filtro-wien/jogo.html" },
+        { id: "mundo05-fase2", codigo: "4-2", titulo: "Desafios no Filtro de Velocidade", desc: "Calibração prática do sentido e da corrente I para anular o desvio do feixe.", emblema: "vetor", jogoUrl: "simulações e jogos/filtro-wien/jogo.html" },
+        { id: "mundo05-fase3", codigo: "4-3", titulo: "Chefe Final · Carga Específica e/m", desc: "Determinação de e/m, variação de Ua e a invariância da constante do elétron.", emblema: "velocidade", jogoUrl: "simulações e jogos/filtro-wien/jogo.html" }
       ]
     },
     {
       numero: 5,
+      rodada: 2,
       rotulo: "MUNDO 05",
-      curto: "MUNDO 5",
+      curto: "R2 · MUNDO 5",
       atalho: "M5",
-      id: "mundo05-filtro-wien",
-      categoria: "ELÉTRON",
-      cor: "#38bdf8",
-      titulo: "Filtro de Wien para determinar a carga específica do elétron",
-      descricao: "Simulação interativa do filtro de velocidade (filtro de Wien) no tubo de Thomson: ajuste os campos elétrico e magnético cruzados para compensar a deflexão do feixe e determinar e/m.",
-      tags: ["filtro de wien", "velocidade", "e/m"],
+      id: "mundo03-michelson",
+      minigameId: "michelson",
+      experimentoId: "interferometro-michelson",
+      simuladorUrl: "simulações e jogos/michelson/index.html",
+      experimentoUrl: "experimentos.html?id=interferometro-michelson",
+      categoria: "ÓPTICA",
+      cor: "#f43f5e",
+      corClara: "#dc2626",
+      titulo: "Interferômetro de Michelson",
+      descricao: "Simulação interativa com laser He-Ne: observe franjas de interferência na tela, ajuste o micrômetro com engrenagem redutora e determine o comprimento de onda λ.",
+      falaFoton: "O jogo do Interferômetro de Michelson está em preparação, mas o <strong>simulador com laser He-Ne</strong> e o roteiro teórico já estão abertos para você explorar as franjas de interferência sem travar sua jornada!",
+      tags: ["michelson", "interferometria", "laser"],
       fases: [
-        { id: "mundo05-fase1", codigo: "5-1", titulo: "Força Resultante & Equilíbrio", desc: "Compensação FE = FB, proporcionalidade I × Up e sentidos de deflexão no tubo.", emblema: "cruzados", jogoUrl: "simulações e jogos/filtro-wien/jogo.html" },
-        { id: "mundo05-fase2", codigo: "5-2", titulo: "Desafios no Filtro de Velocidade", desc: "Calibração prática do sentido e da corrente I para anular o desvio do feixe.", emblema: "vetor", jogoUrl: "simulações e jogos/filtro-wien/jogo.html" },
-        { id: "mundo05-fase3", codigo: "5-3", titulo: "Chefe Final · Carga Específica e/m", desc: "Determinação de e/m, variação de Ua e a invariância da constante do elétron.", emblema: "velocidade", jogoUrl: "simulações e jogos/filtro-wien/jogo.html" }
+        { id: "mundo03-fase1", codigo: "5-1", titulo: "Slot de Jogo 1 · Em preparação", desc: "Espaço reservado para o primeiro jogo deste mundo.", emblema: "franjas", jogoUrl: null },
+        { id: "mundo03-fase2", codigo: "5-2", titulo: "Slot de Jogo 2 · Em preparação", desc: "Espaço reservado para o segundo jogo deste mundo.", emblema: "engrenagem", jogoUrl: null },
+        { id: "mundo03-fase3", codigo: "5-3", titulo: "Slot de Jogo 3 · Em preparação", desc: "Espaço reservado para o terceiro jogo deste mundo.", emblema: "onda", jogoUrl: null }
       ]
     },
     {
       numero: 6,
+      rodada: 2,
       rotulo: "MUNDO 06",
-      curto: "MUNDO 6",
+      curto: "R2 · MUNDO 6",
       atalho: "M6",
       id: "mundo06-stefan-boltzmann",
+      minigameId: "stefan-boltzmann",
+      experimentoId: "lei-stefan-boltzmann",
+      simuladorUrl: "simulações e jogos/stefan-boltzmann/index.html",
+      experimentoUrl: "experimentos.html?id=lei-stefan-boltzmann",
       categoria: "RADIAÇÃO TÉRMICA",
-      cor: "#f97316",
+      cor: "#fb923c",
+      corClara: "#ea580c",
       titulo: "Lei de Stefan-Boltzmann",
       descricao: "Simulação interativa da radiação de corpo negro: meça a tensão na termopilha de Moll em função de T e de T⁴ − T₀⁴, investigue o equilíbrio radiativo e observe o efeito da janela de vidro.",
+      falaFoton: "Encerrando a <strong>Rodada 2</strong> com radiação de corpo negro! Teste o forno e a janela de vidro no simulador ou avance direto nas 3 fases para testar a lei <strong>T⁴</strong>.",
       tags: ["stefan-boltzmann", "corpo negro", "radiação"],
       fases: [
         { id: "mundo06-fase1", codigo: "6-1", titulo: "Equilíbrio Radiativo & Fluxo Líquido", desc: "Trocas térmicas em T = T₀, fluxo inverso (T < T₀) e papel da temperatura ambiente.", emblema: "forno", jogoUrl: "simulações e jogos/stefan-boltzmann/jogo.html" },
         { id: "mundo06-fase2", codigo: "6-2", titulo: "Desafios na Potência T⁴", desc: "Calibração prática do forno de corpo negro e da janela de vidro na bancada.", emblema: "potencia", jogoUrl: "simulações e jogos/stefan-boltzmann/jogo.html" },
         { id: "mundo06-fase3", codigo: "6-3", titulo: "Chefe Final · Janela de Vidro & Linearização", desc: "Absorção no infravermelho, fator T⁴ e significado físico do coeficiente angular.", emblema: "janela", jogoUrl: "simulações e jogos/stefan-boltzmann/jogo.html" }
       ]
+    },
+    /* ===================== RODADA 3 ===================== */
+    {
+      numero: 7,
+      rodada: 3,
+      rotulo: "MUNDO 07",
+      curto: "R3 · MUNDO 7",
+      atalho: "M7",
+      id: "mundo07-millikan",
+      minigameId: "millikan",
+      experimentoId: "gota-de-oleo-millikan",
+      simuladorUrl: "simulações e jogos/gota-de-oleo-millikan/index.html",
+      experimentoUrl: "experimentos.html?id=gota-de-oleo-millikan",
+      categoria: "FÍSICA ATÔMICA",
+      cor: "#facc15",
+      corClara: "#b45309",
+      titulo: "Determinação da Carga Elementar pelo Método da Gota de Óleo de Millikan",
+      descricao: "Experimento de Millikan em capacitor de placas paralelas: observe gotas de óleo carregadas sob campo elétrico, meça velocidades de queda e subida e verifique a quantização da carga elétrica q = n·e.",
+      falaFoton: "Bem-vindo à <strong>Rodada 3</strong>! Enquanto as fases do jogo de Millikan estão em preparação, você já pode equilibrar gotas de óleo no simulador e verificar a quantização da carga elétrica.",
+      tags: ["millikan", "gota de óleo", "carga elementar", "quantização"],
+      fases: [
+        { id: "mundo07-fase1", codigo: "7-1", titulo: "Slot de Jogo 1 · Método da Flutuação", desc: "Espaço reservado para o primeiro jogo deste mundo: equilíbrio da gota de óleo no campo elétrico e velocidade de queda v₁.", emblema: "gota", jogoUrl: null },
+        { id: "mundo07-fase2", codigo: "7-2", titulo: "Slot de Jogo 2 · Queda e Subida", desc: "Espaço reservado para o segundo jogo deste mundo: medição dos tempos de queda e subida e correção do atrito de Stokes.", emblema: "capacitor", jogoUrl: null },
+        { id: "mundo07-fase3", codigo: "7-3", titulo: "Slot de Jogo 3 · Quantização da Carga", desc: "Espaço reservado para o terceiro jogo deste mundo: distribuição de frequências e determinação da carga elementar e.", emblema: "histograma", jogoUrl: null }
+      ]
+    },
+    {
+      numero: 8,
+      rodada: 3,
+      rotulo: "MUNDO 08",
+      curto: "R3 · MUNDO 8",
+      atalho: "M8",
+      id: "mundo08-cubo-leslie",
+      minigameId: "cubo-de-leslie",
+      experimentoId: "cubo-de-leslie",
+      simuladorUrl: "simulações e jogos/cubo-de-leslie/index.html",
+      experimentoUrl: "experimentos.html?id=cubo-de-leslie",
+      categoria: "RADIAÇÃO TÉRMICA",
+      cor: "#fb923c",
+      corClara: "#ea580c",
+      titulo: "Confirmando as leis da radiação com o cubo de Leslie",
+      descricao: "Estudo comparativo da emissão térmica das quatro superfícies do cubo de Leslie (preta, branca, metálica fosca e metálica polida) com termopilha de Moll para confirmar as leis de Kirchhoff e Stefan-Boltzmann.",
+      falaFoton: "O jogo do Cubo de Leslie está em preparação, mas o simulador interativo já está liberado para você comparar as 4 faces com a termopilha de Moll e confirmar a lei de Kirchhoff.",
+      tags: ["cubo de leslie", "kirchhoff", "stefan-boltzmann", "termopilha"],
+      fases: [
+        { id: "mundo08-fase1", codigo: "8-1", titulo: "Slot de Jogo 1 · Faces & Emissividade", desc: "Espaço reservado para o primeiro jogo deste mundo: comparação da radiação emitida pelas diferentes faces do cubo.", emblema: "cubo", jogoUrl: null },
+        { id: "mundo08-fase2", codigo: "8-2", titulo: "Slot de Jogo 2 · Termopilha de Moll", desc: "Espaço reservado para o segundo jogo deste mundo: medição da tensão térmica U durante o resfriamento da água.", emblema: "termopilha", jogoUrl: null },
+        { id: "mundo08-fase3", codigo: "8-3", titulo: "Slot de Jogo 3 · Kirchhoff & T⁴", desc: "Espaço reservado para o terceiro jogo deste mundo: ajuste linear U × (T⁴ − T₀⁴) e comportamento de corpos cinzentos.", emblema: "espectro", jogoUrl: null }
+      ]
+    },
+    {
+      numero: 9,
+      rodada: 3,
+      rotulo: "MUNDO 09",
+      curto: "R3 · MUNDO 9",
+      atalho: "M9",
+      id: "mundo09-manto-radioativo",
+      minigameId: "geiger-muller",
+      experimentoId: "geiger-muller-radiacao",
+      simuladorUrl: "simulações e jogos/geiger-muller-radiacao/index.html",
+      experimentoUrl: "experimentos.html?id=geiger-muller-radiacao",
+      categoria: "FÍSICA NUCLEAR",
+      cor: "#22c55e",
+      corClara: "#15803d",
+      titulo: "Detecção da radiação emitida por um manto de gás radioativo",
+      descricao: "Detecção de radiação ionizante com tubo Geiger-Müller: determine taxas de pulsos em função do tempo, meça a radiação de fundo N₀, teste diafragmas de chumbo e mapeie a distribuição angular.",
+      falaFoton: "Último mundo da <strong>Rodada 3</strong>! Enquanto as fases do desafio de Geiger-Müller ficam prontas, abra o simulador para medir radiação de fundo N₀, testar blindagens e mapear ângulos.",
+      tags: ["geiger-müller", "radioatividade", "radiação de fundo", "manto de gás"],
+      fases: [
+        { id: "mundo09-fase1", codigo: "9-1", titulo: "Slot de Jogo 1 · Pulsos & Fundo N₀", desc: "Espaço reservado para o primeiro jogo deste mundo: contagem de pulsos N × t e distinção da radiação de fundo.", emblema: "geiger", jogoUrl: null },
+        { id: "mundo09-fase2", codigo: "9-2", titulo: "Slot de Jogo 2 · Blindagem & Diafragmas", desc: "Espaço reservado para o segundo jogo deste mundo: atenuação com chumbo e relação entre área do diafragma e taxa de pulsos.", emblema: "diafragma", jogoUrl: null },
+        { id: "mundo09-fase3", codigo: "9-3", titulo: "Slot de Jogo 3 · Distribuição Angular", desc: "Espaço reservado para o terceiro jogo deste mundo: mapeamento da emissão radioativa em diferentes ângulos.", emblema: "angular", jogoUrl: null }
+      ]
     }
   ];
 
-  /* Mapeamento de tema/id do minigame -> metadados oficiais de mundo */
+  /* Mapeamento de tema/id do minigame ou experimento -> metadados oficiais de mundo */
   var TEMA_PARA_MUNDO_ID = {
     "planck": "mundo01-fotoeletrico",
     "fotoeletrico": "mundo01-fotoeletrico",
     "mundo01-fotoeletrico": "mundo01-fotoeletrico",
     "thomson": "mundo02-deflexao",
     "deflexao": "mundo02-deflexao",
+    "deflexao-eletrons-campos": "mundo02-deflexao",
     "mundo02-deflexao": "mundo02-deflexao",
     "michelson": "mundo03-michelson",
+    "interferometro-michelson": "mundo03-michelson",
     "mundo03-michelson": "mundo03-michelson",
     "carga-especifica": "mundo04-carga-especifica",
     "carga_especifica": "mundo04-carga-especifica",
+    "carga-especifica-eletron": "mundo04-carga-especifica",
     "mundo04-carga-especifica": "mundo04-carga-especifica",
     "filtro-wien": "mundo05-filtro-wien",
+    "filtro-wien-carga-especifica": "mundo05-filtro-wien",
     "wien": "mundo05-filtro-wien",
     "mundo05-filtro-wien": "mundo05-filtro-wien",
     "stefan-boltzmann": "mundo06-stefan-boltzmann",
+    "lei-stefan-boltzmann": "mundo06-stefan-boltzmann",
     "stefan": "mundo06-stefan-boltzmann",
-    "mundo06-stefan-boltzmann": "mundo06-stefan-boltzmann"
+    "mundo06-stefan-boltzmann": "mundo06-stefan-boltzmann",
+    "millikan": "mundo07-millikan",
+    "gota-de-oleo": "mundo07-millikan",
+    "gota-de-oleo-millikan": "mundo07-millikan",
+    "mundo01-millikan": "mundo07-millikan",
+    "mundo07-millikan": "mundo07-millikan",
+    "leslie": "mundo08-cubo-leslie",
+    "cubo-de-leslie": "mundo08-cubo-leslie",
+    "mundo02-cubo-leslie": "mundo08-cubo-leslie",
+    "mundo08-cubo-leslie": "mundo08-cubo-leslie",
+    "geiger": "mundo09-manto-radioativo",
+    "geiger-muller": "mundo09-manto-radioativo",
+    "geiger-muller-radiacao": "mundo09-manto-radioativo",
+    "radioatividade": "mundo09-manto-radioativo",
+    "manto-radioativo": "mundo09-manto-radioativo",
+    "mundo03-manto-radioativo": "mundo09-manto-radioativo",
+    "mundo09-manto-radioativo": "mundo09-manto-radioativo"
   };
 
   function resolverMundoPorTema(tema) {
@@ -160,27 +299,35 @@
     for (var i = 0; i < MUNDOS_PADRAO.length; i++) {
       if (MUNDOS_PADRAO[i].id === idAlvo) return MUNDOS_PADRAO[i];
     }
-    return MUNDOS_PADRAO[1]; // Fallback: Tubo de Thomson
+    return MUNDOS_PADRAO[0]; // Fallback: Tubo de Thomson (M1)
   }
 
   /* ============================================================================
-     2. UTILITÁRIOS SEGUROS (CLONAGEM, ESCAPE, HASH E TEMA)
+     2. UTILITÁRIOS SEGUROS (CLONAGEM, ESCAPE, HASH, TEMA E PERMISSÃO ADM)
      ============================================================================ */
   function clonarMundos(lista) {
     return lista.map(function (m, idx) {
       var numero = typeof m.numero === "number" ? m.numero : idx + 1;
+      var rodada = typeof m.rodada === "number" ? m.rodada : Math.floor(idx / 3) + 1;
       var pad = String(numero).padStart(2, "0");
       var fasesOriginais = Array.isArray(m.fases) ? m.fases : [];
       return {
         numero: numero,
+        rodada: rodada,
         rotulo: m.rotulo || "MUNDO " + pad,
-        curto: m.curto || "MUNDO " + numero,
+        curto: m.curto || "R" + rodada + " · MUNDO " + numero,
         atalho: m.atalho || "M" + numero,
         id: m.id || "mundo-" + pad,
+        minigameId: m.minigameId || null,
+        experimentoId: m.experimentoId || null,
+        simuladorUrl: m.simuladorUrl || null,
+        experimentoUrl: m.experimentoUrl || null,
         categoria: m.categoria || "FÍSICA MODERNA",
         cor: m.cor || "#38bdf8",
+        corClara: m.corClara || m.cor || "#0284c7",
         titulo: m.titulo || "Mundo " + numero,
         descricao: m.descricao || "",
+        falaFoton: m.falaFoton || "",
         tags: Array.isArray(m.tags) ? m.tags.slice() : [],
         fases: fasesOriginais.map(function (f, fIdx) {
           return {
@@ -207,6 +354,54 @@
 
   function temaEhClaro() {
     return document.documentElement.dataset.tema === "claro";
+  }
+
+  function ehModoAdm() {
+    try {
+      return Boolean(global.LabPerfil && typeof global.LabPerfil.ehModoDev === "function" && global.LabPerfil.ehModoDev());
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function simulacaoMundoConcluida(m) {
+    if (!m || !m.experimentoId) return false;
+    try {
+      return Boolean(global.LabEstrelas && typeof global.LabEstrelas.simulacaoConcluida === "function" && global.LabEstrelas.simulacaoConcluida(m.experimentoId));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function mundoTemJogoAtivo(m) {
+    return Boolean(m && Array.isArray(m.fases) && m.fases.some(function (f) { return Boolean(f && f.jogoUrl); }));
+  }
+
+  function corAtivaMundo(m) {
+    if (!m) return temaEhClaro() ? "#0284c7" : "#38bdf8";
+    return temaEhClaro() ? (m.corClara || m.cor || "#0284c7") : (m.cor || "#38bdf8");
+  }
+
+  function hexParaRgb(hex) {
+    var h = String(hex || "").replace("#", "").trim();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (h.length !== 6) return "56, 189, 248";
+    var n = parseInt(h, 16);
+    if (isNaN(n)) return "56, 189, 248";
+    return ((n >> 16) & 255) + ", " + ((n >> 8) & 255) + ", " + (n & 255);
+  }
+
+  function lerProgressoRealMinigames() {
+    try {
+      var raw = localStorage.getItem(MINIGAME_STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && parsed.experimentos) {
+          return parsed.experimentos;
+        }
+      }
+    } catch (_) {}
+    return {};
   }
 
   function atualizarHashURL(novoHash) {
@@ -448,13 +643,13 @@
       ".mq-row { position: relative; z-index: 3; display: grid; gap: 20px; align-items: center; height: 100%; padding: 40px 14px 12px; }",
 
       ".mq-island { position: relative; display: flex; flex-direction: column; width: 100%; padding: 0; border: none; background: transparent; color: inherit; cursor: pointer; outline: none; text-align: center; scroll-snap-align: center; transform: translateY(var(--wave-y, 0px)); }",
-      ".mq-island__body { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 13px 12px 12px; border-radius: 10px; border: 3px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-ilha-bg); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 9px 0 var(--mq-ilha-base), 0 12px 0 rgba(0,0,0,0.42); transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s ease, border-color 0.2s ease; animation: mqIslandFloat 5.2s ease-in-out infinite; animation-delay: var(--float-delay, 0s); }",
+      ".mq-island__body { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 13px 12px 12px; border-radius: 10px; border: 3px solid var(--mundo-cor, var(--mq-accent)); background: linear-gradient(180deg, rgba(var(--mundo-rgb, 56, 189, 248), 0.09) 0%, var(--mq-ilha-bg) 42%); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 0 18px rgba(var(--mundo-rgb, 56, 189, 248), 0.14), 0 9px 0 var(--mq-ilha-base), 0 12px 0 rgba(0,0,0,0.42); transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s ease, border-color 0.2s ease; animation: mqIslandFloat 5.2s ease-in-out infinite; animation-delay: var(--float-delay, 0s); }",
       "@keyframes mqIslandFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }",
 
-      ".mq-island.selecionado .mq-island__body, .mq-island:hover:not(.bloqueado) .mq-island__body, .mq-island:focus-visible:not(.bloqueado) .mq-island__body { transform: translateY(-6px); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 0 0 3px rgba(251,191,36,0.42), 0 14px 0 var(--mq-ilha-base), 0 18px 24px rgba(0,0,0,0.45); }",
+      ".mq-island.selecionado .mq-island__body, .mq-island:hover:not(.bloqueado) .mq-island__body, .mq-island:focus-visible:not(.bloqueado) .mq-island__body { transform: translateY(-6px); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 0 0 3px rgba(var(--mundo-rgb, 56, 189, 248), 0.48), 0 0 26px rgba(var(--mundo-rgb, 56, 189, 248), 0.26), 0 14px 0 var(--mq-ilha-base), 0 18px 24px rgba(0,0,0,0.45); }",
       ".mq-island.completo .mq-island__body { border-color: var(--mq-ouro-vivo); box-shadow: inset 0 3px 0 rgba(255,251,235,0.32), 0 0 0 2px rgba(251,191,36,0.45), 0 0 22px rgba(251,191,36,0.24), 0 9px 0 var(--mq-ilha-base); }",
       ".mq-island.bloqueado { cursor: not-allowed; }",
-      ".mq-island.bloqueado .mq-island__body { background: var(--mq-ilha-lock-bg); border-color: var(--mq-borda-forte); filter: saturate(0.25); opacity: 0.72; animation: none; }",
+      ".mq-island.bloqueado .mq-island__body { background: var(--mq-ilha-lock-bg); border-color: var(--mq-borda-forte); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 9px 0 var(--mq-ilha-base), 0 12px 0 rgba(0,0,0,0.42); filter: saturate(0.25); opacity: 0.72; animation: none; }",
       ".mq-island.shake .mq-island__body, .mq-fase-card.shake { animation: mqShake 0.3s ease; }",
       "@keyframes mqShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }",
       "@keyframes mqFlowDash { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -22; } }",
@@ -467,7 +662,7 @@
       "[data-tema='claro'] .mq-island.completo .mq-island__plate { color: var(--mq-ouro); }",
       ".mq-diorama { width: 100%; height: 68px; border-radius: 6px; border: 2px solid var(--mq-borda-forte); background: rgba(8, 12, 20, 0.55); display: grid; place-items: center; overflow: hidden; }",
       "[data-tema='claro'] .mq-diorama { background: rgba(24, 38, 58, 0.06); }",
-      ".mq-island__titulo { margin: 0; font-family: var(--mq-font-pixel); font-size: 1.06rem; font-weight: 700; line-height: 1.2; color: var(--mq-txt); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em; }",
+      ".mq-island__titulo { margin: 0; font-family: var(--mq-font-pixel); font-size: 0.92rem; font-weight: 700; line-height: 1.24; color: var(--mq-txt); flex: 1; display: flex; align-items: center; justify-content: center; text-wrap: balance; }",
       ".mq-stars-group { display: flex; align-items: center; justify-content: center; gap: 5px; }",
       ".mq-island__meta { font-family: var(--mq-font-pixel); font-size: 0.94rem; font-weight: 700; color: var(--mq-ouro-vivo); }",
       "[data-tema='claro'] .mq-island__meta { color: var(--mq-ouro); }",
@@ -481,11 +676,12 @@
       ".mq-submapa__nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }",
       ".mq-submapa__crumb { font-family: var(--mq-font-pixel); font-size: 1.12rem; font-weight: 700; letter-spacing: 0.05em; color: var(--mundo-cor, var(--mq-accent)); }",
       ".mq-submapa__nav-dir { display: flex; gap: 8px; flex-wrap: wrap; }",
-      ".mq-submapa__banner { display: grid; grid-template-columns: 184px 1fr auto; gap: 20px; align-items: center; padding: 16px 20px; border-radius: 10px; border: 3px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-ilha-bg); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 7px 0 var(--mq-ilha-base); }",
+      ".mq-submapa__banner { display: grid; grid-template-columns: 184px 1fr auto; gap: 20px; align-items: center; padding: 16px 20px; border-radius: 10px; border: 3px solid var(--mundo-cor, var(--mq-accent)); background: linear-gradient(135deg, rgba(var(--mundo-rgb, 56, 189, 248), 0.11) 0%, var(--mq-ilha-bg) 54%); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 0 28px -8px rgba(var(--mundo-rgb, 56, 189, 248), 0.34), 0 7px 0 var(--mq-ilha-base); }",
       ".mq-submapa__diorama { width: 100%; height: 96px; border-radius: 8px; border: 2px solid var(--mq-borda-forte); background: rgba(8,12,20,0.58); display: grid; place-items: center; }",
       "[data-tema='claro'] .mq-submapa__diorama { background: rgba(24,38,58,0.06); }",
-      ".mq-submapa__eyebrow { display: block; font-family: var(--mq-font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }",
-      ".mq-submapa__titulo { margin: 2px 0 6px; font-family: var(--mq-font-pixel); font-size: clamp(1.32rem, 2.3vw, 1.72rem); font-weight: 700; line-height: 1.15; color: var(--mq-txt); }",
+      ".mq-submapa__eyebrow { display: block; font-family: var(--mq-font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; color: var(--mundo-cor, var(--mq-accent)); }",
+      ".mq-submapa__titulo { margin: 2px 0 6px; font-family: var(--mq-font-pixel); font-size: clamp(1.32rem, 2.3vw, 1.72rem); font-weight: 700; line-height: 1.15; color: var(--mq-txt); text-shadow: 0 2px 14px rgba(var(--mundo-rgb, 56, 189, 248), 0.24); }",
+      "[data-tema='claro'] .mq-submapa__titulo { text-shadow: none; }",
       ".mq-submapa__desc { margin: 0 0 8px; font-size: 0.88rem; line-height: 1.5; color: var(--mq-txt-2); }",
       ".mq-submapa__tags { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--mq-font-mono); font-size: 0.7rem; color: var(--mq-muted); }",
       ".mq-submapa__score { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 16px; border-radius: 8px; border: 2px solid var(--mq-ouro-borda); background: var(--mq-ouro-suave); min-width: 128px; }",
@@ -499,12 +695,12 @@
       ".mq-submapa-track-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }",
       ".mq-submapa-foton { position: absolute; width: 54px; height: 54px; z-index: 6; pointer-events: none; transform: translate(-50%, -100%); transition: left 0.4s cubic-bezier(0.22,1,0.36,1), top 0.4s cubic-bezier(0.22,1,0.36,1); }",
 
-      ".mq-fase-card { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 16px 15px 15px; border-radius: 10px; border: 3px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-ilha-bg); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 8px 0 var(--mq-ilha-base), 0 12px 0 rgba(0,0,0,0.35); transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; height: 100%; cursor: pointer; }",
-      ".mq-fase-card.foco-fase:not(.bloqueado), .mq-fase-card:hover:not(.bloqueado) { transform: translateY(-5px); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 0 0 2px rgba(251,191,36,0.45), 0 12px 0 var(--mq-ilha-base), 0 18px 24px rgba(0,0,0,0.4); }",
+      ".mq-fase-card { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 16px 15px 15px; border-radius: 10px; border: 3px solid var(--mundo-cor, var(--mq-accent)); background: linear-gradient(180deg, rgba(var(--mundo-rgb, 56, 189, 248), 0.08) 0%, var(--mq-ilha-bg) 42%); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 0 18px rgba(var(--mundo-rgb, 56, 189, 248), 0.14), 0 8px 0 var(--mq-ilha-base), 0 12px 0 rgba(0,0,0,0.35); transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; height: 100%; cursor: pointer; }",
+      ".mq-fase-card.foco-fase:not(.bloqueado), .mq-fase-card:hover:not(.bloqueado) { transform: translateY(-5px); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 0 0 2.5px rgba(var(--mundo-rgb, 56, 189, 248), 0.50), 0 0 24px rgba(var(--mundo-rgb, 56, 189, 248), 0.24), 0 12px 0 var(--mq-ilha-base), 0 18px 24px rgba(0,0,0,0.4); }",
       ".mq-fase-card.completa { border-color: var(--mq-ouro-vivo); }",
-      ".mq-fase-card.bloqueado { background: var(--mq-ilha-lock-bg); border-color: var(--mq-borda-forte); filter: saturate(0.25); opacity: 0.72; cursor: not-allowed; }",
+      ".mq-fase-card.bloqueado { background: var(--mq-ilha-lock-bg); border-color: var(--mq-borda-forte); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 8px 0 var(--mq-ilha-base), 0 12px 0 rgba(0,0,0,0.35); filter: saturate(0.25); opacity: 0.72; cursor: not-allowed; }",
       ".mq-fase-card.recem-desb { animation: mqUnlockPop 0.75s cubic-bezier(0.22,1,0.36,1); }",
-      "@keyframes mqUnlockPop { 0%{transform:scale(0.92);box-shadow:0 0 0 0 rgba(251,191,36,0.85)} 50%{transform:scale(1.04);box-shadow:0 0 0 14px rgba(251,191,36,0)} 100%{transform:scale(1)} }",
+      "@keyframes mqUnlockPop { 0%{transform:scale(0.92);box-shadow:0 0 0 0 rgba(var(--mundo-rgb, 251, 191, 36), 0.85)} 50%{transform:scale(1.04);box-shadow:0 0 0 14px rgba(var(--mundo-rgb, 251, 191, 36), 0)} 100%{transform:scale(1)} }",
 
       ".mq-fase-card__badge { font-family: var(--mq-font-pixel); font-size: 1rem; font-weight: 700; letter-spacing: 0.06em; padding: 4px 12px; border-radius: 4px; border: 2px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-bg-item); color: var(--mundo-cor, var(--mq-accent)); }",
       ".mq-fase-card.completa .mq-fase-card__badge { border-color: var(--mq-ouro-vivo); color: var(--mq-ouro-vivo); }",
@@ -565,7 +761,7 @@
       ".mq-modal-backdrop { position: fixed; inset: 0; z-index: 900; background: var(--mq-bg-backdrop); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); display: grid; place-items: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; font-family: var(--mq-font-sans); color: var(--mq-txt); }",
       ".mq-modal-backdrop.aberto { opacity: 1; pointer-events: auto; }",
       ".mq-modal-backdrop[hidden] { display: none; }",
-      ".mq-fase-modal { width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; border-radius: 12px; border: 3px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-bg-elevado); box-shadow: inset 0 2px 0 var(--mq-pixel-bevel), 0 10px 0 var(--mq-pixel-sombra), var(--mq-sombra-modal); padding: 24px 26px 22px; transform: translateY(10px) scale(0.98); transition: transform 0.22s ease; }",
+      ".mq-fase-modal { width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; border-radius: 12px; border: 3px solid var(--mundo-cor, var(--mq-accent)); background: var(--mq-bg-elevado); box-shadow: inset 0 2px 0 var(--mq-pixel-bevel), 0 0 32px -8px rgba(var(--mundo-rgb, 56, 189, 248), 0.30), 0 10px 0 var(--mq-pixel-sombra), var(--mq-sombra-modal); padding: 24px 26px 22px; transform: translateY(10px) scale(0.98); transition: transform 0.22s ease; }",
       ".mq-modal-backdrop.aberto .mq-fase-modal { transform: translateY(0) scale(1); }",
       ".mq-fase-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; }",
       ".mq-fase-modal__tag { display: block; font-family: var(--mq-font-pixel); font-size: 1.02rem; font-weight: 700; letter-spacing: 0.06em; color: var(--mundo-cor, var(--mq-accent)); margin-bottom: 4px; }",
@@ -582,9 +778,19 @@
       ".mq-fase-modal__stars-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 12px 16px; border-radius: 8px; border: 2px solid var(--mq-borda-forte); background: var(--mq-bg-item); margin-bottom: 16px; }",
       ".mq-fase-modal__stars { display: flex; align-items: center; gap: 10px; }",
       ".mq-star-preview-ctrl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-family: var(--mq-font-mono); font-size: 0.71rem; color: var(--mq-muted); }",
+      ".mq-star-preview-ctrl[hidden] { display: none !important; }",
       ".mq-star-preview-btn { padding: 4px 10px; border-radius: 4px; border: 1.5px solid var(--mq-borda-forte); background: var(--mq-bg-card); color: var(--mq-txt-2); font-family: var(--mq-font-pixel); font-size: 0.94rem; font-weight: 700; cursor: pointer; }",
       ".mq-star-preview-btn.ativo { border-color: var(--mq-ouro-vivo); background: var(--mq-ouro-vivo); color: #1c1204; }",
       ".mq-fase-modal__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }",
+      ".mq-adm-ctrl { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 8px; border-radius: 6px; border: 1px dashed rgba(245,158,11,0.5); background: rgba(245,158,11,0.08); }",
+      ".mq-adm-ctrl[hidden] { display: none !important; }",
+      ".mq-adm-badge { font-family: var(--mq-font-mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; color: var(--mq-ouro-vivo); padding: 2px 6px; border-radius: 4px; background: rgba(245,158,11,0.16); }",
+      "[data-tema='claro'] .mq-adm-badge { color: var(--mq-ouro); }",
+      ".mq-sim-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-family: var(--mq-font-mono); font-size: 0.64rem; font-weight: 600; color: #34d399; background: rgba(16,185,129,0.14); border: 1px solid rgba(52,211,153,0.35); margin-top: 2px; }",
+      "[data-tema='claro'] .mq-sim-pill { color: #047857; background: rgba(16,185,129,0.12); border-color: rgba(4,120,87,0.3); }",
+      ".mq-submapa__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }",
+      ".mq-submapa__foton-card { margin-bottom: 18px; }",
+      ".mq-catalogo__acoes { display: flex; flex-direction: column; gap: 6px; width: 100%; }",
 
       /* Toast de aviso */
       ".mq-toast-msg { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px); z-index: 950; padding: 10px 18px; border-radius: 6px; border: 2px solid var(--mq-ouro-vivo); background: var(--mq-bg-elevado); color: var(--mq-ouro-vivo); font-family: var(--mq-font-pixel); font-size: 1rem; font-weight: 700; box-shadow: 0 6px 0 var(--mq-pixel-sombra); opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }",
@@ -775,6 +981,56 @@
         "</svg>"
       );
     }
+    if (mundoId === "mundo07-millikan" || mundoId === "mundo01-millikan") {
+      return (
+        '<svg class="mq-px-svg" width="132" height="64" viewBox="0 0 33 16">' +
+          '<rect x="5" y="2" width="23" height="2" fill="#fbbf24"/>' +
+          '<rect x="5" y="12" width="23" height="2" fill="#94a3b8"/>' +
+          '<rect x="8" y="5" width="1" height="6" fill="' + cor + '" opacity="0.45"/>' +
+          '<rect x="24" y="5" width="1" height="6" fill="' + cor + '" opacity="0.45"/>' +
+          '<rect x="15" y="6" width="3" height="3" fill="#fde68a"/>' +
+          '<rect x="16" y="7" width="1" height="1" fill="#ffffff"/>' +
+          '<rect x="11" y="9" width="2" height="2" fill="' + cor + '"/>' +
+          '<rect x="20" y="5" width="2" height="2" fill="' + cor + '"/>' +
+          '<rect x="16" y="4" width="1" height="1" fill="#38bdf8"/>' +
+          '<rect x="16" y="10" width="1" height="1" fill="#f87171"/>' +
+        "</svg>"
+      );
+    }
+    if (mundoId === "mundo08-cubo-leslie" || mundoId === "mundo02-cubo-leslie") {
+      return (
+        '<svg class="mq-px-svg" width="132" height="64" viewBox="0 0 33 16">' +
+          '<rect x="3" y="3" width="9" height="10" fill="#1e293b" stroke="' + cor + '" stroke-width="1"/>' +
+          '<rect x="4" y="4" width="4" height="8" fill="#0f172a"/>' +
+          '<rect x="8" y="4" width="3" height="8" fill="#e2e8f0"/>' +
+          '<rect x="6" y="1" width="3" height="2" fill="#94a3b8"/>' +
+          '<rect x="14" y="5" width="3" height="1" fill="' + cor + '"/>' +
+          '<rect x="17" y="6" width="3" height="1" fill="#fde68a"/>' +
+          '<rect x="14" y="8" width="4" height="1" fill="' + cor + '"/>' +
+          '<rect x="18" y="9" width="2" height="1" fill="#fde68a"/>' +
+          '<rect x="14" y="11" width="3" height="1" fill="' + cor + '"/>' +
+          '<rect x="23" y="4" width="2" height="8" fill="#fbbf24"/>' +
+          '<rect x="25" y="5" width="5" height="6" fill="#64748b"/>' +
+          '<rect x="26" y="6" width="3" height="4" fill="#0f172a"/>' +
+        "</svg>"
+      );
+    }
+    if (mundoId === "mundo09-manto-radioativo" || mundoId === "mundo03-manto-radioativo") {
+      return (
+        '<svg class="mq-px-svg" width="132" height="64" viewBox="0 0 33 16">' +
+          '<rect x="4" y="4" width="6" height="8" fill="#dcfce7" stroke="' + cor + '" stroke-width="1"/>' +
+          '<rect x="6" y="6" width="2" height="4" fill="' + cor + '"/>' +
+          '<rect x="12" y="5" width="2" height="1" fill="#fde047"/>' +
+          '<rect x="15" y="7" width="3" height="1" fill="' + cor + '"/>' +
+          '<rect x="12" y="10" width="2" height="1" fill="#86efac"/>' +
+          '<rect x="19" y="5" width="2" height="6" fill="#94a3b8"/>' +
+          '<rect x="21" y="4" width="9" height="8" fill="#334155" stroke="' + cor + '" stroke-width="1"/>' +
+          '<rect x="23" y="6" width="5" height="4" fill="#0f172a"/>' +
+          '<rect x="24" y="7" width="1" height="2" fill="' + cor + '"/>' +
+          '<rect x="26" y="7" width="1" height="2" fill="#fde047"/>' +
+        "</svg>"
+      );
+    }
     return (
       '<svg class="mq-px-svg" width="132" height="64" viewBox="0 0 33 16">' +
         '<rect x="3" y="4" width="8" height="8" fill="#ea580c"/>' +
@@ -808,7 +1064,16 @@
       velocidade: '<rect x="2" y="10" width="12" height="2" fill="' + cor + '"/><rect x="4" y="6" width="8" height="2" fill="#fbbf24"/><rect x="6" y="3" width="4" height="2" fill="#fde68a"/>',
       forno: '<rect x="3" y="3" width="10" height="10" fill="#ea580c"/><rect x="5" y="5" width="6" height="6" fill="#fb923c"/><rect x="6" y="6" width="4" height="4" fill="#fef08a"/>',
       potencia: '<rect x="2" y="12" width="12" height="1" fill="#94a3b8"/><rect x="4" y="10" width="2" height="2" fill="' + cor + '"/><rect x="7" y="7" width="2" height="5" fill="#fbbf24"/><rect x="10" y="3" width="2" height="9" fill="#fde68a"/>',
-      janela: '<rect x="3" y="2" width="3" height="12" fill="#93c5fd"/><rect x="7" y="6" width="4" height="1" fill="' + cor + '"/><rect x="7" y="9" width="4" height="1" fill="#fbbf24"/><rect x="12" y="4" width="2" height="8" fill="#64748b"/>'
+      janela: '<rect x="3" y="2" width="3" height="12" fill="#93c5fd"/><rect x="7" y="6" width="4" height="1" fill="' + cor + '"/><rect x="7" y="9" width="4" height="1" fill="#fbbf24"/><rect x="12" y="4" width="2" height="8" fill="#64748b"/>',
+      gota: '<rect x="7" y="2" width="2" height="2" fill="' + cor + '"/><rect x="6" y="4" width="4" height="3" fill="' + cor + '"/><rect x="5" y="7" width="6" height="4" fill="#fbbf24"/><rect x="6" y="11" width="4" height="2" fill="#fbbf24"/><rect x="7" y="8" width="2" height="2" fill="#fffbeb"/>',
+      capacitor: '<rect x="2" y="3" width="12" height="2" fill="#fbbf24"/><rect x="2" y="11" width="12" height="2" fill="#94a3b8"/><rect x="7" y="6" width="2" height="2" fill="' + cor + '"/><rect x="7" y="8" width="2" height="2" fill="#fde68a"/>',
+      histograma: '<rect x="2" y="13" width="12" height="1" fill="#94a3b8"/><rect x="3" y="9" width="2" height="4" fill="' + cor + '"/><rect x="6" y="5" width="2" height="8" fill="#fbbf24"/><rect x="9" y="7" width="2" height="6" fill="' + cor + '"/><rect x="12" y="10" width="2" height="3" fill="#fde68a"/>',
+      cubo: '<rect x="3" y="3" width="10" height="10" fill="none" stroke="' + cor + '" stroke-width="1"/><rect x="4" y="4" width="4" height="8" fill="#1e293b"/><rect x="8" y="4" width="4" height="8" fill="#f8fafc"/><rect x="6" y="1" width="4" height="2" fill="#fbbf24"/>',
+      termopilha: '<rect x="2" y="6" width="4" height="4" fill="' + cor + '"/><rect x="6" y="7" width="3" height="2" fill="#fbbf24"/><rect x="9" y="4" width="5" height="8" fill="#64748b"/><rect x="10" y="5" width="3" height="6" fill="#0f172a"/>',
+      espectro: '<rect x="2" y="12" width="12" height="1" fill="#94a3b8"/><rect x="3" y="10" width="2" height="2" fill="' + cor + '"/><rect x="6" y="7" width="2" height="5" fill="#fbbf24"/><rect x="9" y="4" width="2" height="8" fill="#fde68a"/><rect x="12" y="2" width="2" height="10" fill="' + cor + '"/>',
+      geiger: '<rect x="2" y="4" width="12" height="8" fill="none" stroke="' + cor + '" stroke-width="1"/><rect x="4" y="6" width="2" height="4" fill="' + cor + '"/><rect x="7" y="7" width="2" height="3" fill="#fde047"/><rect x="10" y="5" width="2" height="5" fill="' + cor + '"/>',
+      diafragma: '<rect x="3" y="2" width="10" height="12" fill="#475569"/><rect x="6" y="6" width="4" height="4" fill="#0f172a"/><rect x="7" y="7" width="2" height="2" fill="' + cor + '"/>',
+      angular: '<rect x="7" y="11" width="2" height="2" fill="#fde047"/><rect x="7" y="3" width="2" height="7" fill="' + cor + '"/><rect x="3" y="5" width="2" height="2" fill="' + cor + '"/><rect x="5" y="8" width="2" height="2" fill="' + cor + '"/><rect x="11" y="5" width="2" height="2" fill="' + cor + '"/><rect x="9" y="8" width="2" height="2" fill="' + cor + '"/>'
     };
     return '<svg class="mq-px-svg" width="48" height="48" viewBox="0 0 16 16" aria-hidden="true">' + (mapa[tipo] || mapa.orbita) + "</svg>";
   }
@@ -915,16 +1180,18 @@
       '    <button type="button" id="mq-fm-fechar" class="mq-fase-modal__fechar" aria-label="Fechar modal">×</button>',
       "  </div>",
       '  <div id="slot-jogo">',
-      '    <svg class="mq-px-svg" width="54" height="54" viewBox="0 0 16 16" aria-hidden="true">',
-      '      <rect x="2" y="5" width="12" height="7" fill="var(--mq-borda-forte)"/>',
-      '      <rect x="3" y="6" width="10" height="5" fill="var(--mq-bg-card)"/>',
-      '      <rect x="4" y="8" width="3" height="1" fill="var(--mq-ouro-vivo)"/>',
-      '      <rect x="5" y="7" width="1" height="3" fill="var(--mq-ouro-vivo)"/>',
-      '      <rect x="10" y="7" width="1" height="1" fill="var(--mq-accent)"/>',
-      '      <rect x="11" y="9" width="1" height="1" fill="var(--mq-ouro-vivo)"/>',
-      "    </svg>",
-      '    <p class="mq-slot-jogo__titulo">Espaço reservado para o jogo (16:9)</p>',
-      '    <p class="mq-slot-jogo__desc">Área <strong>#slot-jogo</strong> pronta para integrar o canvas, iframe ou componente futuro desta fase.</p>',
+      '    <div id="mq-slot-jogo-body">',
+      '      <svg class="mq-px-svg" width="54" height="54" viewBox="0 0 16 16" aria-hidden="true">',
+      '        <rect x="2" y="5" width="12" height="7" fill="var(--mq-borda-forte)"/>',
+      '        <rect x="3" y="6" width="10" height="5" fill="var(--mq-bg-card)"/>',
+      '        <rect x="4" y="8" width="3" height="1" fill="var(--mq-ouro-vivo)"/>',
+      '        <rect x="5" y="7" width="1" height="3" fill="var(--mq-ouro-vivo)"/>',
+      '        <rect x="10" y="7" width="1" height="1" fill="var(--mq-accent)"/>',
+      '        <rect x="11" y="9" width="1" height="1" fill="var(--mq-ouro-vivo)"/>',
+      "      </svg>",
+      '      <p class="mq-slot-jogo__titulo">Espaço reservado para o jogo (16:9)</p>',
+      '      <p class="mq-slot-jogo__desc">Área <strong>#slot-jogo</strong> pronta para integrar o canvas, iframe ou componente futuro desta fase.</p>',
+      "    </div>",
       '    <div id="mq-fm-meta" class="mq-slot-jogo__meta"></div>',
       "  </div>",
       '  <div class="mq-fase-modal__stars-bar">',
@@ -954,7 +1221,8 @@
      ============================================================================ */
   function renderizarModoMinigame(host, opt) {
     var mundoBase = resolverMundoPorTema(opt.tema || opt.id);
-    var corMundo = mundoBase.cor || "#a855f7";
+    var corMundo = corAtivaMundo(mundoBase);
+    var corMundoRgb = hexParaRgb(corMundo);
     var listaMundos = Array.isArray(opt.mundos) ? opt.mundos : [];
     var estadoMundos = Array.isArray(opt.estadoMundos) ? opt.estadoMundos : [];
     var focoIdx = typeof opt.mundoAtivoIdx === "number" ? opt.mundoAtivoIdx : 0;
@@ -972,6 +1240,7 @@
     var temTourNoTopo = !!document.getElementById("mg-btn-tour");
     var temResetNoTopo = !!document.getElementById("mg-btn-reiniciar");
     var acoesTopo = [];
+    acoesTopo.push('<a class="mq-px-btn" href="../../mapa-mundos.html#mundo-' + mundoBase.numero + '" title="Ver todos os 9 mundos do laboratório">🗺️ Mapa Geral</a>');
     if (!temTourNoTopo && typeof opt.aoAbrirTour === "function") {
       acoesTopo.push('<button type="button" class="mq-px-btn" id="mg-btn-tour">Explicando o jogo</button>');
     }
@@ -989,6 +1258,8 @@
     var modoLivre = !!opt.modoLivre;
 
     function montarFasesHTML() {
+      corMundo = corAtivaMundo(mundoBase);
+      corMundoRgb = hexParaRgb(corMundo);
       return listaMundos.map(function (m, idx) {
         var st = estadoMundos[idx] || { desbloqueado: idx === 0, concluido: false, feitas: 0, total: (m.missoes || []).length, estrelas: 0 };
         var desb = !!st.desbloqueado;
@@ -1016,7 +1287,7 @@
             (!desb ? "bloqueado " : "") +
             (idx === focoIdx ? "foco-fase " : "") +
             (recem ? "recem-desb" : "") +
-            '" data-mq-fidx="' + idx + '" tabindex="' + (desb ? "0" : "-1") + '" style="--mundo-cor:' + escaparHTML(corMundo) + '">' +
+            '" data-mq-fidx="' + idx + '" tabindex="' + (desb ? "0" : "-1") + '" style="--mundo-cor:' + escaparHTML(corMundo) + ';--mundo-rgb:' + escaparHTML(corMundoRgb) + '">' +
             '<span class="mq-fase-card__badge">FASE ' + escaparHTML(codigo) + "</span>" +
             '<div class="mq-fase-card__emblema">' + (desb ? emblemaFaseSVG(emblema, corMundo) : pixelCadeadoSVG(34)) + "</div>" +
             '<div class="mq-fase-card__stars" aria-label="' + est + ' de 3 estrelas">' + stars + "</div>" +
@@ -1033,7 +1304,7 @@
       '<section class="mq-shell" id="mg-mapa-quantico" aria-label="Mapa Quântico de Fases">',
       '  <div class="mq-topbar">',
       '    <div class="mq-topbar__info">',
-      '      <span class="mq-topbar__kicker">🧭 ' + escaparHTML(mundoBase.rotulo + " · " + (opt.titulo || mundoBase.titulo)) + (modoLivre ? ' · 🔓 Modo Livre' : '') + "</span>",
+      '      <span class="mq-topbar__kicker">🧭 ' + escaparHTML((mundoBase.rodada ? "RODADA " + mundoBase.rodada + " · " : "") + mundoBase.rotulo + " · " + (opt.titulo || mundoBase.titulo)) + (modoLivre ? ' · 🔓 Modo Livre' : '') + "</span>",
       '      <span class="mq-topbar__hint">' + (modoLivre ? 'Todas as fases liberadas · ganhe estrelas ao concluir' : 'Use ← / → para mover o Prof. Fóton') + "</span>",
       "    </div>",
       '    <div class="mq-topbar__acoes">',
@@ -1047,11 +1318,11 @@
       '  <div class="mq-stage">',
            sceneryHTML(),
       '    <div class="mq-content">',
-      '      <div class="mq-submapa" style="--mundo-cor:' + escaparHTML(corMundo) + '">',
+      '      <div class="mq-submapa" data-mq="submapa-box" style="--mundo-cor:' + escaparHTML(corMundo) + ';--mundo-rgb:' + escaparHTML(corMundoRgb) + '">',
       '        <div class="mq-submapa__banner">',
-      '          <div class="mq-submapa__diorama">' + dioramaSVG(mundoBase.id, corMundo) + "</div>",
+      '          <div class="mq-submapa__diorama" data-mq="banner-diorama">' + dioramaSVG(mundoBase.id, corMundo) + "</div>",
       "          <div>",
-      '            <span class="mq-submapa__eyebrow" style="color:' + escaparHTML(corMundo) + '">' + escaparHTML(mundoBase.rotulo + " · " + mundoBase.categoria) + "</span>",
+      '            <span class="mq-submapa__eyebrow">' + escaparHTML(mundoBase.rotulo + " · " + mundoBase.categoria) + "</span>",
       '            <h2 class="mq-submapa__titulo">' + escaparHTML(opt.titulo || mundoBase.titulo) + "</h2>",
       '            <p class="mq-submapa__desc">' + escaparHTML(opt.subtitulo || mundoBase.descricao) + "</p>",
       '            <div class="mq-submapa__tags">' + tagsHTML + "</div>",
@@ -1204,6 +1475,15 @@
     var themeObs = null;
     if (typeof MutationObserver !== "undefined") {
       themeObs = new MutationObserver(function () {
+        corMundo = corAtivaMundo(mundoBase);
+        corMundoRgb = hexParaRgb(corMundo);
+        var subBox = root.querySelector('[data-mq="submapa-box"]');
+        if (subBox) {
+          subBox.style.setProperty("--mundo-cor", corMundo);
+          subBox.style.setProperty("--mundo-rgb", corMundoRgb);
+        }
+        var dioramaEl = root.querySelector('[data-mq="banner-diorama"]');
+        if (dioramaEl) dioramaEl.innerHTML = dioramaSVG(mundoBase.id, corMundo);
         var wrap = root.querySelector('[data-mq="fases-wrap"]');
         if (wrap) {
           wrap.innerHTML = montarFasesHTML();
@@ -1275,11 +1555,13 @@
     }, opcoes || {});
 
     var mundos = clonarMundos(Array.isArray(opt.mundos) && opt.mundos.length ? opt.mundos : MUNDOS_PADRAO);
-    var totalFases = mundos.reduce(function (acc, m) { return acc + m.fases.length; }, 0);
-    var maxEstrelasTotal = totalFases * 3;
+    var ESTRELAS_POR_SIMULADOR = 3;
+    var maxEstrelasTotal = mundos.reduce(function (acc, m) {
+      return acc + (m.fases.length * 3) + ESTRELAS_POR_SIMULADOR;
+    }, 0);
 
     var ui = {
-      modo: opt.modoInicial === "cadeados" ? "cadeados" : "abertos",
+      modo: ehModoAdm() ? (opt.modoInicial === "cadeados" ? "cadeados" : "abertos") : "cadeados",
       mundoAtivo: null,
       focoMundo: 0,
       focoFase: 0,
@@ -1293,23 +1575,94 @@
     var resizeObserverSub = null;
     var modalBackdrop = garantirModal();
 
+    function obterDadosExperimentoReal(m) {
+      if (!m || !m.minigameId) return null;
+      var progReal = lerProgressoRealMinigames();
+      return progReal[m.minigameId] || null;
+    }
+
+    function estrelasSimulador(mIdx) {
+      var m = mundos[mIdx];
+      if (!m || !m.experimentoId) return 0;
+      if (!simulacaoMundoConcluida(m)) return 0;
+      try {
+        var raw = localStorage.getItem(MINIGAME_STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          var reg = parsed && parsed.simulacoesConcluidas && parsed.simulacoesConcluidas[m.experimentoId];
+          if (reg && typeof reg === "object") {
+            var v = Number(reg.estrelasVisuais || ESTRELAS_POR_SIMULADOR);
+            if (v >= 1 && v <= ESTRELAS_POR_SIMULADOR) return v;
+          }
+        }
+      } catch (_) {}
+      return ESTRELAS_POR_SIMULADOR;
+    }
+
     function estrelasFase(mIdx, fIdx) {
-      var f = mundos[mIdx] && mundos[mIdx].fases[fIdx];
+      var m = mundos[mIdx];
+      var f = m && m.fases[fIdx];
       if (!f) return 0;
-      var val = ui.estrelas[f.id];
-      return typeof val === "number" && val >= 0 && val <= 3 ? val : 0;
+      var estReal = 0;
+      var expData = obterDadosExperimentoReal(m);
+      if (expData && expData.estrelasPorMundo) {
+        var bruto = expData.estrelasPorMundo[fIdx];
+        if (bruto === undefined) bruto = expData.estrelasPorMundo[String(fIdx)];
+        if (bruto === undefined) bruto = expData.estrelasPorMundo["mundo-" + (fIdx + 1)];
+        var r = Number(bruto || 0);
+        if (r >= 0 && r <= 3) estReal = r;
+      }
+      if (!ehModoAdm()) return estReal;
+      var estPreview = typeof ui.estrelas[f.id] === "number" && ui.estrelas[f.id] >= 0 && ui.estrelas[f.id] <= 3 ? ui.estrelas[f.id] : 0;
+      return Math.max(estReal, estPreview);
+    }
+
+    function faseConcluida(mIdx, fIdx) {
+      var m = mundos[mIdx];
+      if (!m || !m.fases[fIdx]) return false;
+      var expData = obterDadosExperimentoReal(m);
+      if (expData && expData.concluido) return true;
+      return estrelasFase(mIdx, fIdx) > 0;
+    }
+
+    function faseDesbloqueada(mIdx, fIdx) {
+      var m = mundos[mIdx];
+      var f = m && m.fases[fIdx];
+      if (!f) return false;
+      if (ehModoAdm() && ui.modo === "abertos") return true;
+      if (!f.jogoUrl) return true;
+      if (fIdx === 0) return true;
+      return faseConcluida(mIdx, fIdx - 1);
+    }
+
+    function jogoMundoConcluido(mIdx) {
+      var m = mundos[mIdx];
+      if (!m || !mundoTemJogoAtivo(m)) return false;
+      var expData = obterDadosExperimentoReal(m);
+      if (expData && expData.concluido) return true;
+      return m.fases.every(function (_, fIdx) {
+        return estrelasFase(mIdx, fIdx) > 0;
+      });
+    }
+
+    function mundoConcluidoParaProgressao(mIdx) {
+      var m = mundos[mIdx];
+      if (!m) return false;
+      if (!mundoTemJogoAtivo(m)) return true;
+      return simulacaoMundoConcluida(m) && jogoMundoConcluido(mIdx);
     }
 
     function estrelasMundo(mIdx) {
       var m = mundos[mIdx];
       if (!m) return 0;
-      return m.fases.reduce(function (s, _, fIdx) {
+      var estJogo = m.fases.reduce(function (s, _, fIdx) {
         return s + estrelasFase(mIdx, fIdx);
       }, 0);
+      return estJogo + estrelasSimulador(mIdx);
     }
 
     function maxEstrelasMundo(mIdx) {
-      return (mundos[mIdx] ? mundos[mIdx].fases.length : 3) * 3;
+      return (mundos[mIdx] ? mundos[mIdx].fases.length : 3) * 3 + ESTRELAS_POR_SIMULADOR;
     }
 
     function estrelasTotais() {
@@ -1318,10 +1671,33 @@
       }, 0);
     }
 
+    function primeiroMundoPendenteAntes(mIdx) {
+      for (var k = 0; k < mIdx; k++) {
+        if (mundoTemJogoAtivo(mundos[k]) && !mundoConcluidoParaProgressao(k)) {
+          return k;
+        }
+      }
+      return -1;
+    }
+
+    function mensagemBloqueioMundo(mIdx) {
+      var pendIdx = primeiroMundoPendenteAntes(mIdx);
+      if (pendIdx === -1) {
+        return mundos[mIdx].rotulo + " bloqueado na trilha progressiva.";
+      }
+      var pm = mundos[pendIdx];
+      var simFeito = simulacaoMundoConcluida(pm);
+      var jogoFeito = jogoMundoConcluido(pendIdx);
+      var falta = (!simFeito && !jogoFeito)
+        ? "o simulador e o jogo"
+        : (!simFeito ? "o simulador" : "o jogo");
+      return mundos[mIdx].rotulo + " bloqueado: conclua " + falta + " do " + pm.rotulo + " em ordem para avançar (ou acesse livremente na aba Experimentos).";
+    }
+
     function mundoDesbloqueado(mIdx) {
-      if (ui.modo === "abertos") return true;
+      if (ehModoAdm() && ui.modo === "abertos") return true;
       if (mIdx === 0) return true;
-      return estrelasMundo(mIdx - 1) > 0;
+      return primeiroMundoPendenteAntes(mIdx) === -1;
     }
 
     var root = document.createElement("div");
@@ -1341,10 +1717,13 @@
       '        <span data-mq="hud-star-icon"></span>',
       '        <span data-mq="hud-star-text">0 / ' + maxEstrelasTotal + "</span>",
       "      </div>",
-      '      <button type="button" data-mq="btn-zerar" class="mq-px-btn mq-px-btn--reset" title="Zerar todas as estrelas">Zerar estrelas</button>',
-      '      <div class="mq-modo-switch" role="group" aria-label="Modo de visualização">',
-      '        <button type="button" data-mq="modo-abertos" class="' + (ui.modo === "abertos" ? "ativo" : "") + '">Todos abertos</button>',
-      '        <button type="button" data-mq="modo-cadeados" class="' + (ui.modo === "cadeados" ? "ativo" : "") + '">Simular cadeados</button>',
+      '      <div data-mq="adm-ctrl" class="mq-adm-ctrl"' + (ehModoAdm() ? "" : " hidden") + '>',
+      '        <span class="mq-adm-badge">ADM</span>',
+      '        <button type="button" data-mq="btn-zerar" class="mq-px-btn mq-px-btn--reset" title="Zerar todas as estrelas">Zerar estrelas</button>',
+      '        <div class="mq-modo-switch" role="group" aria-label="Modo de visualização">',
+      '          <button type="button" data-mq="modo-abertos" class="' + (ui.modo === "abertos" ? "ativo" : "") + '">Todos abertos</button>',
+      '          <button type="button" data-mq="modo-cadeados" class="' + (ui.modo === "cadeados" ? "ativo" : "") + '">Simular cadeados</button>',
+      "        </div>",
       "      </div>",
       "    </div>",
       "  </div>",
@@ -1391,6 +1770,7 @@
     var $quickBtns = root.querySelector('[data-mq="quick-btns"]');
     var $hudIcon = root.querySelector('[data-mq="hud-star-icon"]');
     var $hudText = root.querySelector('[data-mq="hud-star-text"]');
+    var $admCtrl = root.querySelector('[data-mq="adm-ctrl"]');
     var $btnModoAbertos = root.querySelector('[data-mq="modo-abertos"]');
     var $btnModoCadeados = root.querySelector('[data-mq="modo-cadeados"]');
     var $btnZerar = root.querySelector('[data-mq="btn-zerar"]');
@@ -1406,10 +1786,22 @@
       $btnModoCadeados.classList.toggle("ativo", ui.modo === "cadeados");
     }
 
+    function sincronizarPermissoesAdm() {
+      var adm = ehModoAdm();
+      if ($admCtrl) $admCtrl.hidden = !adm;
+      if (!adm && ui.modo !== "cadeados") {
+        ui.modo = "cadeados";
+      }
+      sincronizarBotoesModo();
+      var $starCtrl = modalBackdrop.querySelector(".mq-star-preview-ctrl");
+      if ($starCtrl) $starCtrl.hidden = !adm;
+    }
+
     function renderAtalhosRapidos() {
       $quickBtns.innerHTML = mundos.map(function (m, idx) {
+        var corM = corAtivaMundo(m);
         return (
-          '<button type="button" class="mq-jump-btn ' + (idx === ui.focoMundo ? "ativo" : "") + '" data-mq-jump="' + idx + '" style="--m-cor:' + escaparHTML(m.cor) + '">' +
+          '<button type="button" class="mq-jump-btn ' + (idx === ui.focoMundo ? "ativo" : "") + '" data-mq-jump="' + idx + '" style="--m-cor:' + escaparHTML(corM) + '">' +
             escaparHTML(m.atalho) +
           "</button>"
         );
@@ -1423,7 +1815,7 @@
           } else if (mundoDesbloqueado(idx)) {
             abrirMundo(idx, true);
           } else {
-            mostrarToast(mundos[idx].rotulo + " bloqueado nesta simulação");
+            mostrarToast(mensagemBloqueioMundo(idx));
           }
         });
       });
@@ -1439,33 +1831,38 @@
         var est = estrelasMundo(idx);
         var maxM = maxEstrelasMundo(idx);
         var completo = est === maxM && maxM > 0;
+        var simFeito = simulacaoMundoConcluida(m);
+        var temJogo = mundoTemJogoAtivo(m);
         var estrelasCheias = Math.min(3, Math.floor((est / Math.max(1, maxM)) * 3));
         var stars = [0, 1, 2].map(function (i) { return pixelStarSVG(i < estrelasCheias, 28); }).join("");
         var waveY = idx % 2 === 0 ? "12px" : "-14px";
         var delay = (-idx * 0.6) + "s";
         var cta = !desb
           ? pixelCadeadoSVG(16) + " BLOQUEADO"
-          : (completo ? "COMPLETO · ENTRAR →" : "ENTRAR →");
+          : (completo ? "COMPLETO · ENTRAR →" : (temJogo ? "ENTRAR →" : "SIMULADOR →"));
 
+        var corM = corAtivaMundo(m);
+        var rgbM = hexParaRgb(corM);
         return (
           '<button type="button" ' +
             'class="mq-island ' + (desb ? "" : "bloqueado") + " " + (completo ? "completo" : "") + " " + (idx === ui.focoMundo ? "selecionado" : "") + '" ' +
             'data-mq-midx="' + idx + '" ' +
-            'style="--mundo-cor:' + escaparHTML(m.cor) + ";--wave-y:" + waveY + ";--float-delay:" + delay + '" ' +
+            'style="--mundo-cor:' + escaparHTML(corM) + ";--mundo-rgb:" + rgbM + ";--wave-y:" + waveY + ";--float-delay:" + delay + '" ' +
             'aria-label="' + escaparHTML(m.rotulo + ": " + m.titulo) + " (" + est + " de " + maxM + ' estrelas)">' +
             '<span class="mq-island__body">' +
               '<span class="mq-island__plate">' + escaparHTML(m.curto) + "</span>" +
-              '<span class="mq-diorama">' + dioramaSVG(m.id, m.cor) + "</span>" +
+              '<span class="mq-diorama">' + dioramaSVG(m.id, corM) + "</span>" +
               '<span class="mq-island__titulo">' + escaparHTML(m.titulo) + "</span>" +
               '<span class="mq-stars-group">' + stars + "</span>" +
               '<span class="mq-island__meta">' + est + " / " + maxM + " ★</span>" +
+              (simFeito ? '<span class="mq-sim-pill">✓ Simulador (+3 ★)</span>' : "") +
               '<span class="mq-island__cta">' + cta + "</span>" +
             "</span>" +
           "</button>"
         );
       }).join("");
 
-      var minTrackWidth = Math.max(920, mundos.length * 200);
+      var minTrackWidth = Math.max(920, mundos.length * 230);
       $content.innerHTML = [
         '<div class="mq-pan-wrap">',
         '  <button type="button" data-mq="scroll-left" class="mq-nav-arrow mq-nav-arrow--left" aria-label="Mover para a esquerda">‹</button>',
@@ -1475,7 +1872,7 @@
         '      <div data-mq="prof-foton" class="mq-prof-foton" aria-hidden="true">',
         '        <div class="mq-prof-foton__inner">' + profFotonSVG("empolgado") + "</div>",
         "      </div>",
-        '      <div class="mq-row" style="grid-template-columns:repeat(' + mundos.length + ', minmax(186px, 1fr))">' + ilhasHTML + "</div>",
+        '      <div class="mq-row" style="grid-template-columns:repeat(' + mundos.length + ', minmax(216px, 1fr))">' + ilhasHTML + "</div>",
         "    </div>",
         "  </div>",
         '  <button type="button" data-mq="scroll-right" class="mq-nav-arrow mq-nav-arrow--right" aria-label="Mover para a direita">›</button>',
@@ -1498,8 +1895,7 @@
             card.classList.remove("shake");
             void card.offsetWidth;
             card.classList.add("shake");
-            var prevRotulo = idx > 0 ? mundos[idx - 1].rotulo : "anterior";
-            mostrarToast(mundos[idx].rotulo + " bloqueado: conquiste ao menos 1 estrela no " + prevRotulo);
+            mostrarToast(mensagemBloqueioMundo(idx));
             return;
           }
           abrirMundo(idx, true);
@@ -1554,7 +1950,7 @@
         var b = pts[i + 1];
         var cx = (a.x + b.x) / 2;
         var aberto = mundoDesbloqueado(i + 1);
-        var cor = aberto ? mundos[i + 1].cor : "var(--mq-path-idle)";
+        var cor = aberto ? corAtivaMundo(mundos[i + 1]) : "var(--mq-path-idle)";
         path += '<path class="mq-trail-flow" d="M ' + a.x.toFixed(1) + " " + a.y.toFixed(1) + " C " + cx.toFixed(1) + " " + a.y.toFixed(1) + ", " + cx.toFixed(1) + " " + b.y.toFixed(1) + ", " + b.x.toFixed(1) + " " + b.y.toFixed(1) + '" fill="none" stroke="' + cor + '" stroke-width="' + (aberto ? 8 : 6) + '" stroke-dasharray="12 10" stroke-linecap="square" opacity="' + (aberto ? 0.85 : 0.45) + '"/>';
       }
       svg.innerHTML = path;
@@ -1597,26 +1993,48 @@
 
     function renderSubMapa(mIdx) {
       var m = mundos[mIdx];
+      var corM = corAtivaMundo(m);
+      var rgbM = hexParaRgb(corM);
       var estMundo = estrelasMundo(mIdx);
       var maxM = maxEstrelasMundo(mIdx);
+      var simOk = simulacaoMundoConcluida(m);
+      var rodadaPrefix = m.rodada ? "RODADA " + m.rodada + " · " : "";
       atualizarHudEstrelas();
       renderAtalhosRapidos();
 
       var tagsHTML = m.tags.map(function (t) { return "<span>#" + escaparHTML(t) + "</span>"; }).join("");
+      var acoesBannerHTML = "";
+      if (m.simuladorUrl || m.experimentoUrl || simOk) {
+        acoesBannerHTML =
+          '<div class="mq-submapa__acoes">' +
+          (m.simuladorUrl ? '<a class="mq-px-btn mq-px-btn--ouro" href="' + encodeURI(m.simuladorUrl) + '">🔬 Abrir Simulador</a>' : "") +
+          (m.experimentoUrl ? '<a class="mq-px-btn" href="' + encodeURI(m.experimentoUrl) + '">📖 Roteiro e Teoria</a>' : "") +
+          (simOk ? '<span class="mq-sim-pill">✓ Simulador concluído (+3 ★)</span>' : "") +
+          "</div>";
+      }
 
       var fasesHTML = m.fases.map(function (f, fIdx) {
         var est = estrelasFase(mIdx, fIdx);
         var stars = [0, 1, 2].map(function (i) { return pixelStarSVG(i < est, 34); }).join("");
         var temJogo = !!f.jogoUrl;
+        var desbFase = faseDesbloqueada(mIdx, fIdx);
+        var concFase = temJogo && faseConcluida(mIdx, fIdx);
+        var statusCls = !desbFase ? "lock" : (temJogo ? "ok" : "");
+        var statusTxt = !desbFase
+          ? "Bloqueada"
+          : (concFase ? "✓ Concluída" : (temJogo ? "Disponível" : "Em preparação"));
+        var btnTxt = !desbFase
+          ? pixelCadeadoSVG(15) + " Conclua a fase " + m.fases[fIdx - 1].codigo
+          : (temJogo ? (concFase ? "↻ Rejogar fase →" : "▶ Jogar agora →") : "Ver detalhes →");
         return (
-          '<article class="mq-fase-card ' + (est === 3 ? "completa" : "") + " " + (fIdx === ui.focoFase ? "foco-fase" : "") + '" data-mq-fidx="' + fIdx + '" style="--mundo-cor:' + escaparHTML(m.cor) + '">' +
+          '<article class="mq-fase-card ' + (concFase ? "completa " : "") + (!desbFase ? "bloqueado " : "") + (fIdx === ui.focoFase ? "foco-fase" : "") + '" data-mq-fidx="' + fIdx + '" style="--mundo-cor:' + escaparHTML(corM) + ";--mundo-rgb:" + rgbM + '">' +
             '<span class="mq-fase-card__badge">FASE ' + escaparHTML(f.codigo) + "</span>" +
-            '<div class="mq-fase-card__emblema">' + emblemaFaseSVG(f.emblema, m.cor) + "</div>" +
+            '<div class="mq-fase-card__emblema">' + (desbFase ? emblemaFaseSVG(f.emblema, corM) : pixelCadeadoSVG(34)) + "</div>" +
             '<div class="mq-fase-card__stars">' + stars + "</div>" +
             '<h3 class="mq-fase-card__titulo">' + escaparHTML(f.titulo) + "</h3>" +
             '<p class="mq-fase-card__desc">' + escaparHTML(f.desc) + "</p>" +
-            '<span class="mq-fase-card__status ' + (temJogo ? "ok" : "") + '">' + (temJogo ? "Disponível" : "Em preparação") + "</span>" +
-            '<button type="button" class="mq-px-btn ' + (temJogo || est === 3 ? "mq-px-btn--ouro" : "") + '" data-mq-open-fase="' + fIdx + '">' + (temJogo ? "▶ Jogar agora →" : "Abrir espaço →") + "</button>" +
+            '<span class="mq-fase-card__status ' + statusCls + '">' + escaparHTML(statusTxt) + "</span>" +
+            '<button type="button" class="mq-px-btn ' + (desbFase && (temJogo || est === 3) ? "mq-px-btn--ouro" : "") + '" data-mq-open-fase="' + fIdx + '"' + (!desbFase ? " disabled" : "") + ">" + btnTxt + "</button>" +
           "</article>"
         );
       }).join("");
@@ -1626,29 +2044,31 @@
       var totalLabel = String(mundos.length).padStart(2, "0");
 
       $content.innerHTML = [
-        '<div class="mq-submapa" style="--mundo-cor:' + escaparHTML(m.cor) + '">',
+        '<div class="mq-submapa" style="--mundo-cor:' + escaparHTML(corM) + ";--mundo-rgb:" + rgbM + '">',
         '  <div class="mq-submapa__nav">',
         '    <button type="button" data-mq="btn-voltar-ow" class="mq-px-btn">← Voltar ao Mapa</button>',
-        '    <span class="mq-submapa__crumb">' + escaparHTML(m.rotulo + " / " + totalLabel + " · " + m.categoria) + "</span>",
+        '    <span class="mq-submapa__crumb">' + escaparHTML(rodadaPrefix + m.rotulo + " / " + totalLabel + " · " + m.categoria) + "</span>",
         '    <div class="mq-submapa__nav-dir">',
         '      <button type="button" data-mq="btn-mundo-prev" class="mq-px-btn"' + (prevDisabled ? " disabled" : "") + ">← Mundo anterior</button>",
         '      <button type="button" data-mq="btn-mundo-next" class="mq-px-btn"' + (nextDisabled ? " disabled" : "") + ">Próximo mundo →</button>",
         "    </div>",
         "  </div>",
         '  <div class="mq-submapa__banner">',
-        '    <div class="mq-submapa__diorama">' + dioramaSVG(m.id, m.cor) + "</div>",
+        '    <div class="mq-submapa__diorama">' + dioramaSVG(m.id, corM) + "</div>",
         "    <div>",
-        '      <span class="mq-submapa__eyebrow" style="color:' + escaparHTML(m.cor) + '">' + escaparHTML(m.rotulo + " · " + m.categoria) + "</span>",
+        '      <span class="mq-submapa__eyebrow" style="color:' + escaparHTML(corM) + '">' + escaparHTML(rodadaPrefix + m.rotulo + " · " + m.categoria) + "</span>",
         '      <h2 class="mq-submapa__titulo">' + escaparHTML(m.titulo) + "</h2>",
         '      <p class="mq-submapa__desc">' + escaparHTML(m.descricao) + "</p>",
         '      <div class="mq-submapa__tags">' + tagsHTML + "</div>",
+        "      " + acoesBannerHTML,
         "    </div>",
-        '    <div class="mq-submapa__score">',
+        '    <div class="mq-submapa__score" title="Inclui 9 estrelas do jogo e 3 estrelas do simulador">',
         "      " + pixelStarSVG(estMundo > 0, 40),
         "      <strong>" + estMundo + " / " + maxM + "</strong>",
-        "      <span>ESTRELAS</span>",
+        "      <span>JOGO + SIM.</span>",
         "    </div>",
         "  </div>",
+        '  <div data-mq="sub-foton-card" class="mq-submapa__foton-card"></div>',
         '  <div class="mq-submapa-track-box">',
         '    <div data-mq="sub-track-inner" class="mq-submapa-track-inner" style="grid-template-columns:repeat(' + m.fases.length + ', minmax(0, 1fr))">',
         '      <svg data-mq="sub-track-svg" class="mq-submapa-track-svg" aria-hidden="true"></svg>',
@@ -1660,6 +2080,15 @@
         "  </div>",
         "</div>"
       ].join("");
+
+      var $subFotonCard = $content.querySelector('[data-mq="sub-foton-card"]');
+      if ($subFotonCard && global.ProfFoton && typeof global.ProfFoton.montarCard === "function") {
+        global.ProfFoton.montarCard($subFotonCard, {
+          expressao: mundoTemJogoAtivo(m) ? "empolgado" : "pensativo",
+          titulo: "Prof. Fóton · " + (m.rodada ? "Rodada " + m.rodada + " · " : "") + m.titulo,
+          fala: m.falaFoton || m.descricao
+        });
+      }
 
       $content.querySelector('[data-mq="btn-voltar-ow"]').addEventListener("click", function () { voltarOverworld(true); });
       if (!prevDisabled) {
@@ -1676,9 +2105,14 @@
       $content.querySelectorAll("[data-mq-open-fase]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var fIdx = Number(btn.dataset.mqOpenFase);
+          if (!faseDesbloqueada(mIdx, fIdx)) {
+            var antCod = m.fases[fIdx - 1] ? m.fases[fIdx - 1].codigo : "anterior";
+            mostrarToast("Conclua a fase " + antCod + " para desbloquear esta fase.");
+            return;
+          }
           var fase = m.fases[fIdx];
           if (fase && fase.jogoUrl && typeof opt.aoAbrirFase !== "function") {
-            window.location.href = fase.jogoUrl;
+            window.location.href = encodeURI(fase.jogoUrl);
             return;
           }
           abrirModalFase(mIdx, fIdx);
@@ -1689,14 +2123,14 @@
       if (resizeObserverSub) resizeObserverSub.disconnect();
       if (typeof ResizeObserver !== "undefined" && inner) {
         resizeObserverSub = new ResizeObserver(function () {
-          desenharTrilhaSubMapa(m.cor);
+          desenharTrilhaSubMapa(corAtivaMundo(m));
           posicionarFotonFase(ui.focoFase);
         });
         resizeObserverSub.observe(inner);
       }
 
       requestAnimationFrame(function () {
-        desenharTrilhaSubMapa(m.cor);
+        desenharTrilhaSubMapa(corAtivaMundo(m));
         posicionarFotonFase(ui.focoFase);
       });
     }
@@ -1754,7 +2188,7 @@
       var catsMap = new Map();
       mundos.forEach(function (m) {
         if (!catsMap.has(m.categoria)) {
-          catsMap.set(m.categoria, { nome: m.categoria, cor: m.cor });
+          catsMap.set(m.categoria, { nome: m.categoria, cor: corAtivaMundo(m) });
         }
       });
       var cats = [{ nome: "Todos", cor: "" }].concat(Array.from(catsMap.values()));
@@ -1795,16 +2229,20 @@
         var desb = mundoDesbloqueado(mIdx);
         var est = estrelasMundo(mIdx);
         var maxM = maxEstrelasMundo(mIdx);
+        var simOk = simulacaoMundoConcluida(m);
         var estrelasCheias = Math.min(3, Math.floor((est / Math.max(1, maxM)) * 3));
         var starsHTML = [0, 1, 2].map(function (i) { return pixelStarSVG(i < estrelasCheias, 30); }).join("");
+        var corM = corAtivaMundo(m);
+        var badgeTxt = (m.rodada ? "R" + m.rodada + " · " : "") + m.rotulo;
+        var labelBtn = desb ? "Entrar no mundo →" : (ehModoAdm() ? "Abrir (ADM) →" : "🔒 Bloqueado");
         return (
-          '<article class="mq-mundo-hcard" style="--cor:' + escaparHTML(m.cor) + '">' +
+          '<article class="mq-mundo-hcard" style="--cor:' + escaparHTML(corM) + ";--mundo-rgb:" + hexParaRgb(corM) + '">' +
             '<div class="mq-mundo-hcard__left">' +
-              '<span class="mq-mundo-hcard__badge">' + escaparHTML(m.rotulo) + "</span>" +
-              '<div class="mq-mundo-hcard__diorama">' + dioramaSVG(m.id, m.cor) + "</div>" +
+              '<span class="mq-mundo-hcard__badge">' + escaparHTML(badgeTxt) + "</span>" +
+              '<div class="mq-mundo-hcard__diorama">' + dioramaSVG(m.id, corM) + "</div>" +
             "</div>" +
             '<div class="mq-mundo-hcard__center">' +
-              '<span class="mq-mundo-hcard__cat"><span class="mq-mundo-hcard__dot"></span>' + escaparHTML(m.categoria) + "</span>" +
+              '<span class="mq-mundo-hcard__cat"><span class="mq-mundo-hcard__dot"></span>' + escaparHTML(m.categoria) + (simOk ? ' <span class="mq-sim-pill">✓ Simulador (+3 ★)</span>' : "") + "</span>" +
               '<h3 class="mq-mundo-hcard__titulo">' + escaparHTML(m.titulo) + "</h3>" +
               '<p class="mq-mundo-hcard__desc">' + escaparHTML(m.descricao) + "</p>" +
               '<div class="mq-mundo-hcard__tags">' +
@@ -1814,9 +2252,12 @@
             '<div class="mq-mundo-hcard__right">' +
               '<div class="mq-mundo-hcard__stars">' + starsHTML + "</div>" +
               '<span class="mq-mundo-hcard__score">' + est + " / " + maxM + " ★</span>" +
-              '<button type="button" class="mq-px-btn ' + (est === maxM && maxM > 0 ? "mq-px-btn--ouro" : "") + '" data-mq-cat-midx="' + mIdx + '">' +
-                (desb ? "Entrar no mundo →" : "Abrir mundo →") +
-              "</button>" +
+              '<div class="mq-catalogo__acoes">' +
+                '<button type="button" class="mq-px-btn ' + (est === maxM && maxM > 0 ? "mq-px-btn--ouro" : "") + '" data-mq-cat-midx="' + mIdx + '">' +
+                  labelBtn +
+                "</button>" +
+                (m.simuladorUrl ? '<a class="mq-px-btn" href="' + encodeURI(m.simuladorUrl) + '">🔬 Simulador</a>' : "") +
+              "</div>" +
             "</div>" +
           "</article>"
         );
@@ -1825,9 +2266,14 @@
       $lista.querySelectorAll("[data-mq-cat-midx]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var idx = Number(btn.dataset.mqCatMidx);
-          if (ui.modo === "cadeados" && !mundoDesbloqueado(idx)) {
-            ui.modo = "abertos";
-            sincronizarBotoesModo();
+          if (!mundoDesbloqueado(idx)) {
+            if (ehModoAdm()) {
+              ui.modo = "abertos";
+              sincronizarBotoesModo();
+            } else {
+              mostrarToast(mensagemBloqueioMundo(idx));
+              return;
+            }
           }
           abrirMundo(idx, true);
         });
@@ -1842,18 +2288,53 @@
     var $fmPrev = modalBackdrop.querySelector("#mq-fm-prev");
     var $fmNext = modalBackdrop.querySelector("#mq-fm-next");
     var $slotJogo = modalBackdrop.querySelector("#slot-jogo");
+    var $slotJogoBody = modalBackdrop.querySelector("#mq-slot-jogo-body");
 
     function atualizarModalFase() {
       if (!ui.modal) return;
       var m = mundos[ui.modal.mIdx];
       var f = m.fases[ui.modal.fIdx];
       var est = estrelasFase(ui.modal.mIdx, ui.modal.fIdx);
+      var corM = corAtivaMundo(m);
+      var adm = ehModoAdm();
 
-      $fmBox.style.setProperty("--mundo-cor", m.cor);
-      $fmTag.textContent = m.rotulo + " · FASE " + f.codigo;
+      $fmBox.style.setProperty("--mundo-cor", corM);
+      $fmBox.style.setProperty("--mundo-rgb", hexParaRgb(corM));
+      $fmTag.textContent = (m.rodada ? "RODADA " + m.rodada + " · " : "") + m.rotulo + " · FASE " + f.codigo;
       $fmTitulo.textContent = f.titulo;
       $fmStars.innerHTML = [0, 1, 2].map(function (i) { return pixelStarSVG(i < est, 40); }).join("");
-      $fmMeta.textContent = 'id: "' + f.id + '" · mundoId: "' + m.id + '" · fase: "' + f.codigo + '" · jogoUrl: ' + (f.jogoUrl ? '"' + f.jogoUrl + '"' : "null");
+
+      var $starCtrl = modalBackdrop.querySelector(".mq-star-preview-ctrl");
+      if ($starCtrl) $starCtrl.hidden = !adm;
+
+      if ($slotJogoBody) {
+        if (!f.jogoUrl) {
+          $slotJogoBody.innerHTML =
+            '<p class="mq-slot-jogo__titulo">Jogo em preparação</p>' +
+            '<p class="mq-slot-jogo__desc">O minigame desta fase ainda está sendo construído, mas você já pode explorar a bancada virtual e o roteiro teórico deste experimento para avançar na disciplina.</p>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px;">' +
+              (m.simuladorUrl ? '<a class="mq-px-btn mq-px-btn--ouro" href="' + encodeURI(m.simuladorUrl) + '">🔬 Abrir Simulador deste mundo</a>' : "") +
+              (m.experimentoUrl ? '<a class="mq-px-btn" href="' + encodeURI(m.experimentoUrl) + '">📖 Roteiro e Teoria</a>' : "") +
+            "</div>";
+        } else {
+          $slotJogoBody.innerHTML =
+            '<p class="mq-slot-jogo__titulo">' + escaparHTML(f.titulo) + "</p>" +
+            '<p class="mq-slot-jogo__desc">' + escaparHTML(f.desc || "") + "</p>" +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px;">' +
+              '<a class="mq-px-btn mq-px-btn--ouro" href="' + encodeURI(f.jogoUrl) + '">▶ Abrir Jogo</a>' +
+              (m.simuladorUrl ? '<a class="mq-px-btn" href="' + encodeURI(m.simuladorUrl) + '">🔬 Simulador</a>' : "") +
+            "</div>";
+        }
+      }
+
+      if ($fmMeta) {
+        if (adm) {
+          $fmMeta.hidden = false;
+          $fmMeta.textContent = 'id: "' + f.id + '" · mundoId: "' + m.id + '" · fase: "' + f.codigo + '" · jogoUrl: ' + (f.jogoUrl ? '"' + f.jogoUrl + '"' : "null");
+        } else {
+          $fmMeta.hidden = true;
+        }
+      }
 
       modalBackdrop.querySelectorAll("[data-mq-star]").forEach(function (btn) {
         btn.classList.toggle("ativo", Number(btn.dataset.mqStar) === est);
@@ -1891,12 +2372,53 @@
       ui.modal = null;
     }
 
+    function limparEstrelasReaisAdm(minigameId, faseIdx) {
+      if (!ehModoAdm()) return;
+      try {
+        var raw = localStorage.getItem(MINIGAME_STORAGE_KEY);
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return;
+        if (minigameId && parsed.experimentos) {
+          var expObj = parsed.experimentos[minigameId];
+          if (expObj && expObj.estrelasPorMundo) {
+            if (typeof faseIdx === "number") {
+              delete expObj.estrelasPorMundo[faseIdx];
+              delete expObj.estrelasPorMundo[String(faseIdx)];
+              delete expObj.estrelasPorMundo["mundo-" + (faseIdx + 1)];
+              expObj.concluido = false;
+            } else {
+              expObj.estrelasPorMundo = {};
+              expObj.concluido = false;
+            }
+          }
+        } else {
+          if (parsed.experimentos) {
+            Object.keys(parsed.experimentos).forEach(function (k) {
+              if (parsed.experimentos[k]) {
+                parsed.experimentos[k].estrelasPorMundo = {};
+                parsed.experimentos[k].concluido = false;
+              }
+            });
+          }
+          parsed.simulacoesConcluidas = {};
+        }
+        localStorage.setItem(MINIGAME_STORAGE_KEY, JSON.stringify(parsed));
+      } catch (_) {}
+    }
+
     function definirEstrelas(mIdx, fIdx, valor) {
-      var f = mundos[mIdx] && mundos[mIdx].fases[fIdx];
+      if (!ehModoAdm()) return;
+      var m = mundos[mIdx];
+      var f = m && m.fases[fIdx];
       if (!f) return;
       var v = Math.max(0, Math.min(3, Math.round(Number(valor) || 0)));
-      if (v === 0) delete ui.estrelas[f.id];
-      else ui.estrelas[f.id] = v;
+      if (v === 0) {
+        delete ui.estrelas[f.id];
+        if (m.minigameId) limparEstrelasReaisAdm(m.minigameId, fIdx);
+      } else {
+        ui.estrelas[f.id] = v;
+      }
       salvarEstrelas(opt.storageKey, ui.estrelas);
 
       if (ui.modal) atualizarModalFase();
@@ -1918,8 +2440,10 @@
     }
 
     function zerarTudo() {
+      if (!ehModoAdm()) return;
       ui.estrelas = {};
       try { localStorage.removeItem(opt.storageKey); } catch (_) {}
+      limparEstrelasReaisAdm(null, null);
       if (ui.modal) atualizarModalFase();
       if (ui.mundoAtivo !== null) {
         if (ui.modo === "cadeados" && !mundoDesbloqueado(ui.mundoAtivo)) voltarOverworld(true);
@@ -1928,7 +2452,7 @@
         renderOverworld();
       }
       renderCatalogo();
-      mostrarToast("Todas as estrelas foram zeradas (0 / " + maxEstrelasTotal + ")");
+      mostrarToast("Estrelas do mapa e do perfil ADM zeradas (0 / " + maxEstrelasTotal + ")");
       if (typeof opt.aoZerar === "function") {
         try { opt.aoZerar(); } catch (err) { console.error(err); }
       }
@@ -2020,12 +2544,44 @@
       var match = window.location.hash.match(/^#mundo-(\d+)$/);
       if (match) {
         var idx = Number(match[1]) - 1;
-        if (idx >= 0 && idx < mundos.length) abrirMundo(idx, false);
+        if (idx >= 0 && idx < mundos.length) {
+          if (mundoDesbloqueado(idx)) {
+            abrirMundo(idx, false);
+          } else {
+            if (ui.mundoAtivo !== null) voltarOverworld(false);
+            else renderOverworld();
+            moverFocoMundo(idx, true);
+            mostrarToast("Este mundo segue a trilha progressiva. Complete o anterior ou acesse livremente pela aba Experimentos.");
+          }
+        }
       } else if (ui.mundoAtivo !== null) {
         voltarOverworld(false);
       }
     };
     window.addEventListener("hashchange", onHashChange);
+
+    var onPerfilAlterado = function () {
+      sincronizarPermissoesAdm();
+      if (ui.mundoAtivo !== null && !mundoDesbloqueado(ui.mundoAtivo)) {
+        voltarOverworld(true);
+      } else if (ui.mundoAtivo === null) {
+        renderOverworld();
+      } else {
+        renderSubMapa(ui.mundoAtivo);
+      }
+      renderCatalogo();
+      if (ui.modal) atualizarModalFase();
+    };
+    window.addEventListener("lab-perfil-alterado", onPerfilAlterado);
+
+    var onStorage = function (ev) {
+      if (ev && ev.key && ev.key !== MINIGAME_STORAGE_KEY && ev.key !== opt.storageKey) return;
+      if (ui.mundoAtivo === null) renderOverworld();
+      else renderSubMapa(ui.mundoAtivo);
+      renderCatalogo();
+      if (ui.modal) atualizarModalFase();
+    };
+    window.addEventListener("storage", onStorage);
 
     var themeObserver = null;
     if (typeof MutationObserver !== "undefined") {
@@ -2037,13 +2593,23 @@
       themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
     }
 
+    sincronizarPermissoesAdm();
     preencherCenarioEl(root);
     renderCatalogo();
     var hashInit = opt.usarHash ? window.location.hash.match(/^#mundo-(\d+)$/) : null;
     if (hashInit) {
       var idxInit = Number(hashInit[1]) - 1;
-      if (idxInit >= 0 && idxInit < mundos.length) abrirMundo(idxInit, false);
-      else renderOverworld();
+      if (idxInit >= 0 && idxInit < mundos.length) {
+        if (mundoDesbloqueado(idxInit)) {
+          abrirMundo(idxInit, false);
+        } else {
+          renderOverworld();
+          moverFocoMundo(idxInit, true);
+          mostrarToast("Este mundo segue a trilha progressiva. Complete o anterior ou acesse livremente pela aba Experimentos.");
+        }
+      } else {
+        renderOverworld();
+      }
     } else {
       renderOverworld();
     }
@@ -2077,6 +2643,8 @@
         if (themeObserver) { themeObserver.disconnect(); themeObserver = null; }
         document.removeEventListener("keydown", onKeyDown);
         window.removeEventListener("hashchange", onHashChange);
+        window.removeEventListener("lab-perfil-alterado", onPerfilAlterado);
+        window.removeEventListener("storage", onStorage);
         if (ui.modal) fecharModalFase();
         instanciasPorEl.delete(host);
         host.innerHTML = "";

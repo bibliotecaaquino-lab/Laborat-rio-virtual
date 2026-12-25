@@ -175,9 +175,10 @@
     border-bottom: 1px solid var(--borda);
   }
   .topbar__inner {
-    max-width: 1360px;
-    margin: 0 auto;
-    padding: 12px 28px;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 12px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -280,7 +281,8 @@
     letter-spacing: -0.015em;
     color: var(--txt);
   }
-  .exp-header h1 em { font-style: italic; color: var(--accent); }
+  .exp-header h1 em { font-style: italic; color: #fb923c; }
+  [data-tema="claro"] .exp-header h1 em { color: #ea580c; }
   .exp-header__sub { margin: 0; color: var(--txt-2); font-size: 0.92rem; max-width: 78ch; }
 
   /* ===================== CONTAINER PRINCIPAL & HUD ===================== */
@@ -1219,8 +1221,7 @@
         <img src="../../logo_atomo.png" alt="">
       </span>
       <span class="topbar__texto">
-        <span class="topbar__nome">Laboratório Virtual de Estrutura da Matéria</span>
-        <span class="topbar__inst">FCT Unesp · Presidente Prudente</span>
+        <span class="topbar__nome">Lei de Stefan-Boltzmann · Radiação Térmica</span>
       </span>
     </a>
 
@@ -3758,6 +3759,7 @@
   });
 })();
 </script>
+<script src="../../rodape-global.js"></script>
 <script src="../../sistema-audio.js"></script>
 </body>
 </html>

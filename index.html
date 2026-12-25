@@ -194,9 +194,10 @@ body::after {
 }
 
 .topbar__inner {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 13px 24px;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -242,29 +243,36 @@ body::after {
 .topbar__nav {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-left: 6px;
+  gap: 8px;
+  margin-left: 8px;
 }
 
 .topbar__link {
-  padding: 6px 12px;
-  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
   color: var(--txt-2);
   text-decoration: none;
-  font-size: 0.84rem;
-  font-weight: 500;
-  transition: color 0.18s, background 0.18s;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: color 0.18s, border-color 0.18s, background 0.18s;
   white-space: nowrap;
 }
 .topbar__link:hover {
   color: var(--txt);
-  background: var(--btn-sec-hover-bg);
+  border-color: var(--txt-2);
+  background: var(--bg-card-hover);
 }
 
 .topbar__busca {
   position: relative;
   flex: 1;
-  max-width: 330px;
+  min-width: 190px;
+  max-width: 420px;
   margin-left: auto;
 }
 
@@ -692,9 +700,20 @@ body::after {
   color: var(--btn-pri-txt);
 }
 .chip__dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
+  background: var(--cor-escuro, var(--accent));
+  flex-shrink: 0;
+}
+[data-tema="claro"] .chip__dot {
+  background: var(--cor-claro, var(--cor-escuro, var(--accent)));
+}
+.chip.ativo .chip__dot {
+  box-shadow: 0 0 0 1.5px rgba(12, 16, 23, 0.25);
+}
+[data-tema="claro"] .chip.ativo .chip__dot {
+  background: var(--cor-escuro, var(--accent));
 }
 .chip small {
   font-family: var(--font-mono);
@@ -756,10 +775,13 @@ body::after {
 }
 
 .exp__cat-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--cor, var(--accent));
+  background: var(--cor-escuro, var(--cor, var(--accent)));
+}
+[data-tema="claro"] .exp__cat-dot {
+  background: var(--cor-claro, var(--cor-escuro, var(--cor, var(--accent))));
 }
 
 .exp__indice {
@@ -953,54 +975,161 @@ body::after {
   font-weight: 600;
 }
 
-.sobre__agradecimento {
-  margin: 8px 0 0;
-  font-family: var(--font-serif);
-  font-size: 1.14rem;
-  font-style: italic;
-  color: var(--ouro);
-  text-align: center;
+.sobre__pilares {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
 }
 
-.sobre__institucional {
-  margin-top: auto;
-  padding-top: 22px;
-  border-top: 1px solid var(--borda);
+.sobre__pilar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 14px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--bg-item);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.sobre__pilar:hover {
+  border-color: var(--borda-forte);
+  background: var(--bg-recurso);
 }
 
-.unesp-selo {
+.sobre__pilar-icone {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-suave);
+  border: 1px solid var(--accent-borda);
+  color: var(--accent);
+}
+.sobre__pilar--ouro .sobre__pilar-icone {
+  background: var(--ouro-suave);
+  border-color: var(--ouro-borda);
+  color: var(--ouro);
+}
+
+.sobre__pilar-corpo {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
-.unesp-selo strong {
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+.sobre__pilar-corpo strong {
+  font-size: 0.84rem;
+  font-weight: 600;
   color: var(--txt);
+  line-height: 1.25;
 }
-.unesp-selo span {
-  font-family: var(--font-mono);
-  font-size: 0.67rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.sobre__pilar-corpo span {
+  font-size: 0.76rem;
+  line-height: 1.45;
   color: var(--muted);
 }
 
-.sobre__links {
+.sobre__jornada {
+  padding-top: 16px;
+  border-top: 1px solid var(--borda);
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
-  flex-wrap: wrap;
 }
-.sobre__links .btn {
-  padding: 8px 14px;
-  font-size: 0.81rem;
+
+.sobre__subtitulo {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--txt-2);
+  text-align: center;
+}
+
+.sobre__passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 6px;
+}
+
+.sobre__passo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 14px 12px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--bg-recurso);
+}
+
+.sobre__passo-seta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  opacity: 0.82;
+  padding: 0 1px;
+}
+.sobre__passo-titulo {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--txt);
+  letter-spacing: 0.02em;
+}
+.sobre__passo-num {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  margin-right: 4px;
+}
+.sobre__passo p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--txt-2);
+}
+
+.sobre__docente {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px 16px;
+  border-radius: var(--raio);
+  border: 1px solid var(--accent-borda);
+  background: var(--accent-suave);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--txt-2);
+}
+.sobre__docente svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.sobre__docente strong {
+  color: var(--txt);
+  font-weight: 600;
+}
+
+.sobre__agradecimento {
+  margin: 2px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-style: italic;
+  color: var(--ouro);
+  text-align: center;
 }
 
 .equipe__dica {
@@ -1569,6 +1698,10 @@ body::after {
 
   .sobre { padding: 52px 16px 68px; }
   .sobre__card { padding: 24px 20px; }
+  .sobre__pilares { grid-template-columns: 1fr; }
+  .sobre__passos { grid-template-columns: 1fr; gap: 4px; }
+  .sobre__passo-seta { padding: 2px 0; }
+  .sobre__passo-seta svg { transform: rotate(90deg); }
 
   .modal { padding: 22px 20px; }
   .modal__acoes { flex-direction: column; }
@@ -1598,6 +1731,7 @@ body::after {
 
     <nav class="topbar__nav" aria-label="Navegação principal">
       <a class="topbar__link" href="#experimentos">Experimentos</a>
+      <a class="topbar__link" href="mapa-mundos.html">Mapa de Mundos</a>
       <a class="topbar__link" href="mural-insignias.html">Mural de Insígnias</a>
       <a class="topbar__link" href="loja-prof-foton.html">Loja do Fóton</a>
       <a class="topbar__link" href="#sobre">Sobre e Equipe</a>
@@ -1758,31 +1892,84 @@ body::after {
         <span class="secao__eyebrow">Sobre o projeto</span>
         <h2>Física moderna mais prática, lúdica e acessível</h2>
         <p class="sobre__texto">
-          O projeto nasceu como uma iniciativa conjunta desenvolvida durante as disciplinas
-          <strong>Estrutura da Matéria II</strong> e <strong>Laboratório de Estrutura da Matéria</strong>
-          da <strong>Licenciatura em Física</strong> da FCT-Unesp (Presidente Prudente).
+          O projeto nasceu nas disciplinas <strong>Estrutura da Matéria</strong> e
+          <strong>Laboratório de Estrutura da Matéria</strong> da <strong>Licenciatura em Física</strong>
+          da FCT-Unesp (Presidente Prudente), aproximando experimentos clássicos e modernos de qualquer tela.
         </p>
         <p class="sobre__texto">
-          Desenvolvida por alunos da graduação, a plataforma reúne simulações virtuais e jogos
-          educativos abertos para apoiar o ensino e transformar a sala de aula em um ambiente mais
-          interativo para todos!
+          Desenvolvida por graduandos, a plataforma combina bancadas virtuais interativas, jogos de desafio e
+          trilhas gamificadas para apoiar o aprendizado no Ensino Médio e na graduação.
         </p>
-        <p class="sobre__agradecimento">Obrigado por acessar nosso site!</p>
 
-        <div class="sobre__institucional">
-          <div class="unesp-selo">
-            <strong>UNESP</strong>
-            <span>FCT · Presidente Prudente</span>
+        <div class="sobre__pilares" aria-label="Destaques do laboratório virtual">
+          <div class="sobre__pilar">
+            <span class="sobre__pilar-icone" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>
+            </span>
+            <div class="sobre__pilar-corpo">
+              <strong>9 Simuladores Interativos</strong>
+              <span>Bancadas virtuais com coleta de dados, gráficos e equações.</span>
+            </div>
           </div>
-          <div class="sobre__links">
-            <a class="btn btn--secundario" href="https://www.fct.unesp.br" target="_blank" rel="noopener">
-              Site da FCT
-            </a>
-            <a class="btn btn--insta" href="https://www.instagram.com/fisica.fct?cnvx=MW01MncwOG1mMHBnNg==" target="_blank" rel="noopener">
-              @fisica.fct
-            </a>
+          <div class="sobre__pilar sobre__pilar--ouro">
+            <span class="sobre__pilar-icone" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15.5" cy="11" r=".8" fill="currentColor"/><circle cx="17.5" cy="13" r=".8" fill="currentColor"/></svg>
+            </span>
+            <div class="sobre__pilar-corpo">
+              <strong>9 Jogos Desafio</strong>
+              <span>Missões práticas guiadas pelo Prof. Fóton com pontuação.</span>
+            </div>
+          </div>
+          <div class="sobre__pilar sobre__pilar--ouro">
+            <span class="sobre__pilar-icone" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </span>
+            <div class="sobre__pilar-corpo">
+              <strong>Trilha &amp; Certificado</strong>
+              <span>Desbloqueie insígnias no Mural e gere certificado em PNG.</span>
+            </div>
+          </div>
+          <div class="sobre__pilar">
+            <span class="sobre__pilar-icone" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </span>
+            <div class="sobre__pilar-corpo">
+              <strong>Acesso Livre no Navegador</strong>
+              <span>Gratuito, sem cadastro e sem precisar instalar programas.</span>
+            </div>
           </div>
         </div>
+
+        <div class="sobre__jornada">
+          <span class="sobre__subtitulo">Como explorar a plataforma</span>
+          <ol class="sobre__passos">
+            <li class="sobre__passo">
+              <strong class="sobre__passo-titulo"><span class="sobre__passo-num">01 ·</span>Simule</strong>
+              <p>Ajuste os parâmetros na bancada virtual e observe cada fenômeno ao vivo.</p>
+            </li>
+            <li class="sobre__passo-seta" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </li>
+            <li class="sobre__passo">
+              <strong class="sobre__passo-titulo"><span class="sobre__passo-num">02 ·</span>Desafie-se</strong>
+              <p>Complete os jogos de desafio para ganhar estrelas e novas insígnias.</p>
+            </li>
+            <li class="sobre__passo-seta" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </li>
+            <li class="sobre__passo">
+              <strong class="sobre__passo-titulo"><span class="sobre__passo-num">03 ·</span>Certifique</strong>
+              <p>Visite a Loja do Prof. Fóton e emita seu certificado de conclusão.</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="sobre__docente">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span><strong>Para professores e sala de aula:</strong> use os simuladores como pré-laboratório ou proponha os Desafios com entrega do certificado como atividade avaliativa.</span>
+        </div>
+
+        <p class="sobre__agradecimento">Obrigado por explorar a Física Moderna conosco!</p>
       </div>
 
       <div class="sobre__card">
@@ -1989,7 +2176,7 @@ body::after {
       const mapa = new Map();
       dados.forEach(e => {
         const cat = e.categoria || "Outras";
-        const atual = mapa.get(cat) || { nome: cat, cor: e.cor || "#6cb4ee", total: 0 };
+        const atual = mapa.get(cat) || { nome: cat, cor: e.cor || "#6cb4ee", corClara: e.corClara || e.cor || "#14539a", total: 0 };
         atual.total += 1;
         mapa.set(cat, atual);
       });
@@ -2015,7 +2202,7 @@ body::after {
         b.className = "chip";
         b.dataset.cat = cat.nome;
         b.innerHTML = `
-          <span class="chip__dot" style="background:${cat.cor}"></span>
+          <span class="chip__dot" style="--cor-escuro:${cat.cor};--cor-claro:${cat.corClara}"></span>
           ${escapar(cat.nome)} <small>${cat.total}</small>`;
         b.addEventListener("click", () => selecionarCategoria(cat.nome));
         $filtros.appendChild(b);
@@ -2061,6 +2248,8 @@ body::after {
       card.className = "exp";
       card.href = `experimentos.html?id=${encodeURIComponent(e.id)}`;
       card.style.setProperty("--cor", e.cor || "#6cb4ee");
+      card.style.setProperty("--cor-escuro", e.cor || "#6cb4ee");
+      card.style.setProperty("--cor-claro", e.corClara || e.cor || "#14539a");
 
       const num = String(idx + 1).padStart(2, "0");
 
@@ -2195,7 +2384,7 @@ body::after {
         nome: "Carlos José Leopoldo Constantino",
         iniciais: "CJ",
         tag: "Professor idealizador · FCT-Unesp",
-        papel: "Professor responsável pela disciplina de Estrutura da Matéria II em 2026 e idealizador do projeto.",
+        papel: "Professor responsável pela disciplina de Estrutura da Matéria em 2026 e idealizador do projeto.",
         email: "carlos.constantino@unesp.br",
         lattes: "https://busca-cv-lattes.cnpq.br/curriculo/6118325967319836",
         prof: true
@@ -2626,6 +2815,7 @@ body::after {
     animar();
   })();
 </script>
+<script src="rodape-global.js"></script>
 <script src="sistema-audio.js"></script>
 </body>
 </html>

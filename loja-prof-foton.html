@@ -219,8 +219,9 @@ body::after {
   border-bottom: 1px solid var(--borda);
 }
 .topbar__inner {
-  max-width: 1380px;
-  margin: 0 auto;
+  max-width: none;
+  width: 100%;
+  margin: 0;
   padding: 12px 24px;
   display: flex;
   align-items: center;
@@ -252,14 +253,16 @@ body::after {
   object-fit: contain;
 }
 .topbar__title {
-  font-family: var(--font-serif);
-  font-size: 1.12rem;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 .topbar__acoes {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -267,17 +270,17 @@ body::after {
 .mg-top-estrelas {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 10px;
-  border: 1.5px solid var(--ouro-borda);
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ouro-borda);
   background: var(--ouro-suave);
   color: var(--ouro);
   font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: 0.84rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: 1.2;
   user-select: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -296,23 +299,25 @@ body::after {
   appearance: none;
   border: 1px solid var(--borda-forte);
   background: var(--bg-card);
-  color: var(--txt);
+  color: var(--txt-2);
   padding: 7px 12px;
-  border-radius: 9px;
+  border-radius: 8px;
   font-family: var(--font-sans);
-  font-size: 0.81rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+  white-space: nowrap;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
 }
 .btn-top:hover {
-  border-color: var(--accent);
+  color: var(--txt);
+  border-color: var(--txt-2);
   background: var(--bg-card-hover);
-  transform: translateY(-1px);
 }
 
 /* Botão de alternância de tema (padrão Mural de Insígnias / index.html) */
@@ -1689,6 +1694,7 @@ body::after {
         <span class="mg-top-estrelas__label">estrelas</span>
       </div>
       <a class="btn-top" href="index.html">← Voltar ao Laboratório</a>
+      <a class="btn-top" href="mapa-mundos.html">Mapa de Mundos</a>
       <a class="btn-top" href="mural-insignias.html">Mural de Insígnias</a>
       <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro/escuro">
         <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3095,6 +3101,7 @@ body::after {
   atualizarBannerMistico();
 })();
 </script>
+<script src="rodape-global.js"></script>
 <script src="sistema-audio.js"></script>
 </body>
 </html>
