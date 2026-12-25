@@ -661,6 +661,17 @@
     });
   });
 
+  // Peças da Skin Secreta (Prof. Fóton Quântico / Espectral — não comprável na vitrine comum)
+  [ 
+    { id: 'skin_quantico_cabelo', nome: 'Coroa de Plasma Quântico', slot: 'cabelo', preco: 0, rar: 'lendario', exclusivoConquista: true, secreto: true },
+    { id: 'skin_quantico_visor', nome: 'Visor Prismático de Balmer', slot: 'oculos', preco: 0, rar: 'lendario', exclusivoConquista: true, secreto: true },
+    { id: 'skin_quantico_traje', nome: 'Manto Espectral de Planck', slot: 'roupa', preco: 0, rar: 'lendario', exclusivoConquista: true, secreto: true },
+    { id: 'skin_quantico_aura', nome: 'Aura Quântica Espectral', slot: 'efeito', preco: 0, rar: 'lendario', exclusivoConquista: true, secreto: true },
+    { id: 'skin_quantico_orbe', nome: 'Orbe Prismático de Fótons', slot: 'pet', preco: 0, rar: 'lendario', exclusivoConquista: true, secreto: true }
+  ].forEach(function (sp) {
+    TODOS_ITENS[sp.id] = sp;
+  });
+
   /* ==========================================================================
      4. RENDERIZADOR DE ÍCONES INDIVIDUAIS (SEM O PROFESSOR FÓTON!)
      Usado exclusivamente nos cards da Aba 1
@@ -1307,6 +1318,106 @@
           '<path d="M91 143.5 C93.5 135, 102.5 133, 109.2 135.8 L110 137 L110.8 135.8 C117.5 133, 126.5 135, 129 143.5 C124.5 139.5, 118 138.8, 110 139.2 C102 138.8, 95.5 139.5, 91 143.5 Z" fill="#1e1713"/>' +
           '<path d="M105.5 149.2 Q110 150.8 114.5 149.2 L113.2 154.2 Q110 155.8 106.8 154.2 Z" fill="#211915"/>' +
           rap.badge +
+        '</svg>'
+      );
+    }
+
+    // --- SKIN SECRETA: PROF. FÓTON QUÂNTICO / ESPECTRAL ---
+    if (eq.roupa === 'skin_quantico_traje' && eq.efeito === 'skin_quantico_aura') {
+      var rq = renderRostoLendario(exp, {
+        lx: 91, rx: 129, ey: 117, rxE: 7.4, ryE: 5.9, rI: 4.5, rP: 2.1, iris: '#38bdf8', lid: '#1e1b4b',
+        by: 104, bw: 3.3, bc: '#a5f3fc', my: 143, mc: '#67e8f9', ml: '#c084fc',
+        sobrNeutro: '<path d="M80 105 Q91 101 102 105" fill="none" stroke="#a5f3fc" stroke-width="3.2" stroke-linecap="round"/><path d="M118 105 Q129 101 140 105" fill="none" stroke="#a5f3fc" stroke-width="3.2" stroke-linecap="round"/>',
+        olhosNeutro: '<g><ellipse cx="91" cy="117" rx="7.4" ry="5.9" fill="#ecfeff"/><ellipse cx="129" cy="117" rx="7.4" ry="5.9" fill="#ecfeff"/><circle cx="91" cy="117" r="4.5" fill="#38bdf8"/><circle cx="129" cy="117" r="4.5" fill="#a855f7"/><circle cx="91" cy="117" r="2.1" fill="#0f172a"/><circle cx="129" cy="117" r="2.1" fill="#0f172a"/><circle cx="93" cy="115" r="1.5" fill="#ffffff"/><circle cx="131" cy="115" r="1.5" fill="#ffffff"/><path d="M83 114 Q91 109 99 114" fill="none" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round"/><path d="M121 114 Q129 109 137 114" fill="none" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round"/></g>',
+        bocaNeutro: '<path d="M99 142 Q110 148.5 121 142" fill="none" stroke="#67e8f9" stroke-width="2.4" stroke-linecap="round"/>'
+      });
+      return (
+        '<svg ' + svgAttrsLend + ' role="img" aria-label="Prof. Fóton Quântico Espectral — Skin Secreta">' +
+          '<defs>' +
+            '<radialGradient id="fq_bg_' + u + '" cx="50%" cy="46%" r="52%">' +
+              '<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.42"/>' +
+              '<stop offset="45%" stop-color="#a855f7" stop-opacity="0.24"/>' +
+              '<stop offset="78%" stop-color="#fbbf24" stop-opacity="0.10"/>' +
+              '<stop offset="100%" stop-color="#0b1020" stop-opacity="0"/>' +
+            '</radialGradient>' +
+            '<linearGradient id="fq_balmer_' + u + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#ef4444"/>' +
+              '<stop offset="32%" stop-color="#fde047"/>' +
+              '<stop offset="62%" stop-color="#38bdf8"/>' +
+              '<stop offset="100%" stop-color="#c084fc"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="fq_manto_' + u + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+              '<stop offset="0%" stop-color="#1e1b4b"/>' +
+              '<stop offset="55%" stop-color="#0f172a"/>' +
+              '<stop offset="100%" stop-color="#060b18"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="fq_pele_' + u + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+              '<stop offset="0%" stop-color="#e0f2fe"/>' +
+              '<stop offset="55%" stop-color="#c7d2fe"/>' +
+              '<stop offset="100%" stop-color="#a5b4fc"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="fq_cab_' + u + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#38bdf8"/>' +
+              '<stop offset="48%" stop-color="#a855f7"/>' +
+              '<stop offset="100%" stop-color="#fde047"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="fq_visor_' + u + '" x1="0%" y1="0%" x2="100%" y2="0%">' +
+              '<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.42"/>' +
+              '<stop offset="50%" stop-color="#c084fc" stop-opacity="0.34"/>' +
+              '<stop offset="100%" stop-color="#fde047" stop-opacity="0.44"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          // Halo espectral e anéis orbitais traseiros
+          '<circle cx="110" cy="118" r="98" fill="url(#fq_bg_' + u + ')"/>' +
+          '<ellipse cx="110" cy="118" rx="94" ry="34" fill="none" stroke="url(#fq_balmer_' + u + ')" stroke-width="2.4" opacity="0.82" transform="rotate(-22 110 118)"/>' +
+          '<ellipse cx="110" cy="118" rx="94" ry="34" fill="none" stroke="url(#fq_balmer_' + u + ')" stroke-width="2.0" stroke-dasharray="7 5" opacity="0.72" transform="rotate(24 110 118)"/>' +
+          '<circle cx="110" cy="118" r="76" fill="none" stroke="#fde047" stroke-width="1.2" stroke-dasharray="3 7" opacity="0.55"/>' +
+          // Partículas espectrais de Balmer
+          '<circle cx="30" cy="68" r="3.6" fill="#ef4444"/><circle cx="190" cy="64" r="4" fill="#38bdf8"/>' +
+          '<circle cx="24" cy="144" r="3.2" fill="#c084fc"/><circle cx="194" cy="150" r="3.5" fill="#fde047"/>' +
+          '<path d="M42 36 L44 42 L50 44 L44 46 L42 52 L40 46 L34 44 L40 42 Z" fill="#fde047" opacity="0.9"/>' +
+          '<path d="M176 32 L178 37 L183 39 L178 41 L176 46 L174 41 L169 39 L174 37 Z" fill="#38bdf8" opacity="0.9"/>' +
+          // Cabelo traseiro de plasma quântico
+          '<path d="M62 114 C56 76, 74 40, 110 34 C146 40, 164 76, 158 114 C150 96, 136 86, 110 86 C84 86, 70 96, 62 114 Z" fill="url(#fq_cab_' + u + ')" opacity="0.92"/>' +
+          // Manto / Jaleco Quântico Espectral
+          '<path d="M34 240 C40 184, 70 166, 110 166 C150 166, 180 184, 186 240 Z" fill="url(#fq_manto_' + u + ')" stroke="url(#fq_balmer_' + u + ')" stroke-width="2.4"/>' +
+          // Gola erguida prismática e lapelas de circuito dourado
+          '<path d="M74 170 L94 214 L110 198 L126 214 L146 170 L132 166 L110 186 L88 166 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/>' +
+          '<path d="M82 174 L96 206 M138 174 L124 206" stroke="#fde047" stroke-width="2.1" stroke-linecap="round"/>' +
+          '<path d="M58 196 L68 206 L68 236 M162 196 L152 206 L152 236" fill="none" stroke="#38bdf8" stroke-width="1.6" opacity="0.78" stroke-linecap="round"/>' +
+          // Núcleo quântico hν no peito
+          '<polygon points="110,196 122,208 110,220 98,208" fill="#0b1120" stroke="#fde047" stroke-width="1.8"/>' +
+          '<text x="110" y="212" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#fde047">hν</text>' +
+          // Pescoço etéreo
+          '<rect x="97" y="150" width="26" height="24" rx="10" fill="url(#fq_pele_' + u + ')"/>' +
+          // Orelhas etéreas
+          '<ellipse cx="68.5" cy="119" rx="5.4" ry="9" fill="#c7d2fe" stroke="#38bdf8" stroke-width="1"/>' +
+          '<ellipse cx="151.5" cy="119" rx="5.4" ry="9" fill="#c7d2fe" stroke="#c084fc" stroke-width="1"/>' +
+          // Cabeça luminosa espectral
+          '<path d="M71 107 C71 74, 87 59, 110 59 C133 59, 149 74, 149 107 C149 137, 132 162, 110 162 C88 162, 71 137, 71 107 Z" fill="url(#fq_pele_' + u + ')" stroke="#7dd3fc" stroke-width="1.5"/>' +
+          // Brilho sutil nas têmporas
+          '<ellipse cx="84" cy="129" rx="7" ry="3.6" fill="#38bdf8" opacity="0.24"/><ellipse cx="136" cy="129" rx="7" ry="3.6" fill="#c084fc" opacity="0.24"/>' +
+          // Expressão facial dinâmica (suporta todas as 6 expressões)
+          rq.sobr +
+          rq.olhos +
+          '<path d="M110 113 L108.5 126 Q110 129.5 113.5 126.5" fill="none" stroke="#6366f1" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>' +
+          rq.boca +
+          // Visor prismático translúcido (óculos quânticos)
+          '<path d="M73 111 Q110 104 147 111 L144 126 Q110 131 76 126 Z" fill="url(#fq_visor_' + u + ')" stroke="#e0f2fe" stroke-width="1.8"/>' +
+          '<path d="M80 114 L96 112 L88 123 Z" fill="#ffffff" opacity="0.35"/>' +
+          // Cabelo frontal flamejante de plasma + coroa espectral
+          '<path d="M68 96 C69 64, 86 44, 110 42 C134 44, 151 64, 152 96 C142 78, 128 70, 112 72 C102 73, 94 78, 86 73 C77 77, 72 86, 68 96 Z" fill="url(#fq_cab_' + u + ')"/>' +
+          '<path d="M94 46 L104 28 L112 42 L124 25 L128 45" fill="url(#fq_balmer_' + u + ')" stroke="#fef08a" stroke-width="1.2" stroke-linejoin="round"/>' +
+          // Orbe Prismático flutuante (Pet exclusivo)
+          '<g transform="translate(168,156)">' +
+            '<circle cx="16" cy="16" r="16" fill="#0f172a" fill-opacity="0.85" stroke="url(#fq_balmer_' + u + ')" stroke-width="2"/>' +
+            '<polygon points="16,6 25,22 7,22" fill="rgba(224,242,254,0.28)" stroke="#e0f2fe" stroke-width="1.4"/>' +
+            '<line x1="3" y1="16" x2="12" y2="16" stroke="#ffffff" stroke-width="1.5"/>' +
+            '<line x1="20" y1="14" x2="29" y2="11" stroke="#ef4444" stroke-width="1.3"/>' +
+            '<line x1="21" y1="16" x2="30" y2="16" stroke="#fde047" stroke-width="1.3"/>' +
+            '<line x1="20" y1="18" x2="29" y2="21" stroke="#38bdf8" stroke-width="1.3"/>' +
+          '</g>' +
+          rq.badge +
         '</svg>'
       );
     }
@@ -2783,6 +2894,67 @@
     } catch (e) {}
   }
 
+  // Skin Secreta: Prof. Fóton Quântico / Espectral (desbloqueada ao derrotar A Catástrofe do Ultravioleta)
+  var SKIN_QUANTICA_EQUIPADOS = {
+    cabelo: 'skin_quantico_cabelo',
+    chapeu: null,
+    oculos: 'skin_quantico_visor',
+    olhos: null,
+    barba: null,
+    maquiagem: null,
+    pescoco: null,
+    roupa: 'skin_quantico_traje',
+    costas: null,
+    efeito: 'skin_quantico_aura',
+    pet: 'skin_quantico_orbe',
+    extra: null
+  };
+
+  function estaSkinQuanticaDesbloqueada() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+      return Boolean((parsed.bossCatastrofe && parsed.bossCatastrofe.venceu) || (parsed.loja && parsed.loja.skinQuanticaDesbloqueada));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function estaSkinQuanticaEquipada(eqOpt) {
+    var eq = eqOpt || lerVisualSalvo().equipados || {};
+    return eq.roupa === 'skin_quantico_traje' && eq.efeito === 'skin_quantico_aura';
+  }
+
+  function equiparSkinQuantica(opcoes) {
+    try {
+      var opts = opcoes || {};
+      var parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+      if (!parsed.loja || typeof parsed.loja !== 'object') parsed.loja = {};
+      if (!Array.isArray(parsed.loja.itensComprados)) parsed.loja.itensComprados = ITENS_INICIAIS.slice();
+      parsed.loja.equipados = Object.assign({}, SKIN_QUANTICA_EQUIPADOS);
+      if (opts.marcarDesbloqueada !== false) {
+        parsed.loja.skinQuanticaDesbloqueada = true;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      if (global.LabPerfil && typeof global.LabPerfil.salvarSnapshotAtual === 'function') {
+        global.LabPerfil.salvarSnapshotAtual();
+      }
+      notificarAlteracao(parsed.loja);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function renderSkinQuantica(expressao, tamanho, opcoes) {
+    var cfg = {
+      equipados: Object.assign({}, SKIN_QUANTICA_EQUIPADOS),
+      perfil: 'classico',
+      expressao: expressao || 'eureka'
+    };
+    if (opcoes && opcoes.quadrado) cfg.quadrado = true;
+    return renderProfessorFoton(cfg, tamanho || 172);
+  }
+
   global.FotonVisual = {
     STORAGE_KEY: STORAGE_KEY,
     RAR_LABEL: RAR_LABEL,
@@ -2797,12 +2969,17 @@
     CORES_CABELO: CORES_CABELO,
     EQUIPADOS_PADRAO: EQUIPADOS_PADRAO,
     ITENS_INICIAIS: ITENS_INICIAIS,
+    SKIN_QUANTICA_EQUIPADOS: SKIN_QUANTICA_EQUIPADOS,
     estrelaSVG: estrelaSVG,
     logoUnespSVG: logoUnespSVG,
     iconeAcessorioSVG: iconeAcessorioSVG,
     renderProfessorFoton: renderProfessorFoton,
     lerVisualSalvo: lerVisualSalvo,
     renderDoUsuario: renderDoUsuario,
-    notificarAlteracao: notificarAlteracao
+    notificarAlteracao: notificarAlteracao,
+    estaSkinQuanticaDesbloqueada: estaSkinQuanticaDesbloqueada,
+    estaSkinQuanticaEquipada: estaSkinQuanticaEquipada,
+    equiparSkinQuantica: equiparSkinQuantica,
+    renderSkinQuantica: renderSkinQuantica
   };
 })(window);

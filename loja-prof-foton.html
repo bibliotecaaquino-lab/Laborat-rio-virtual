@@ -620,6 +620,137 @@ body::after {
   z-index: 3;
 }
 
+/* ========= VITRINE MISTERIOSA: SKIN SECRETA PROF. FÓTON QUÂNTICO / ESPECTRAL ========= */
+.secreta-banner {
+  position: relative;
+  margin: 0 0 24px;
+  padding: 20px 24px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(192, 132, 252, 0.44);
+  background:
+    radial-gradient(circle at 12% 20%, rgba(56, 189, 248, 0.16), transparent 44%),
+    radial-gradient(circle at 86% 78%, rgba(168, 85, 247, 0.22), transparent 48%),
+    linear-gradient(135deg, rgba(11, 15, 29, 0.96), rgba(18, 13, 34, 0.96));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.secreta-banner__grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 22px;
+  align-items: center;
+}
+.secreta-banner__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c4b5fd;
+  margin-bottom: 8px;
+}
+.secreta-banner__pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #090d1a;
+  background: linear-gradient(90deg, #38bdf8, #c084fc, #fde047);
+}
+.secreta-banner__titulo {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 2.2vw, 1.82rem);
+  font-weight: 700;
+  background: linear-gradient(90deg, #e0f2fe 0%, #c084fc 55%, #fde047 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.secreta-banner__desc {
+  margin: 0 0 12px;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  max-width: 660px;
+  line-height: 1.55;
+}
+.secreta-banner__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.secreta-tag {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: #e9d5ff;
+  background: rgba(24, 16, 46, 0.82);
+  border: 1px solid rgba(192, 132, 252, 0.38);
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+.secreta-banner__visual {
+  position: relative;
+  width: 214px;
+  height: 196px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 48%, rgba(168, 85, 247, 0.28), rgba(56, 189, 248, 0.12) 48%, rgba(7, 10, 20, 0.94) 82%);
+  border: 1.5px solid rgba(192, 132, 252, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  box-shadow: inset 0 0 32px rgba(139, 92, 246, 0.28), 0 0 24px rgba(56, 189, 248, 0.18);
+  overflow: hidden;
+}
+.secreta-avatar { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: center; }
+.secreta-avatar svg { display: block; margin-bottom: -2px; transition: filter 0.3s ease; }
+.secreta-avatar.silhueta svg {
+  filter: brightness(0) contrast(1.25) drop-shadow(0 0 10px rgba(192, 132, 252, 0.85));
+  opacity: 0.92;
+}
+.secreta-qmark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 4;
+  font-family: var(--font-mono);
+  font-size: 2.35rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #f5d0fe;
+  text-shadow: 0 0 18px rgba(192, 132, 252, 0.95), 0 2px 6px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  animation: pulsoSecreta 2.4s ease-in-out infinite;
+}
+@keyframes pulsoSecreta {
+  0%, 100% { transform: scale(1); opacity: 0.88; }
+  50% { transform: scale(1.07); opacity: 1; }
+}
+.secreta-banner__status {
+  position: absolute;
+  bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #e9d5ff;
+  background: rgba(10, 8, 22, 0.88);
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  padding: 3px 9px;
+  border-radius: 999px;
+  z-index: 5;
+}
+@media (max-width: 780px) {
+  .secreta-banner__grid { grid-template-columns: 1fr; }
+  .secreta-banner__visual { width: 100%; height: 172px; }
+}
+
 /* ============================================================================
    5. DUAS CAIXAS SELECIONÁVEIS (ACESSÓRIOS AVULSOS vs. CONJUNTOS DE CIENTISTAS)
    ============================================================================ */
@@ -1774,6 +1905,35 @@ body::after {
     </div>
   </section>
 
+  <!-- ========= VITRINE MISTERIOSA: SKIN SECRETA PROF. FÓTON QUÂNTICO / ESPECTRAL ========= -->
+  <section class="secreta-banner" id="vitrine-skin-quantica" aria-label="Vitrine Secreta: Visual Misterioso">
+    <div class="secreta-banner__grid">
+      <div>
+        <div class="secreta-banner__eyebrow">
+          <span class="boss-banner__dot"></span>
+          <span id="secreta-eyebrow-txt">ARQUIVO CONFIDENCIAL · REGISTRO ???</span>
+          <span class="secreta-banner__pill" id="secreta-pill-txt">✦ SECRETA</span>
+        </div>
+        <h2 class="secreta-banner__titulo" id="secreta-titulo">??? · Forma Espectral Desconhecida</h2>
+        <p class="secreta-banner__desc" id="secreta-desc">
+          Uma assinatura de radiação incomum foi registrada nos arquivos do laboratório. Este visual não está disponível para compra — seu segredo permanece oculto até que uma proeza extraordinária seja cumprida.
+        </p>
+        <div class="secreta-banner__tags" id="secreta-tags">
+          <span class="secreta-tag">🔒 ???</span>
+          <span class="secreta-tag">✨ Assinatura Espectral</span>
+          <span class="secreta-tag">🚫 Indisponível para compra</span>
+        </div>
+        <div id="secreta-acoes" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;"></div>
+      </div>
+
+      <div class="secreta-banner__visual">
+        <div id="secreta-foton-avatar" class="secreta-avatar silhueta"></div>
+        <div id="secreta-qmark" class="secreta-qmark" aria-hidden="true">???</div>
+        <span class="secreta-banner__status" id="secreta-status">🔒 ??? · Bloqueada</span>
+      </div>
+    </div>
+  </section>
+
   <!-- ========= DUAS CAIXAS SELECIONÁVEIS (AVULSOS vs CONJUNTOS) ========= -->
   <section class="seletor-caixas" role="tablist" aria-label="Seções principais da loja">
     <button type="button" class="caixa-aba ativa" id="aba-avulsos" role="tab" aria-selected="true">
@@ -2211,6 +2371,10 @@ body::after {
       mostrarToast('"' + cjBloq.nome + '" é um conjunto lendário imutável — não é possível alterar ou remover peças separadamente.', 'erro');
       return;
     }
+    if (FV && typeof FV.estaSkinQuanticaEquipada === 'function' && FV.estaSkinQuanticaEquipada(estado.loja.equipados)) {
+      mostrarToast('Prof. Fóton Quântico é uma skin secreta completa — desequipe-a na vitrine secreta ou clique em Padrão para trocar peças.', 'erro');
+      return;
+    }
     var cjPeca = getConjuntoImutavelDaPeca(id);
     if (cjPeca) {
       mostrarToast('As peças de "' + cjPeca.nome + '" só podem ser usadas no conjunto completo.', 'erro');
@@ -2312,6 +2476,7 @@ body::after {
     }, 230);
 
     var cjImutavelAtivo = getConjuntoImutavelAtivo(eqPreview);
+    var ehSkinQuantica = Boolean(FV && typeof FV.estaSkinQuanticaEquipada === 'function' && FV.estaSkinQuanticaEquipada(eqPreview));
     var ehLendarioImutavel = Boolean(cjImutavelAtivo);
     var ehMistico = eqPreview.pet === 'set_schrodinger_gato';
     var avatarWrap = document.getElementById('provador-avatar');
@@ -2325,7 +2490,9 @@ body::after {
     }
     document.getElementById('provador-modo-lbl').textContent = ui.provando
       ? (ehLendarioImutavel ? 'Prévia Lendária (Traços imutáveis)' : 'Prévia temporária ativa (Modo Provador)')
-      : (ehLendarioImutavel ? 'Conjunto Lendário equipado (Traços imutáveis)' : 'Visual equipado atualmente');
+      : (ehLendarioImutavel
+          ? 'Conjunto Lendário equipado (Traços imutáveis)'
+          : (ehSkinQuantica ? 'Skin Secreta Quântica equipada (Traços imutáveis)' : 'Visual equipado atualmente'));
 
     var faixa = document.getElementById('faixa-prova');
     if (ui.provando) {
@@ -2383,6 +2550,7 @@ body::after {
 
     var listaEl = document.getElementById('equipados-lista');
     var cjImutavelAtivo = getConjuntoImutavelAtivo();
+    var skinQuanticaAtiva = Boolean(FV && typeof FV.estaSkinQuanticaEquipada === 'function' && FV.estaSkinQuanticaEquipada(estado.loja.equipados));
     var ativos = Object.keys(estado.loja.equipados).filter(function (k) { return Boolean(estado.loja.equipados[k]); });
     document.getElementById('equipados-qtd').textContent = ativos.length;
     if (!ativos.length) {
@@ -2391,8 +2559,8 @@ body::after {
       listaEl.innerHTML = ativos.map(function (slot) {
         var it = TODOS_ITENS[estado.loja.equipados[slot]];
         if (!it) return '';
-        var acaoSlot = cjImutavelAtivo
-          ? '<span title="Item fixo do conjunto lendário ' + cjImutavelAtivo.nome + '" style="font-size:0.82rem;opacity:0.75;padding:0 4px;">🔒</span>'
+        var acaoSlot = (cjImutavelAtivo || skinQuanticaAtiva)
+          ? '<span title="Item fixo do visual especial ' + (cjImutavelAtivo ? cjImutavelAtivo.nome : 'Prof. Fóton Quântico') + '" style="font-size:0.82rem;opacity:0.75;padding:0 4px;">🔒</span>'
           : '<button type="button" class="equipado-item__rm" title="Desequipar" data-rm-slot="' + slot + '">✕</button>';
         return (
           '<div class="equipado-item">' +
@@ -3087,19 +3255,121 @@ body::after {
     }
   }
 
+  // Controle da Vitrine Misteriosa (Skin Secreta: Prof. Fóton Quântico / Espectral)
+  function atualizarVitrineQuantica() {
+    var avatarEl = document.getElementById('secreta-foton-avatar');
+    var qmarkEl = document.getElementById('secreta-qmark');
+    var eyebrowEl = document.getElementById('secreta-eyebrow-txt');
+    var pillEl = document.getElementById('secreta-pill-txt');
+    var tituloEl = document.getElementById('secreta-titulo');
+    var descEl = document.getElementById('secreta-desc');
+    var tagsEl = document.getElementById('secreta-tags');
+    var statusEl = document.getElementById('secreta-status');
+    var acoesEl = document.getElementById('secreta-acoes');
+    if (!avatarEl || !FV) return;
+
+    var desbloqueada = typeof FV.estaSkinQuanticaDesbloqueada === 'function' && FV.estaSkinQuanticaDesbloqueada();
+    var equipada = typeof FV.estaSkinQuanticaEquipada === 'function' && FV.estaSkinQuanticaEquipada(estado.loja && estado.loja.equipados);
+    var adm = ehModoDevLoja();
+
+    if (typeof FV.renderSkinQuantica === 'function') {
+      avatarEl.innerHTML = FV.renderSkinQuantica(desbloqueada ? 'eureka' : 'neutro', 164);
+    }
+    avatarEl.classList.toggle('silhueta', !desbloqueada);
+    if (qmarkEl) qmarkEl.style.display = desbloqueada ? 'none' : 'grid';
+
+    if (desbloqueada) {
+      if (eyebrowEl) eyebrowEl.textContent = 'RECOMPENSA SECRETA · FORMA TRANSCENDENTE';
+      if (pillEl) pillEl.textContent = '✦ ESPECTRAL';
+      if (tituloEl) tituloEl.textContent = 'Prof. Fóton Quântico · Forma Espectral';
+      if (descEl) descEl.textContent = 'Visual secreto forjado nas linhas da Série de Balmer e no quantum de energia hν, com coroa de plasma, visor prismático e orbe refrator exclusivo.';
+      if (tagsEl) {
+        tagsEl.innerHTML =
+          '<span class="secreta-tag">✦ Recompensa Secreta</span>' +
+          '<span class="secreta-tag">🌈 Série de Balmer</span>' +
+          '<span class="secreta-tag">⚡ Visor Prismático</span>' +
+          '<span class="secreta-tag">🔮 Orbe Espectral</span>';
+      }
+      if (statusEl) {
+        statusEl.textContent = '✓ Desbloqueada · Espectral';
+        statusEl.style.color = '#34d399';
+        statusEl.style.borderColor = 'rgba(52,211,153,0.55)';
+      }
+      if (acoesEl) {
+        acoesEl.innerHTML =
+          '<button type="button" id="btn-equipar-quantica-loja" class="btn ' + (equipada ? 'btn--equipado' : 'btn--comprar') + '" style="padding:9px 16px;font-size:0.84rem;">' +
+            (equipada ? '✓ Equipado · Desequipar' : '✦ Equipar Prof. Fóton Quântico') +
+          '</button>';
+      }
+    } else {
+      if (eyebrowEl) eyebrowEl.textContent = 'ARQUIVO CONFIDENCIAL · REGISTRO ???';
+      if (pillEl) pillEl.textContent = '✦ SECRETA';
+      if (tituloEl) tituloEl.textContent = '??? · Forma Espectral Desconhecida';
+      if (descEl) descEl.textContent = 'Uma assinatura de radiação incomum foi registrada nos arquivos do laboratório. Este visual não está disponível para compra — seu segredo permanece oculto até que uma proeza extraordinária seja cumprida.';
+      if (tagsEl) {
+        tagsEl.innerHTML =
+          '<span class="secreta-tag">🔒 ???</span>' +
+          '<span class="secreta-tag">✨ Assinatura Espectral</span>' +
+          '<span class="secreta-tag">🚫 Indisponível para compra</span>';
+      }
+      if (statusEl) {
+        statusEl.textContent = '🔒 ??? · Bloqueada';
+        statusEl.style.color = '';
+        statusEl.style.borderColor = '';
+      }
+      if (acoesEl) {
+        acoesEl.innerHTML = adm
+          ? '<button type="button" id="btn-equipar-quantica-loja" class="btn-top btn-top--ouro" style="font-size:0.8rem;">' +
+              (equipada ? '✓ Equipado · Desequipar (ADM)' : '⚡ Equipar Fóton Quântico (ADM)') +
+            '</button>'
+          : '';
+      }
+    }
+
+    var btnEqQ = document.getElementById('btn-equipar-quantica-loja');
+    if (btnEqQ) {
+      btnEqQ.addEventListener('click', function () {
+        if (equipada) {
+          estado.loja.equipados = Object.assign({}, EQUIPADOS_PADRAO);
+          ui.provando = null;
+          salvarEstado();
+          renderTudo();
+          atualizarVitrineQuantica();
+          mostrarToast('Prof. Fóton Quântico desequipado. Visual padrão restaurado.');
+        } else if (FV && typeof FV.equiparSkinQuantica === 'function') {
+          FV.equiparSkinQuantica({ marcarDesbloqueada: desbloqueada });
+          estado = carregarEstado();
+          ui.provando = null;
+          renderTudo();
+          atualizarVitrineQuantica();
+          mostrarToast('Prof. Fóton Quântico / Espectral equipado em todo o laboratório!', 'ok');
+        }
+      });
+    }
+  }
+
   window.addEventListener('lab-mistico-desbloqueado', function () {
     estado = carregarEstado();
     renderTudo();
     atualizarBannerMistico();
+    atualizarVitrineQuantica();
   });
   window.addEventListener('lab-visual-foton-alterado', function () {
     estado = carregarEstado();
     atualizarBannerMistico();
+    atualizarVitrineQuantica();
+  });
+  window.addEventListener('lab-perfil-alterado', function () {
+    estado = carregarEstado();
+    renderTudo();
+    atualizarBannerMistico();
+    atualizarVitrineQuantica();
   });
 
   // Primeira renderização
   renderTudo();
   atualizarBannerMistico();
+  atualizarVitrineQuantica();
 
   // ==========================================================================
   // TOUR GUIADO DO PROF. FÓTON NA LOJA DO FÓTON (1ª visita + botão no topo)

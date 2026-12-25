@@ -275,6 +275,18 @@
         });
         return jogosGabaritados >= 2;
       }
+    },
+    {
+      id: 'lend_catastrofe',
+      cod: 'RELÍQUIA · L-07',
+      nome: 'Domador da Catástrofe',
+      tema: 'Chefe Final · Câmara da Catástrofe',
+      icone: 'catastrofe',
+      requisito: 'Derrote o Chefe Final (A Catástrofe do Ultravioleta) no Ato Final do Mapa de Mundos.',
+      falaFoton: 'Você conteve a divergência clássica e quantizou a Catástrofe do Ultravioleta! Honraria lendária do laboratório!',
+      condicao: function (dados) {
+        return Boolean(dados && dados.bossCatastrofe && dados.bossCatastrofe.venceu);
+      }
     }
   ];
 
@@ -346,6 +358,10 @@
     coroa:
       '<path d="M25 65 L29 36 L42 49 L50 30 L58 49 L71 36 L75 65 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>' +
       '<line x1="25" y1="71" x2="75" y2="71" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+    catastrofe:
+      '<circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="5 3" opacity="0.7"/>' +
+      '<path d="M30 50 C30 37 44 37 50 50 C56 63 70 63 70 50 C70 37 56 37 50 50 C44 63 30 63 30 50 Z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="50" r="4.5" fill="currentColor"/>',
     mistico:
       '<ellipse cx="50" cy="50" rx="28" ry="11" fill="none" stroke="currentColor" stroke-width="2.5" transform="rotate(0 50 50)"/>' +
       '<ellipse cx="50" cy="50" rx="28" ry="11" fill="none" stroke="currentColor" stroke-width="2.5" transform="rotate(60 50 50)"/>' +

@@ -248,6 +248,31 @@
         { id: "mundo09-fase2", codigo: "9-2", titulo: "Slot de Jogo 2 · Blindagem & Diafragmas", desc: "Espaço reservado para o segundo jogo deste mundo: atenuação com chumbo e relação entre área do diafragma e taxa de pulsos.", emblema: "diafragma", jogoUrl: null },
         { id: "mundo09-fase3", codigo: "9-3", titulo: "Slot de Jogo 3 · Distribuição Angular", desc: "Espaço reservado para o terceiro jogo deste mundo: mapeamento da emissão radioativa em diferentes ângulos.", emblema: "angular", jogoUrl: null }
       ]
+    },
+    /* ===================== ATO FINAL · CHEFE FINAL ===================== */
+    {
+      numero: 10,
+      rodada: 4,
+      rotulo: "ATO FINAL",
+      curto: "⚡ CHEFE FINAL",
+      atalho: "BOSS",
+      id: "mundo10-catastrofe",
+      minigameId: "boss-catastrofe",
+      experimentoId: "boss-catastrofe",
+      ehBossFinal: true,
+      bossUrl: "boss-catastrofe.html",
+      simuladorUrl: null,
+      experimentoUrl: null,
+      categoria: "CHEFE FINAL",
+      cor: "#c084fc",
+      corClara: "#7c3aed",
+      titulo: "A Câmara da Catástrofe · Ultravioleta",
+      descricao: "Batalha final 16-bit interativa contra A Catástrofe do Ultravioleta! Integra os 9 experimentos em 4 mecânicas anti-IA (calibração ao vivo, projéteis, gráficos sabotados e clímax) + Modo Boss Rush 28.",
+      falaFoton: "Chegamos ao <strong>Ato Final</strong>! Enfrente <strong>A Catástrofe do Ultravioleta</strong> operando física ao vivo, conquiste a Relíquia Lendária e libere o Modo Boss Rush 28!",
+      tags: ["chefe final", "boss rush", "catástrofe do ultravioleta", "9 experimentos"],
+      fases: [
+        { id: "mundo10-fase1", codigo: "BOSS", titulo: "A Catástrofe do Ultravioleta", desc: "Batalha final em 4 fases + Modo Boss Rush 28 com premiação especial e certificado de honra.", emblema: "catastrofe", jogoUrl: "boss-catastrofe.html" }
+      ]
     }
   ];
 
@@ -648,6 +673,8 @@
 
       ".mq-island.selecionado .mq-island__body, .mq-island:hover:not(.bloqueado) .mq-island__body, .mq-island:focus-visible:not(.bloqueado) .mq-island__body { transform: translateY(-6px); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 0 0 3px rgba(var(--mundo-rgb, 56, 189, 248), 0.48), 0 0 26px rgba(var(--mundo-rgb, 56, 189, 248), 0.26), 0 14px 0 var(--mq-ilha-base), 0 18px 24px rgba(0,0,0,0.45); }",
       ".mq-island.completo .mq-island__body { border-color: var(--mq-ouro-vivo); box-shadow: inset 0 3px 0 rgba(255,251,235,0.32), 0 0 0 2px rgba(251,191,36,0.45), 0 0 22px rgba(251,191,36,0.24), 0 9px 0 var(--mq-ilha-base); }",
+      ".mq-island--boss:not(.bloqueado) .mq-island__body { border-color: #c084fc; background: linear-gradient(180deg, rgba(88, 28, 135, 0.34), var(--mq-ilha-bg) 48%); box-shadow: inset 0 3px 0 rgba(233, 213, 255, 0.35), 0 0 0 2px rgba(192, 132, 252, 0.45), 0 0 24px rgba(168, 85, 247, 0.42), 0 9px 0 #3b0764, 0 14px 22px rgba(0,0,0,0.48); }",
+      "[data-tema='claro'] .mq-island--boss:not(.bloqueado) .mq-island__body { background: linear-gradient(180deg, rgba(124, 58, 237, 0.14), var(--mq-ilha-bg) 48%); box-shadow: inset 0 3px 0 rgba(255,255,255,0.85), 0 0 0 2px rgba(124, 58, 237, 0.35), 0 9px 0 #5b21b6, 0 14px 20px rgba(91,33,182,0.22); }",
       ".mq-island.bloqueado { cursor: not-allowed; }",
       ".mq-island.bloqueado .mq-island__body { background: var(--mq-ilha-lock-bg); border-color: var(--mq-borda-forte); box-shadow: inset 0 3px 0 var(--mq-pixel-bevel), 0 9px 0 var(--mq-ilha-base), 0 12px 0 rgba(0,0,0,0.42); filter: saturate(0.25); opacity: 0.72; animation: none; }",
       ".mq-island.shake .mq-island__body, .mq-fase-card.shake { animation: mqShake 0.3s ease; }",
@@ -1031,6 +1058,24 @@
         "</svg>"
       );
     }
+    if (mundoId === "mundo10-catastrofe") {
+      return (
+        '<svg class="mq-px-svg" width="132" height="64" viewBox="0 0 33 16">' +
+          '<rect x="3" y="11" width="3" height="3" fill="#581c87"/>' +
+          '<rect x="27" y="11" width="3" height="3" fill="#581c87"/>' +
+          '<rect x="4" y="4" width="1" height="7" fill="#a855f7"/>' +
+          '<rect x="28" y="4" width="1" height="7" fill="#a855f7"/>' +
+          '<rect x="9" y="3" width="15" height="10" fill="none" stroke="' + cor + '" stroke-width="1"/>' +
+          '<rect x="11" y="5" width="4" height="6" fill="none" stroke="#fde047" stroke-width="1"/>' +
+          '<rect x="18" y="5" width="4" height="6" fill="none" stroke="#fde047" stroke-width="1"/>' +
+          '<rect x="15" y="7" width="3" height="2" fill="#ffffff"/>' +
+          '<rect x="7" y="2" width="2" height="2" fill="#38bdf8"/>' +
+          '<rect x="24" y="2" width="2" height="2" fill="#f43f5e"/>' +
+          '<rect x="15" y="1" width="3" height="2" fill="#fbbf24"/>' +
+          '<rect x="15" y="13" width="3" height="2" fill="#fbbf24"/>' +
+        "</svg>"
+      );
+    }
     return (
       '<svg class="mq-px-svg" width="132" height="64" viewBox="0 0 33 16">' +
         '<rect x="3" y="4" width="8" height="8" fill="#ea580c"/>' +
@@ -1057,6 +1102,7 @@
       engrenagem: '<rect x="5" y="5" width="6" height="6" fill="' + cor + '"/><rect x="7" y="2" width="2" height="12" fill="' + cor + '"/><rect x="2" y="7" width="12" height="2" fill="' + cor + '"/><rect x="7" y="7" width="2" height="2" fill="#0c1017"/>',
       onda: '<rect x="1" y="7" width="3" height="2" fill="' + cor + '"/><rect x="4" y="4" width="3" height="2" fill="#fbbf24"/><rect x="7" y="7" width="3" height="2" fill="' + cor + '"/><rect x="10" y="10" width="3" height="2" fill="#fbbf24"/>',
       feixe: '<rect x="2" y="5" width="3" height="6" fill="#94a3b8"/><rect x="5" y="7" width="9" height="2" fill="' + cor + '"/>',
+      catastrofe: '<rect x="2" y="5" width="5" height="6" fill="none" stroke="#fde047" stroke-width="1"/><rect x="9" y="5" width="5" height="6" fill="none" stroke="#fde047" stroke-width="1"/><rect x="7" y="7" width="2" height="2" fill="#ffffff"/><rect x="6" y="2" width="4" height="1" fill="' + cor + '"/><rect x="6" y="13" width="4" height="1" fill="' + cor + '"/>',
       bobina: '<rect x="4" y="2" width="2" height="12" fill="#fbbf24"/><rect x="10" y="2" width="2" height="12" fill="#fbbf24"/><rect x="6" y="7" width="4" height="2" fill="' + cor + '"/>',
       orbita: '<rect x="3" y="3" width="10" height="10" fill="none" stroke="' + cor + '" stroke-width="1"/><rect x="7" y="2" width="2" height="2" fill="#fbbf24"/><rect x="7" y="7" width="2" height="2" fill="' + cor + '"/>',
       cruzados: '<rect x="2" y="7" width="12" height="2" fill="#fbbf24"/><rect x="7" y="2" width="2" height="12" fill="' + cor + '"/>',
@@ -1652,9 +1698,15 @@
       return simulacaoMundoConcluida(m) && jogoMundoConcluido(mIdx);
     }
 
+    function bossCatastrofeVencido() {
+      var d = lerDadosMinigames();
+      return Boolean(d && d.bossCatastrofe && d.bossCatastrofe.venceu);
+    }
+
     function estrelasMundo(mIdx) {
       var m = mundos[mIdx];
       if (!m) return 0;
+      if (m.ehBossFinal) return bossCatastrofeVencido() ? 3 : 0;
       var estJogo = m.fases.reduce(function (s, _, fIdx) {
         return s + estrelasFase(mIdx, fIdx);
       }, 0);
@@ -1662,7 +1714,9 @@
     }
 
     function maxEstrelasMundo(mIdx) {
-      return (mundos[mIdx] ? mundos[mIdx].fases.length : 3) * 3 + ESTRELAS_POR_SIMULADOR;
+      var m = mundos[mIdx];
+      if (m && m.ehBossFinal) return 3;
+      return (m ? m.fases.length : 3) * 3 + ESTRELAS_POR_SIMULADOR;
     }
 
     function estrelasTotais() {
@@ -1696,6 +1750,8 @@
 
     function mundoDesbloqueado(mIdx) {
       if (ehModoAdm() && ui.modo === "abertos") return true;
+      var m = mundos[mIdx];
+      if (m && m.ehBossFinal && bossCatastrofeVencido()) return true;
       if (mIdx === 0) return true;
       return primeiroMundoPendenteAntes(mIdx) === -1;
     }
@@ -1841,13 +1897,18 @@
         var delay = (-idx * 0.6) + "s";
         var cta = !desb
           ? pixelCadeadoSVG(16) + " BLOQUEADO"
-          : (completo ? "COMPLETO · ENTRAR →" : (temJogo ? "ENTRAR →" : "SIMULADOR →"));
+          : (m.ehBossFinal
+              ? (completo ? "🔥 BOSS RUSH 28 →" : "⚡ ENFRENTAR BOSS →")
+              : (completo ? "COMPLETO · ENTRAR →" : (temJogo ? "ENTRAR →" : "SIMULADOR →")));
 
         var corM = corAtivaMundo(m);
         var rgbM = hexParaRgb(corM);
+        var metaTxt = m.ehBossFinal
+          ? (completo ? "✓ CATÁSTROFE SUPERADA" : "28 PADRÕES · RELÍQUIA")
+          : (est + " / " + maxM + " ★");
         return (
           '<button type="button" ' +
-            'class="mq-island ' + (desb ? "" : "bloqueado") + " " + (completo ? "completo" : "") + " " + (idx === ui.focoMundo ? "selecionado" : "") + '" ' +
+            'class="mq-island ' + (m.ehBossFinal ? "mq-island--boss " : "") + (desb ? "" : "bloqueado") + " " + (completo ? "completo" : "") + " " + (idx === ui.focoMundo ? "selecionado" : "") + '" ' +
             'data-mq-midx="' + idx + '" ' +
             'style="--mundo-cor:' + escaparHTML(corM) + ";--mundo-rgb:" + rgbM + ";--wave-y:" + waveY + ";--float-delay:" + delay + '" ' +
             'aria-label="' + escaparHTML(m.rotulo + ": " + m.titulo) + " (" + est + " de " + maxM + ' estrelas)">' +
@@ -1856,7 +1917,7 @@
               '<span class="mq-diorama">' + dioramaSVG(m.id, corM) + "</span>" +
               '<span class="mq-island__titulo">' + escaparHTML(m.titulo) + "</span>" +
               '<span class="mq-stars-group">' + stars + "</span>" +
-              '<span class="mq-island__meta">' + est + " / " + maxM + " ★</span>" +
+              '<span class="mq-island__meta">' + metaTxt + "</span>" +
               (simFeito ? '<span class="mq-sim-pill">✓ Simulador (+3 ★)</span>' : "") +
               '<span class="mq-island__cta">' + cta + "</span>" +
             "</span>" +
@@ -1971,6 +2032,11 @@
 
     function abrirMundo(mIdx, atualizarHash) {
       if (mIdx < 0 || mIdx >= mundos.length) return;
+      var mundoAlvo = mundos[mIdx];
+      if (mundoAlvo && mundoAlvo.ehBossFinal && mundoAlvo.bossUrl) {
+        global.location.href = mundoAlvo.bossUrl;
+        return;
+      }
       if (resizeObserverOW) { resizeObserverOW.disconnect(); resizeObserverOW = null; }
       ui.mundoAtivo = mIdx;
       ui.focoMundo = mIdx;

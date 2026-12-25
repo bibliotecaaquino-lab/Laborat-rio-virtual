@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Câmara da Catástrofe · Chefe Final 16-bit · Lab. Virtual de Estrutura da Matéria</title>
+<link rel="icon" type="image/png" href="logo_atomo.png">
+<link rel="apple-touch-icon" href="logo_atomo.png">
+<meta name="description" content="Ato Final 16-bit do Mapa de Mundos: enfrente A Catástrofe do Ultravioleta em batalhas físicas em tempo real com o Prof. Fóton.">
+
+<script>
+  (function () {
+    try {
+      var salvo = localStorage.getItem('lab-tema');
+      if (salvo === 'claro' || salvo === 'escuro') {
+        document.documentElement.dataset.tema = salvo;
+      }
+    } catch (_) {}
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Pixelify+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+
+:root, [data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #101620;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-item: rgba(12, 16, 23, 0.52);
+  --grade-cor: rgba(255, 255, 255, 0.025);
+  --borda: rgba(226, 232, 240, 0.10);
+  --borda-forte: rgba(226, 232, 240, 0.20);
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --accent: #6cb4ee;
+  --accent-soft: rgba(108, 180, 238, 0.14);
+  --accent-borda: rgba(108, 180, 238, 0.42);
+  --mag: #c084fc;
+  --mag-soft: rgba(192, 132, 252, 0.15);
+  --mag-borda: rgba(192, 132, 252, 0.48);
+  --ouro: #e5a93c;
+  --ouro-vivo: #fbbf24;
+  --ouro-soft: rgba(229, 169, 60, 0.14);
+  --ouro-borda: rgba(229, 169, 60, 0.45);
+  --ok: #22c55e;
+  --ok-soft: rgba(34, 197, 94, 0.14);
+  --err: #f43f5e;
+  --err-soft: rgba(244, 63, 94, 0.14);
+  --px-bevel: rgba(255, 255, 255, 0.14);
+  --px-base: #070a10;
+  --px-boss-base: #3b0764;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-pixel: 'Pixelify Sans', 'JetBrains Mono', monospace;
+}
+
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-item: #f0ece2;
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --accent: #14539a;
+  --accent-soft: rgba(20, 83, 154, 0.10);
+  --accent-borda: rgba(20, 83, 154, 0.36);
+  --mag: #7c3aed;
+  --mag-soft: rgba(124, 58, 237, 0.11);
+  --mag-borda: rgba(124, 58, 237, 0.42);
+  --ouro: #b46918;
+  --ouro-vivo: #d97706;
+  --ouro-soft: rgba(180, 105, 24, 0.12);
+  --ouro-borda: rgba(180, 105, 24, 0.40);
+  --ok: #15803d;
+  --ok-soft: rgba(21, 128, 61, 0.11);
+  --err: #dc2626;
+  --err-soft: rgba(220, 38, 38, 0.11);
+  --px-bevel: rgba(255, 255, 255, 0.85);
+  --px-base: #cbd5e1;
+  --px-boss-base: #5b21b6;
+}
+
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--txt);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ============================ TOPBAR PADRÃO DOS JOGOS ============================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.topbar__marca {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--txt);
+  min-width: 0;
+}
+.topbar__icone {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.topbar__icone img { width: 24px; height: 24px; object-fit: contain; display: block; }
+.topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
+.topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); letter-spacing: -0.01em; }
+.topbar__inst { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); letter-spacing: 0.02em; }
+.topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.16s, color 0.16s, background-color 0.16s;
+}
+.btn-top:hover { border-color: var(--txt-2); color: var(--txt); background: var(--bg-card-hover); }
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn-tema:hover { border-color: var(--txt-2); color: var(--txt); }
+.btn-tema svg { width: 15px; height: 15px; color: var(--ouro); }
+[data-tema="claro"] .btn-tema svg { color: var(--accent); }
+.btn-tema .ico-lua { display: none; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+[data-tema="claro"] .btn-tema .ico-lua { display: block; }
+
+/* ============================ COMPONENTES 16-BIT PIXEL ART ============================ */
+.wrap {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 12px 18px 34px;
+  flex: 1 0 auto;
+}
+.oculto { display: none !important; }
+.px-svg { image-rendering: pixelated; shape-rendering: crispEdges; display: inline-block; vertical-align: middle; }
+
+.px-shell {
+  border-radius: 12px;
+  border: 3px solid var(--mag-borda);
+  background: var(--bg-card);
+  box-shadow: inset 0 3px 0 var(--px-bevel), 0 8px 0 var(--px-boss-base), 0 18px 34px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+}
+.px-shell__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  border-bottom: 2px solid var(--borda-forte);
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.22), rgba(20, 27, 38, 0.35));
+}
+[data-tema="claro"] .px-shell__bar {
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.12), rgba(246, 244, 238, 0.75));
+}
+.px-kicker {
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--mag);
+  text-transform: uppercase;
+}
+.px-badge {
+  font-family: var(--font-pixel);
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 2px solid var(--ouro-borda);
+  background: var(--ouro-soft);
+  color: var(--ouro-vivo);
+  letter-spacing: 0.04em;
+}
+[data-tema="claro"] .px-badge { color: var(--ouro); }
+
+.px-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 8px;
+  border: 3px solid var(--borda-forte);
+  background: var(--bg-elevado);
+  color: var(--txt);
+  font-family: var(--font-pixel);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: inset 0 3px 0 var(--px-bevel), 0 5px 0 var(--px-base);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+}
+.px-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+.px-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 2px 0 var(--px-bevel), 0 2px 0 var(--px-base); }
+.px-btn:disabled { opacity: 0.44; cursor: not-allowed; }
+
+.px-btn--boss {
+  border-color: #d8b4fe;
+  background: linear-gradient(180deg, #8b5cf6, #6d28d9);
+  color: #ffffff;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.32), 0 5px 0 #3b0764;
+}
+.px-btn--boss:active:not(:disabled) { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 2px 0 #3b0764; }
+
+.px-btn--ouro {
+  border-color: #fde047;
+  background: linear-gradient(180deg, #f59e0b, #d97706);
+  color: #1c1002;
+  box-shadow: inset 0 3px 0 rgba(255, 251, 235, 0.48), 0 5px 0 #78350f;
+}
+.px-btn--ouro:active:not(:disabled) { box-shadow: inset 0 2px 0 rgba(255, 251, 235, 0.35), 0 2px 0 #78350f; }
+
+/* ============================ 1. LOBBY 16-BIT ============================ */
+.lobby-body {
+  padding: 26px;
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 24px;
+  align-items: center;
+}
+.lobby-titulo {
+  margin: 0 0 10px;
+  font-family: var(--font-pixel);
+  font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--txt);
+  letter-spacing: 0.02em;
+}
+.lobby-titulo span { color: var(--mag); }
+.lobby-desc {
+  margin: 0 0 18px;
+  font-size: 0.92rem;
+  color: var(--txt-2);
+  line-height: 1.6;
+}
+.selos-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+.selo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-family: var(--font-pixel);
+  font-size: 0.84rem;
+  font-weight: 700;
+  border: 2px solid var(--borda-forte);
+  background: var(--bg-item);
+  color: var(--muted);
+}
+.selo-chip.ativo {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.lobby-regras {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.regra-box {
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 2px solid var(--borda-forte);
+  background: var(--bg-item);
+  box-shadow: inset 0 2px 0 var(--px-bevel);
+}
+.regra-box strong {
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: 0.95rem;
+  color: var(--ouro-vivo);
+  margin-bottom: 3px;
+}
+[data-tema="claro"] .regra-box strong { color: var(--ouro); }
+.regra-box span { font-size: 0.77rem; color: var(--txt-2); line-height: 1.38; display: block; }
+.lobby-acoes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+.lobby-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+#preview-canvas {
+  width: 100%;
+  max-width: 408px;
+  height: 276px;
+  border-radius: 10px;
+  border: 3px solid var(--mag-borda);
+  background: #070a12;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 28px rgba(168, 85, 247, 0.25), 0 6px 0 var(--px-boss-base);
+  display: block;
+}
+.recorde-pill {
+  font-family: var(--font-pixel);
+  font-size: 0.88rem;
+  color: var(--txt-2);
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 2px solid var(--borda-forte);
+  background: var(--bg-item);
+  text-align: center;
+}
+.adm-banner {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 2px dashed var(--ouro-borda);
+  background: var(--ouro-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ouro);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ============================ 2. HUD PADRÃO MOTOR-MINIGAME + 16-BIT ============================ */
+.mg-hud {
+  display: grid;
+  grid-template-columns: auto minmax(190px, 1fr) minmax(240px, 1.2fr);
+  align-items: stretch;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--bg-card);
+  border: 3px solid var(--borda-forte);
+  border-radius: 12px;
+  box-shadow: inset 0 3px 0 var(--px-bevel), 0 5px 0 var(--px-base);
+  margin-bottom: 8px;
+}
+.mg-vidas {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: rgba(244, 63, 94, 0.09);
+  border: 2px solid rgba(244, 63, 94, 0.35);
+  min-width: 132px;
+}
+.mg-hud__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mg-hud__lbl {
+  font-family: var(--font-pixel);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--txt-2);
+}
+.mg-coracoes { display: flex; align-items: center; gap: 7px; }
+.px-heart { transition: transform 0.2s, opacity 0.2s, filter 0.2s; }
+.px-heart.perdido { opacity: 0.22; filter: grayscale(1); transform: scale(0.84); }
+
+.mg-hud__centro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: var(--bg-item);
+  border: 2px solid var(--borda-forte);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.mg-hud__centro.combo-ativo {
+  border-color: var(--ouro-vivo);
+  box-shadow: 0 0 16px -4px rgba(251, 191, 36, 0.55);
+}
+.mg-carga-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mg-carga-seg {
+  height: 9px;
+  border-radius: 3px;
+  background: rgba(192, 132, 252, 0.14);
+  border: 2px solid var(--mag-borda);
+}
+.mg-carga-seg.cheio {
+  background: var(--mag);
+  box-shadow: 0 0 10px rgba(192, 132, 252, 0.65);
+}
+.mg-hud__centro.combo-ativo .mg-carga-seg.cheio {
+  background: var(--ouro-vivo);
+  border-color: #fef08a;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
+}
+
+.mg-boss-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: var(--mag-soft);
+  border: 2px solid var(--mag-borda);
+}
+.px-bar-trilho {
+  width: 100%;
+  height: 16px;
+  border-radius: 4px;
+  background: #080b12;
+  border: 2px solid var(--borda-forte);
+  padding: 2px;
+  overflow: hidden;
+}
+.px-bar-hp {
+  height: 100%;
+  width: 100%;
+  background: repeating-linear-gradient(90deg, #a855f7 0 12px, #c084fc 12px 16px);
+  transition: width 0.35s steps(12, end);
+}
+.px-bar-tempo-wrap {
+  height: 8px;
+  border-radius: 3px;
+  background: #080b12;
+  border: 1.5px solid var(--borda-forte);
+  overflow: hidden;
+}
+.px-bar-tempo {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #f43f5e, #fbbf24, #22c55e);
+  transition: width 0.12s linear;
+}
+
+/* ============================ PALCO PIXEL ART (ERGONÔMICO) ============================ */
+.palco-wrap {
+  position: relative;
+  border-radius: 12px;
+  border: 3px solid var(--mag-borda);
+  background: #060911;
+  overflow: hidden;
+  margin-bottom: 9px;
+  height: 170px;
+  box-shadow: inset 0 0 32px rgba(124, 58, 237, 0.25), 0 5px 0 var(--px-boss-base);
+  transition: height 0.35s ease;
+}
+.palco-wrap.cinematica-ativa {
+  height: 268px;
+  border-color: var(--ouro-vivo);
+  box-shadow: inset 0 0 42px rgba(251, 191, 36, 0.3), 0 6px 0 #78350f;
+}
+.palco-wrap.tremer { animation: tremorArena 0.34s steps(4, end); }
+@keyframes tremorArena {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-6px, 3px); }
+  50% { transform: translate(6px, -4px); }
+  75% { transform: translate(-4px, 2px); }
+}
+#arena-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.foton-palco {
+  position: absolute;
+  left: 28px;
+  bottom: 12px;
+  width: 96px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: flutuarFoton 2.4s steps(6, end) infinite;
+  filter: drop-shadow(0 0 12px rgba(108, 180, 238, 0.55));
+  transition: opacity 0.25s, filter 0.2s;
+}
+@keyframes flutuarFoton {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.foton-palco.dano { filter: drop-shadow(0 0 22px rgba(244, 63, 94, 0.95)); }
+.foton-palco.combo-aura { filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.9)); }
+.boss-fase-tag {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-family: var(--font-pixel);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fde68a;
+  background: rgba(12, 16, 28, 0.88);
+  border: 2px solid var(--mag-borda);
+  padding: 3px 10px;
+  border-radius: 6px;
+  z-index: 3;
+}
+.ataque-vfx-tag {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-family: var(--font-pixel);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 11px;
+  border-radius: 6px;
+  border: 2px solid var(--ouro-vivo);
+  background: rgba(12, 16, 28, 0.92);
+  color: #fde047;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.16s, transform 0.16s;
+}
+.ataque-vfx-tag.visivel { opacity: 1; transform: translateY(0); }
+.ataque-vfx-tag.boss { border-color: #f43f5e; color: #fda4af; }
+.ataque-vfx-tag.combo { border-color: #fde047; background: linear-gradient(90deg, rgba(124, 58, 237, 0.92), rgba(217, 119, 6, 0.92)); color: #fffbeb; }
+.cinematica-banner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 6;
+  background: radial-gradient(circle, rgba(9, 13, 26, 0.52), rgba(9, 13, 26, 0.82));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.cinematica-banner.visivel { opacity: 1; }
+.cinematica-banner__titulo {
+  font-family: var(--font-pixel);
+  font-size: clamp(1.5rem, 3.4vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 #090d1a, -2px -2px 0 #090d1a;
+}
+.cinematica-banner__sub {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: #e2e8f0;
+  background: rgba(12, 16, 28, 0.85);
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+}
+.dano-pop {
+  position: absolute;
+  right: 24%;
+  top: 24%;
+  font-family: var(--font-pixel);
+  font-size: 1.42rem;
+  font-weight: 700;
+  color: #fde047;
+  text-shadow: 2px 2px 0 #090d1a, -1px -1px 0 #090d1a;
+  pointer-events: none;
+  z-index: 5;
+  animation: subirDano 0.95s ease forwards;
+}
+@keyframes subirDano {
+  0% { opacity: 0; transform: translateY(10px) scale(0.85); }
+  20% { opacity: 1; transform: translateY(0) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-34px) scale(0.95); }
+}
+
+/* ============================ CONSOLE TÁTICO 16-BIT (COMPACTO) ============================ */
+.console-card {
+  border-radius: 12px;
+  border: 3px solid var(--borda-forte);
+  background: var(--bg-card);
+  padding: 13px 16px;
+  box-shadow: inset 0 3px 0 var(--px-bevel), 0 5px 0 var(--px-base);
+}
+.console-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.console-exp {
+  font-family: var(--font-pixel);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.console-titulo {
+  margin: 1px 0 0;
+  font-family: var(--font-pixel);
+  font-size: 1.28rem;
+  font-weight: 700;
+  line-height: 1.12;
+}
+.console-enunciado {
+  margin: 0 0 10px;
+  font-size: 0.87rem;
+  color: var(--txt-2);
+  line-height: 1.46;
+}
+.caixa-dica {
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 2px solid var(--ouro-borda);
+  background: var(--ouro-soft);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--txt);
+}
+.caixa-gabarito-adm {
+  margin-bottom: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  border: 2px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.08);
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: var(--txt);
+}
+.caixa-feedback {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.caixa-feedback.ok { border: 2px solid var(--ok); background: var(--ok-soft); }
+.caixa-feedback.err { border: 2px solid var(--err); background: var(--err-soft); }
+
+.tatico-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 14px;
+  align-items: center;
+}
+.tatico-canvas {
+  width: 100%;
+  height: 174px;
+  border-radius: 8px;
+  border: 3px solid var(--borda-forte);
+  background: #070b14;
+  image-rendering: pixelated;
+  display: block;
+}
+.controle-box {
+  padding: 15px;
+  border-radius: 10px;
+  border: 2px solid var(--borda-forte);
+  background: var(--bg-item);
+}
+.controle-leitura {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.controle-leitura label { font-family: var(--font-pixel); font-size: 0.96rem; font-weight: 700; color: var(--txt-2); }
+.controle-valor { font-family: var(--font-pixel); font-size: 1.45rem; font-weight: 700; color: var(--ouro-vivo); }
+[data-tema="claro"] .controle-valor { color: var(--ouro); }
+.controle-range { width: 100%; accent-color: #a855f7; height: 10px; cursor: pointer; margin-bottom: 14px; }
+.controle-limites {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: -8px;
+  margin-bottom: 14px;
+}
+
+/* Projéteis 16-bit */
+.orbes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.orbe-card {
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 3px solid var(--mag-borda);
+  background: linear-gradient(180deg, rgba(124, 58, 237, 0.16), var(--bg-elevado));
+  color: var(--txt);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 3px 0 var(--px-bevel), 0 4px 0 var(--px-boss-base);
+  transition: transform 0.12s, border-color 0.12s;
+}
+.orbe-card:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--ouro-vivo); }
+.orbe-card:active:not(:disabled) { transform: translateY(2px); }
+.orbe-card__tag {
+  display: inline-block;
+  font-family: var(--font-pixel);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--mag);
+  margin-bottom: 5px;
+}
+.orbe-card__txt { font-size: 0.84rem; line-height: 1.42; display: block; }
+.orbe-card.destruida { border-color: var(--ok); background: var(--ok-soft); opacity: 0.76; box-shadow: 0 3px 0 #14532d; }
+.orbe-card.erro-clique { border-color: var(--err); background: var(--err-soft); box-shadow: 0 3px 0 #7f1d1d; }
+
+/* Opções de Gráfico 16-bit */
+.opcoes-lista { display: flex; flex-direction: column; gap: 7px; }
+.opcao-btn {
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 2.5px solid var(--borda-forte);
+  background: var(--bg-elevado);
+  color: var(--txt);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.38;
+  cursor: pointer;
+  box-shadow: inset 0 2px 0 var(--px-bevel), 0 3px 0 var(--px-base);
+  transition: transform 0.12s, border-color 0.12s;
+}
+.opcao-btn:hover:not(:disabled) { border-color: var(--mag); transform: translateY(-2px); }
+.opcao-btn.correta { border-color: var(--ok); background: var(--ok-soft); }
+.opcao-btn.errada { border-color: var(--err); background: var(--err-soft); }
+
+/* Barra ADM */
+.adm-bar {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 2px dashed var(--ouro-borda);
+  background: var(--ouro-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ouro);
+}
+.adm-bar button {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 2px solid var(--ouro-borda);
+  background: var(--bg-card);
+  color: var(--ouro);
+  font-family: var(--font-pixel);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.adm-bar button:hover { background: var(--bg-card-hover); }
+
+/* ============================ 3. VITÓRIA 16-BIT ============================ */
+.vitoria-wrap {
+  position: relative;
+  border-radius: 14px;
+  border: 3px solid var(--ouro-vivo);
+  background:
+    radial-gradient(circle at 50% 18%, rgba(251, 191, 36, 0.22), transparent 55%),
+    radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.16), transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.20), transparent 50%),
+    var(--bg-card);
+  overflow: hidden;
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: inset 0 3px 0 rgba(255, 251, 235, 0.35), 0 8px 0 #78350f;
+}
+#vitoria-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+  z-index: 1;
+}
+.vitoria-conteudo { position: relative; z-index: 2; max-width: 780px; margin: 0 auto; }
+.podio-foton {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+}
+.podio-halo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 12px;
+  border: 3px dashed var(--ouro-vivo);
+  box-shadow: 0 0 32px rgba(192, 132, 252, 0.45), inset 0 0 24px rgba(56, 189, 248, 0.3);
+  animation: girarHalo 14s steps(24, end) infinite;
+}
+@keyframes girarHalo { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.recompensa-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+  text-align: left;
+}
+.recompensa-card {
+  padding: 14px;
+  border-radius: 10px;
+  border: 2.5px solid var(--borda-forte);
+  background: rgba(12, 16, 28, 0.78);
+  box-shadow: inset 0 2px 0 var(--px-bevel), 0 4px 0 var(--px-base);
+}
+[data-tema="claro"] .recompensa-card { background: rgba(255, 255, 255, 0.90); }
+.recompensa-card.holo { border-color: #c084fc; box-shadow: 0 0 20px -6px rgba(192, 132, 252, 0.65), 0 4px 0 #3b0764; }
+.recompensa-card__k { font-family: var(--font-pixel); font-size: 0.82rem; text-transform: uppercase; color: var(--ouro-vivo); margin-bottom: 4px; }
+[data-tema="claro"] .recompensa-card__k { color: var(--ouro); }
+.recompensa-card__v { font-family: var(--font-pixel); font-size: 1.18rem; font-weight: 700; color: var(--txt); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.recompensa-card__d { font-size: 0.78rem; color: var(--txt-2); line-height: 1.4; }
+.resumo-exps {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 2px solid var(--borda-forte);
+  background: var(--bg-item);
+  margin-bottom: 20px;
+  font-size: 0.84rem;
+}
+.resumo-exps h3 { margin: 0 0 8px; font-family: var(--font-pixel); font-size: 0.95rem; text-transform: uppercase; color: var(--accent); }
+.resumo-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.res-chip { padding: 4px 10px; border-radius: 6px; font-family: var(--font-pixel); font-size: 0.84rem; font-weight: 700; border: 2px solid var(--borda-forte); }
+.res-chip.ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.res-chip.err { border-color: var(--err); background: var(--err-soft); color: var(--err); }
+.vitoria-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* ============================ CABINE DE COMBATE 2 COLUNAS + MODO FOCO ============================ */
+body.modo-foco-batalha .topbar { display: none; }
+body.modo-foco-batalha footer,
+body.modo-foco-batalha .rodape-global { display: none !important; }
+body.modo-foco-batalha .wrap {
+  max-width: 1380px;
+  padding: 10px 18px 18px;
+}
+.arena-foco-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+.btn-sair-discreto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1.5px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+.btn-sair-discreto:hover {
+  border-color: var(--mag-borda);
+  color: var(--txt);
+  background: var(--bg-card-hover);
+}
+.foco-modo-pill {
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.arena-cabine {
+  display: grid;
+  grid-template-columns: minmax(430px, 0.92fr) minmax(470px, 1.08fr);
+  gap: 16px;
+  align-items: start;
+}
+.arena-esq {
+  position: sticky;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.arena-dir {
+  min-width: 0;
+}
+.arena-cabine .mg-hud {
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  margin-bottom: 0;
+}
+.arena-cabine .mg-boss-box {
+  grid-column: 1 / -1;
+}
+.arena-cabine .palco-wrap {
+  height: 248px;
+  margin-bottom: 0;
+}
+.arena-cabine .palco-wrap.cinematica-ativa {
+  height: 288px;
+}
+.arena-cabine .foton-palco {
+  left: 20px;
+  bottom: 14px;
+}
+.arena-cabine .tatico-grid {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.arena-cabine .tatico-canvas {
+  height: 166px;
+}
+.arena-cabine .orbes-grid {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.px-btn--espectral {
+  border-color: #67e8f9;
+  background: linear-gradient(135deg, #0284c7, #7c3aed 58%, #d97706);
+  color: #ffffff;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.34), 0 5px 0 #312e81;
+}
+.px-btn--espectral:active:not(:disabled) {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 2px 0 #312e81;
+}
+
+@media (max-width: 980px) {
+  .arena-cabine { grid-template-columns: 1fr; }
+  .arena-esq { position: static; }
+  .arena-cabine .palco-wrap { height: 192px; }
+  .arena-cabine .mg-hud { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .lobby-body, .tatico-grid, .orbes-grid, .recompensa-grid, .mg-hud { grid-template-columns: 1fr; }
+  .lobby-regras { grid-template-columns: 1fr; }
+  .palco-wrap { height: 192px; }
+  .foton-palco { left: 10px; width: 92px; height: 110px; }
+}
+@media (max-width: 640px) {
+  .topbar__inner { padding: 10px 14px; }
+  .wrap { padding: 14px 12px 44px; }
+  .lobby-body { padding: 18px; }
+}
+</style>
+</head>
+<!-- Gancho futuro de áudio: quando escolher as faixas em SUGESTOES_AUDIO_BOSS.md, adicionar data-audio-cena="boss_batalha" e <script src="sistema-audio.js"></script> -->
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="mapa-mundos.html">
+      <span class="topbar__icone"><img src="logo_atomo.png" alt="Logo Lab. Estrutura da Matéria"></span>
+      <span class="topbar__texto">
+        <span class="topbar__nome">A Câmara da Catástrofe · Chefe Final</span>
+        <span class="topbar__inst">Lab. Virtual de Estrutura da Matéria · FCT Unesp</span>
+      </span>
+    </a>
+    <div class="topbar__acoes">
+      <a class="btn-top" href="mapa-mundos.html">← Mapa de Mundos</a>
+      <a class="btn-top" href="mural-insignias.html">Mural de Insígnias</a>
+      <a class="btn-top" href="loja-prof-foton.html">Loja do Fóton</a>
+      <a class="btn-top" href="analise-dados.html">Bancada de Cálculo</a>
+      <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro e escuro">
+        <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <span id="btn-tema-texto">Claro</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ===================== 1. LOBBY 16-BIT ===================== -->
+  <section id="tela-lobby" class="px-shell">
+    <div class="px-shell__bar">
+      <span class="px-kicker">⚡ ATO FINAL · MAPA QUÂNTICO 16-BIT</span>
+      <span class="px-badge">CHEFE FINAL · 9 EXPERIMENTOS</span>
+    </div>
+
+    <div class="lobby-body">
+      <div>
+        <h1 class="lobby-titulo">A Catástrofe do <span>Ultravioleta</span></h1>
+        <p class="lobby-desc">
+          As equações clássicas divergiram ao infinito! Entre na arena 16-bit com o <strong>Prof. Fóton</strong> (usando a skin que você equipou na Loja) e vença o Chefe Final operando bancadas ao vivo, destruindo ilusões clássicas e diagnosticando gráficos sabotados.
+        </p>
+
+        <div id="selos-container" class="selos-grid" aria-label="Selos dos mundos concluídos"></div>
+
+        <div class="lobby-regras">
+          <div class="regra-box">
+            <strong>3 Corações · 2 Dicas</strong>
+            <span>Recursos limitados! Cada erro quebra 1 núcleo do escudo quântico.</span>
+          </div>
+          <div class="regra-box">
+            <strong>4 Mecânicas Anti-IA</strong>
+            <span>Calibração ao vivo, projéteis, gráficos sabotados e clímax.</span>
+          </div>
+          <div class="regra-box">
+            <strong>Relíquia + 150 ★</strong>
+            <span>Insígnia Lendária L-07, Certificado de Honra e Boss Rush 28.</span>
+          </div>
+        </div>
+
+        <div class="lobby-acoes">
+          <button type="button" id="btn-iniciar-campanha" class="px-btn px-btn--boss">⚡ Iniciar Batalha (4 Fases)</button>
+          <button type="button" id="btn-iniciar-rush" class="px-btn px-btn--ouro" disabled>🔥 Boss Rush 28</button>
+        </div>
+
+        <div id="lobby-adm-banner" class="adm-banner oculto">
+          <span>🔓 Modo ADM ativo: portal e Boss Rush 28 liberados para teste imediato.</span>
+          <button type="button" id="btn-adm-preview-vitoria" class="px-btn" style="padding:6px 12px;font-size:0.86rem;">🏆 Ver Premiação 16-bit</button>
+        </div>
+      </div>
+
+      <div class="lobby-preview">
+        <canvas id="preview-canvas" width="408" height="276"></canvas>
+        <div id="lobby-recorde" class="recorde-pill">Conclua os 5 jogos ativos para abrir o portal</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 2. ARENA DE COMBATE 16-BIT (CABINE 2 COLUNAS) ===================== -->
+  <section id="tela-arena" class="oculto">
+    <div class="arena-cabine">
+      <div class="arena-esq">
+        <div class="arena-foco-bar">
+          <button type="button" id="btn-sair-batalha" class="btn-sair-discreto" title="Encerrar combate e voltar ao Lobby">← Sair</button>
+          <span id="foco-modo-pill" class="foco-modo-pill">CAMPANHA · 4 FASES</span>
+        </div>
+
+        <div class="mg-hud">
+          <div class="mg-vidas" id="hud-vidas-box">
+            <div class="mg-hud__topo">
+              <span class="mg-hud__lbl">Núcleos</span>
+              <span id="hud-dicas-rest" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--ouro-vivo);">2 dicas</span>
+            </div>
+            <div id="hud-nucleos" class="mg-coracoes" aria-label="Corações de energia restantes"></div>
+          </div>
+
+          <div class="mg-hud__centro">
+            <div class="mg-hud__topo">
+              <span class="mg-hud__lbl" id="hud-progresso">Ataque 1 / 10</span>
+              <span id="hud-combo" class="px-badge">COMBO ×1.0</span>
+            </div>
+            <div class="mg-carga-row" id="hud-carga-row" title="Barra de Ressonância Quântica">
+              <span class="mg-carga-seg"></span>
+              <span class="mg-carga-seg"></span>
+              <span class="mg-carga-seg"></span>
+            </div>
+          </div>
+
+          <div class="mg-boss-box">
+            <div class="mg-hud__topo">
+              <span class="mg-hud__lbl" style="color:var(--mag);">BOSS · CATÁSTROFE UV</span>
+              <span id="hud-hp-txt" style="font-family:var(--font-pixel);font-size:0.95rem;color:var(--txt);">100% HP</span>
+            </div>
+            <div class="px-bar-trilho">
+              <div id="barra-hp" class="px-bar-hp"></div>
+            </div>
+            <div class="px-bar-tempo-wrap" title="Tempo restante do ataque">
+              <div id="barra-tempo" class="px-bar-tempo"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="palco-wrap" class="palco-wrap">
+          <canvas id="arena-canvas" width="620" height="248"></canvas>
+          <div id="boss-fase-tag" class="boss-fase-tag">FASE 1 · DIVERGÊNCIA INICIAL</div>
+          <div id="ataque-vfx-tag" class="ataque-vfx-tag">⚡ RAIO DE PLANCK</div>
+          <div id="foton-palco" class="foton-palco"></div>
+          <div id="cinematica-banner" class="cinematica-banner" aria-live="polite">
+            <span id="cinematica-titulo" class="cinematica-banner__titulo"></span>
+            <span id="cinematica-sub" class="cinematica-banner__sub"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arena-dir">
+        <div class="console-card">
+          <div class="console-topo">
+            <div>
+              <span id="console-exp" class="console-exp">EXPERIMENTO</span>
+              <h2 id="console-titulo" class="console-titulo">Carregando ataque...</h2>
+            </div>
+            <button type="button" id="btn-usar-dica" class="px-btn px-btn--ouro" style="padding:6px 13px;font-size:0.86rem;">💡 Dica (2)</button>
+          </div>
+
+          <p id="console-enunciado" class="console-enunciado"></p>
+          <div id="caixa-dica" class="caixa-dica oculto"></div>
+          <div id="caixa-gabarito-adm" class="caixa-gabarito-adm oculto"></div>
+
+          <div id="console-interacao"></div>
+          <div id="caixa-feedback" class="caixa-feedback oculto"></div>
+
+          <div id="arena-adm-bar" class="adm-bar oculto">
+            <span id="adm-info-txt">🔑 Modo Desenvolvedor ativo na Arena</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btn-adm-revelar">👁 Gabarito (DEV)</button>
+              <button type="button" id="btn-adm-pular">⏭ Pular Ataque</button>
+              <button type="button" id="btn-adm-vencer">🏆 Testar Vitória</button>
+              <button type="button" id="btn-adm-derrota">💀 Testar Derrota</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 3. VITÓRIA & PREMIAÇÃO 16-BIT ===================== -->
+  <section id="tela-vitoria" class="vitoria-wrap oculto">
+    <canvas id="vitoria-canvas"></canvas>
+    <div class="vitoria-conteudo">
+      <div class="podio-foton">
+        <div class="podio-halo"></div>
+        <div id="vitoria-foton-slot" style="position:relative;z-index:2;"></div>
+      </div>
+
+      <span id="vitoria-eyebrow" class="px-badge">✨ COLAPSO DA FUNÇÃO DE ONDA CONCLUÍDO</span>
+      <h1 id="vitoria-titulo" class="lobby-titulo" style="margin:12px 0 8px;">A Catástrofe foi <span>Quantizada!</span></h1>
+      <p id="vitoria-sub" class="lobby-desc" style="max-width:60ch;margin:0 auto 14px;"></p>
+
+      <div id="vitoria-recompensas" class="recompensa-grid"></div>
+      <div id="vitoria-resumo" class="resumo-exps"></div>
+
+      <div class="vitoria-acoes">
+        <button type="button" id="btn-equipar-skin-vitoria" class="px-btn px-btn--espectral oculto">✦ Equipar Skin Secreta: Fóton Quântico</button>
+        <button type="button" id="btn-cert-boss" class="px-btn px-btn--boss">🎓 Emitir Certificado de Honra (PNG)</button>
+        <button type="button" id="btn-jogar-rush" class="px-btn px-btn--ouro">🔥 Encarar Boss Rush 28</button>
+        <button type="button" id="btn-jogar-novamente" class="px-btn">↻ Jogar Novamente</button>
+        <a class="px-btn" href="mapa-mundos.html">← Mapa de Mundos</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="banco-estrelas.js"></script>
+<script src="foton-visual.js"></script>
+<script src="prof-foton.js"></script>
+<script src="sistema-insignias.js"></script>
+<script src="perfil-aluno.js"></script>
+<script src="validador-certificado.js"></script>
+<script src="certificado-assets.js"></script>
+<script src="certificado-png.js"></script>
+<script src="boss-catastrofe-dados.js"></script>
+<script src="rodape-global.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'lab_minigames_v1';
+  var MUNDOS_ATIVOS = [
+    { id: 'thomson', nome: 'M1 Thomson' },
+    { id: 'carga-especifica', nome: 'M2 e/m' },
+    { id: 'planck', nome: 'M3 Planck' },
+    { id: 'filtro-wien', nome: 'M4 Wien' },
+    { id: 'stefan-boltzmann', nome: 'M6 Stefan' }
+  ];
+
+  /* ===================== SPRITES PIXEL ART (SVG CRISP) ===================== */
+  function pixelHeartSVG(ativo) {
+    var matriz = [
+      '..OO...OO..',
+      '.ORRO.ORRO.',
+      'ORWWROORRRO',
+      'ORWRRRRRRRO',
+      'ORRRRRRRRRO',
+      '.ORRRRRRRO.',
+      '..ORRRRRO..',
+      '...ORRRO...',
+      '....ORO....',
+      '.....O.....'
+    ];
+    var pal = ativo
+      ? { O: '#450a0a', R: '#f43f5e', W: '#ffe4e6' }
+      : { O: '#334155', R: '#1e293b', W: '#475569' };
+    var rects = '';
+    for (var y = 0; y < matriz.length; y++) {
+      for (var x = 0; x < matriz[y].length; x++) {
+        var c = matriz[y][x];
+        if (c !== '.') rects += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + pal[c] + '"/>';
+      }
+    }
+    return '<svg class="px-svg px-heart' + (ativo ? '' : ' perdido') + '" width="26" height="24" viewBox="0 0 11 10" aria-hidden="true">' + rects + '</svg>';
+  }
+
+  function pixelStarSVG(size) {
+    var s = size || 20;
+    var matriz = [
+      '.....O.....',
+      '....OGO....',
+      '....OWO....',
+      '.OOOGGGOOO.',
+      'OGGWWWWGGGO',
+      '.OGGWGGAO..',
+      '..OGGAAO...',
+      '.OGGOOGGO..',
+      '.OGOO.OGO..',
+      '.OO.....OO.'
+    ];
+    var pal = { O: '#451a03', G: '#fbbf24', W: '#fffbeb', A: '#d97706' };
+    var rects = '';
+    for (var y = 0; y < matriz.length; y++) {
+      for (var x = 0; x < matriz[y].length; x++) {
+        var c = matriz[y][x];
+        if (c !== '.') rects += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + pal[c] + '"/>';
+      }
+    }
+    return '<svg class="px-svg" width="' + s + '" height="' + Math.round(s * 10 / 11) + '" viewBox="0 0 11 10" aria-hidden="true">' + rects + '</svg>';
+  }
+
+  /* ===================== TEMA ===================== */
+  var btnTema = document.getElementById('btn-tema');
+  var txtTema = document.getElementById('btn-tema-texto');
+  function syncTema() {
+    var claro = document.documentElement.dataset.tema === 'claro';
+    if (txtTema) txtTema.textContent = claro ? 'Escuro' : 'Claro';
+  }
+  syncTema();
+  if (btnTema) {
+    btnTema.addEventListener('click', function () {
+      var prox = document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro';
+      document.documentElement.dataset.tema = prox;
+      try { localStorage.setItem('lab-tema', prox); } catch (_) {}
+      syncTema();
+    });
+  }
+
+  /* ===================== PERSISTÊNCIA & PROGRESSO ===================== */
+  function lerDados() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function salvarDados(d) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (_) {}
+    if (window.LabPerfil && typeof window.LabPerfil.salvarSnapshotAtual === 'function') {
+      window.LabPerfil.salvarSnapshotAtual();
+    }
+  }
+  function ehAdm() {
+    return Boolean(window.LabPerfil && typeof window.LabPerfil.ehModoDev === 'function' && window.LabPerfil.ehModoDev());
+  }
+  function mundoConcluido(dados, id) {
+    var exps = dados.experimentos || {};
+    var reg = exps[id];
+    if (!reg) return false;
+    if (reg.concluido || reg.estrelasTotal > 0) return true;
+    if (reg.estrelasPorMundo) {
+      return Object.keys(reg.estrelasPorMundo).some(function (k) { return Number(reg.estrelasPorMundo[k]) > 0; });
+    }
+    return false;
+  }
+
+  /* ===================== LOBBY ===================== */
+  function renderLobby() {
+    var dados = lerDados();
+    var adm = ehAdm();
+    var selosEl = document.getElementById('selos-container');
+    var concluidos = 0;
+    selosEl.innerHTML = '';
+
+    MUNDOS_ATIVOS.forEach(function (m) {
+      var ok = mundoConcluido(dados, m.id);
+      if (ok) concluidos++;
+      var chip = document.createElement('span');
+      chip.className = 'selo-chip' + (ok ? ' ativo' : '');
+      chip.textContent = (ok ? '✓ ' : '🔒 ') + m.nome;
+      selosEl.appendChild(chip);
+    });
+
+    var bossData = dados.bossCatastrofe || {};
+    var liberado = (concluidos >= MUNDOS_ATIVOS.length) || adm || Boolean(bossData.venceu);
+    var rushLiberado = Boolean(bossData.venceu) || adm;
+
+    document.getElementById('btn-iniciar-campanha').disabled = !liberado;
+    document.getElementById('btn-iniciar-rush').disabled = !rushLiberado;
+
+    var recEl = document.getElementById('lobby-recorde');
+    if (bossData.venceu) {
+      recEl.textContent = '🏆 CATÁSTROFE SUPERADA · Recorde: ' + (bossData.melhorPontuacao || 0) + ' pts · Combo ' + (bossData.melhorCombo || 0) + '×';
+    } else if (liberado) {
+      recEl.textContent = adm && concluidos < MUNDOS_ATIVOS.length
+        ? '🔓 Portal aberto via Modo ADM (' + concluidos + '/5 selos)'
+        : '✨ 5/5 Selos Acesos · Portal da Catástrofe Aberto!';
+    } else {
+      recEl.textContent = '🔒 Selos: ' + concluidos + ' / 5 · Conclua os 5 jogos no Mapa de Mundos';
+    }
+
+    document.getElementById('lobby-adm-banner').classList.toggle('oculto', !adm);
+    document.getElementById('arena-adm-bar').classList.toggle('oculto', !adm);
+  }
+
+  /* ===================== DESENHO 16-BIT PIXEL ART DO BOSS ===================== */
+  function pxRect(ctx, x, y, w, h, p, cor) {
+    ctx.fillStyle = cor;
+    ctx.fillRect(Math.round(x / p) * p, Math.round(y / p) * p, Math.max(p, Math.round(w / p) * p), Math.max(p, Math.round(h / p) * p));
+  }
+
+  function desenharBossPixelArt(ctx, cx, cy, p, t, fase, hitFlash) {
+    ctx.imageSmoothingEnabled = false;
+    var paletas = [
+      { a: '#a855f7', b: '#38bdf8', c: '#fde047', escuro: '#3b0764' },
+      { a: '#f59e0b', b: '#a855f7', c: '#fef08a', escuro: '#78350f' },
+      { a: '#f43f5e', b: '#c084fc', c: '#ffe4e6', escuro: '#881337' },
+      { a: '#ffffff', b: '#f43f5e', c: '#fde047', escuro: '#4c1d95' }
+    ][Math.min(3, Math.max(0, (fase || 1) - 1))];
+
+    var corA = hitFlash > 0 ? '#ffffff' : paletas.a;
+    var corB = hitFlash > 0 ? '#fde047' : paletas.b;
+    var bob = Math.round(Math.sin(t * 4) * 2) * p;
+    var y0 = cy + bob;
+
+    // Anéis pixelados orbitando
+    for (var i = 0; i < 16; i++) {
+      var ang = t * 1.6 + (i * Math.PI * 2) / 16;
+      var rx = cx + Math.cos(ang) * (15 * p);
+      var ry = y0 + Math.sin(ang) * (8 * p);
+      pxRect(ctx, rx - p / 2, ry - p / 2, p, p, p, i % 2 === 0 ? corB : corA);
+    }
+
+    // Raios pixelados de Rayleigh-Jeans
+    for (var s = 0; s < 4; s++) {
+      var sa = Math.floor(t * 6) * 0.5 + s * (Math.PI / 2);
+      for (var step = 5; step <= 11; step += 2) {
+        var lx = cx + Math.cos(sa) * step * p + Math.sin(t * 14 + step) * p;
+        var ly = y0 + Math.sin(sa) * step * p;
+        pxRect(ctx, lx, ly, p, p, p, paletas.c);
+      }
+    }
+
+    // Corpo 16-bit do Chefe (matriz simétrica 11x9)
+    var sprite = [
+      '...AAAAA...',
+      '.AABBBBBAA.',
+      'ABCCBBBCCBA',
+      'ABCWCCCWCBA',
+      'ABCCWWWCCBA',
+      'ABCWCCCWCBA',
+      'ABCCBBBCCBA',
+      '.AABBBBBAA.',
+      '...AAAAA...'
+    ];
+    var mapCor = { A: paletas.escuro, B: corA, C: corB, W: hitFlash > 0 ? '#fde047' : '#ffffff' };
+    var ox = cx - Math.floor(sprite[0].length / 2) * p;
+    var oy = y0 - Math.floor(sprite.length / 2) * p;
+    for (var row = 0; row < sprite.length; row++) {
+      for (var col = 0; col < sprite[row].length; col++) {
+        var ch = sprite[row][col];
+        if (ch !== '.') {
+          ctx.fillStyle = mapCor[ch];
+          ctx.fillRect(ox + col * p, oy + row * p, p, p);
+        }
+      }
+    }
+  }
+
+  /* ===================== PREVIEW 16-BIT NO LOBBY ===================== */
+  var previewCanvas = document.getElementById('preview-canvas');
+  var previewCtx = previewCanvas ? previewCanvas.getContext('2d') : null;
+  function animarPreview(ts) {
+    if (previewCtx && !document.getElementById('tela-lobby').classList.contains('oculto')) {
+      var t = ts * 0.001;
+      var w = previewCanvas.width, h = previewCanvas.height;
+      previewCtx.clearRect(0, 0, w, h);
+      previewCtx.fillStyle = 'rgba(168, 85, 247, 0.14)';
+      for (var sx = 12; sx < w; sx += 36) {
+        for (var sy = 12; sy < h; sy += 36) {
+          previewCtx.fillRect(sx, sy, 3, 3);
+        }
+      }
+      desenharBossPixelArt(previewCtx, w / 2, h / 2, 7, t, 1 + Math.floor((t * 0.35) % 3), 0);
+    }
+    requestAnimationFrame(animarPreview);
+  }
+  requestAnimationFrame(animarPreview);
+
+  /* ===================== ESTADO DA BATALHA ===================== */
+  var estado = {
+    ativo: false,
+    modo: 'campanha',
+    fila: [],
+    indice: 0,
+    hp: 100,
+    hpMax: 100,
+    vidas: 3,
+    dicas: 2,
+    combo: 0,
+    melhorCombo: 0,
+    comboVfxIdx: 0,
+    pontos: 0,
+    inicioMs: 0,
+    tempoRestante: 20,
+    tempoTotal: 20,
+    timerId: null,
+    ataqueAtual: null,
+    instanciaAtual: null,
+    resolvido: false,
+    gabaritoAdmAberto: false,
+    hitFlash: 0,
+    efeitoAtual: null,
+    cinematica: null,
+    resultados: []
+  };
+
+  var NOMES_VFX = {
+    foton: [
+      '⚡ RAIO DE PLANCK (E = hν)',
+      '✨ SALVA DE QUANTA',
+      '🌈 PULSO ESPECTRAL DE BALMER'
+    ],
+    boss: [
+      '⚡ RAIO ULTRAVIOLETA (∞)',
+      '☄️ CHUVA DE SINGULARIDADE',
+      '🌊 ONDA CLÁSSICA RAYLEIGH-JEANS'
+    ],
+    combo: [
+      '🔥 COMBO ESPECIAL · CANHÃO DE EINSTEIN',
+      '🔥 COMBO ESPECIAL · TEMPESTADE DE BALMER',
+      '🔥 COMBO ESPECIAL · COLAPSO PRISMÁTICO'
+    ]
+  };
+
+  var vfxTagTimer = null;
+  function dispararVfx(lado, variante) {
+    var v = Math.abs(variante || 0) % 3;
+    estado.efeitoAtual = { lado: lado, variante: v, tempo: 1.0 };
+    var tag = document.getElementById('ataque-vfx-tag');
+    if (tag) {
+      tag.textContent = (NOMES_VFX[lado] && NOMES_VFX[lado][v]) || '⚡ ATAQUE QUÂNTICO';
+      tag.className = 'ataque-vfx-tag visivel ' + (lado === 'boss' ? 'boss' : (lado === 'combo' ? 'combo' : ''));
+      if (vfxTagTimer) clearTimeout(vfxTagTimer);
+      vfxTagTimer = setTimeout(function () {
+        tag.classList.remove('visivel');
+      }, 1500);
+    }
+  }
+
+  /* ===================== PALCO 16-BIT DE COMBATE ===================== */
+  var arenaCanvas = document.getElementById('arena-canvas');
+  var arenaCtx = arenaCanvas ? arenaCanvas.getContext('2d') : null;
+
+  function renderizarFotonNoPalco(expressao) {
+    var slot = document.getElementById('foton-palco');
+    if (!slot) return;
+    if (window.FotonVisual && typeof window.FotonVisual.renderDoUsuario === 'function') {
+      slot.innerHTML = window.FotonVisual.renderDoUsuario(expressao || 'empolgado', 92);
+    } else {
+      slot.innerHTML = '<div style="font-size:2.6rem;">⚛️</div>';
+    }
+  }
+
+  function desenharEfeitoCombate(ctx, w, h, t, fx) {
+    var prog = 1 - fx.tempo; // 0 -> 1
+    var fxX = Math.round(w * 0.21);
+    var fxY = h - 72;
+    var bx = Math.round(w * 0.76);
+    var by = Math.round(h * 0.46);
+
+    if (fx.lado === 'foton') {
+      if (fx.variante === 0) {
+        // 1) RAIO DE PLANCK: feixe zigue-zague ciano e dourado
+        for (var s = 0; s <= 26; s++) {
+          var rx = fxX + ((bx - fxX) * s) / 26;
+          var ry = fxY + ((by - fxY) * s) / 26 + Math.round(Math.sin(t * 48 + s * 1.1) * 2) * 5;
+          pxRect(ctx, rx, ry - 4, 14, 10, 5, s % 2 === 0 ? '#fde047' : '#38bdf8');
+        }
+        for (var sp = 0; sp < 8; sp++) {
+          var a0 = t * 12 + (sp * Math.PI) / 4;
+          pxRect(ctx, bx + Math.cos(a0) * (24 + prog * 36), by + Math.sin(a0) * (24 + prog * 36), 6, 6, 4, '#fef08a');
+        }
+      } else if (fx.variante === 1) {
+        // 2) SALVA DE QUANTA: 5 pacotes de fótons em arco
+        var coresQ = ['#38bdf8', '#fde047', '#a78bfa', '#34d399', '#f472b6'];
+        for (var q = 0; q < 5; q++) {
+          var qp = Math.max(0, Math.min(1, prog * 1.45 - q * 0.12));
+          var qx = fxX + (bx - fxX) * qp;
+          var arco = Math.sin(qp * Math.PI) * (-42 + q * 14);
+          var qy = fxY + (by - fxY) * qp + arco;
+          pxRect(ctx, qx - 8, qy - 8, 16, 16, 4, coresQ[q]);
+          pxRect(ctx, qx - 4, qy - 4, 8, 8, 4, '#ffffff');
+          if (qp > 0.85) {
+            pxRect(ctx, bx - 22, by - 4, 44, 8, 4, coresQ[q]);
+            pxRect(ctx, bx - 4, by - 22, 8, 44, 4, coresQ[q]);
+          }
+        }
+      } else {
+        // 3) PULSO ESPECTRAL DE BALMER: arcos em camadas H-alpha / H-beta / H-gamma
+        var coresB = ['#ef4444', '#38bdf8', '#c084fc'];
+        for (var b = 0; b < 3; b++) {
+          var xp = fxX + (bx - fxX) * Math.min(1, prog * 1.25 - b * 0.1);
+          if (xp > fxX) {
+            for (var yy = -44; yy <= 44; yy += 8) {
+              var curv = Math.cos((yy / 44) * (Math.PI / 2)) * 22;
+              pxRect(ctx, xp + curv, by + yy, 8, 8, 4, coresB[b]);
+            }
+          }
+        }
+      }
+    } else if (fx.lado === 'boss') {
+      if (fx.variante === 0) {
+        // 1) RAIO ULTRAVIOLETA: relâmpago neon magenta/vermelho da direita para a esquerda
+        for (var u = 0; u <= 24; u++) {
+          var ux = bx - ((bx - fxX) * u) / 24;
+          var uy = by + ((fxY - by) * u) / 24 + (u % 2 === 0 ? -12 : 12) * Math.sin(t * 50 + u);
+          pxRect(ctx, ux, uy - 5, 14, 10, 5, u % 3 === 0 ? '#f43f5e' : '#c084fc');
+        }
+        pxRect(ctx, fxX - 24, fxY - 24, 48, 48, 6, 'rgba(244, 63, 94, 0.35)');
+      } else if (fx.variante === 1) {
+        // 2) CHUVA DE SINGULARIDADE: meteoros pixelados diagonais sobre o Prof. Fóton
+        for (var m = 0; m < 7; m++) {
+          var mp = Math.max(0, Math.min(1, prog * 1.4 - m * 0.08));
+          var mx = (fxX + 260 + m * 36) - mp * 300;
+          var my = -10 + mp * (h - 24);
+          pxRect(ctx, mx, my, 12, 12, 4, m % 2 === 0 ? '#f43f5e' : '#a855f7');
+          pxRect(ctx, mx + 10, my - 10, 8, 8, 4, '#fda4af');
+        }
+      } else {
+        // 3) ONDA CLÁSSICA RAYLEIGH-JEANS: crista de onda divergente avançando
+        var frenteX = bx - (bx - fxX + 40) * Math.min(1, prog * 1.18);
+        for (var ox = frenteX; ox < bx; ox += 12) {
+          var dist = (ox - frenteX) / Math.max(1, bx - frenteX);
+          var amp = (1 - dist) * 58;
+          var oy = by + Math.sin(ox * 0.05 + t * 24) * amp;
+          pxRect(ctx, ox, oy - 8, 10, 16, 4, dist < 0.25 ? '#f43f5e' : '#9333ea');
+        }
+      }
+    } else if (fx.lado === 'combo') {
+      if (fx.variante === 0) {
+        // COMBO 1: CANHÃO DE EINSTEIN (hiperfeixe triplo branco/ouro/ciano)
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+        ctx.fillRect(0, 0, w, h);
+        for (var cx = fxX; cx < bx + 30; cx += 10) {
+          var jitter = Math.round(Math.sin(t * 60 + cx * 0.1) * 1.5) * 4;
+          pxRect(ctx, cx, by - 26 + jitter, 12, 52, 4, '#7c3aed');
+          pxRect(ctx, cx, by - 16 + jitter, 12, 32, 4, '#fbbf24');
+          pxRect(ctx, cx, by - 6 + jitter, 12, 12, 4, '#ffffff');
+        }
+        for (var r = 0; r < 10; r++) {
+          var ra = t * 14 + (r * Math.PI * 2) / 10;
+          pxRect(ctx, bx + Math.cos(ra) * (20 + prog * 55), by + Math.sin(ra) * (20 + prog * 55), 8, 8, 4, r % 2 === 0 ? '#fde047' : '#38bdf8');
+        }
+      } else if (fx.variante === 1) {
+        // COMBO 2: TEMPESTADE ESPECTRAL DE BALMER (4 pilares verticais no Boss)
+        var pilares = ['#ef4444', '#38bdf8', '#818cf8', '#c084fc'];
+        for (var pl = 0; pl < 4; pl++) {
+          var pxCol = bx - 72 + pl * 48;
+          var altura = h * Math.min(1, prog * 2.2);
+          pxRect(ctx, pxCol - 12, 0, 24, altura, 4, pilares[pl]);
+          pxRect(ctx, pxCol - 4, 0, 8, altura, 4, '#ffffff');
+        }
+      } else {
+        // COMBO 3: COLAPSO PRISMÁTICO (quadrados implodindo e explodindo em estrela 8 pontas)
+        var tam = Math.max(12, Math.round((1 - Math.min(1, prog * 1.5)) * 110));
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(bx - tam, by - tam * 0.65, tam * 2, tam * 1.3);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(bx - tam * 0.7, by - tam * 0.45, tam * 1.4, tam * 0.9);
+        if (prog > 0.35) {
+          var ext = (prog - 0.35) * 140;
+          for (var d = 0; d < 8; d++) {
+            var da = (d * Math.PI) / 4;
+            pxRect(ctx, bx + Math.cos(da) * ext, by + Math.sin(da) * ext * 0.7, 10, 10, 4, d % 2 === 0 ? '#fde047' : '#c084fc');
+          }
+        }
+      }
+    }
+  }
+
+  function desenharCinematica(ctx, w, h, t, cin) {
+    var elapsed = performance.now() - cin.inicio;
+    var p = Math.min(1, elapsed / cin.duracao);
+    var bx = Math.round(w * 0.74);
+    var by = Math.round(h * 0.48);
+    var fxX = Math.round(w * 0.20);
+    var fxY = h - 80;
+
+    if (cin.tipo === 'vitoria') {
+      if (p < 0.36) {
+        // Fase 1: Boss entra em colapso/glitch enquanto Prof. Fóton carrega energia
+        var shakeX = (Math.random() - 0.5) * 20;
+        var shakeY = (Math.random() - 0.5) * 14;
+        desenharBossPixelArt(ctx, bx + shakeX, by + shakeY, 6, t * 3, 4, 1);
+        for (var g = 0; g < 10; g++) {
+          pxRect(ctx, bx - 60 + Math.random() * 120, by - 50 + Math.random() * 100, 18, 6, 4, g % 2 === 0 ? '#ffffff' : '#fde047');
+        }
+        var cargaR = 14 + p * 85;
+        for (var c = 0; c < 12; c++) {
+          var ca = t * 10 + (c * Math.PI * 2) / 12;
+          pxRect(ctx, fxX + Math.cos(ca) * cargaR, fxY + Math.sin(ca) * cargaR, 7, 7, 4, c % 2 === 0 ? '#fde047' : '#38bdf8');
+        }
+      } else {
+        // Fase 2: Disparo final + Boss estilhaçado em 64 pixels Balmer
+        if (p < 0.62) {
+          for (var rx = fxX; rx < w; rx += 10) {
+            pxRect(ctx, rx, by - 28, 12, 56, 4, '#38bdf8');
+            pxRect(ctx, rx, by - 14, 12, 28, 4, '#fde047');
+            pxRect(ctx, rx, by - 6, 12, 12, 4, '#ffffff');
+          }
+        }
+        if (!cin.estilhacou) {
+          cin.estilhacou = true;
+          tremerPalco();
+          var cores = ['#ef4444', '#38bdf8', '#818cf8', '#c084fc', '#fde047', '#ffffff'];
+          for (var i = 0; i < 64; i++) {
+            var ang = Math.random() * Math.PI * 2;
+            var vel = 2.2 + Math.random() * 7.5;
+            cin.particulas.push({
+              x: bx, y: by,
+              vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel - 1.5,
+              cor: cores[i % cores.length], tam: 6 + (i % 3) * 4
+            });
+          }
+        }
+        // Onda de choque arco-íris pixelada
+        var ondaR = (p - 0.36) * 520;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(bx - ondaR, by - ondaR * 0.55, ondaR * 2, ondaR * 1.1);
+
+        cin.particulas.forEach(function (pt) {
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += 0.08;
+          pxRect(ctx, pt.x, pt.y, pt.tam, pt.tam, 4, pt.cor);
+        });
+      }
+    } else {
+      // DERROTA: Boss cresce em Singularidade UV e quebra o escudo do Prof. Fóton
+      var escalaBoss = 6 + Math.floor(p * 3);
+      desenharBossPixelArt(ctx, bx - p * 80, by, escalaBoss, t * 2.5, 3, p > 0.35 && p < 0.55 ? 1 : 0);
+
+      if (p < 0.42) {
+        for (var v = 0; v < 18; v++) {
+          var va = t * 8 + (v * Math.PI * 2) / 18;
+          var vr = (1 - p / 0.42) * 120 + 18;
+          pxRect(ctx, bx + Math.cos(va) * vr, by + Math.sin(va) * vr * 0.7, 7, 7, 4, v % 2 === 0 ? '#f43f5e' : '#a855f7');
+        }
+      } else {
+        if (!cin.estilhacou) {
+          cin.estilhacou = true;
+          tremerPalco();
+          document.getElementById('foton-palco').classList.add('dano');
+          renderizarFotonNoPalco('pensativo');
+          for (var s = 0; s < 42; s++) {
+            var sa = Math.random() * Math.PI * 2;
+            var sv = 1.6 + Math.random() * 5.2;
+            cin.particulas.push({
+              x: fxX, y: fxY,
+              vx: Math.cos(sa) * sv, vy: Math.sin(sa) * sv - 1.2,
+              cor: s % 2 === 0 ? '#38bdf8' : '#f43f5e', tam: 6 + (s % 2) * 4
+            });
+          }
+        }
+        ctx.fillStyle = 'rgba(244, 63, 94, ' + (0.28 * (1 - p)).toFixed(2) + ')';
+        ctx.fillRect(0, 0, w, h);
+        cin.particulas.forEach(function (pt) {
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += 0.12;
+          pxRect(ctx, pt.x, pt.y, pt.tam, pt.tam, 4, pt.cor);
+        });
+      }
+    }
+  }
+
+  function animarArena(ts) {
+    if (arenaCtx && !document.getElementById('tela-arena').classList.contains('oculto')) {
+      var t = ts * 0.001;
+      var w = arenaCanvas.width, h = arenaCanvas.height;
+      arenaCtx.imageSmoothingEnabled = false;
+      arenaCtx.clearRect(0, 0, w, h);
+
+      // Estrelas pixeladas no fundo
+      arenaCtx.fillStyle = estado.combo >= 3 ? 'rgba(251, 191, 36, 0.30)' : 'rgba(108, 180, 238, 0.22)';
+      for (var i = 0; i < 28; i++) {
+        var px = ((i * 97 + Math.floor(t * (estado.combo >= 3 ? 38 : 18))) % w);
+        var py = (i * 53) % (h - 24);
+        arenaCtx.fillRect(px, py, 4, 4);
+      }
+
+      // Piso 16-bit da arena
+      arenaCtx.fillStyle = '#141b2d';
+      arenaCtx.fillRect(0, h - 18, w, 18);
+      arenaCtx.fillStyle = estado.combo >= 3 ? '#d97706' : '#4c1d95';
+      for (var tx = 0; tx < w; tx += 24) {
+        arenaCtx.fillRect(tx, h - 18, 16, 4);
+      }
+
+      if (estado.cinematica && estado.cinematica.ativo) {
+        desenharCinematica(arenaCtx, w, h, t, estado.cinematica);
+      } else {
+        // Escudo pixelado ao redor do Prof. Fóton (dourado em Modo Combo)
+        var corEscudo = estado.combo >= 3 ? '#fbbf24' : (estado.vidas > 1 ? '#38bdf8' : '#f43f5e');
+        for (var e = 0; e < 12; e++) {
+          var ea = t * (estado.combo >= 3 ? 4 : 2) + (e * Math.PI * 2) / 12;
+          pxRect(arenaCtx, 68 + Math.cos(ea) * 48, h - 70 + Math.sin(ea) * 48, 4, 4, 4, corEscudo);
+        }
+
+        // Efeitos de golpe ativos (3 Fóton / 3 Catástrofe / 3 Combo Especial)
+        if (estado.efeitoAtual && estado.efeitoAtual.tempo > 0) {
+          estado.efeitoAtual.tempo = Math.max(0, estado.efeitoAtual.tempo - 0.024);
+          desenharEfeitoCombate(arenaCtx, w, h, t, estado.efeitoAtual);
+          if (estado.efeitoAtual.tempo <= 0) estado.efeitoAtual = null;
+        }
+
+        if (estado.hitFlash > 0) estado.hitFlash = Math.max(0, estado.hitFlash - 0.04);
+        var faseAtual = (estado.ataqueAtual && estado.ataqueAtual.fase) || 1;
+        desenharBossPixelArt(arenaCtx, Math.round(w * 0.76), Math.round(h * 0.46), 5, t, faseAtual, estado.hitFlash);
+      }
+    }
+    requestAnimationFrame(animarArena);
+  }
+  requestAnimationFrame(animarArena);
+
+  function mostrarDanoPop(texto, cor) {
+    var palco = document.getElementById('palco-wrap');
+    var el = document.createElement('div');
+    el.className = 'dano-pop';
+    el.style.color = cor || '#fde047';
+    el.textContent = texto;
+    palco.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 980);
+  }
+
+  function tremerPalco() {
+    var palco = document.getElementById('palco-wrap');
+    palco.classList.remove('tremer');
+    void palco.offsetWidth;
+    palco.classList.add('tremer');
+  }
+
+  /* ===================== HUD & FLUXO ===================== */
+  function atualizarHUD() {
+    var nucEl = document.getElementById('hud-nucleos');
+    nucEl.innerHTML = '';
+    for (var i = 0; i < 3; i++) {
+      nucEl.innerHTML += pixelHeartSVG(i < estado.vidas);
+    }
+    var mult = (1 + Math.min(estado.combo, 8) * 0.25).toFixed(2).replace(/\.00$/, '.0');
+    var comboEl = document.getElementById('hud-combo');
+    comboEl.textContent = estado.combo >= 3 ? ('🔥 MODO COMBO ×' + mult) : ('COMBO ×' + mult);
+
+    var centroHud = document.querySelector('.mg-hud__centro');
+    if (centroHud) centroHud.classList.toggle('combo-ativo', estado.combo >= 3);
+    var fotonPalco = document.getElementById('foton-palco');
+    if (fotonPalco) fotonPalco.classList.toggle('combo-aura', estado.combo >= 3);
+
+    document.getElementById('hud-progresso').textContent =
+      (estado.modo === 'rush28' ? 'BOSS RUSH ' : 'ATAQUE ') +
+      Math.min(estado.indice + 1, estado.fila.length) + ' / ' + estado.fila.length;
+
+    var segs = document.querySelectorAll('#hud-carga-row .mg-carga-seg');
+    var cheios = Math.min(3, estado.combo);
+    segs.forEach(function (s, idx) { s.classList.toggle('cheio', idx < cheios); });
+
+    var pct = Math.max(0, Math.round((estado.hp / estado.hpMax) * 100));
+    document.getElementById('barra-hp').style.width = pct + '%';
+    document.getElementById('hud-hp-txt').textContent = pct + '% HP';
+    document.getElementById('hud-dicas-rest').textContent = estado.dicas + (estado.dicas === 1 ? ' dica' : ' dicas');
+
+    var btnDica = document.getElementById('btn-usar-dica');
+    btnDica.textContent = '💡 Dica (' + estado.dicas + ')';
+    btnDica.disabled = estado.dicas <= 0 || estado.resolvido;
+  }
+
+  function pararTimer() {
+    if (estado.timerId) { clearInterval(estado.timerId); estado.timerId = null; }
+  }
+
+  function iniciarTimer(segundos) {
+    pararTimer();
+    estado.tempoTotal = segundos;
+    estado.tempoRestante = segundos;
+    var barra = document.getElementById('barra-tempo');
+    barra.style.width = '100%';
+    estado.timerId = setInterval(function () {
+      if (estado.resolvido) { pararTimer(); return; }
+      estado.tempoRestante = Math.max(0, estado.tempoRestante - 0.1);
+      barra.style.width = ((estado.tempoRestante / estado.tempoTotal) * 100).toFixed(1) + '%';
+      if (estado.tempoRestante <= 0) {
+        pararTimer();
+        registrarResultado(false, 'Tempo esgotado! A onda clássica atingiu o escudo do Prof. Fóton.', estado.indice % 3);
+      }
+    }, 100);
+  }
+
+  function iniciarBatalha(modo) {
+    if (!window.BossCatastrofeDados) return;
+    estado.ativo = true;
+    estado.modo = modo || 'campanha';
+    estado.fila = estado.modo === 'rush28'
+      ? window.BossCatastrofeDados.montarFilaBossRush28()
+      : window.BossCatastrofeDados.montarFilaCampanha();
+    estado.indice = 0;
+    estado.hpMax = estado.fila.length * 100;
+    estado.hp = estado.hpMax;
+    estado.vidas = 3;
+    estado.dicas = estado.modo === 'rush28' ? 3 : 2;
+    estado.combo = 0;
+    estado.melhorCombo = 0;
+    estado.comboVfxIdx = 0;
+    estado.pontos = 0;
+    estado.resultados = [];
+    estado.efeitoAtual = null;
+    estado.cinematica = null;
+    estado.inicioMs = Date.now();
+
+    var palcoWrap = document.getElementById('palco-wrap');
+    palcoWrap.classList.remove('cinematica-ativa');
+    arenaCanvas.width = 620;
+    arenaCanvas.height = 248;
+    document.getElementById('cinematica-banner').classList.remove('visivel');
+    document.getElementById('foton-palco').classList.remove('dano');
+
+    var focoPill = document.getElementById('foco-modo-pill');
+    if (focoPill) focoPill.textContent = estado.modo === 'rush28' ? 'BOSS RUSH 28 · MODO FOCO' : 'CAMPANHA 4 FASES · MODO FOCO';
+    document.body.classList.add('modo-foco-batalha');
+
+    document.getElementById('tela-lobby').classList.add('oculto');
+    document.getElementById('tela-vitoria').classList.add('oculto');
+    document.getElementById('tela-arena').classList.remove('oculto');
+    try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (_) { window.scrollTo(0, 0); }
+    renderizarFotonNoPalco('empolgado');
+    carregarAtaqueAtual();
+  }
+
+  function limparDestaquesAdm() {
+    document.querySelectorAll('#console-interacao button').forEach(function (b) {
+      b.style.outline = '';
+      b.style.outlineOffset = '';
+    });
+    var boxGab = document.getElementById('caixa-gabarito-adm');
+    if (boxGab) {
+      boxGab.classList.add('oculto');
+      boxGab.innerHTML = '';
+    }
+    estado.gabaritoAdmAberto = false;
+    var btnGab = document.getElementById('btn-adm-revelar');
+    if (btnGab) btnGab.textContent = '👁 Gabarito (DEV)';
+  }
+
+  function carregarAtaqueAtual() {
+    if (estado.indice >= estado.fila.length || estado.hp <= 0) {
+      iniciarCinematicaFinal(true);
+      return;
+    }
+    var item = estado.fila[estado.indice];
+    var inst = item.padrao.gerar();
+    estado.ataqueAtual = item;
+    estado.instanciaAtual = inst;
+    estado.resolvido = false;
+    limparDestaquesAdm();
+
+    var nomesFase = {
+      1: 'FASE 1 · DIVERGÊNCIA INICIAL',
+      2: 'FASE 2 · SOBRETENSÃO CLÁSSICA',
+      3: 'FASE 3 · PARADOXO CRÍTICO',
+      4: 'FASE FINAL · COLAPSO DA FUNÇÃO DE ONDA'
+    };
+    document.getElementById('boss-fase-tag').textContent = nomesFase[item.fase] || 'COMBATE QUÂNTICO';
+    document.getElementById('console-exp').textContent = item.padrao.experimento + ' · ' + item.padrao.tipo.toUpperCase();
+    document.getElementById('console-exp').style.color = item.padrao.cor || 'var(--accent)';
+    document.getElementById('console-titulo').textContent = item.padrao.titulo;
+    document.getElementById('console-enunciado').textContent = inst.enunciado;
+
+    var dicaBox = document.getElementById('caixa-dica');
+    dicaBox.classList.add('oculto');
+    dicaBox.textContent = '';
+
+    var fbBox = document.getElementById('caixa-feedback');
+    fbBox.classList.add('oculto');
+    fbBox.innerHTML = '';
+
+    atualizarHUD();
+
+    var container = document.getElementById('console-interacao');
+    container.innerHTML = '';
+
+    if (item.padrao.tipo === 'calibracao' || item.padrao.tipo === 'climax') {
+      montarCalibracao(container, item.padrao, inst);
+    } else if (item.padrao.tipo === 'projeteis') {
+      montarProjeteis(container, item.padrao, inst);
+    } else if (item.padrao.tipo === 'grafico') {
+      montarGrafico(container, item.padrao, inst);
+    }
+
+    iniciarTimer(item.padrao.tempoSeg || 20);
+  }
+
+  /* ===================== MECÂNICA 1 & 4: CALIBRAÇÃO 16-BIT (SEM SPOILER VERDE) ===================== */
+  function montarCalibracao(container, padrao, inst) {
+    var grid = document.createElement('div');
+    grid.className = 'tatico-grid';
+
+    var canvas = document.createElement('canvas');
+    canvas.className = 'tatico-canvas';
+    canvas.width = 520;
+    canvas.height = 174;
+
+    var box = document.createElement('div');
+    box.className = 'controle-box';
+    box.innerHTML =
+      '<div class="controle-leitura">' +
+        '<label for="slider-tatico">' + inst.label + '</label>' +
+        '<span id="val-tatico" class="controle-valor">' + inst.inicial + ' ' + inst.unidade + '</span>' +
+      '</div>' +
+      '<input id="slider-tatico" class="controle-range" type="range" min="' + inst.min + '" max="' + inst.max + '" step="' + inst.step + '" value="' + inst.inicial + '">' +
+      '<div class="controle-limites"><span>' + inst.min + ' ' + inst.unidade + '</span><span>' + inst.max + ' ' + inst.unidade + '</span></div>' +
+      '<button type="button" id="btn-disparar-cal" class="px-btn px-btn--boss" style="width:100%;padding:9px 14px;font-size:0.95rem;">⚡ Disparar Contra-Ataque</button>';
+
+    grid.appendChild(canvas);
+    grid.appendChild(box);
+    container.appendChild(grid);
+
+    var slider = box.querySelector('#slider-tatico');
+    var valEl = box.querySelector('#val-tatico');
+    var btn = box.querySelector('#btn-disparar-cal');
+    var ctx = canvas.getContext('2d');
+
+    function desenharInstrumento(revelado, acertou) {
+      var val = parseFloat(slider.value);
+      var diff = (val - inst.alvo) / Math.max(0.001, (inst.max - inst.min));
+      var corSinal = revelado ? (acertou ? '#22c55e' : '#f43f5e') : '#38bdf8';
+      var corExp = revelado ? (acertou ? '#22c55e' : '#f43f5e') : (padrao.cor || '#c084fc');
+      var w = canvas.width, h = canvas.height;
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(148,163,184,0.12)';
+      for (var gx = 20; gx < w; gx += 32) {
+        for (var gy = 20; gy < h; gy += 32) ctx.fillRect(gx, gy, 2, 2);
+      }
+
+      if (inst.subtipo === 'wien' || inst.subtipo === 'thomson') {
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(110, 18, 220, 7);
+        ctx.fillRect(110, h - 25, 220, 7);
+        var yAlvoPx = inst.subtipo === 'thomson' ? (h / 2 - inst.parametros.yAlvo * 14) : (h / 2);
+        // Mira neutra (âmbar) antes de confirmar; só muda de cor após o disparo
+        ctx.strokeStyle = revelado ? (acertou ? '#22c55e' : '#f43f5e') : '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(w - 64, yAlvoPx - 13, 26, 26);
+        var yFinal = Math.max(16, Math.min(h - 16, yAlvoPx + diff * 150));
+        for (var s = 0; s <= 28; s++) {
+          var t = s / 28;
+          var bx = 24 + (w - 76) * t;
+          var by = t < 0.22 ? (h / 2) : (h / 2 + Math.pow((t - 0.22) / 0.78, 2) * (yFinal - h / 2));
+          pxRect(ctx, bx, by - 3, 8, 6, 4, corSinal);
+        }
+      } else if (inst.subtipo === 'millikan') {
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(68, 16, w - 136, 7);
+        ctx.fillRect(68, h - 23, w - 136, 7);
+        ctx.fillStyle = revelado ? (acertou ? 'rgba(34,197,94,0.65)' : 'rgba(244,63,94,0.65)') : 'rgba(148,163,184,0.55)';
+        for (var dx = 72; dx < w - 72; dx += 16) ctx.fillRect(dx, h / 2 - 1, 8, 3);
+        var yGota = Math.max(34, Math.min(h - 34, h / 2 - diff * 145));
+        pxRect(ctx, w / 2 - 9, yGota - 9, 18, 18, 4, revelado ? corSinal : '#facc15');
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 12px "Pixelify Sans", monospace';
+        ctx.fillText(
+          revelado
+            ? (acertou ? 'EQUILÍBRIO CONFIRMADO (qE = mg)!' : 'FORA DO EQUILÍBRIO!')
+            : ('TENSÃO APLICADA: ' + val + ' V · ALINHE A GOTA NO CENTRO'),
+          96, h - 30
+        );
+      } else if (inst.subtipo === 'helmholtz') {
+        var rAlvoPx = 56;
+        for (var a1 = 0; a1 < 24; a1++) {
+          var ang1 = (a1 * Math.PI * 2) / 24;
+          pxRect(ctx, w / 2 + Math.cos(ang1) * rAlvoPx, h / 2 + Math.sin(ang1) * rAlvoPx, 5, 5, 4, revelado ? (acertou ? '#22c55e' : '#f43f5e') : '#fbbf24');
+        }
+        var rAtual = Math.max(18, Math.min(78, rAlvoPx * (inst.alvo / Math.max(0.2, val))));
+        for (var a2 = 0; a2 < 32; a2++) {
+          var ang2 = (a2 * Math.PI * 2) / 32;
+          pxRect(ctx, w / 2 + Math.cos(ang2) * rAtual, h / 2 + Math.sin(ang2) * rAtual, 6, 6, 4, corSinal);
+        }
+      } else if (inst.subtipo === 'michelson') {
+        var faseRad = ((val - inst.alvo) / 316) * Math.PI * 2;
+        var intens = Math.pow(Math.cos(faseRad / 2), 2);
+        for (var rr = 76; rr >= 12; rr -= 13) {
+          var vAnel = Math.pow(Math.cos(faseRad / 2 + rr * 0.09), 2);
+          ctx.strokeStyle = 'rgba(244, 63, 94, ' + (0.18 + vAnel * 0.82).toFixed(2) + ')';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(w / 2 - rr, h / 2 - rr * 0.72, rr * 2, rr * 1.44);
+        }
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 13px "Pixelify Sans", monospace';
+        ctx.fillText('BRILHO CENTRAL: ' + Math.round(intens * 100) + '%', 16, 24);
+      } else {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 12px "Pixelify Sans", monospace';
+        ctx.fillText('LEITURA DO INSTRUMENTO 16-BIT', 26, 26);
+
+        var xBarra = 28, yBarra = 78, wBarra = w - 56;
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(xBarra, yBarra, wBarra, 16);
+        var prog = (val - inst.min) / (inst.max - inst.min);
+        ctx.fillStyle = corExp;
+        ctx.fillRect(xBarra + 2, yBarra + 2, Math.max(4, (wBarra - 4) * prog), 12);
+
+        for (var wx = 28; wx <= w - 34; wx += 8) {
+          var freq = 0.03 + prog * 0.14;
+          var wy = 132 + Math.sin(wx * freq) * 16;
+          pxRect(ctx, wx, wy, 6, 6, 4, corExp);
+        }
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '600 13px "JetBrains Mono", monospace';
+        if (inst.subtipo === 'planck') {
+          var Eev = 1240 / val;
+          var K = Math.max(0, Eev - inst.parametros.phi);
+          ctx.fillText('E_fóton = ' + Eev.toFixed(2) + ' eV  |  K_máx = ' + K.toFixed(2) + ' eV', 28, 56);
+        } else if (inst.subtipo === 'stefan') {
+          var fat = ((Math.pow(val, 4) - Math.pow(300, 4)) / 1e10).toFixed(2);
+          ctx.fillText('Termopilha (T⁴ − T₀⁴) = ' + fat + ' × 10¹⁰ K⁴', 28, 56);
+        } else if (inst.subtipo === 'geiger') {
+          var cpm = Math.round(18000 / (val * val));
+          ctx.fillText('Detector Geiger-Müller: ' + cpm + ' cpm', 28, 56);
+        } else {
+          ctx.fillText('Sinalizador de Quantização: ' + val + ' ' + inst.unidade, 28, 56);
+        }
+      }
+    }
+
+    slider.addEventListener('input', function () {
+      valEl.textContent = slider.value + ' ' + inst.unidade;
+      desenharInstrumento(false, false);
+    });
+    desenharInstrumento(false, false);
+
+    btn.addEventListener('click', function () {
+      if (estado.resolvido) return;
+      var val = parseFloat(slider.value);
+      var ok = Math.abs(val - inst.alvo) <= inst.tolerancia;
+      btn.disabled = true;
+      slider.disabled = true;
+      desenharInstrumento(true, ok);
+      var varianteGolpe = (estado.indice + Math.abs(Math.round(val))) % 3;
+      registrarResultado(ok, ok
+        ? 'Calibração perfeita! ' + inst.explicacao
+        : 'Fora da faixa de sintonia (alvo: ' + inst.alvo + ' ' + inst.unidade + '). ' + inst.explicacao,
+        varianteGolpe);
+    });
+  }
+
+  /* ===================== MECÂNICA 2: PROJÉTEIS ===================== */
+  function montarProjeteis(container, padrao, inst) {
+    var grid = document.createElement('div');
+    grid.className = 'orbes-grid';
+    var totalIlusoes = inst.orbes.filter(function (o) { return o.ilusao; }).length;
+    var ilusoesDestruidas = 0;
+
+    inst.orbes.forEach(function (orbe, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'orbe-card';
+      btn.dataset.ilusao = orbe.ilusao ? '1' : '0';
+      btn.dataset.idx = String(idx);
+      btn.innerHTML =
+        '<span class="orbe-card__tag">⚡ PROJÉTIL #' + (idx + 1) + '</span>' +
+        '<span class="orbe-card__txt">' + orbe.texto + '</span>';
+
+      btn.addEventListener('click', function () {
+        if (estado.resolvido || btn.disabled) return;
+        btn.disabled = true;
+        if (orbe.ilusao) {
+          btn.classList.add('destruida');
+          btn.querySelector('.orbe-card__tag').textContent = '✓ ILUSÃO DESTRUÍDA!';
+          ilusoesDestruidas++;
+          if (ilusoesDestruidas >= totalIlusoes) {
+            registrarResultado(true, 'Todas as ilusões clássicas foram interceptadas! ' + inst.explicacao, idx);
+          }
+        } else {
+          btn.classList.add('erro-clique');
+          btn.querySelector('.orbe-card__tag').textContent = '✕ ERA VERDADE QUÂNTICA!';
+          registrarResultado(false, 'Você destruiu uma afirmação verdadeira! ' + inst.explicacao, idx);
+        }
+      });
+      grid.appendChild(btn);
+    });
+    container.appendChild(grid);
+  }
+
+  /* ===================== MECÂNICA 3: SABOTAGEM DE GRÁFICO ===================== */
+  function montarGrafico(container, padrao, inst) {
+    var grid = document.createElement('div');
+    grid.className = 'tatico-grid';
+
+    var canvas = document.createElement('canvas');
+    canvas.className = 'tatico-canvas';
+    canvas.width = 520;
+    canvas.height = 174;
+    var ctx = canvas.getContext('2d');
+    desenharGraficoSabotado(ctx, canvas.width, canvas.height, inst.subtipo);
+
+    var opcoesWrap = document.createElement('div');
+    opcoesWrap.className = 'opcoes-lista';
+    var letras = ['A', 'B', 'C', 'D'];
+
+    inst.opcoes.forEach(function (op, idx) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opcao-btn';
+      b.dataset.correta = op.correta ? '1' : '0';
+      b.dataset.idx = String(idx);
+      b.textContent = (letras[idx] || (idx + 1)) + ') ' + op.label;
+      b.addEventListener('click', function () {
+        if (estado.resolvido) return;
+        opcoesWrap.querySelectorAll('button').forEach(function (x) {
+          x.disabled = true;
+          if (x.dataset.correta === '1') x.classList.add('correta');
+        });
+        if (!op.correta) b.classList.add('errada');
+        registrarResultado(op.correta, (op.correta ? 'Diagnóstico certeiro! ' : 'Sabotagem não contida! ') + inst.explicacao, idx);
+      });
+      opcoesWrap.appendChild(b);
+    });
+
+    grid.appendChild(canvas);
+    grid.appendChild(opcoesWrap);
+    container.appendChild(grid);
+  }
+
+  function desenharGraficoSabotado(ctx, w, h, subtipo) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(46, 16, 2, h - 42);
+    ctx.fillRect(46, h - 26, w - 70, 2);
+    ctx.font = '600 11px "JetBrains Mono", monospace';
+
+    if (subtipo === 'rayleigh_planck') {
+      ctx.fillText('Intensidade', 8, 14); ctx.fillText('λ →', w - 48, h - 8);
+      for (var x = 66; x < w - 34; x += 8) {
+        var nx = (x - 46) / (w - 80);
+        var y = (h - 28) - Math.min(126, 11 / (nx * nx + 0.05));
+        pxRect(ctx, x, y, 5, 5, 4, '#f43f5e');
+      }
+      for (var x2 = 52; x2 < w - 34; x2 += 6) {
+        var u = (x2 - 46) / (w - 80);
+        var val = (u < 0.02) ? 0 : Math.pow(u, -5) / (Math.exp(1.7 / u) - 1);
+        var y2 = (h - 28) - Math.min(112, val * 11);
+        pxRect(ctx, x2, y2, 5, 5, 4, '#38bdf8');
+      }
+      ctx.fillStyle = '#f43f5e'; ctx.fillText('Clássica (∞ no UV!)', 80, 28);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText('Planck (Real)', 210, 84);
+    } else if (subtipo === 'planck_reta' || subtipo === 'carga_ui2') {
+      ctx.fillText(subtipo === 'planck_reta' ? 'U₀ (V)' : 'U (V)', 10, 15);
+      ctx.fillText(subtipo === 'planck_reta' ? 'ν →' : 'I² →', w - 52, h - 8);
+      for (var p = 0; p <= 24; p++) {
+        var t = p / 24;
+        pxRect(ctx, 94 + t * (w - 144), (h - 30) - t * (h - 58), 6, 6, 4, '#c084fc');
+      }
+      [0.2, 0.42, 0.64, 0.84].forEach(function (k) {
+        pxRect(ctx, 94 + k * (w - 144) - 4, (h - 30) - k * (h - 58) - 4, 10, 10, 4, '#fbbf24');
+      });
+    } else if (subtipo === 'stefan_vidro') {
+      ctx.fillText('V (mV)', 10, 15); ctx.fillText('T⁴ − T₀⁴ →', w - 95, h - 8);
+      for (var s = 0; s <= 28; s++) {
+        var ts = s / 28;
+        pxRect(ctx, 50 + ts * (w - 92), (h - 30) - ts * 120, 6, 6, 4, '#fb923c');
+        pxRect(ctx, 50 + ts * (w - 92), (h - 30) - ts * 24, 6, 6, 4, '#38bdf8');
+      }
+      ctx.fillStyle = '#fb923c'; ctx.fillText('Sem filtro', w - 125, 36);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText('Com janela de vidro', w - 165, h - 58);
+    } else if (subtipo === 'millikan_hist') {
+      ctx.fillText('Contagem', 8, 15); ctx.fillText('q (×10⁻¹⁹ C)', w - 110, h - 8);
+      [
+        { x: 110, h: 88, lbl: '1,6', ok: true },
+        { x: 160, h: 54, lbl: '2,4?', ok: false },
+        { x: 210, h: 106, lbl: '3,2', ok: true },
+        { x: 310, h: 78, lbl: '4,8', ok: true },
+        { x: 410, h: 58, lbl: '6,4', ok: true }
+      ].forEach(function (b) {
+        ctx.fillStyle = b.ok ? '#facc15' : '#f43f5e';
+        ctx.fillRect(b.x - 14, (h - 26) - b.h, 28, b.h);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(b.lbl, b.x - 12, h - 10);
+      });
+    } else if (subtipo === 'leslie_barras') {
+      ctx.fillText('Emissão', 8, 15);
+      [
+        { nome: 'Preta', v: 108, cor: '#94a3b8' },
+        { nome: 'Branca', v: 98, cor: '#e2e8f0' },
+        { nome: 'Fosca', v: 44, cor: '#fb923c' },
+        { nome: 'Polida?!', v: 122, cor: '#f43f5e' }
+      ].forEach(function (f, i) {
+        var bx = 85 + i * 105;
+        ctx.fillStyle = f.cor;
+        ctx.fillRect(bx, (h - 26) - f.v, 54, f.v);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(f.nome, bx + 2, h - 10);
+      });
+    } else if (subtipo === 'geiger_r2') {
+      ctx.fillText('cpm', 14, 15); ctx.fillText('Distância r →', w - 110, h - 8);
+      for (var gx = 64; gx < w - 36; gx += 6) {
+        var nr = (gx - 40) / 85;
+        var gy = (h - 28) - Math.min(122, 18 / (nr * nr + 0.08));
+        pxRect(ctx, gx, gy, 5, 5, 4, '#22c55e');
+      }
+    } else {
+      ctx.fillText('Intensidade', 8, 15); ctx.fillText('Δd →', w - 58, h - 8);
+      for (var mx = 50; mx < w - 30; mx += 6) {
+        var my = (h - 30) - Math.pow(Math.cos((mx - 50) * 0.045), 2) * 108;
+        pxRect(ctx, mx, my, 5, 5, 4, '#f43f5e');
+      }
+    }
+  }
+
+  /* ===================== RESULTADO DE CADA ATAQUE ===================== */
+  function registrarResultado(acertou, mensagem, idxEscolha) {
+    if (estado.resolvido) return;
+    estado.resolvido = true;
+    pararTimer();
+
+    estado.resultados.push({
+      experimento: estado.ataqueAtual.padrao.experimento,
+      acertou: acertou
+    });
+
+    var variante = (typeof idxEscolha === 'number' ? Math.abs(idxEscolha) : estado.indice) % 3;
+
+    if (acertou) {
+      estado.combo++;
+      if (estado.combo > estado.melhorCombo) estado.melhorCombo = estado.combo;
+      var dano = 100;
+      estado.hp = Math.max(0, estado.hp - dano);
+      var bonus = Math.round(100 * (1 + Math.min(estado.combo, 8) * 0.25) + estado.tempoRestante * 4);
+      estado.pontos += bonus;
+      estado.hitFlash = 1;
+
+      if (estado.combo >= 3) {
+        // 3 ataques especiais rotativos no Modo Combo
+        dispararVfx('combo', estado.comboVfxIdx % 3);
+        estado.comboVfxIdx++;
+        tremerPalco();
+        mostrarDanoPop('🔥 COMBO -' + dano + ' HP · +' + bonus + '!', '#fde047');
+      } else {
+        // 3 golpes do Prof. Fóton variando conforme a alternativa escolhida
+        dispararVfx('foton', variante);
+        mostrarDanoPop('-' + dano + ' HP · +' + bonus + '!', '#fde047');
+      }
+      renderizarFotonNoPalco('comemorando');
+    } else {
+      estado.combo = 0;
+      estado.vidas = Math.max(0, estado.vidas - 1);
+      // 3 golpes da Catástrofe variando conforme a alternativa errada
+      dispararVfx('boss', variante);
+      tremerPalco();
+      var fp = document.getElementById('foton-palco');
+      fp.classList.add('dano');
+      renderizarFotonNoPalco('pensativo');
+      mostrarDanoPop('ESCUDO ATINGIDO!', '#f43f5e');
+      setTimeout(function () { fp.classList.remove('dano'); }, 550);
+    }
+
+    atualizarHUD();
+
+    var fb = document.getElementById('caixa-feedback');
+    fb.className = 'caixa-feedback ' + (acertou ? 'ok' : 'err');
+    var acabou = estado.vidas <= 0 || estado.hp <= 0 || (estado.indice + 1 >= estado.fila.length);
+    fb.innerHTML =
+      '<span><strong>' + (acertou ? '✓ Contra-ataque bem-sucedido!' : '✕ Escudo atingido!') + '</strong> ' + mensagem + '</span>' +
+      '<button type="button" id="btn-prox-ataque" class="px-btn px-btn--boss" style="padding:7px 15px;font-size:0.88rem;">' +
+        (estado.vidas <= 0 ? 'Ver Desfecho →' : (acabou ? '✨ Colapsar Boss! →' : 'Próximo Ataque →')) +
+      '</button>';
+    fb.classList.remove('oculto');
+
+    fb.querySelector('#btn-prox-ataque').addEventListener('click', function () {
+      if (estado.vidas <= 0) {
+        iniciarCinematicaFinal(false);
+      } else if (estado.hp <= 0 || (estado.indice + 1 >= estado.fila.length)) {
+        iniciarCinematicaFinal(true);
+      } else {
+        estado.indice++;
+        renderizarFotonNoPalco('empolgado');
+        carregarAtaqueAtual();
+      }
+    });
+  }
+
+  /* ===================== CINEMÁTICA ESPECIAL DE VITÓRIA / DERROTA ===================== */
+  function iniciarCinematicaFinal(venceu) {
+    pararTimer();
+    estado.resolvido = true;
+    var palcoWrap = document.getElementById('palco-wrap');
+    palcoWrap.classList.add('cinematica-ativa');
+    arenaCanvas.height = 288;
+
+    var consoleCard = document.querySelector('.console-card');
+    if (consoleCard) consoleCard.style.opacity = '0.35';
+
+    estado.cinematica = {
+      ativo: true,
+      tipo: venceu ? 'vitoria' : 'derrota',
+      inicio: performance.now(),
+      duracao: 2700,
+      estilhacou: false,
+      particulas: []
+    };
+
+    var banner = document.getElementById('cinematica-banner');
+    var tit = document.getElementById('cinematica-titulo');
+    var sub = document.getElementById('cinematica-sub');
+
+    setTimeout(function () {
+      tit.textContent = venceu ? '✨ CATÁSTROFE QUANTIZADA! ✨' : '⚠️ ESCUDO SOBRECARREGADO! ⚠️';
+      tit.style.color = venceu ? '#fde047' : '#f43f5e';
+      sub.textContent = venceu
+        ? 'Função de onda estabilizada · Abrindo cerimônia de premiação...'
+        : 'A divergência clássica rompeu os núcleos · Abrindo relatório...';
+      banner.classList.add('visivel');
+    }, 1150);
+
+    setTimeout(function () {
+      estado.cinematica = null;
+      banner.classList.remove('visivel');
+      palcoWrap.classList.remove('cinematica-ativa');
+      arenaCanvas.height = 248;
+      if (consoleCard) consoleCard.style.opacity = '';
+      encerrarBatalha(venceu, false);
+    }, 2800);
+  }
+
+  /* ===================== DICAS & CONTROLES ADM (PADRÃO MOTOR-MINIGAME) ===================== */
+  document.getElementById('btn-usar-dica').addEventListener('click', function () {
+    if (estado.dicas <= 0 || estado.resolvido || !estado.instanciaAtual) return;
+    estado.dicas--;
+    var box = document.getElementById('caixa-dica');
+    box.innerHTML = '<strong>💡 Dica do Prof. Fóton:</strong> ' + estado.instanciaAtual.dica;
+    box.classList.remove('oculto');
+    atualizarHUD();
+  });
+
+  document.getElementById('btn-adm-revelar').addEventListener('click', function () {
+    if (!estado.instanciaAtual) return;
+    if (estado.gabaritoAdmAberto) {
+      limparDestaquesAdm();
+      return;
+    }
+    estado.gabaritoAdmAberto = true;
+    document.getElementById('btn-adm-revelar').textContent = '👁 Ocultar Gabarito';
+
+    var inst = estado.instanciaAtual;
+    var letras = ['A', 'B', 'C', 'D'];
+    var blocos = [];
+
+    if (inst.alvo != null) {
+      blocos.push(
+        '<div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.45);color:#6ee7b7;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+          '<span><strong>✓ Alvo exato da bancada:</strong> ' + inst.alvo + ' ' + (inst.unidade || '') + ' (tolerância: ±' + inst.tolerancia + ' ' + (inst.unidade || '') + ')</span>' +
+          '<button type="button" id="btn-adm-aplicar-alvo" style="padding:4px 10px;border-radius:6px;border:1.5px solid #34d399;background:#064e3b;color:#ecfdf5;font-family:var(--font-pixel);font-size:0.84rem;cursor:pointer;">🎯 Aplicar Alvo no Slider</button>' +
+        '</div>'
+      );
+    } else if (inst.orbes) {
+      var ilusoesLista = [];
+      inst.orbes.forEach(function (o, i) {
+        if (o.ilusao) {
+          ilusoesLista.push('Projétil #' + (i + 1) + ' — "' + o.texto + '"');
+          var btnOrbe = document.querySelector('#console-interacao .orbe-card[data-idx="' + i + '"]');
+          if (btnOrbe) {
+            btnOrbe.style.outline = '2px dashed #fbbf24';
+            btnOrbe.style.outlineOffset = '2px';
+          }
+        }
+      });
+      blocos.push(
+        '<div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.45);color:#6ee7b7;">' +
+          '<strong>✓ Ilusão(ões) Clássica(s) a destruir:</strong> ' + ilusoesLista.join(' | ') +
+        '</div>'
+      );
+    } else if (inst.opcoes) {
+      var idxCerta = inst.opcoes.findIndex(function (o) { return o.correta; });
+      if (idxCerta >= 0) {
+        blocos.push(
+          '<div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.45);color:#6ee7b7;">' +
+            '<strong>✓ Alternativa correta (' + (letras[idxCerta] || (idxCerta + 1)) + '):</strong> ' + inst.opcoes[idxCerta].label +
+          '</div>'
+        );
+        var btnCerta = document.querySelector('#console-interacao .opcao-btn[data-idx="' + idxCerta + '"]');
+        if (btnCerta) {
+          btnCerta.style.outline = '2px dashed #fbbf24';
+          btnCerta.style.outlineOffset = '2px';
+        }
+      }
+    }
+
+    if (inst.explicacao) {
+      blocos.push('<div style="margin-top:7px;"><strong>📖 Explicação oficial:</strong> ' + inst.explicacao + '</div>');
+    }
+    if (inst.dica) {
+      blocos.push('<div style="margin-top:5px;"><strong>🔬 Dica / Alvo da bancada:</strong> ' + inst.dica + '</div>');
+    }
+
+    var boxGab = document.getElementById('caixa-gabarito-adm');
+    boxGab.innerHTML = '<strong>💡 Gabarito & Justificativas (Modo Desenvolvedor)</strong>' + blocos.join('');
+    boxGab.classList.remove('oculto');
+
+    var btnSnap = boxGab.querySelector('#btn-adm-aplicar-alvo');
+    if (btnSnap) {
+      btnSnap.addEventListener('click', function () {
+        var sl = document.getElementById('slider-tatico');
+        if (sl && !sl.disabled) {
+          sl.value = inst.alvo;
+          sl.dispatchEvent(new Event('input'));
+        }
+      });
+    }
+  });
+
+  document.getElementById('btn-adm-pular').addEventListener('click', function () {
+    if (estado.resolvido) return;
+    registrarResultado(true, 'Ataque superado via Modo Desenvolvedor.', estado.indice % 3);
+  });
+
+  document.getElementById('btn-adm-vencer').addEventListener('click', function () {
+    estado.hp = 0;
+    iniciarCinematicaFinal(true);
+  });
+
+  document.getElementById('btn-adm-derrota').addEventListener('click', function () {
+    estado.vidas = 0;
+    atualizarHUD();
+    iniciarCinematicaFinal(false);
+  });
+
+  document.getElementById('btn-adm-preview-vitoria').addEventListener('click', function () {
+    estado.modo = 'campanha';
+    estado.pontos = 1850;
+    estado.melhorCombo = 10;
+    estado.inicioMs = Date.now() - 245000;
+    estado.resultados = [
+      { experimento: 'Constante de Planck', acertou: true },
+      { experimento: 'Filtro de Wien', acertou: true },
+      { experimento: 'Gota de Óleo de Millikan', acertou: true },
+      { experimento: 'Lei de Stefan-Boltzmann', acertou: true }
+    ];
+    encerrarBatalha(true, true);
+  });
+
+  /* ===================== FOGOS PIXEL ART (SÉRIE DE BALMER) ===================== */
+  var fogosRaf = null;
+  function iniciarFogosBalmer() {
+    var canvas = document.getElementById('vitoria-canvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var coresBalmer = ['#ef4444', '#38bdf8', '#818cf8', '#c084fc', '#fbbf24'];
+    var particulas = [];
+
+    canvas.width = canvas.offsetWidth || 800;
+    canvas.height = canvas.offsetHeight || 560;
+
+    function estourar(x, y) {
+      var cor = coresBalmer[Math.floor(Math.random() * coresBalmer.length)];
+      for (var i = 0; i < 28; i++) {
+        var ang = (Math.PI * 2 * i) / 28 + Math.random() * 0.2;
+        var vel = 1.8 + Math.random() * 3.6;
+        particulas.push({ x: x, y: y, vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel, vida: 1, cor: cor, tam: 6 });
+      }
+    }
+
+    estourar(canvas.width * 0.24, canvas.height * 0.26);
+    estourar(canvas.width * 0.76, canvas.height * 0.26);
+    estourar(canvas.width * 0.50, canvas.height * 0.18);
+
+    var frame = 0;
+    function loop() {
+      if (document.getElementById('tela-vitoria').classList.contains('oculto')) return;
+      frame++;
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (frame % 46 === 0) {
+        estourar(80 + Math.random() * (canvas.width - 160), 60 + Math.random() * (canvas.height * 0.44));
+      }
+      for (var i = particulas.length - 1; i >= 0; i--) {
+        var p = particulas[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vida -= 0.016;
+        if (p.vida <= 0) { particulas.splice(i, 1); continue; }
+        ctx.globalAlpha = p.vida;
+        ctx.fillStyle = p.cor;
+        ctx.fillRect(Math.round(p.x / 4) * 4, Math.round(p.y / 4) * 4, p.tam, p.tam);
+      }
+      ctx.globalAlpha = 1;
+      fogosRaf = requestAnimationFrame(loop);
+    }
+    if (fogosRaf) cancelAnimationFrame(fogosRaf);
+    fogosRaf = requestAnimationFrame(loop);
+  }
+
+  var ultimaVitoriaModoPreview = false;
+  function atualizarBotaoSkinVitoria(venceu) {
+    var btnSkin = document.getElementById('btn-equipar-skin-vitoria');
+    if (!btnSkin) return;
+    btnSkin.classList.toggle('oculto', !venceu);
+    if (!venceu) return;
+    var equipada = Boolean(window.FotonVisual && typeof window.FotonVisual.estaSkinQuanticaEquipada === 'function' && window.FotonVisual.estaSkinQuanticaEquipada());
+    btnSkin.textContent = equipada ? '✓ Skin Fóton Quântico Equipada!' : '✦ Equipar Skin Secreta: Fóton Quântico';
+  }
+
+  function encerrarBatalha(venceu, modoPreview) {
+    pararTimer();
+    estado.ativo = false;
+    ultimaVitoriaModoPreview = Boolean(modoPreview);
+    document.body.classList.remove('modo-foco-batalha');
+    document.getElementById('tela-lobby').classList.add('oculto');
+    document.getElementById('tela-arena').classList.add('oculto');
+    document.getElementById('tela-vitoria').classList.remove('oculto');
+
+    var tempoSeg = Math.max(1, Math.round((Date.now() - estado.inicioMs) / 1000));
+    var fotonSlot = document.getElementById('vitoria-foton-slot');
+    if (window.FotonVisual && typeof window.FotonVisual.renderDoUsuario === 'function') {
+      fotonSlot.innerHTML = window.FotonVisual.renderDoUsuario(venceu ? 'eureka' : 'pensativo', 132);
+    }
+
+    var ganhouEstrelas = 0;
+    if (venceu && !modoPreview) {
+      var dados = lerDados();
+      var prev = dados.bossCatastrofe || {};
+      var primeiraVez = !prev.venceu;
+      dados.bossCatastrofe = {
+        venceu: true,
+        primeiraVitoriaEm: prev.primeiraVitoriaEm || new Date().toISOString(),
+        ultimaVitoriaEm: new Date().toISOString(),
+        melhorPontuacao: Math.max(Number(prev.melhorPontuacao || 0), estado.pontos),
+        melhorCombo: Math.max(Number(prev.melhorCombo || 0), estado.melhorCombo),
+        melhorTempoSeg: prev.melhorTempoSeg ? Math.min(prev.melhorTempoSeg, tempoSeg) : tempoSeg,
+        totalVitorias: (Number(prev.totalVitorias || 0) + 1),
+        venceuRush28: Boolean(prev.venceuRush28 || estado.modo === 'rush28')
+      };
+      if (!dados.loja || typeof dados.loja !== 'object') dados.loja = {};
+      dados.loja.skinQuanticaDesbloqueada = true;
+      salvarDados(dados);
+
+      if (primeiraVez && window.LabEstrelas && typeof window.LabEstrelas.adicionar === 'function') {
+        window.LabEstrelas.adicionar(150, 'boss-catastrofe');
+        ganhouEstrelas = 150;
+      } else if (estado.modo === 'rush28' && !prev.venceuRush28 && window.LabEstrelas) {
+        window.LabEstrelas.adicionar(100, 'boss-rush-28');
+        ganhouEstrelas = 100;
+      }
+      if (window.LabInsignias && typeof window.LabInsignias.sincronizar === 'function') {
+        window.LabInsignias.sincronizar({ silencio: true });
+      }
+    }
+
+    document.getElementById('vitoria-eyebrow').textContent = venceu
+      ? '✨ COLAPSO DA FUNÇÃO DE ONDA CONCLUÍDO'
+      : '⚠️ ESCUDO QUÂNTICO SOBRECARREGADO';
+    document.getElementById('vitoria-titulo').innerHTML = venceu
+      ? 'A Catástrofe foi <span>Quantizada!</span>'
+      : 'A Catástrofe <span>Resistiu...</span>';
+    document.getElementById('vitoria-sub').textContent = venceu
+      ? 'Você estabilizou os 9 experimentos do laboratório, conteve a divergência ultravioleta e conquistou a honraria máxima do Mapa de Mundos!'
+      : 'Os 3 núcleos de energia se esgotaram desta vez. Revise os experimentos abaixo e tente novamente!';
+
+    var recGrid = document.getElementById('vitoria-recompensas');
+    if (venceu) {
+      recGrid.innerHTML =
+        '<div class="recompensa-card holo">' +
+          '<div class="recompensa-card__k">Relíquia Lendária · L-07</div>' +
+          '<div class="recompensa-card__v">Domador da Catástrofe</div>' +
+          '<div class="recompensa-card__d">Brasão desbloqueado permanentemente no Mural de Insígnias.</div>' +
+        '</div>' +
+        '<div class="recompensa-card">' +
+          '<div class="recompensa-card__k">Recompensa & Pontos</div>' +
+          '<div class="recompensa-card__v">' + pixelStarSVG(20) + ' ' + (ganhouEstrelas > 0 ? ('+' + ganhouEstrelas + ' · ') : '') + estado.pontos + ' pts</div>' +
+          '<div class="recompensa-card__d">Combo máx: ' + estado.melhorCombo + '× · Tempo: ' + tempoSeg + 's.</div>' +
+        '</div>' +
+        '<div class="recompensa-card">' +
+          '<div class="recompensa-card__k">Novo Modo Liberado</div>' +
+          '<div class="recompensa-card__v">🔥 Boss Rush 28</div>' +
+          '<div class="recompensa-card__d">Todos os 28 padrões em sequência + Certificado de Honra!</div>' +
+        '</div>';
+      iniciarFogosBalmer();
+    } else {
+      recGrid.innerHTML =
+        '<div class="recompensa-card">' +
+          '<div class="recompensa-card__k">Pontuação</div>' +
+          '<div class="recompensa-card__v">' + estado.pontos + ' pts</div>' +
+          '<div class="recompensa-card__d">Combo máximo: ' + estado.melhorCombo + '×</div>' +
+        '</div>' +
+        '<div class="recompensa-card">' +
+          '<div class="recompensa-card__k">Dica do Prof. Fóton</div>' +
+          '<div class="recompensa-card__v">Bancada de Cálculo</div>' +
+          '<div class="recompensa-card__d">Revise as constantes e fórmulas e volte para o contra-ataque!</div>' +
+        '</div>' +
+        '<div class="recompensa-card">' +
+          '<div class="recompensa-card__k">Tempo em Combate</div>' +
+          '<div class="recompensa-card__v">' + tempoSeg + 's</div>' +
+          '<div class="recompensa-card__d">Cada tentativa sorteia novos valores e ordens de ataque.</div>' +
+        '</div>';
+    }
+
+    var resumoEl = document.getElementById('vitoria-resumo');
+    var chips = estado.resultados.map(function (r) {
+      return '<span class="res-chip ' + (r.acertou ? 'ok' : 'err') + '">' + (r.acertou ? '✓ ' : '✕ ') + r.experimento + '</span>';
+    }).join('');
+    resumoEl.innerHTML = '<h3>Relatório de Combate por Experimento</h3><div class="resumo-chips">' + (chips || '<span>Nenhum ataque registrado.</span>') + '</div>';
+
+    document.getElementById('btn-cert-boss').classList.toggle('oculto', !venceu);
+    document.getElementById('btn-jogar-rush').classList.toggle('oculto', !venceu);
+    atualizarBotaoSkinVitoria(venceu);
+  }
+
+  document.getElementById('btn-equipar-skin-vitoria').addEventListener('click', function () {
+    if (!window.FotonVisual || typeof window.FotonVisual.equiparSkinQuantica !== 'function') return;
+    window.FotonVisual.equiparSkinQuantica({ marcarDesbloqueada: !ultimaVitoriaModoPreview });
+    var fotonSlot = document.getElementById('vitoria-foton-slot');
+    if (fotonSlot) {
+      fotonSlot.innerHTML = window.FotonVisual.renderDoUsuario('eureka', 132);
+    }
+    atualizarBotaoSkinVitoria(true);
+  });
+
+  document.getElementById('btn-sair-batalha').addEventListener('click', function () {
+    if (estado.ativo && !confirm('Deseja sair da batalha atual e voltar ao Lobby?')) return;
+    pararTimer();
+    estado.ativo = false;
+    estado.cinematica = null;
+    document.body.classList.remove('modo-foco-batalha');
+    document.getElementById('tela-arena').classList.add('oculto');
+    document.getElementById('tela-vitoria').classList.add('oculto');
+    document.getElementById('tela-lobby').classList.remove('oculto');
+    renderLobby();
+  });
+
+  /* ===================== CERTIFICADO DE HONRA (CORRIGIDO: abrirModal) ===================== */
+  document.getElementById('btn-cert-boss').addEventListener('click', function () {
+    if (!window.LabCertificado || typeof window.LabCertificado.abrirModal !== 'function') {
+      alert('O gerador de certificado PNG não pôde ser carregado nesta página.');
+      return;
+    }
+    var acertos = estado.resultados.filter(function (r) { return r.acertou; }).length;
+    var total = Math.max(1, estado.resultados.length);
+    var precisao = Math.round((acertos / total) * 100);
+    var tempoSeg = Math.max(1, Math.round((Date.now() - estado.inicioMs) / 1000));
+    var itensCert = [
+      { titulo: 'Precisão tática na Câmara da Catástrofe', tag: acertos + ' / ' + total + ' (' + precisao + '%)' },
+      { titulo: 'Maior sequência de acertos (Modo Combo)', tag: estado.melhorCombo + '×' },
+      { titulo: 'Tempo total de estabilização', tag: tempoSeg + 's' },
+      { titulo: 'Relíquia Lendária L-07', tag: 'Domador da Catástrofe' }
+    ];
+    window.LabCertificado.abrirModal({
+      tipo: 'jogo',
+      id: 'boss-catastrofe',
+      insigniaId: 'lend_catastrofe',
+      mencaoHonrosa: estado.modo === 'rush28' ? 'rush28' : 'catastrofe',
+      selo: 'MENÇÃO HONROSA · CHEFE FINAL',
+      frase: 'derrotou o Chefe Final e quantizou',
+      tituloAtividade: 'A Catástrofe do Ultravioleta (' + (estado.modo === 'rush28' ? 'Boss Rush 28' : 'Campanha 4 Fases') + ')',
+      metricas: [
+        { label: 'PONTUAÇÃO NA BATALHA', valor: estado.pontos + ' pts', destaque: 'azul' },
+        { label: 'DESEMPENHO FINAL', estrelasGanhas: 3, estrelasTotal: 3, valor: precisao + '%', destaque: 'ouro' },
+        { label: 'RELÍQUIA LENDÁRIA', valor: 'Domador da Catástrofe', insigniaId: 'lend_catastrofe', destaque: 'ouro', serif: true }
+      ],
+      tituloResumo: 'RESUMO DA BATALHA NA CÂMARA DA CATÁSTROFE',
+      contagemTexto: acertos + ' de ' + total + ' ataques contidos',
+      itens: itensCert,
+      expressaoFoton: 'eureka'
+    });
+  });
+
+  document.getElementById('btn-iniciar-campanha').addEventListener('click', function () { iniciarBatalha('campanha'); });
+  document.getElementById('btn-iniciar-rush').addEventListener('click', function () { iniciarBatalha('rush28'); });
+  document.getElementById('btn-jogar-rush').addEventListener('click', function () { iniciarBatalha('rush28'); });
+  document.getElementById('btn-jogar-novamente').addEventListener('click', function () {
+    document.body.classList.remove('modo-foco-batalha');
+    document.getElementById('tela-vitoria').classList.add('oculto');
+    document.getElementById('tela-lobby').classList.remove('oculto');
+    renderLobby();
+  });
+
+  window.addEventListener('lab-perfil-alterado', renderLobby);
+  window.addEventListener('lab-estrelas-alterado', renderLobby);
+  renderLobby();
+})();
+</script>
+</body>
+</html>

@@ -378,11 +378,27 @@
 
     var itens = Array.isArray(c.itens) ? c.itens : [];
 
+    // Detecta automaticamente vitória no Chefe Final (Catástrofe UV / Boss Rush 28) para Selo Dourado de Menção Honrosa
+    var mencaoHonrosa = null;
+    if (c.mencaoHonrosa !== false) {
+      var bossSalvo = null;
+      try {
+        var rawLab = JSON.parse(localStorage.getItem('lab_minigames_v1') || '{}') || {};
+        bossSalvo = rawLab.bossCatastrofe || null;
+      } catch (_) {}
+      if (c.mencaoHonrosa === 'rush28' || (bossSalvo && bossSalvo.venceuRush28)) {
+        mencaoHonrosa = 'rush28';
+      } else if (c.mencaoHonrosa === 'catastrofe' || (bossSalvo && bossSalvo.venceu)) {
+        mencaoHonrosa = 'catastrofe';
+      }
+    }
+
     return {
       tipo: tipo,
       tema: tema,
       id: c.id || tipo,
       selo: c.selo || def.selo,
+      mencaoHonrosa: mencaoHonrosa,
       nomeAluno: nome,
       frase: c.frase || def.frase,
       tituloAtividade: c.tituloAtividade || 'Laboratório Virtual de Estrutura da Matéria',
@@ -582,6 +598,166 @@
     ctx.stroke();
   }
 
+  // Selo Dourado de Menção Honrosa (Catástrofe UV ou Boss Rush 28) — temas Escuro e Claro
+  function desenharSeloMencaoHonrosa(ctx, pal, tipoMencao) {
+    if (!tipoMencao) return;
+    var ehRush = tipoMencao === 'rush28';
+    var cx = 1442;
+    var cy = 254;
+    var rExt = 62;
+    var rInt = 50;
+
+    ctx.save();
+
+    // Fitas inferiores de diplomação (2 pontas em V)
+    var fitaFill = ehRush
+      ? (pal.claro ? '#6d28d9' : '#4c1d95')
+      : (pal.claro ? '#14539a' : '#1e3a8a');
+    var fitaBorda = pal.claro ? '#b46918' : '#fde047';
+
+    ctx.save();
+    ctx.shadowColor = pal.claro ? 'rgba(120, 53, 15, 0.22)' : 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 4;
+
+    // Fita esquerda
+    ctx.beginPath();
+    ctx.moveTo(cx - 28, cy + 36);
+    ctx.lineTo(cx - 42, cy + 90);
+    ctx.lineTo(cx - 21, cy + 78);
+    ctx.lineTo(cx - 8, cy + 92);
+    ctx.lineTo(cx - 2, cy + 40);
+    ctx.closePath();
+    ctx.fillStyle = fitaFill;
+    ctx.fill();
+    ctx.strokeStyle = fitaBorda;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Fita direita
+    ctx.beginPath();
+    ctx.moveTo(cx + 28, cy + 36);
+    ctx.lineTo(cx + 42, cy + 90);
+    ctx.lineTo(cx + 21, cy + 78);
+    ctx.lineTo(cx + 8, cy + 92);
+    ctx.lineTo(cx + 2, cy + 40);
+    ctx.closePath();
+    ctx.fillStyle = fitaFill;
+    ctx.fill();
+    ctx.strokeStyle = fitaBorda;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+
+    // Brilho externo sutil no tema escuro
+    if (!pal.claro) {
+      var halo = ctx.createRadialGradient(cx, cy, rInt * 0.6, cx, cy, rExt + 22);
+      halo.addColorStop(0, ehRush ? 'rgba(192, 132, 252, 0.28)' : 'rgba(251, 191, 36, 0.28)');
+      halo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rExt + 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Roseta serrilhada dourada (24 pontas)
+    ctx.save();
+    ctx.shadowColor = pal.claro ? 'rgba(120, 53, 15, 0.25)' : 'rgba(0, 0, 0, 0.60)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 4;
+    var pontas = 24;
+    ctx.beginPath();
+    for (var i = 0; i < pontas * 2; i++) {
+      var ang = (i * Math.PI) / pontas - Math.PI / 2;
+      var rad = i % 2 === 0 ? rExt : (rExt - 6.5);
+      var px = cx + Math.cos(ang) * rad;
+      var py = cy + Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    var goldGrad = ctx.createLinearGradient(cx - rExt, cy - rExt, cx + rExt, cy + rExt);
+    if (pal.claro) {
+      goldGrad.addColorStop(0, '#fcd34d');
+      goldGrad.addColorStop(0.45, '#d97706');
+      goldGrad.addColorStop(0.8, '#b45309');
+      goldGrad.addColorStop(1, '#fbbf24');
+    } else {
+      goldGrad.addColorStop(0, '#fef08a');
+      goldGrad.addColorStop(0.42, '#f59e0b');
+      goldGrad.addColorStop(0.8, '#b45309');
+      goldGrad.addColorStop(1, '#fde047');
+    }
+    ctx.fillStyle = goldGrad;
+    ctx.fill();
+    ctx.strokeStyle = pal.claro ? '#78350f' : '#fef9c3';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // Miolo interno do medalhão (alto contraste em ambos os temas)
+    ctx.beginPath();
+    ctx.arc(cx, cy, rInt, 0, Math.PI * 2);
+    var coreGrad = ctx.createRadialGradient(cx - 12, cy - 16, 4, cx, cy, rInt);
+    if (pal.claro) {
+      coreGrad.addColorStop(0, ehRush ? '#faf5ff' : '#fffdf5');
+      coreGrad.addColorStop(1, ehRush ? '#ede9fe' : '#fef3c7');
+    } else {
+      coreGrad.addColorStop(0, ehRush ? '#2e1065' : '#1e293b');
+      coreGrad.addColorStop(1, ehRush ? '#13072e' : '#090e1a');
+    }
+    ctx.fillStyle = coreGrad;
+    ctx.fill();
+    ctx.strokeStyle = ehRush ? (pal.claro ? '#7c3aed' : '#c084fc') : (pal.claro ? '#b46918' : '#fbbf24');
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Anel pontilhado interno
+    ctx.save();
+    ctx.setLineDash([3, 3.5]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, rInt - 5, 0, Math.PI * 2);
+    ctx.strokeStyle = pal.claro ? 'rgba(180, 105, 24, 0.55)' : 'rgba(253, 224, 71, 0.55)';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.restore();
+
+    // Estrela(s) no topo do medalhão (3 estrelas no Boss Rush 28, 1 estrela na Catástrofe UV)
+    if (ehRush) {
+      desenharEstrela(ctx, cx - 15, cy - 29, 5.5, 2.5, true, pal);
+      desenharEstrela(ctx, cx, cy - 33, 7.5, 3.3, true, pal);
+      desenharEstrela(ctx, cx + 15, cy - 29, 5.5, 2.5, true, pal);
+    } else {
+      desenharEstrela(ctx, cx, cy - 31, 8, 3.5, true, pal);
+    }
+
+    // Tipografia central do selo
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = pal.claro ? '#78350f' : '#fef08a';
+    ctx.font = '800 10.5px "JetBrains Mono", Consolas, monospace';
+    ctx.fillText('MENÇÃO', cx, cy - 11);
+    ctx.font = '800 11.5px "JetBrains Mono", Consolas, monospace';
+    ctx.fillText('HONROSA', cx, cy + 2);
+
+    // Pílula de distinção
+    roundRectPath(ctx, cx - 41, cy + 12, 82, 16, 8);
+    ctx.fillStyle = ehRush
+      ? (pal.claro ? '#6d28d9' : '#7c3aed')
+      : (pal.claro ? '#b46918' : '#d97706');
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 8.5px "JetBrains Mono", Consolas, monospace';
+    ctx.fillText(ehRush ? 'BOSS RUSH 28' : 'CATÁSTROFE UV', cx, cy + 20.5);
+
+    // Rodapé do medalhão
+    ctx.fillStyle = pal.claro ? '#92400e' : '#fcd34d';
+    ctx.font = '700 8px "JetBrains Mono", Consolas, monospace';
+    ctx.fillText(ehRush ? '★ MESTRE 28 ★' : '★ FCT UNESP ★', cx, cy + 36);
+
+    ctx.restore();
+  }
+
   function desenharMiolo(ctx, pal, cfg, imagensMetricas) {
     // 1. Selo superior dourado (eyebrow)
     ctx.save();
@@ -610,16 +786,17 @@
     ctx.fillStyle = pal.txt2;
     ctx.fillText('Certificamos que', W / 2, 228);
 
+    var maxNomeW = cfg.mencaoHonrosa ? 1040 : 1220;
     var tamNome = 56;
     ctx.font = '700 ' + tamNome + 'px "Newsreader", Georgia, serif';
-    while (tamNome > 32 && ctx.measureText(cfg.nomeAluno).width > 1220) {
+    while (tamNome > 32 && ctx.measureText(cfg.nomeAluno).width > maxNomeW) {
       tamNome -= 2;
       ctx.font = '700 ' + tamNome + 'px "Newsreader", Georgia, serif';
     }
     ctx.fillStyle = pal.txt;
     ctx.fillText(cfg.nomeAluno, W / 2, 286);
 
-    var nomeW = Math.min(1100, Math.max(360, ctx.measureText(cfg.nomeAluno).width + 72));
+    var nomeW = Math.min(cfg.mencaoHonrosa ? 980 : 1100, Math.max(360, ctx.measureText(cfg.nomeAluno).width + 72));
     ctx.strokeStyle = pal.ouroBorda;
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -633,7 +810,7 @@
     var wPref = ctx.measureText(frasePrefixo).width;
     ctx.font = '700 20px "Plus Jakarta Sans", "Segoe UI", sans-serif';
     var wAtiv = ctx.measureText(tituloAtiv).width;
-    var maxLinha = W - 180;
+    var maxLinha = cfg.mencaoHonrosa ? 1100 : (W - 180);
     if (wPref + wAtiv > maxLinha) {
       tituloAtiv = truncarTexto(ctx, tituloAtiv, Math.max(240, maxLinha - wPref));
       wAtiv = ctx.measureText(tituloAtiv).width;
@@ -647,6 +824,11 @@
     ctx.fillStyle = pal.accent;
     ctx.fillText(tituloAtiv, startX + wPref, 338);
     ctx.restore();
+
+    // 2.5. Selo Dourado de Menção Honrosa (automático para quem venceu a Catástrofe / Boss Rush 28)
+    if (cfg.mencaoHonrosa) {
+      desenharSeloMencaoHonrosa(ctx, pal, cfg.mencaoHonrosa);
+    }
 
     // 3. Faixa de 3 Cards de Métricas (y = 362..454)
     var cardY = 362;
