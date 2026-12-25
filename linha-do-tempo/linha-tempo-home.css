@@ -1,0 +1,458 @@
+/* ==========================================================================
+   linha-tempo-home.css
+   Faixa horizontal editorial da Linha do Tempo Histórica para o index.html.
+   Usa os tokens de tema escuro e claro do site principal (Newsreader,
+   Plus Jakarta Sans, JetBrains Mono, --bg-card, --ouro, --borda, etc.).
+   ========================================================================== */
+
+.lt-secao {
+  position: relative;
+  padding: 56px 24px 64px;
+  border-top: 1px solid var(--borda);
+  background: var(--bg-secao-alt);
+  scroll-margin-top: 64px;
+}
+
+.lt-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+/* Cabeçalho editorial */
+.lt-cabecalho {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+
+.lt-cabecalho__texto h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 2.9vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--txt);
+  line-height: 1.15;
+}
+
+.lt-cabecalho__sub {
+  margin: 0;
+  color: var(--txt-2);
+  font-size: 0.9rem;
+  max-width: 60ch;
+}
+
+.lt-controles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Botão de destacar Prêmios Nobel sem excluir os demais */
+.lt-btn-nobel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ouro-borda);
+  background: var(--ouro-suave);
+  color: var(--ouro);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+.lt-btn-nobel:hover {
+  border-color: var(--ouro);
+  transform: translateY(-1px);
+}
+.lt-btn-nobel.ativo {
+  background: var(--ouro);
+  border-color: var(--ouro);
+  color: #0c1017;
+  box-shadow: 0 6px 20px -8px rgba(229, 169, 60, 0.75);
+}
+[data-tema="claro"] .lt-btn-nobel.ativo {
+  color: #fffdf9;
+}
+
+.lt-btn-todos {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-card);
+  color: var(--txt-2);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.lt-btn-todos:hover {
+  border-color: var(--txt);
+  color: var(--txt);
+  transform: translateY(-1px);
+}
+
+/* Palco horizontal com setas laterais */
+.lt-palco {
+  position: relative;
+}
+
+.lt-seta {
+  position: absolute;
+  top: 52%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg-elevado);
+  color: var(--txt);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 6;
+  box-shadow: var(--sombra-hover);
+  transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, opacity 0.2s ease;
+}
+.lt-seta:hover {
+  border-color: var(--ouro);
+  color: var(--ouro);
+  transform: translateY(-50%) scale(1.06);
+}
+.lt-seta:disabled {
+  opacity: 0.25;
+  cursor: default;
+  pointer-events: none;
+}
+.lt-seta--esq { left: -14px; }
+.lt-seta--dir { right: -14px; }
+
+/* Área rolável horizontal */
+.lt-scroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  padding: 18px 8px 18px;
+  margin: 0 -8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda-forte) transparent;
+  cursor: grab;
+}
+.lt-scroll.arrastando {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+}
+.lt-scroll::-webkit-scrollbar { height: 6px; }
+.lt-scroll::-webkit-scrollbar-track { background: transparent; }
+.lt-scroll::-webkit-scrollbar-thumb {
+  background: var(--borda-forte);
+  border-radius: 999px;
+}
+
+/* Trilho contínuo */
+.lt-trilho {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  min-width: max-content;
+  padding: 28px 6px 4px;
+}
+
+/* Régua luminosa horizontal conectando os marcos */
+.lt-regua {
+  position: absolute;
+  top: 12px;
+  left: 24px;
+  right: 24px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--borda-forte) 0%,
+    var(--ouro-borda) 35%,
+    var(--accent-borda) 68%,
+    var(--borda-forte) 100%
+  );
+  pointer-events: none;
+}
+
+/* Card individual da linha do tempo */
+.lt-card {
+  position: relative;
+  flex: 0 0 256px;
+  width: 256px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 18px 16px;
+  border-radius: var(--raio-g);
+  border: 1px solid var(--borda);
+  background: var(--bg-card);
+  box-shadow: var(--sombra-card);
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease,
+    opacity 0.22s ease;
+}
+
+/* Marcador circular sobre a régua superior */
+.lt-card::before {
+  content: "";
+  position: absolute;
+  top: -22px;
+  left: 22px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2.5px solid var(--lt-cor, var(--accent));
+  box-shadow: 0 0 0 3px var(--bg);
+  transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+/* Haste vertical ligando marcador ao card */
+.lt-card::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 27px;
+  width: 2px;
+  height: 10px;
+  background: var(--borda-forte);
+  transition: background-color 0.22s ease;
+}
+
+.lt-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--lt-cor, var(--borda-forte));
+  background: var(--bg-card-hover);
+  box-shadow: var(--sombra-hover);
+}
+.lt-card:hover::before {
+  background: var(--lt-cor, var(--accent));
+  transform: scale(1.22);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 14px var(--lt-cor, var(--accent));
+}
+.lt-card:hover::after {
+  background: var(--lt-cor, var(--accent));
+}
+.lt-card:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 2px;
+}
+
+/* Destaque sutil permanente para Prêmios Nobel */
+.lt-card--nobel {
+  border-color: var(--ouro-borda);
+  background:
+    linear-gradient(180deg, var(--ouro-suave) 0%, transparent 46%),
+    var(--bg-card);
+}
+.lt-card--nobel::before {
+  border-color: var(--ouro);
+}
+.lt-card--nobel:hover {
+  border-color: var(--ouro);
+  box-shadow: 0 16px 34px -18px rgba(229, 169, 60, 0.45);
+}
+
+/* Modo "Destacar Prêmios Nobel": realça Nobel mantendo todos visíveis */
+.lt-trilho.modo-nobel .lt-card:not(.lt-card--nobel) {
+  opacity: 0.42;
+  transform: scale(0.98);
+}
+.lt-trilho.modo-nobel .lt-card:not(.lt-card--nobel):hover {
+  opacity: 0.92;
+  transform: translateY(-2px);
+}
+.lt-trilho.modo-nobel .lt-card--nobel {
+  border-color: var(--ouro);
+  box-shadow: 0 12px 28px -16px rgba(229, 169, 60, 0.55);
+}
+
+/* Topo do card: Ano grande + Selo Nobel ou Equação */
+.lt-card__topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lt-card__ano {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--txt);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-card__nobel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ouro-borda);
+  background: var(--ouro-suave);
+  color: var(--ouro);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.lt-card__eq {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--borda);
+  background: var(--bg-recurso);
+  white-space: nowrap;
+}
+
+.lt-card__cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lt-card__cat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lt-cor, var(--accent));
+  flex-shrink: 0;
+}
+
+.lt-card__titulo {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--txt);
+}
+
+.lt-card__pesquisador {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--txt-2);
+}
+
+.lt-card__resumo {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.lt-card__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  margin-top: 2px;
+  border-top: 1px solid var(--borda);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--txt-2);
+}
+
+.lt-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  transition: transform 0.18s ease;
+}
+.lt-card--nobel .lt-card__cta {
+  color: var(--ouro);
+}
+.lt-card:hover .lt-card__cta {
+  transform: translateX(3px);
+}
+
+/* Rodapé sutil de orientação da faixa */
+.lt-rodape-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.lt-legenda {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.lt-legenda__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lt-legenda__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.lt-legenda__dot--nobel {
+  background: var(--ouro);
+  box-shadow: 0 0 8px rgba(229, 169, 60, 0.55);
+}
+.lt-legenda__dot--marco {
+  background: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .lt-secao {
+    padding: 44px 16px 52px;
+  }
+  .lt-seta {
+    display: none;
+  }
+  .lt-card {
+    flex: 0 0 232px;
+    width: 232px;
+  }
+}

@@ -467,6 +467,148 @@
         { id: 'set_meitner_roupa', nome: 'Roupa histórica com broche', slot: 'roupa', preco: 20 },
         { id: 'set_meitner_fissao', nome: 'Efeito de fissão nuclear', slot: 'efeito', preco: 20 }
       ]
+    },
+
+    // --- 13 CONJUNTOS DOS PESQUISADORES DA LINHA DO TEMPO DO LABORATÓRIO ---
+    {
+      id: 'leslie', nome: 'John Leslie', epoca: '1766–1832 · Cubo de Leslie & Radiação Térmica',
+      rar: 'comum', precoCombo: 60, perfilSugerido: 'classico',
+      foco: 'Cabelo escocês grisalho, sobretudo acadêmico de Edimburgo e efeito de radiação do Cubo de Leslie.',
+      pecas: [
+        { id: 'set_leslie_cabelo', nome: 'Cabelo grisalho de Edimburgo', slot: 'cabelo', preco: 20 },
+        { id: 'set_leslie_roupa', nome: 'Sobretudo escocês séc. XIX', slot: 'roupa', preco: 20 },
+        { id: 'set_leslie_efeito', nome: 'Cubo de Leslie & Ondas Térmicas', slot: 'efeito', preco: 20 }
+      ]
+    },
+    {
+      id: 'kirchhoff', nome: 'Gustav Kirchhoff', epoca: '1824–1887 · Lei da Radiação & Espectroscopia',
+      rar: 'comum', precoCombo: 60, perfilSugerido: 'classico',
+      foco: 'Barba alemã de Heidelberg, óculos redondos clássicos, fraque acadêmico e espectro de corpo negro.',
+      pecas: [
+        { id: 'set_kirchhoff_cabelo', nome: 'Cabelo clássico de Heidelberg', slot: 'cabelo', preco: 20 },
+        { id: 'set_kirchhoff_barba', nome: 'Barba cheia de Kirchhoff', slot: 'barba', preco: 20 },
+        { id: 'set_kirchhoff_oculos', nome: 'Óculos redondos de espectroscopia', slot: 'oculos', preco: 20 },
+        { id: 'set_kirchhoff_roupa', nome: 'Fraque acadêmico de Heidelberg', slot: 'roupa', preco: 20 },
+        { id: 'set_kirchhoff_efeito', nome: 'Espectro & Lei de Kirchhoff (ε=α)', slot: 'efeito', preco: 20 }
+      ]
+    },
+    {
+      id: 'stefan', nome: 'Josef Stefan', epoca: '1835–1893 · Lei de Stefan-Boltzmann (T⁴)',
+      rar: 'comum', precoCombo: 60, perfilSugerido: 'classico',
+      foco: 'Barba vienense longa, traje formal austríaco e aura térmica da quarta potência da temperatura.',
+      pecas: [
+        { id: 'set_stefan_cabelo', nome: 'Cabelo clássico de Viena', slot: 'cabelo', preco: 20 },
+        { id: 'set_stefan_barba', nome: 'Barba longa vienense', slot: 'barba', preco: 20 },
+        { id: 'set_stefan_roupa', nome: 'Traje formal de Viena', slot: 'roupa', preco: 20 },
+        { id: 'set_stefan_efeito', nome: 'Radiação Térmica (M=σT⁴)', slot: 'efeito', preco: 20 }
+      ]
+    },
+    {
+      id: 'boltzmann', nome: 'Ludwig Boltzmann', epoca: '1844–1906 · Mecânica Estatística & Entropia',
+      rar: 'raro', precoCombo: 95, perfilSugerido: 'classico',
+      foco: 'Barba densa icônica, traje acadêmico de Graz e partículas estatísticas da entropia (S = k·ln W).',
+      pecas: [
+        { id: 'set_boltzmann_cabelo', nome: 'Cabelo cheio clássico', slot: 'cabelo', preco: 30 },
+        { id: 'set_boltzmann_barba', nome: 'Barba patriarcal de Boltzmann', slot: 'barba', preco: 30 },
+        { id: 'set_boltzmann_roupa', nome: 'Traje acadêmico de Graz', slot: 'roupa', preco: 30 },
+        { id: 'set_boltzmann_efeito', nome: 'Entropia Estatística (S=k·ln W)', slot: 'efeito', preco: 30 }
+      ]
+    },
+    {
+      id: 'michelson', nome: 'Albert A. Michelson', epoca: '1852–1931 · Interferometria & Nobel 1907',
+      rar: 'raro', precoCombo: 95, perfilSugerido: 'classico',
+      foco: 'Cabelo grisalho alinhado, bigode clássico, terno formal e franjas concêntricas de interferência laser.',
+      pecas: [
+        { id: 'set_michelson_cabelo', nome: 'Cabelo grisalho alinhado', slot: 'cabelo', preco: 30 },
+        { id: 'set_michelson_bigode', nome: 'Bigode aparado de Michelson', slot: 'barba', preco: 30 },
+        { id: 'set_michelson_roupa', nome: 'Terno formal de precisão', slot: 'roupa', preco: 30 },
+        { id: 'set_michelson_efeito', nome: 'Franjas de Interferência (2Δd=mλ)', slot: 'efeito', preco: 30 }
+      ]
+    },
+    {
+      id: 'morley', nome: 'Edward Morley', epoca: '1838–1923 · Experimento Michelson-Morley',
+      rar: 'comum', precoCombo: 60, perfilSugerido: 'classico',
+      foco: 'Cabelo prateado clássico, bigode espesso de Cleveland, terno clássico e feixes ópticos ortogonais.',
+      pecas: [
+        { id: 'set_morley_cabelo', nome: 'Cabelo prateado de Cleveland', slot: 'cabelo', preco: 20 },
+        { id: 'set_morley_bigode', nome: 'Bigode espesso de Morley', slot: 'barba', preco: 20 },
+        { id: 'set_morley_roupa', nome: 'Terno clássico de laboratório', slot: 'roupa', preco: 20 },
+        { id: 'set_morley_efeito', nome: 'Feixes Ortogonais (c = const)', slot: 'efeito', preco: 20 }
+      ]
+    },
+    {
+      id: 'thomson', nome: 'J. J. Thomson', epoca: '1856–1940 · Descoberta do Elétron · Nobel 1906',
+      rar: 'raro', precoCombo: 95, perfilSugerido: 'classico',
+      foco: 'Bigode vitoriano, pince-nez de Cambridge, terno do Cavendish e feixe luminoso de raios catódicos.',
+      pecas: [
+        { id: 'set_thomson_cabelo', nome: 'Cabelo clássico de Cambridge', slot: 'cabelo', preco: 30 },
+        { id: 'set_thomson_bigode', nome: 'Bigode vitoriano de Thomson', slot: 'barba', preco: 30 },
+        { id: 'set_thomson_oculos', nome: 'Pince-nez de Cambridge', slot: 'oculos', preco: 30 },
+        { id: 'set_thomson_roupa', nome: 'Terno do Laboratório Cavendish', slot: 'roupa', preco: 30 },
+        { id: 'set_thomson_efeito', nome: 'Feixe de Raios Catódicos (e/m)', slot: 'efeito', preco: 30 }
+      ]
+    },
+    {
+      id: 'helmholtz', nome: 'Hermann von Helmholtz', epoca: '1821–1894 · Bobinas de Helmholtz & Energia',
+      rar: 'comum', precoCombo: 60, perfilSugerido: 'classico',
+      foco: 'Cabelo grisalho de Berlim, traje acadêmico e anéis magnéticos uniformes das bobinas de Helmholtz.',
+      pecas: [
+        { id: 'set_helmholtz_cabelo', nome: 'Cabelo grisalho de Berlim', slot: 'cabelo', preco: 20 },
+        { id: 'set_helmholtz_roupa', nome: 'Traje acadêmico prussiano', slot: 'roupa', preco: 20 },
+        { id: 'set_helmholtz_efeito', nome: 'Bobinas de Helmholtz (B uniforme)', slot: 'efeito', preco: 20 }
+      ]
+    },
+    {
+      id: 'wien', nome: 'Wilhelm Wien', epoca: '1864–1928 · Filtro de Wien & Nobel 1911',
+      rar: 'raro', precoCombo: 95, perfilSugerido: 'classico',
+      foco: 'Bigode clássico alemão, traje de Würzburg e campos cruzados E×B do seletor de velocidades.',
+      pecas: [
+        { id: 'set_wien_cabelo', nome: 'Cabelo alinhado de Würzburg', slot: 'cabelo', preco: 30 },
+        { id: 'set_wien_bigode', nome: 'Bigode clássico de Wien', slot: 'barba', preco: 30 },
+        { id: 'set_wien_roupa', nome: 'Traje formal de Würzburg', slot: 'roupa', preco: 30 },
+        { id: 'set_wien_efeito', nome: 'Filtro de Velocidades (v=E/B)', slot: 'efeito', preco: 30 }
+      ]
+    },
+    {
+      id: 'millikan', nome: 'Robert A. Millikan', epoca: '1868–1953 · Gota de Óleo & Nobel 1923',
+      rar: 'raro', precoCombo: 95, perfilSugerido: 'classico',
+      foco: 'Cabelo prateado bem penteado, terno de Chicago e gotas de óleo quantizadas entre placas paralelas.',
+      pecas: [
+        { id: 'set_millikan_cabelo', nome: 'Cabelo prateado de Chicago', slot: 'cabelo', preco: 30 },
+        { id: 'set_millikan_roupa', nome: 'Terno acadêmico de Chicago', slot: 'roupa', preco: 30 },
+        { id: 'set_millikan_efeito', nome: 'Gotas de Óleo Quantizadas (q=n·e)', slot: 'efeito', preco: 30 }
+      ]
+    },
+    {
+      id: 'fletcher', nome: 'Harvey Fletcher', epoca: '1884–1981 · Técnica da Gota de Óleo & Acústica',
+      rar: 'comum', precoCombo: 60, perfilSugerido: 'classico',
+      foco: 'Cabelo curto clássico, óculos de laboratório, terno sóbrio e microgotas douradas em suspensão.',
+      pecas: [
+        { id: 'set_fletcher_cabelo', nome: 'Cabelo curto clássico', slot: 'cabelo', preco: 20 },
+        { id: 'set_fletcher_oculos', nome: 'Óculos clássicos de laboratório', slot: 'oculos', preco: 20 },
+        { id: 'set_fletcher_roupa', nome: 'Terno experimental de Chicago', slot: 'roupa', preco: 20 },
+        { id: 'set_fletcher_efeito', nome: 'Microgotas em Suspensão (e)', slot: 'efeito', preco: 20 }
+      ]
+    },
+    {
+      id: 'geiger', nome: 'Hans Geiger', epoca: '1882–1945 · Contador Geiger & Física Nuclear',
+      rar: 'raro', precoCombo: 95, perfilSugerido: 'classico',
+      foco: 'Cabelo curto clássico, traje experimental de Kiel e pulsos luminosos de detecção de radiação.',
+      pecas: [
+        { id: 'set_geiger_cabelo', nome: 'Cabelo clássico de Kiel', slot: 'cabelo', preco: 30 },
+        { id: 'set_geiger_roupa', nome: 'Traje experimental de Kiel', slot: 'roupa', preco: 30 },
+        { id: 'set_geiger_efeito', nome: 'Pulsos do Tubo Geiger (N−N₀)', slot: 'efeito', preco: 30 }
+      ]
+    },
+    {
+      id: 'muller', nome: 'Walther Müller', epoca: '1905–1979 · Tubo Geiger-Müller',
+      rar: 'comum', precoCombo: 60, perfilSugerido: 'classico',
+      foco: 'Cabelo escuro penteado, traje de laboratório e efeito de avalanche ionizante do tubo Geiger-Müller.',
+      pecas: [
+        { id: 'set_muller_cabelo', nome: 'Cabelo escuro penteado', slot: 'cabelo', preco: 20 },
+        { id: 'set_muller_roupa', nome: 'Traje de laboratório de Kiel', slot: 'roupa', preco: 20 },
+        { id: 'set_muller_efeito', nome: 'Avalanche Ionizante (GM)', slot: 'efeito', preco: 20 }
+      ]
     }
   ];
 
@@ -1352,6 +1494,58 @@
         efeitoBack = '<circle cx="110" cy="114" r="96" fill="rgba(255,107,0,0.28)"/><circle cx="110" cy="114" r="82" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="8 5" opacity="0.88"/><ellipse cx="110" cy="114" rx="102" ry="34" fill="none" stroke="#ff6b00" stroke-width="2.4" opacity="0.82" transform="rotate(-24 110 114)"/><ellipse cx="110" cy="114" rx="102" ry="34" fill="none" stroke="#fde047" stroke-width="2.2" opacity="0.82" transform="rotate(24 110 114)"/>';
         efeitoFront = '<g><circle cx="26" cy="58" r="4" fill="#fde047"/><circle cx="192" cy="64" r="4.5" fill="#ff6b00"/><circle cx="34" cy="156" r="3.5" fill="#fbbf24"/><circle cx="184" cy="148" r="3.5" fill="#fde047"/><text x="16" y="42" fill="#fde68a" font-family="monospace" font-size="11.5" font-weight="700">iℏ∂ψ/∂t</text></g>';
         break;
+      case 'set_leslie_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="92" fill="rgba(251,146,60,0.18)"/><path d="M24 88 Q36 74 24 60 M196 88 Q184 74 196 60 M28 134 Q40 120 28 106 M192 134 Q180 120 192 106" fill="none" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round" opacity="0.78"/>';
+        efeitoFront = '<g><polygon points="32,54 44,48 56,54 44,60" fill="#f8fafc" stroke="#fb923c" stroke-width="1.2"/><polygon points="32,54 44,60 44,74 32,68" fill="#1e293b" stroke="#fb923c" stroke-width="1.2"/><polygon points="56,54 44,60 44,74 56,68" fill="#94a3b8" stroke="#fb923c" stroke-width="1.2"/><text x="164" y="52" fill="#fed7aa" font-family="monospace" font-size="11.5" font-weight="700">ε = α</text></g>';
+        break;
+      case 'set_kirchhoff_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="92" fill="rgba(234,88,12,0.18)"/><rect x="20" y="148" width="180" height="8" rx="4" fill="url(#pfJaleco_' + u + ')" opacity="0.16"/><line x1="24" y1="152" x2="196" y2="152" stroke="#fb923c" stroke-width="2.4" stroke-dasharray="10 6 4 6"/>';
+        efeitoFront = '<g font-family="monospace" font-size="11" font-weight="700"><line x1="28" y1="46" x2="28" y2="70" stroke="#ef4444" stroke-width="2.6"/><line x1="36" y1="46" x2="36" y2="70" stroke="#fbbf24" stroke-width="2.6"/><line x1="44" y1="46" x2="44" y2="70" stroke="#38bdf8" stroke-width="2.6"/><line x1="52" y1="46" x2="52" y2="70" stroke="#a78bfa" stroke-width="2.6"/><text x="156" y="54" fill="#fdba74">ε(λ)=α</text></g>';
+        break;
+      case 'set_stefan_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="94" fill="rgba(249,115,22,0.22)"/><circle cx="110" cy="112" r="78" fill="none" stroke="#fb923c" stroke-width="2.2" stroke-dasharray="9 5" opacity="0.82"/><circle cx="110" cy="112" r="62" fill="none" stroke="#fde047" stroke-width="1.6" opacity="0.6"/>';
+        efeitoFront = '<g font-family="monospace" font-weight="700"><text x="16" y="48" fill="#fde68a" font-size="11.5">M=σT⁴</text><circle cx="184" cy="58" r="6" fill="#f97316" stroke="#fef08a" stroke-width="1.6"/><circle cx="30" cy="150" r="4" fill="#fb923c"/></g>';
+        break;
+      case 'set_boltzmann_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="94" fill="rgba(234,88,12,0.2)"/><rect x="22" y="34" width="176" height="156" rx="26" fill="none" stroke="rgba(251,146,60,0.45)" stroke-width="1.8" stroke-dasharray="6 5"/>';
+        efeitoFront = '<g font-family="monospace" font-weight="700"><text x="14" y="48" fill="#fed7aa" font-size="10.8">S=k·ln W</text><circle cx="184" cy="62" r="4.5" fill="#fb923c"/><circle cx="174" cy="80" r="3.5" fill="#fde047"/><circle cx="32" cy="144" r="4.5" fill="#fb923c"/><circle cx="46" cy="154" r="3.5" fill="#fde047"/></g>';
+        break;
+      case 'set_michelson_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="94" fill="rgba(244,63,94,0.18)"/><circle cx="110" cy="112" r="82" fill="none" stroke="#fb7185" stroke-width="2.2" opacity="0.75"/><circle cx="110" cy="112" r="66" fill="none" stroke="#f43f5e" stroke-width="2.2" opacity="0.6"/><line x1="18" y1="112" x2="202" y2="112" stroke="rgba(251,113,133,0.65)" stroke-width="2"/><line x1="110" y1="20" x2="110" y2="204" stroke="rgba(251,113,133,0.45)" stroke-width="1.8"/>';
+        efeitoFront = '<g font-family="monospace" font-weight="700"><text x="14" y="48" fill="#fda4af" font-size="11">2Δd=mλ</text><circle cx="186" cy="58" r="8" fill="none" stroke="#fb7185" stroke-width="1.8"/><circle cx="186" cy="58" r="3.5" fill="#f43f5e"/></g>';
+        break;
+      case 'set_morley_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="92" fill="rgba(225,29,72,0.16)"/><line x1="22" y1="60" x2="198" y2="164" stroke="rgba(251,113,133,0.55)" stroke-width="2" stroke-dasharray="6 4"/><line x1="198" y1="60" x2="22" y2="164" stroke="rgba(251,113,133,0.55)" stroke-width="2" stroke-dasharray="6 4"/>';
+        efeitoFront = '<g font-family="monospace" font-weight="700"><text x="16" y="48" fill="#fecdd3" font-size="11">c = const</text><rect x="176" y="46" width="16" height="16" rx="3" fill="none" stroke="#fb7185" stroke-width="1.8" transform="rotate(45 184 54)"/></g>';
+        break;
+      case 'set_thomson_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="94" fill="rgba(56,189,248,0.2)"/><path d="M16 124 Q108 124 198 64" fill="none" stroke="#38bdf8" stroke-width="3.2" opacity="0.85"/><path d="M16 124 Q108 124 198 64" fill="none" stroke="#e0f2fe" stroke-width="1.4" opacity="0.9"/>';
+        efeitoFront = '<g font-family="monospace" font-weight="700"><text x="16" y="48" fill="#7dd3fc" font-size="11.5">e/m</text><circle cx="186" cy="68" r="6.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.6"/><text x="186" y="71.5" text-anchor="middle" fill="#082f49" font-size="8">e⁻</text></g>';
+        break;
+      case 'set_helmholtz_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="92" fill="rgba(14,165,233,0.18)"/><ellipse cx="62" cy="112" rx="26" ry="72" fill="none" stroke="#38bdf8" stroke-width="2.4" opacity="0.72"/><ellipse cx="158" cy="112" rx="26" ry="72" fill="none" stroke="#38bdf8" stroke-width="2.4" opacity="0.72"/>';
+        efeitoFront = '<g font-family="monospace" font-weight="700"><text x="16" y="48" fill="#bae6fd" font-size="11">B unif.</text><circle cx="186" cy="148" r="7" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.6"/><circle cx="186" cy="148" r="2.2" fill="#e0f2fe"/></g>';
+        break;
+      case 'set_wien_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="94" fill="rgba(56,189,248,0.18)"/><line x1="18" y1="112" x2="202" y2="112" stroke="#38bdf8" stroke-width="2.6" opacity="0.8"/><line x1="32" y1="76" x2="32" y2="148" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3" opacity="0.75"/><line x1="188" y1="76" x2="188" y2="148" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3" opacity="0.75"/>';
+        efeitoFront = '<g font-family="monospace" font-weight="700"><text x="16" y="48" fill="#7dd3fc" font-size="11.5">v = E/B</text><text x="176" y="62" fill="#fde047" font-size="10">E⊥B</text></g>';
+        break;
+      case 'set_millikan_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="94" fill="rgba(250,204,21,0.18)"/><line x1="30" y1="42" x2="190" y2="42" stroke="#facc15" stroke-width="3" opacity="0.7"/><line x1="30" y1="182" x2="190" y2="182" stroke="#facc15" stroke-width="3" opacity="0.7"/>';
+        efeitoFront = '<g font-family="monospace" font-weight="700"><text x="16" y="34" fill="#fef08a" font-size="11">q = n·e</text><circle cx="34" cy="82" r="5.5" fill="#facc15" stroke="#fef9c3" stroke-width="1.4"/><circle cx="186" cy="96" r="6.5" fill="#eab308" stroke="#fef9c3" stroke-width="1.4"/><circle cx="38" cy="138" r="4.5" fill="#fde047"/></g>';
+        break;
+      case 'set_fletcher_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="92" fill="rgba(234,179,8,0.16)"/><circle cx="110" cy="112" r="76" fill="none" stroke="rgba(250,204,21,0.45)" stroke-width="1.8" stroke-dasharray="4 6"/>';
+        efeitoFront = '<g fill="#fde047"><circle cx="32" cy="62" r="4"/><circle cx="44" cy="72" r="3"/><circle cx="26" cy="78" r="2.6"/><circle cx="186" cy="68" r="4.5"/><circle cx="176" cy="82" r="3"/><text x="16" y="48" fill="#fef08a" font-family="monospace" font-size="10.5" font-weight="700">e=1.6e-19</text></g>';
+        break;
+      case 'set_geiger_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="94" fill="rgba(34,197,94,0.2)"/><polyline points="14,146 34,146 42,118 50,146 72,146 80,104 88,146 138,146 146,114 154,146 178,146 186,124 194,146 206,146" fill="none" stroke="#4ade80" stroke-width="2.4" stroke-linejoin="round" opacity="0.8"/>';
+        efeitoFront = '<g font-family="monospace" font-weight="700"><text x="16" y="48" fill="#86efac" font-size="11">N − N₀</text><circle cx="184" cy="58" r="6" fill="rgba(34,197,94,0.35)" stroke="#4ade80" stroke-width="1.8"/><circle cx="184" cy="58" r="2.2" fill="#dcfce7"/></g>';
+        break;
+      case 'set_muller_efeito':
+        efeitoBack = '<circle cx="110" cy="112" r="92" fill="rgba(22,163,74,0.18)"/><circle cx="110" cy="112" r="78" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="7 5" opacity="0.72"/>';
+        efeitoFront = '<g font-family="monospace" font-weight="700"><text x="16" y="48" fill="#bbf7d0" font-size="11">GM · αβγ</text><path d="M174 54 L184 62 L178 66 L190 76" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>';
+        break;
       case 'lendario_supertucano':
         efeitoBack = '<g>' +
           '<rect width="220" height="240" rx="16" fill="#1d74b8" opacity="0.85"/>' +
@@ -1700,6 +1894,19 @@
       case 'set_dirac_cabelo':
       case 'set_fermi_cabelo':
       case 'set_feynman_cabelo':
+      case 'set_leslie_cabelo':
+      case 'set_kirchhoff_cabelo':
+      case 'set_stefan_cabelo':
+      case 'set_boltzmann_cabelo':
+      case 'set_michelson_cabelo':
+      case 'set_morley_cabelo':
+      case 'set_thomson_cabelo':
+      case 'set_helmholtz_cabelo':
+      case 'set_wien_cabelo':
+      case 'set_millikan_cabelo':
+      case 'set_fletcher_cabelo':
+      case 'set_geiger_cabelo':
+      case 'set_muller_cabelo':
         var corC = {
           set_bohr_cabelo: '#78716c',
           set_planck_cabelo: '#cbd5e1',
@@ -1707,11 +1914,26 @@
           set_maxwell_cabelo: '#3f2e24',
           set_dirac_cabelo: '#4b3f39',
           set_fermi_cabelo: '#231f1d',
-          set_feynman_cabelo: '#574940'
+          set_feynman_cabelo: '#574940',
+          set_leslie_cabelo: '#cbd5e1',
+          set_kirchhoff_cabelo: '#574940',
+          set_stefan_cabelo: '#4b3f39',
+          set_boltzmann_cabelo: '#6b5342',
+          set_michelson_cabelo: '#94a3b8',
+          set_morley_cabelo: '#cbd5e1',
+          set_thomson_cabelo: '#64748b',
+          set_helmholtz_cabelo: '#cbd5e1',
+          set_wien_cabelo: '#475569',
+          set_millikan_cabelo: '#e2e8f0',
+          set_fletcher_cabelo: '#574940',
+          set_geiger_cabelo: '#4b3f39',
+          set_muller_cabelo: '#2d2420'
         }[eq.cabelo] || '#6b7280';
-        var onda = eq.cabelo === 'set_feynman_cabelo' ? 'Q92 54 110 66 Q130 52 152 88' : 'C144 76, 126 70, 110 72 C94 70, 76 76, 68 94';
+        var onda = (eq.cabelo === 'set_feynman_cabelo' || eq.cabelo === 'set_leslie_cabelo' || eq.cabelo === 'set_boltzmann_cabelo')
+          ? 'Q92 54 110 66 Q130 52 152 88'
+          : 'C144 76, 126 70, 110 72 C94 70, 76 76, 68 94';
         cabeloFront = '<path d="M68 94 C68 58, 88 48, 110 50 C132 48, 152 58, 152 94 ' + onda + ' Z" fill="' + corC + '"/>' +
-          (eq.cabelo === 'set_fermi_cabelo' ? '<path d="M70 86 L74 98 M150 86 L146 98" stroke="#94a3b8" stroke-width="1.8" opacity="0.75"/>' : '');
+          ((eq.cabelo === 'set_fermi_cabelo' || eq.cabelo === 'set_thomson_cabelo' || eq.cabelo === 'set_wien_cabelo') ? '<path d="M70 86 L74 98 M150 86 L146 98" stroke="#94a3b8" stroke-width="1.8" opacity="0.75"/>' : '');
         break;
       case 'cabelo_fem_padrao':
         cabeloBack =
@@ -2012,12 +2234,27 @@
         '<path d="M129 186 Q134 181 139 186 Q134 191 129 186 Z" fill="#fef08a" opacity="0.9"/>' +
         '<path d="M127 192 Q134 195 141 192" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/>';
     } else {
-      var corTerno = roupaId === 'set_tesla_roupa' ? '#111827' : '#1e293b';
+      var palTerno = {
+        set_tesla_roupa: ['#111827', '#334155', '#475569'],
+        set_leslie_roupa: ['#451a03', '#291002', '#d97706'],
+        set_kirchhoff_roupa: ['#1e1b24', '#0f0d14', '#9a3412'],
+        set_stefan_roupa: ['#27272a', '#18181b', '#b45309'],
+        set_boltzmann_roupa: ['#292524', '#1c1917', '#c2410c'],
+        set_michelson_roupa: ['#172554', '#0f172a', '#be123c'],
+        set_morley_roupa: ['#312e2b', '#1c1917', '#9f1239'],
+        set_thomson_roupa: ['#1e293b', '#0f172a', '#0284c7'],
+        set_helmholtz_roupa: ['#1f2937', '#111827', '#0369a1'],
+        set_wien_roupa: ['#1e293b', '#0f172a', '#0ea5e9'],
+        set_millikan_roupa: ['#262626', '#171717', '#ca8a04'],
+        set_fletcher_roupa: ['#334155', '#1e293b', '#eab308'],
+        set_geiger_roupa: ['#1e293b', '#0f172a', '#15803d'],
+        set_muller_roupa: ['#27272a', '#18181b', '#22c55e']
+      }[roupaId] || ['#1e293b', '#0f172a', '#475569'];
       roupaSVG =
-        '<path d="M40 238 C46 184, 74 168, 110 168 C146 168, 174 184, 180 238 Z" fill="' + corTerno + '"/>' +
-        bracosRoupa(roupaId === 'set_tesla_roupa' ? '#334155' : '#0f172a', 'rgba(2,6,23,0.28)') +
+        '<path d="M40 238 C46 184, 74 168, 110 168 C146 168, 174 184, 180 238 Z" fill="' + palTerno[0] + '"/>' +
+        bracosRoupa(palTerno[1], 'rgba(2,6,23,0.28)') +
         '<polygon points="92,168 128,168 110,210" fill="#f8fafc"/>' +
-        '<polygon points="106,174 114,174 116,204 110,212 104,204" fill="#475569"/>';
+        '<polygon points="106,174 114,174 116,204 110,212 104,204" fill="' + palTerno[2] + '"/>';
     }
 
     // --- CAMADA 4: PESCOÇO ---
@@ -2189,29 +2426,37 @@
     } else if (eq.barba === 'barba_queixo') {
       barbaBase = '<path d="M94 156 C98 164, 104 167, 110 168 C116 167, 122 164, 126 156 C121 159, 116 160, 110 160 C104 160, 99 159, 94 156 Z" fill="' + fillBar + '"/>' +
         '<path d="M106.5 153 Q110 155.2 113.5 153 L112 159 L108 159 Z" fill="' + fillBar + '"/>';
-    } else if (eq.barba === 'barba_academica' || eq.barba === 'set_maxwell_barba') {
-      var corB = eq.barba === 'set_maxwell_barba' ? '#3f2e24' : fillBar;
-      var corBDet = eq.barba === 'set_maxwell_barba' ? '#2a1d16' : corBar.dark;
+    } else if (eq.barba === 'barba_academica' || eq.barba === 'set_maxwell_barba' || eq.barba === 'set_kirchhoff_barba') {
+      var corB = eq.barba === 'set_maxwell_barba' ? '#3f2e24' : (eq.barba === 'set_kirchhoff_barba' ? '#574940' : fillBar);
+      var corBDet = eq.barba === 'set_maxwell_barba' ? '#2a1d16' : (eq.barba === 'set_kirchhoff_barba' ? '#3f332c' : corBar.dark);
       barbaBase = '<path d="M70 124 C70 155, 88 173, 110 175 C132 173, 150 155, 150 124 C144 132, 136 138, 128 140 C128 151, 120 155, 110 155 C100 155, 92 151, 92 140 C84 138, 76 132, 70 124 Z" fill="' + corB + '"/>' +
         '<path d="M106 154 Q110 156.5 114 154 L112 160 L108 160 Z" fill="' + corB + '"/>' +
         '<path d="M94 164 Q110 169 126 164" fill="none" stroke="' + corBDet + '" stroke-width="1.4" stroke-linecap="round" opacity="0.38"/>';
       bigodeTopo = '<path d="M89 141 C93 134, 103 133, 110 135.5 C117 133, 127 134, 131 141 C124 139, 116 139, 110 138.2 C104 139, 96 139, 89 141 Z" fill="' + corB + '"/>';
-    } else if (eq.barba === 'barba_longa') {
-      barbaBase = '<path d="M70 124 C68 162, 86 186, 110 190 C134 186, 152 162, 150 124 C144 133, 136 138, 128 140 C128 151, 120 155, 110 155 C100 155, 92 151, 92 140 C84 138, 76 133, 70 124 Z" fill="' + fillBar + '"/>' +
-        '<path d="M106 154 Q110 156.5 114 154 L112 160 L108 160 Z" fill="' + fillBar + '"/>' +
-        '<path d="M95 166 Q110 174 125 166 M101 176 Q110 182 119 176" fill="none" stroke="' + corBar.dark + '" stroke-width="1.5" stroke-linecap="round" opacity="0.44"/>' +
+    } else if (eq.barba === 'barba_longa' || eq.barba === 'set_stefan_barba' || eq.barba === 'set_boltzmann_barba') {
+      var corBL = eq.barba === 'set_stefan_barba' ? '#4b3f39' : (eq.barba === 'set_boltzmann_barba' ? '#6b5342' : fillBar);
+      var corBLDet = eq.barba === 'set_stefan_barba' ? '#2c2420' : (eq.barba === 'set_boltzmann_barba' ? '#443328' : corBar.dark);
+      barbaBase = '<path d="M70 124 C68 162, 86 186, 110 190 C134 186, 152 162, 150 124 C144 133, 136 138, 128 140 C128 151, 120 155, 110 155 C100 155, 92 151, 92 140 C84 138, 76 133, 70 124 Z" fill="' + corBL + '"/>' +
+        '<path d="M106 154 Q110 156.5 114 154 L112 160 L108 160 Z" fill="' + corBL + '"/>' +
+        '<path d="M95 166 Q110 174 125 166 M101 176 Q110 182 119 176" fill="none" stroke="' + corBLDet + '" stroke-width="1.5" stroke-linecap="round" opacity="0.44"/>' +
         '<path d="M98 162 Q110 167 122 162" fill="none" stroke="' + corBar.light + '" stroke-width="1.2" stroke-linecap="round" opacity="0.28"/>';
-      bigodeTopo = '<path d="M88 141 C92 133.5, 103 132.5, 110 135 C117 132.5, 128 133.5, 132 141 C124 139, 116 139, 110 138.2 C104 139, 96 139, 88 141 Z" fill="' + fillBar + '"/>';
+      bigodeTopo = '<path d="M88 141 C92 133.5, 103 132.5, 110 135 C117 132.5, 128 133.5, 132 141 C124 139, 116 139, 110 138.2 C104 139, 96 139, 88 141 Z" fill="' + corBL + '"/>';
     } else if (eq.barba === 'set_galileu_barba') {
       barbaBase = '<path d="M70 124 C68 164, 88 188, 110 192 C132 188, 152 164, 150 124 C144 133, 136 138, 128 140 C128 151, 120 155, 110 155 C100 155, 92 151, 92 140 C84 138, 76 133, 70 124 Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.2"/>' +
         '<path d="M96 164 Q110 172 124 164 M102 174 Q110 180 118 174" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="0.75"/>';
       bigodeTopo = '<path d="M89 141 C93 134, 103 133, 110 135.5 C117 133, 127 134, 131 141 C124 139, 116 139, 110 138.2 C104 139, 96 139, 89 141 Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1"/>';
-    } else if (eq.barba === 'set_einstein_bigode') {
+    } else if (eq.barba === 'set_einstein_bigode' || eq.barba === 'set_morley_bigode') {
       bigodeTopo = '<path d="M88 138 C94 131, 126 131, 132 138 C134 144, 124 145, 110 142 C96 145, 86 144, 88 138 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/>';
     } else if (eq.barba === 'set_tesla_bigode') {
       bigodeTopo = '<path d="M93 138 Q102 133 110 136 Q118 133 127 138 Q118 140 110 138 Q102 140 93 138 Z" fill="#18181b"/>';
-    } else if (eq.barba === 'set_planck_bigode') {
-      bigodeTopo = '<path d="M90 137 C96 130, 124 130, 130 137 C130 143, 120 144, 110 141 C100 144, 90 143, 90 137 Z" fill="#cbd5e1"/>';
+    } else if (eq.barba === 'set_planck_bigode' || eq.barba === 'set_michelson_bigode' || eq.barba === 'set_thomson_bigode' || eq.barba === 'set_wien_bigode') {
+      var corBig = {
+        set_planck_bigode: '#cbd5e1',
+        set_michelson_bigode: '#94a3b8',
+        set_thomson_bigode: '#64748b',
+        set_wien_bigode: '#475569'
+      }[eq.barba] || '#cbd5e1';
+      bigodeTopo = '<path d="M90 137 C96 130, 124 130, 130 137 C130 143, 120 144, 110 141 C100 144, 90 143, 90 137 Z" fill="' + corBig + '"/>';
     }
     var barbaRender = (chapeuCob && chapeuCob.clipBarba && barbaBase)
       ? '<g clip-path="url(#pfChapeuClip_' + u + ')">' + barbaBase + '</g>'
@@ -2222,16 +2467,17 @@
 
     // --- CAMADA 8: ÓCULOS ---
     var oculosSVG = '';
-    if (eq.oculos === 'oculos_classico') {
+    if (eq.oculos === 'oculos_classico' || eq.oculos === 'set_fletcher_oculos') {
       oculosSVG =
         '<rect x="75" y="108" width="29" height="20" rx="5.5" fill="#dbeafe" fill-opacity="0.16" stroke="#2c3645" stroke-width="3.2"/>' +
         '<rect x="116" y="108" width="29" height="20" rx="5.5" fill="#dbeafe" fill-opacity="0.16" stroke="#2c3645" stroke-width="3.2"/>' +
         '<path d="M104 116 Q110 113 116 116 M68 115 L75 116 M145 116 L152 115" fill="none" stroke="#2c3645" stroke-width="3"/>';
-    } else if (eq.oculos === 'oculos_redondo') {
+    } else if (eq.oculos === 'oculos_redondo' || eq.oculos === 'set_kirchhoff_oculos' || eq.oculos === 'set_thomson_oculos') {
+      var corOcu = eq.oculos === 'set_thomson_oculos' ? '#94a3b8' : (eq.oculos === 'set_kirchhoff_oculos' ? '#b45309' : '#d97706');
       oculosSVG =
-        '<circle cx="90" cy="118" r="14" fill="#fef08a" fill-opacity="0.14" stroke="#d97706" stroke-width="2.8"/>' +
-        '<circle cx="130" cy="118" r="14" fill="#fef08a" fill-opacity="0.14" stroke="#d97706" stroke-width="2.8"/>' +
-        '<line x1="104" y1="118" x2="116" y2="118" stroke="#d97706" stroke-width="2.6"/>';
+        '<circle cx="90" cy="118" r="14" fill="#fef08a" fill-opacity="0.14" stroke="' + corOcu + '" stroke-width="2.8"/>' +
+        '<circle cx="130" cy="118" r="14" fill="#fef08a" fill-opacity="0.14" stroke="' + corOcu + '" stroke-width="2.8"/>' +
+        '<line x1="104" y1="118" x2="116" y2="118" stroke="' + corOcu + '" stroke-width="2.6"/>';
     } else if (eq.oculos === 'oculos_gatinho') {
       oculosSVG =
         '<path d="M72 110 L105 113 C105 126, 94 129, 84 127 C76 125, 72 116, 72 110 Z" fill="rgba(244,63,94,0.12)" stroke="#e11d48" stroke-width="3"/>' +

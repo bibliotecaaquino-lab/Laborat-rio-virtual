@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="linha-do-tempo/linha-tempo-home.css">
 
 <!-- Aplica o tema salvo antes da primeira pintura para evitar flash de cor -->
 <script>
@@ -1855,6 +1856,11 @@ body::after {
     </div>
   </section>
 
+  <!-- ========================= LINHA DO TEMPO HISTÓRICA ========================= -->
+  <section id="linha-tempo" class="lt-secao" aria-label="Linha do tempo histórica dos experimentos">
+    <div id="linha-tempo-raiz" class="lt-inner"></div>
+  </section>
+
   <!-- ========================= EXPERIMENTOS ========================= -->
   <section id="experimentos" class="experimentos">
     <div class="experimentos__inner">
@@ -2815,6 +2821,8 @@ body::after {
     animar();
   })();
 </script>
+<script src="linha-do-tempo/historia-dados.js"></script>
+<script src="linha-do-tempo/linha-tempo-home.js"></script>
 <script src="rodape-global.js"></script>
 <script src="sistema-audio.js"></script>
 </body>

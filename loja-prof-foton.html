@@ -1696,6 +1696,7 @@ body::after {
       <a class="btn-top" href="index.html">← Voltar ao Laboratório</a>
       <a class="btn-top" href="mapa-mundos.html">Mapa de Mundos</a>
       <a class="btn-top" href="mural-insignias.html">Mural de Insígnias</a>
+      <button type="button" id="btn-tour-loja" class="btn-top" title="Ver explicação guiada do Prof. Fóton sobre a Loja">🧭 Tour da Loja</button>
       <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro/escuro">
         <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4"/>
@@ -3099,6 +3100,99 @@ body::after {
   // Primeira renderização
   renderTudo();
   atualizarBannerMistico();
+
+  // ==========================================================================
+  // TOUR GUIADO DO PROF. FÓTON NA LOJA DO FÓTON (1ª visita + botão no topo)
+  // ==========================================================================
+  var TOUR_LOJA_KEY = 'lab-tour-loja-foton-v1';
+
+  function iniciarTourLoja() {
+    if (!window.LabPerfil || typeof window.LabPerfil.iniciarTourPersonalizado !== 'function') return;
+    var abaOriginalEraConjuntos = false;
+    var abaConj = document.getElementById('aba-conjuntos');
+    var abaAvul = document.getElementById('aba-avulsos');
+    if (abaConj && abaConj.classList.contains('ativa')) abaOriginalEraConjuntos = true;
+
+    var passos = [
+      {
+        seletor: null,
+        expressao: 'empolgado',
+        eyebrow: 'Loja do Fóton · Boas-vindas',
+        titulo: 'Bem-vindo à Loja do Prof. Fóton!',
+        texto: 'Aqui você usa as suas estrelas para personalizar o meu visual com acessórios, efeitos especiais e trajes de grandes cientistas. Tudo o que você equipar aparece comigo pelo site inteiro!'
+      },
+      {
+        seletor: '#mg-banco-estrelas',
+        expressao: 'explicando',
+        eyebrow: 'Economia do laboratório',
+        titulo: 'Seu saldo de estrelas ★',
+        texto: 'Suas estrelas são conquistadas concluindo <strong>simulações guiadas</strong>, <strong>minigames</strong> (tanto no Mapa de Mundos quanto em Experimentos) e <strong>insígnias</strong>. O saldo é único em todo o site.'
+      },
+      {
+        seletor: '.provador',
+        expressao: 'explicando',
+        eyebrow: 'Visual ao vivo',
+        titulo: 'Teste tudo no Provador',
+        texto: 'Antes de comprar qualquer item, clique em <strong>Provar</strong> para ver como fica no Provador ao vivo. Quando quiser voltar ao clássico, use o botão <strong>Padrão</strong>.'
+      },
+      {
+        seletor: '.seletor-caixas',
+        expressao: 'explicando',
+        eyebrow: 'Duas abas principais',
+        titulo: 'Acessórios Avulsos ou Conjuntos',
+        texto: 'Em <strong>Acessórios Avulsos</strong> você mistura chapéus, óculos, roupas, auras e companheiros livremente. Já em <strong>Conjuntos de Cientistas</strong> você encontra trajes completos de físicos históricos.'
+      },
+      {
+        seletor: '#aba-conjuntos',
+        expressao: 'pensativo',
+        eyebrow: 'Segredo do laboratório · Lendários',
+        titulo: 'Prof. Fótons Lendários e Easter Eggs!',
+        texto: 'Psiu! Dentro da aba de <strong>Conjuntos</strong> existem <strong>Prof. Fótons Lendários secretos</strong>. Para desbloqueá-los, há <strong>easter eggs escondidos pelo site</strong>: explore bem as páginas, detalhes e experimentos para encontrá-los!',
+        aoEntrar: function () {
+          if (abaConj && !abaConj.classList.contains('ativa')) abaConj.click();
+        }
+      },
+      {
+        seletor: '.boss-banner',
+        expressao: 'empolgado',
+        eyebrow: 'Raridade única · Mística',
+        titulo: 'Destaque Místico: Erwin Schrödinger',
+        texto: 'No topo da vitrine brilha o único conjunto de raridade <strong>Mística</strong> da loja, reservado exclusivamente para quem encarar o desafio especial <strong>O Paradoxo de Schrödinger</strong>.'
+      },
+      {
+        seletor: null,
+        expressao: 'comemorando',
+        eyebrow: 'Tudo pronto!',
+        titulo: 'Personalize seu Prof. Fóton!',
+        texto: 'Se quiser rever este guia depois, clique em <strong>🧭 Tour da Loja</strong> no topo da página. Boas compras e boa caça aos easter eggs!'
+      }
+    ];
+
+    window.LabPerfil.iniciarTourPersonalizado(passos, {
+      textoConcluir: 'Explorar loja ✓',
+      aoEncerrar: function () {
+        try { localStorage.setItem(TOUR_LOJA_KEY, '1'); } catch (_) {}
+        if (!abaOriginalEraConjuntos && abaAvul && !abaAvul.classList.contains('ativa')) {
+          abaAvul.click();
+        }
+      }
+    });
+  }
+
+  var btnTourLoja = document.getElementById('btn-tour-loja');
+  if (btnTourLoja) {
+    btnTourLoja.addEventListener('click', function () { iniciarTourLoja(); });
+  }
+
+  (function agendarTourInicialLoja() {
+    var forcarUrl = false;
+    try { forcarUrl = new URLSearchParams(window.location.search).get('tour') === '1'; } catch (_) {}
+    var jaViu = false;
+    try { jaViu = localStorage.getItem(TOUR_LOJA_KEY) === '1'; } catch (_) {}
+    if (forcarUrl || !jaViu) {
+      setTimeout(function () { iniciarTourLoja(); }, 420);
+    }
+  })();
 })();
 </script>
 <script src="rodape-global.js"></script>

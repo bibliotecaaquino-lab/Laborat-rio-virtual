@@ -1163,6 +1163,7 @@ body::after {
       <a class="btn" href="index.html">← Voltar ao Laboratório</a>
       <a class="btn" href="mapa-mundos.html">Mapa de Mundos</a>
       <a class="btn" href="loja-prof-foton.html">Loja do Fóton</a>
+      <button type="button" id="btn-tour-mural" class="btn" title="Ver explicação guiada do Prof. Fóton sobre o Mural de Insígnias">🧭 Tour do Mural</button>
       <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro/escuro">
         <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4"/>
@@ -1898,6 +1899,88 @@ body::after {
 
   montarBarraDevMural();
   renderizar();
+
+  // ==========================================================================
+  // TOUR GUIADO DO PROF. FÓTON NO MURAL DE INSÍGNIAS (1ª visita + botão topo)
+  // ==========================================================================
+  var TOUR_MURAL_KEY = 'lab-tour-mural-insignias-v1';
+
+  function iniciarTourMural() {
+    if (!window.LabPerfil || typeof window.LabPerfil.iniciarTourPersonalizado !== 'function') return;
+    var passos = [
+      {
+        seletor: null,
+        expressao: 'empolgado',
+        eyebrow: 'Museu Quântico · Boas-vindas',
+        titulo: 'Bem-vindo ao Mural de Insígnias!',
+        texto: 'Este é o nosso <strong>Museu Quântico</strong>. Cada simulação guiada, minigame concluído ou segredo descoberto no laboratório acende uma nova insígnia na sua coleção.'
+      },
+      {
+        seletor: '.progresso-box',
+        expressao: 'explicando',
+        eyebrow: 'Seu acervo · Raridades',
+        titulo: 'Acompanhe o progresso do acervo',
+        texto: 'O feixe catódico mostra quantas insígnias você já iluminou entre as alas <strong>Comum</strong>, <strong>Rara</strong>, <strong>Lendária</strong> e <strong>Mística</strong>. Tudo fica salvo no seu perfil neste navegador.'
+      },
+      {
+        seletor: '#centralCertificados',
+        expressao: 'comemorando',
+        eyebrow: 'Certificação · Documento geral',
+        titulo: 'Emita o Certificado Geral em PNG',
+        texto: 'Aqui você gera o seu <strong>Certificado Geral do Laboratório</strong> em alta resolução (PNG) com o seu nome, registrando automaticamente o total de experimentos concluídos e insígnias conquistadas.'
+      },
+      {
+        seletor: '.filtros',
+        expressao: 'explicando',
+        eyebrow: 'Navegação · Filtros das alas',
+        titulo: 'Filtre por ala ou por estado',
+        texto: 'Use os filtros para explorar cada ala de raridade ou separar rapidamente as insígnias <strong>Conquistadas</strong> das que ainda estão <strong>Bloqueadas</strong>.'
+      },
+      {
+        seletor: '#conteudoMural',
+        expressao: 'pensativo',
+        eyebrow: 'Vitrines interativas',
+        titulo: 'Reabra a cerimônia de entrega',
+        texto: 'Cada vitrine indica o desafio necessário para liberar a conquista. Ao clicar em qualquer insígnia já conquistada, você revê a <strong>cerimônia oficial de entrega</strong> comigo!'
+      },
+      {
+        seletor: '#certificadosIndividuais',
+        expressao: 'explicando',
+        eyebrow: 'Certificação · Por experimento',
+        titulo: 'Reemita Certificados Individuais',
+        texto: 'No rodapé do mural ficam disponíveis os <strong>Certificados Individuais em PNG</strong> de cada simulação guiada e minigame concluído. Você pode baixar novamente sempre que precisar.'
+      },
+      {
+        seletor: null,
+        expressao: 'comemorando',
+        eyebrow: 'Tudo pronto!',
+        titulo: 'Hora de iluminar o museu!',
+        texto: 'Se quiser rever esta explicação em qualquer momento, basta clicar em <strong>🧭 Tour do Mural</strong> no topo da página. Boa jornada no laboratório!'
+      }
+    ];
+
+    window.LabPerfil.iniciarTourPersonalizado(passos, {
+      textoConcluir: 'Explorar mural ✓',
+      aoEncerrar: function () {
+        try { localStorage.setItem(TOUR_MURAL_KEY, '1'); } catch (_) {}
+      }
+    });
+  }
+
+  var btnTourMural = document.getElementById('btn-tour-mural');
+  if (btnTourMural) {
+    btnTourMural.addEventListener('click', function () { iniciarTourMural(); });
+  }
+
+  (function agendarTourInicialMural() {
+    var forcarUrl = false;
+    try { forcarUrl = new URLSearchParams(window.location.search).get('tour') === '1'; } catch (_) {}
+    var jaViu = false;
+    try { jaViu = localStorage.getItem(TOUR_MURAL_KEY) === '1'; } catch (_) {}
+    if (forcarUrl || !jaViu) {
+      setTimeout(function () { iniciarTourMural(); }, 420);
+    }
+  })();
 })();
 </script>
 <script src="rodape-global.js"></script>

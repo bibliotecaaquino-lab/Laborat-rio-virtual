@@ -567,6 +567,11 @@ main {
 }
 
 .teoria__cabecalho {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
   padding-bottom: 20px;
   margin-bottom: 28px;
   border-bottom: 1px solid var(--borda);
@@ -589,6 +594,129 @@ main {
   font-weight: 400;
   letter-spacing: -0.015em;
   color: var(--txt);
+}
+
+.teoria__btn-dossie {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--cor, var(--accent)) 36%, var(--borda));
+  background: color-mix(in srgb, var(--cor, var(--accent)) 10%, var(--bg-elevado));
+  color: var(--txt);
+  text-decoration: none;
+  font-size: 0.79rem;
+  font-weight: 600;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.teoria__btn-dossie:hover {
+  transform: translateY(-1px);
+  border-color: var(--cor, var(--accent));
+  background: color-mix(in srgb, var(--cor, var(--accent)) 16%, var(--bg-elevado));
+}
+.teoria__btn-dossie-ano {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--cor, var(--accent));
+}
+.teoria__btn-dossie-nobel {
+  color: var(--ouro);
+  font-size: 0.74rem;
+}
+
+.teoria__dossie-banner {
+  margin-top: 34px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--cor, var(--accent)) 28%, var(--borda));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cor, var(--accent)) 10%, var(--bg-elevado)), var(--bg-elevado));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.teoria__dossie-banner:hover {
+  transform: translateY(-2px);
+  border-color: var(--cor, var(--accent));
+}
+.teoria__dossie-esq {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.teoria__dossie-avatares {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.teoria__dossie-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  border: 1.5px solid color-mix(in srgb, var(--cor, var(--accent)) 45%, var(--borda));
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+}
+.teoria__dossie-avatar + .teoria__dossie-avatar {
+  margin-left: -12px;
+}
+.teoria__dossie-avatar svg {
+  width: 50px;
+  height: 50px;
+  display: block;
+}
+.teoria__dossie-texto {
+  min-width: 0;
+}
+.teoria__dossie-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor, var(--accent));
+  margin-bottom: 4px;
+}
+.teoria__dossie-nobel {
+  color: var(--ouro);
+}
+.teoria__dossie-titulo {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 400;
+  color: var(--txt);
+  line-height: 1.25;
+}
+.teoria__dossie-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--txt-2);
+}
+.teoria__dossie-cta {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--btn-pri-bg);
+  color: var(--btn-pri-txt);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .teoria__conteudo {
@@ -838,6 +966,7 @@ main {
 <script src="sistema-insignias.js"></script>
 <script src="perfil-aluno.js"></script>
 <script src="dados.js"></script>
+<script src="linha-do-tempo/historia-dados.js"></script>
 <script>
 /* ==================== ALTERNADOR DE TEMA (SINCRONIZADO) ==================== */
 (function () {
@@ -919,6 +1048,29 @@ main {
     "geiger-muller-radiacao": { num: 9, rodada: 3 }
   };
   const infoMundo = MAPA_MUNDOS_POR_EXP[exp.id] || null;
+  const hist = (Array.isArray(window.LAB_HISTORIA_EXPERIMENTOS) ? window.LAB_HISTORIA_EXPERIMENTOS : [])
+    .find(h => h.id === exp.id) || null;
+  const dossieUrl = hist ? `historia.html?exp=${encodeURIComponent(exp.id)}` : "";
+
+  function renderMiniFoton(conjuntoId) {
+    if (!window.FotonVisual || typeof window.FotonVisual.renderProfessorFoton !== "function") return "";
+    const cj = Array.isArray(window.FotonVisual.CONJUNTOS)
+      ? window.FotonVisual.CONJUNTOS.find(c => c.id === conjuntoId)
+      : null;
+    const eq = { chapeu: null, oculos: null, barba: null, maquiagem: null, pescoco: null, costas: null, pet: null, extra: null, efeito: null, roupa: "jaleco_classico" };
+    if (cj && Array.isArray(cj.pecas)) {
+      cj.pecas.forEach(p => { eq[p.slot] = p.id; });
+    }
+    return window.FotonVisual.renderProfessorFoton({
+      equipados: eq,
+      perfil: (cj && cj.perfilSugerido) ? cj.perfilSugerido : "classico",
+      expressao: "neutro"
+    }, 50, { quadrado: true });
+  }
+
+  const avataresHistHtml = hist && Array.isArray(hist.pesquisadores)
+    ? hist.pesquisadores.map(p => `<span class="teoria__dossie-avatar" aria-hidden="true">${renderMiniFoton(p.conjuntoId)}</span>`).join("")
+    : "";
 
   /* Garante link do simulador de Thomson mesmo se acessado diretamente */
   const simUrl  = exp.simulacao || (exp.id === "deflexao-eletrons-campos" ? "simulações e jogos/thomson/thomson.html" : "");
@@ -978,12 +1130,36 @@ main {
 
     <section class="teoria">
       <header class="teoria__cabecalho">
-        <span class="teoria__eyebrow">Roteiro e fundamentação</span>
-        <h2 class="teoria__titulo">Teoria</h2>
+        <div>
+          <span class="teoria__eyebrow">Roteiro e fundamentação</span>
+          <h2 class="teoria__titulo">Teoria</h2>
+        </div>
+        ${hist ? `
+        <a class="teoria__btn-dossie" href="${dossieUrl}">
+          <span class="teoria__btn-dossie-ano">${esc(hist.ano)}</span>
+          <span>Dossiê Histórico</span>
+          ${hist.nobel ? `<span class="teoria__btn-dossie-nobel" title="Prêmio Nobel ${esc(hist.nobel.ano)}">✦</span>` : ""}
+          <span aria-hidden="true">→</span>
+        </a>` : ""}
       </header>
       <div class="teoria__conteudo">
         ${exp.teoria || "<p>Conteúdo teórico em preparação.</p>"}
       </div>
+      ${hist ? `
+      <a class="teoria__dossie-banner" href="${dossieUrl}">
+        <div class="teoria__dossie-esq">
+          ${avataresHistHtml ? `<div class="teoria__dossie-avatares">${avataresHistHtml}</div>` : ""}
+          <div class="teoria__dossie-texto">
+            <div class="teoria__dossie-kicker">
+              <span>História por trás da teoria · ${esc(hist.ano)}</span>
+              ${hist.nobel ? `<span class="teoria__dossie-nobel">✦ Prêmio Nobel ${esc(hist.nobel.ano)}</span>` : ""}
+            </div>
+            <h3 class="teoria__dossie-titulo">${esc(hist.pesquisador)}</h3>
+            <p class="teoria__dossie-desc">${esc(hist.resumoCurto)}</p>
+          </div>
+        </div>
+        <span class="teoria__dossie-cta">Ler Dossiê Histórico →</span>
+      </a>` : ""}
     </section>
   `;
 
