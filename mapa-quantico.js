@@ -1709,8 +1709,8 @@
       '<div class="mq-shell">',
       '  <div class="mq-topbar">',
       '    <div class="mq-topbar__info">',
-      '      <span class="mq-topbar__kicker">' + escaparHTML(kickerTopo) + "</span>",
-      '      <span class="mq-topbar__hint">Use ← / → para mover o Prof. Fóton</span>',
+      '      <span class="mq-topbar__kicker" data-mq="topbar-kicker">' + escaparHTML(kickerTopo) + "</span>",
+      '      <span class="mq-topbar__hint" data-mq="topbar-hint">Use ← / → para mover o Prof. Fóton</span>',
       "    </div>",
       '    <div class="mq-topbar__acoes">',
       '      <div class="mq-star-hud" aria-live="polite">',
@@ -1823,6 +1823,8 @@
 
     function renderOverworld() {
       if (resizeObserverSub) { resizeObserverSub.disconnect(); resizeObserverSub = null; }
+      var elKickerOW = root.querySelector('[data-mq="topbar-kicker"]');
+      if (elKickerOW) elKickerOW.textContent = kickerTopo;
       atualizarHudEstrelas();
       renderAtalhosRapidos();
 
@@ -1999,6 +2001,8 @@
       var maxM = maxEstrelasMundo(mIdx);
       var simOk = simulacaoMundoConcluida(m);
       var rodadaPrefix = m.rodada ? "RODADA " + m.rodada + " · " : "";
+      var elKickerSub = root.querySelector('[data-mq="topbar-kicker"]');
+      if (elKickerSub) elKickerSub.textContent = "🧭 " + rodadaPrefix + m.rotulo + " · " + m.titulo;
       atualizarHudEstrelas();
       renderAtalhosRapidos();
 

@@ -924,6 +924,13 @@
         texto: 'Este laboratório virtual nasceu nas disciplinas <strong>Estrutura da Matéria</strong> e <strong>Laboratório de Estrutura da Matéria</strong> da Licenciatura em Física da FCT-Unesp. Nosso objetivo é transformar a Física Moderna em uma experiência prática, visual e interativa. Vamos fazer um tour rapidinho?'
       },
       {
+        seletor: '#linha-tempo',
+        expressao: 'pensativo',
+        eyebrow: 'História da Física · 1804 a 1928',
+        titulo: 'Linha do Tempo & Dossiês Históricos',
+        texto: 'Antes de ir para a bancada, explore a <strong>Linha do Tempo</strong> para conhecer os pesquisadores, os Prêmios Nobel, o que cada experimento revolucionou e ainda testar seu domínio nos <strong>Desafios Relâmpago</strong>!'
+      },
+      {
         seletor: '#lista > :first-child, #experimentos',
         expressao: 'explicando',
         eyebrow: 'Simulações, Jogos e Teoria',

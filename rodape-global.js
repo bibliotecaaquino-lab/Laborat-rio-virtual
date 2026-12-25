@@ -204,6 +204,12 @@
           '<img class="rg-footer__logo rg-footer__logo--claro" src="' + srcClaro + '" alt="FCT — Faculdade de Ciências e Tecnologia · Câmpus Presidente Prudente" />' +
         '</a>' +
         '<div class="rg-footer__links">' +
+          '<a class="rg-footer__link" href="' + BASE_PATH + 'analise-dados.html" title="Formulário, Constantes CODATA, Regressão Linear e Conversor Quântico">' +
+            '<span>Bancada de Cálculo</span>' +
+          '</a>' +
+          '<a class="rg-footer__link" href="' + BASE_PATH + 'validar-certificado.html" title="Verificar autenticidade de um certificado emitido pelo laboratório">' +
+            '<span>Validar Certificado</span>' +
+          '</a>' +
           '<a class="rg-footer__link" href="https://www.instagram.com/fisica.fct?cnvx=MW01MncwOG1mMHBnNg==" target="_blank" rel="noopener noreferrer" title="Instagram do Departamento de Física da FCT Unesp">' +
             ICO_IG +
             '<span>@fisica.fct</span>' +

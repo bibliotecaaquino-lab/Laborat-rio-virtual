@@ -735,6 +735,159 @@
     line-height: 1.48;
   }
 
+  /* Desafio Relâmpago (Mini-Quiz com Prof. Fóton) */
+  .quiz-sec {
+    border-radius: var(--raio-g);
+    border: 1px solid color-mix(in srgb, var(--cor, var(--accent)) 32%, var(--borda));
+    background: var(--bg-card);
+    padding: 26px 28px;
+    margin-bottom: 24px;
+    box-shadow: var(--sombra-card);
+  }
+  .quiz-sec__topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .quiz-sec__head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .quiz-sec__av {
+    width: 60px;
+    height: 60px;
+    border-radius: 15px;
+    flex-shrink: 0;
+    border: 1px solid color-mix(in srgb, var(--cor, var(--accent)) 45%, var(--borda));
+    background: var(--bg-elevado);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .quiz-sec__av svg { width: 56px; height: 56px; display: block; }
+  .quiz-sec__head h2 {
+    margin: 2px 0 0;
+    font-family: var(--font-serif);
+    font-size: 1.38rem;
+    font-weight: 500;
+    color: var(--txt);
+  }
+  .quiz-sec__head h2 em { font-style: italic; color: var(--cor, var(--accent)); }
+  .quiz-sec__badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--ouro-borda);
+    background: var(--ouro-soft);
+    color: var(--ouro);
+  }
+  .quiz-sec__badge--ok {
+    border-color: rgba(34, 197, 94, 0.42);
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+  }
+  [data-tema="claro"] .quiz-sec__badge--ok { color: #15803d; }
+  .quiz-perg {
+    margin: 0 0 14px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--txt);
+  }
+  .quiz-opcoes {
+    display: grid;
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+  .quiz-opt {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--borda-forte);
+    background: var(--bg-recurso);
+    color: var(--txt-2);
+    font-family: inherit;
+    font-size: 0.88rem;
+    line-height: 1.48;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+  }
+  .quiz-opt:hover:not(:disabled) {
+    border-color: var(--cor, var(--accent));
+    color: var(--txt);
+    transform: translateX(2px);
+  }
+  .quiz-opt:disabled { cursor: default; }
+  .quiz-opt__letra {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: var(--bg-card);
+    border: 1px solid var(--borda);
+    color: var(--txt);
+  }
+  .quiz-opt.certa {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.13);
+    color: var(--txt);
+  }
+  .quiz-opt.certa .quiz-opt__letra { background: #22c55e; color: #052e16; border-color: #22c55e; }
+  .quiz-opt.errada {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+    color: var(--txt);
+  }
+  .quiz-opt.errada .quiz-opt__letra { background: #ef4444; color: #ffffff; border-color: #ef4444; }
+  .quiz-feedback {
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--borda);
+    background: var(--bg-elevado);
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--txt-2);
+    margin-bottom: 14px;
+  }
+  .quiz-feedback strong { color: var(--txt); }
+  .quiz-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .quiz-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .quiz-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--borda-forte);
+    transition: width 0.2s ease, background 0.2s ease;
+  }
+  .quiz-dot.ativo { width: 22px; background: var(--cor, var(--accent)); }
+  .quiz-dot.ok { background: #22c55e; }
+  .quiz-dot.erro { background: #ef4444; }
+
   /* Navegação entre experimentos no rodapé do dossiê (sem loop nas extremidades) */
   .nav-rodape {
     display: grid;
@@ -775,6 +928,77 @@
     font-weight: 600;
     color: var(--txt);
   }
+  .quiz-dev-acoes {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .quiz-dev-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(251, 191, 36, 0.65);
+    background: rgba(251, 191, 36, 0.12);
+    color: #fbbf24;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+  .quiz-dev-btn:hover {
+    background: rgba(251, 191, 36, 0.22);
+    border-color: rgba(251, 191, 36, 0.9);
+  }
+  [data-tema="claro"] .quiz-dev-btn {
+    color: #92400e;
+    border-color: rgba(180, 83, 9, 0.55);
+    background: rgba(245, 158, 11, 0.14);
+  }
+  .quiz-dev-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px dashed rgba(251, 191, 36, 0.65);
+    background: rgba(251, 191, 36, 0.09);
+    color: var(--txt-2);
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+  .quiz-dev-box__tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #fbbf24;
+    margin-bottom: 5px;
+  }
+  [data-tema="claro"] .quiz-dev-box {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(180, 83, 9, 0.5);
+  }
+  [data-tema="claro"] .quiz-dev-box__tag { color: #92400e; }
+  .quiz-opt.dev-gabarito {
+    border-color: rgba(251, 191, 36, 0.78) !important;
+    box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.45);
+  }
+  .quiz-opt__dev-pill {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.18);
+    color: #fbbf24;
+    white-space: nowrap;
+  }
+  [data-tema="claro"] .quiz-opt__dev-pill { color: #92400e; }
 
   @media (max-width: 780px) {
     .topbar__inner { padding: 11px 16px; gap: 10px; }
@@ -831,8 +1055,11 @@
 
 <main class="dossie" id="dossie-raiz"></main>
 
+<script src="banco-estrelas.js"></script>
 <script src="foton-visual.js"></script>
+<script src="perfil-aluno.js"></script>
 <script src="linha-do-tempo/historia-dados.js"></script>
+<script src="linha-do-tempo/historia-quiz-dados.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1091,6 +1318,7 @@
         "<strong>Curiosidade histórica</strong>" +
         escapar(exp.curiosidade) +
       "</aside>" +
+      '<section class="quiz-sec" id="dossie-quiz" aria-label="Desafio Relâmpago do Dossiê"></section>' +
       '<section class="fontes-sec" aria-label="Fontes base e leituras confiáveis">' +
         '<div class="fontes-sec__head">' +
           '<span class="bloco__eyebrow">04 · Referências Curadas</span>' +
@@ -1117,6 +1345,229 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
+
+    montarDesafioRelampago(exp);
+  }
+
+  var QUIZ_STORAGE_KEY = "lab_sim_dossie_quiz_v1";
+  var QUIZ_RECOMPENSA_ESTRELAS = 15;
+
+  function lerEstadoQuiz() {
+    try {
+      return JSON.parse(localStorage.getItem(QUIZ_STORAGE_KEY) || "{}") || {};
+    } catch (_) { return {}; }
+  }
+  function salvarEstadoQuiz(st) {
+    try { localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
+  }
+  function avatarFotonUsuario(expressao) {
+    if (window.FotonVisual && typeof window.FotonVisual.renderDoUsuario === "function") {
+      return window.FotonVisual.renderDoUsuario(expressao || "empolgado", 56, { quadrado: true });
+    }
+    return "⚛️";
+  }
+
+  var _quizRenderAtual = null;
+  window.addEventListener("lab-perfil-alterado", function () {
+    if (typeof _quizRenderAtual === "function") _quizRenderAtual();
+  });
+
+  function ehModoDevQuiz() {
+    return Boolean(window.LabPerfil && typeof window.LabPerfil.ehModoDev === "function" && window.LabPerfil.ehModoDev());
+  }
+
+  function montarDesafioRelampago(exp) {
+    var box = document.getElementById("dossie-quiz");
+    var mapaQuizzes = window.LAB_HISTORIA_QUIZZES || {};
+    var perguntas = mapaQuizzes[exp.id];
+    if (!box) return;
+    if (!Array.isArray(perguntas) || !perguntas.length) {
+      box.style.display = "none";
+      _quizRenderAtual = null;
+      return;
+    }
+
+    var estadoSalvo = lerEstadoQuiz();
+    var regExp = estadoSalvo[exp.id] || null;
+    var qIdx = 0;
+    var resultados = [];
+    var respondeuAtual = false;
+    var escolhaAtual = -1;
+    var mostrarGabaritoDev = false;
+
+    function renderQuiz() {
+      var devAtivo = ehModoDevQuiz();
+      if (!devAtivo) mostrarGabaritoDev = false;
+      var jaResgatou = Boolean(regExp && regExp.resgatado);
+      var badgeHtml = jaResgatou
+        ? '<span class="quiz-sec__badge quiz-sec__badge--ok">✓ Concluído · +' + QUIZ_RECOMPENSA_ESTRELAS + ' ★ resgatadas</span>'
+        : '<span class="quiz-sec__badge">★ +' + QUIZ_RECOMPENSA_ESTRELAS + ' estrelas ao completar</span>';
+
+      if (qIdx >= perguntas.length) {
+        var acertos = resultados.filter(Boolean).length;
+        var msgFinal = "";
+        var exprFinal = acertos === perguntas.length ? "comemorando" : (acertos >= 2 ? "empolgado" : "pensativo");
+        if (!jaResgatou && acertos >= 2) {
+          var st = lerEstadoQuiz();
+          st[exp.id] = { resgatado: true, melhor: Math.max(acertos, (regExp && regExp.melhor) || 0), data: new Date().toISOString() };
+          salvarEstadoQuiz(st);
+          regExp = st[exp.id];
+          jaResgatou = true;
+          if (window.LabEstrelas && typeof window.LabEstrelas.adicionar === "function") {
+            window.LabEstrelas.adicionar(QUIZ_RECOMPENSA_ESTRELAS, "dossie_quiz:" + exp.id);
+          }
+          msgFinal = "<strong>Parabéns!</strong> Você acertou <strong>" + acertos + " de " + perguntas.length + "</strong> e ganhou <strong>+" + QUIZ_RECOMPENSA_ESTRELAS + " estrelas ★</strong> no seu banco!";
+        } else if (acertos >= 2) {
+          msgFinal = "<strong>Mandou bem!</strong> Você acertou <strong>" + acertos + " de " + perguntas.length + "</strong> neste dossiê (recompensa de estrelas já resgatada anteriormente).";
+        } else {
+          msgFinal = "Você acertou <strong>" + acertos + " de " + perguntas.length + "</strong>. Acerte pelo menos 2 perguntas para desbloquear as <strong>+" + QUIZ_RECOMPENSA_ESTRELAS + " estrelas ★</strong> deste marco!";
+        }
+
+        box.innerHTML =
+          '<div class="quiz-sec__topo">' +
+            '<div class="quiz-sec__head">' +
+              '<div class="quiz-sec__av">' + avatarFotonUsuario(exprFinal) + "</div>" +
+              "<div>" +
+                '<span class="bloco__eyebrow">Desafio Relâmpago · Resultado</span>' +
+                "<h2>Teste seu <em>domínio</em></h2>" +
+              "</div>" +
+            "</div>" +
+            (jaResgatou
+              ? '<span class="quiz-sec__badge quiz-sec__badge--ok">✓ Concluído · +' + QUIZ_RECOMPENSA_ESTRELAS + ' ★</span>'
+              : '<span class="quiz-sec__badge">★ +' + QUIZ_RECOMPENSA_ESTRELAS + ' estrelas</span>') +
+          "</div>" +
+          '<div class="quiz-feedback">' + msgFinal + "</div>" +
+          '<div class="quiz-rodape">' +
+            '<div class="quiz-dots">' +
+              perguntas.map(function (_, i) {
+                return '<span class="quiz-dot ' + (resultados[i] ? "ok" : "erro") + '"></span>';
+              }).join("") +
+            "</div>" +
+            '<button type="button" class="btn-acao" id="quiz-btn-refazer">↻ Refazer desafio</button>' +
+          "</div>";
+
+        var btnRef = document.getElementById("quiz-btn-refazer");
+        if (btnRef) {
+          btnRef.addEventListener("click", function () {
+            qIdx = 0;
+            resultados = [];
+            respondeuAtual = false;
+            escolhaAtual = -1;
+            mostrarGabaritoDev = false;
+            renderQuiz();
+          });
+        }
+        return;
+      }
+
+      var q = perguntas[qIdx];
+      var letras = ["A", "B", "C", "D"];
+      var expr = !respondeuAtual ? "pensativo" : (escolhaAtual === q.correta ? "comemorando" : "empolgado");
+      var devAcoesHtml = devAtivo
+        ? '<div class="quiz-dev-acoes">' +
+            '<button type="button" class="quiz-dev-btn" id="quiz-btn-dev-gab" title="Modo Administrador: mostrar ou ocultar gabarito e justificativa">' +
+              (mostrarGabaritoDev ? "🙈 Ocultar Gabarito" : "👁 Gabarito (ADM)") +
+            "</button>" +
+            (!respondeuAtual ? '<button type="button" class="quiz-dev-btn" id="quiz-btn-dev-auto" title="Modo Administrador: marcar a alternativa correta automaticamente">⚡ Marcar certa</button>' : "") +
+          "</div>"
+        : "";
+      var devBoxHtml = (devAtivo && mostrarGabaritoDev)
+        ? '<div class="quiz-dev-box">' +
+            '<div class="quiz-dev-box__tag">Modo Administrador · Gabarito da Pergunta ' + (qIdx + 1) + "</div>" +
+            "<div><strong>Resposta correta:</strong> Alternativa " + letras[q.correta] + " · " + escapar(q.opcoes[q.correta]) + "</div>" +
+            '<div style="margin-top:6px;"><strong>Justificativa:</strong> ' + escapar(q.explicacao) + "</div>" +
+          "</div>"
+        : "";
+
+      box.innerHTML =
+        '<div class="quiz-sec__topo">' +
+          '<div class="quiz-sec__head">' +
+            '<div class="quiz-sec__av">' + avatarFotonUsuario(expr) + "</div>" +
+            "<div>" +
+              '<span class="bloco__eyebrow">Desafio Relâmpago · Pergunta ' + (qIdx + 1) + " de " + perguntas.length + "</span>" +
+              "<h2>Teste seu <em>domínio</em></h2>" +
+            "</div>" +
+          "</div>" +
+          badgeHtml +
+        "</div>" +
+        '<p class="quiz-perg">' + escapar(q.pergunta) + "</p>" +
+        '<div class="quiz-opcoes">' +
+          q.opcoes.map(function (op, i) {
+            var cls = "quiz-opt";
+            if (respondeuAtual) {
+              if (i === q.correta) cls += " certa";
+              else if (i === escolhaAtual) cls += " errada";
+            } else if (devAtivo && mostrarGabaritoDev && i === q.correta) {
+              cls += " dev-gabarito";
+            }
+            return (
+              '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (respondeuAtual ? " disabled" : "") + ">" +
+                '<span class="quiz-opt__letra">' + letras[i] + "</span>" +
+                "<span>" + escapar(op) + "</span>" +
+                (devAtivo && mostrarGabaritoDev && i === q.correta ? '<span class="quiz-opt__dev-pill">✓ Gabarito</span>' : "") +
+              "</button>"
+            );
+          }).join("") +
+        "</div>" +
+        devBoxHtml +
+        (respondeuAtual
+          ? '<div class="quiz-feedback"><strong>' + (escolhaAtual === q.correta ? "✓ Correto! " : "Quase lá! ") + "</strong>" + escapar(q.explicacao) + "</div>"
+          : "") +
+        '<div class="quiz-rodape">' +
+          '<div class="quiz-dots">' +
+            perguntas.map(function (_, i) {
+              var c = i === qIdx ? "ativo" : (i < resultados.length ? (resultados[i] ? "ok" : "erro") : "");
+              return '<span class="quiz-dot ' + c + '"></span>';
+            }).join("") +
+          "</div>" +
+          devAcoesHtml +
+          (respondeuAtual
+            ? '<button type="button" class="btn-acao btn-acao--pri" id="quiz-btn-prox">' + (qIdx === perguntas.length - 1 ? "Ver resultado →" : "Próxima pergunta →") + "</button>"
+            : '<span style="font-size:0.78rem;color:var(--muted)">Escolha uma alternativa acima</span>') +
+        "</div>";
+
+      var btnDevGab = document.getElementById("quiz-btn-dev-gab");
+      if (btnDevGab) {
+        btnDevGab.addEventListener("click", function () {
+          mostrarGabaritoDev = !mostrarGabaritoDev;
+          renderQuiz();
+        });
+      }
+      var btnDevAuto = document.getElementById("quiz-btn-dev-auto");
+      if (btnDevAuto && !respondeuAtual) {
+        btnDevAuto.addEventListener("click", function () {
+          escolhaAtual = q.correta;
+          respondeuAtual = true;
+          resultados[qIdx] = true;
+          renderQuiz();
+        });
+      }
+
+      if (!respondeuAtual) {
+        box.querySelectorAll(".quiz-opt").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            escolhaAtual = Number(btn.dataset.opt);
+            respondeuAtual = true;
+            resultados[qIdx] = (escolhaAtual === q.correta);
+            renderQuiz();
+          });
+        });
+      } else {
+        var btnP = document.getElementById("quiz-btn-prox");
+        if (btnP) {
+          btnP.addEventListener("click", function () {
+            qIdx += 1;
+            respondeuAtual = false;
+            escolhaAtual = -1;
+            mostrarGabaritoDev = false;
+            renderQuiz();
+          });
+        }
+      }
+    }
+
+    _quizRenderAtual = renderQuiz;
+    renderQuiz();
   }
 
   document.addEventListener("keydown", function (ev) {

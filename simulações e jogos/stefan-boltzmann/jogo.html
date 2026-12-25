@@ -149,10 +149,10 @@ body::after {
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 90;
+  z-index: 100;
   background: var(--bg-topbar);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--borda);
 }
 .topbar__inner {
@@ -163,7 +163,7 @@ body::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 .topbar__marca {
@@ -175,9 +175,9 @@ body::after {
   min-width: 0;
 }
 .topbar__icone {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   border: 1px solid var(--borda-forte);
@@ -186,8 +186,8 @@ body::after {
   flex-shrink: 0;
 }
 .topbar__icone img {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   display: block;
 }
@@ -443,20 +443,24 @@ body::after {
 
     <div class="topbar__acoes">
       <button type="button" class="btn-top btn-top--destaque" id="mg-btn-tour">
-        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        Tour
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01"/><path d="M11 12h1v4h1"/></svg>
+        <span>Explicando o jogo</span>
       </button>
-      <button type="button" class="btn-top" id="mg-btn-reiniciar">
-        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-        Reiniciar
+      <button type="button" class="btn-top" id="mg-btn-reiniciar" title="Reiniciar progresso dos mundos">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Reiniciar</span>
       </button>
+      <a class="btn-top" href="../../mapa-mundos.html">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        <span>Mapa de Mundos</span>
+      </a>
       <a class="btn-top" href="../../experimentos.html?id=lei-stefan-boltzmann">
-        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-        Voltar à teoria
+        <span>Voltar à teoria</span>
       </a>
       <button type="button" class="btn-top btn-tema" id="btnTema" title="Alternar tema claro/escuro" aria-label="Alternar tema">
-        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <span id="txtTema">Claro</span>
       </button>
     </div>
   </div>
@@ -468,7 +472,7 @@ body::after {
 
 <footer class="rodape">
   <div class="rodape__inner">
-    <span><strong>Laboratório Virtual de Estrutura da Matéria</strong> · FCT Unesp — Presidente Prudente</span>
+    <span><strong>Laboratório Virtual de Estrutura da Matéria</strong> · FCT Unesp · Presidente Prudente</span>
     <span class="rodape__mono">Minigame Oficial · Lei de Stefan-Boltzmann</span>
   </div>
 </footer>
@@ -492,16 +496,23 @@ body::after {
      ALTERNÂNCIA DE TEMA
      ========================================================================= */
   var btnTema = document.getElementById('btnTema');
+  var txtTema = document.getElementById('txtTema');
+  function atualizarTxtTema() {
+    if (txtTema) txtTema.textContent = document.documentElement.dataset.tema === 'claro' ? 'Escuro' : 'Claro';
+  }
+  atualizarTxtTema();
   if (btnTema) {
     btnTema.addEventListener('click', function () {
       var atual = document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro';
       document.documentElement.dataset.tema = atual;
+      atualizarTxtTema();
       try { localStorage.setItem('lab-tema', atual); } catch (e) {}
     });
   }
   window.addEventListener('storage', function (e) {
     if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
       document.documentElement.dataset.tema = e.newValue;
+      atualizarTxtTema();
     }
   });
 

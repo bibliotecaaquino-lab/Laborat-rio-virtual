@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bancada de Relatório &amp; Cálculo · Lab. Virtual de Estrutura da Matéria</title>
+<link rel="icon" type="image/png" href="logo_atomo.png">
+<link rel="apple-touch-icon" href="logo_atomo.png">
+<meta name="description" content="Bancada unificada de relatório e cálculo do Laboratório Virtual de Estrutura da Matéria (FCT Unesp): formulário dos 9 experimentos, constantes CODATA 2022, regressão linear com gráfico PNG, conversor quântico e erro experimental.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  (function () {
+    try {
+      var salvo = localStorage.getItem("lab-tema");
+      if (salvo === "claro" || salvo === "escuro") document.documentElement.dataset.tema = salvo;
+    } catch (_) {}
+  })();
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root, [data-tema="escuro"] {
+    --bg: #0c1017;
+    --bg-elevado: #121822;
+    --bg-card: #141b26;
+    --borda: rgba(226, 232, 240, 0.10);
+    --borda-forte: rgba(226, 232, 240, 0.22);
+    --txt: #f1efe9;
+    --txt-2: #b6c0cf;
+    --muted: #828fa3;
+    --accent: #6cb4ee;
+    --accent-soft: rgba(108, 180, 238, 0.12);
+    --ouro: #e5a93c;
+    --topbar-bg: rgba(12, 16, 23, 0.85);
+    --btn-pri-bg: #f1efe9;
+    --btn-pri-txt: #0c1017;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --err: #ef4444;
+    /* Paleta oficial das 6 categorias (dados.js) */
+    --cor-fotoeletrico: #a78bfa;
+    --cor-eletron: #38bdf8;
+    --cor-optica: #f43f5e;
+    --cor-termica: #fb923c;
+    --cor-atomica: #facc15;
+    --cor-nuclear: #22c55e;
+    --font-serif: 'Newsreader', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  [data-tema="claro"] {
+    --bg: #faf9f6;
+    --bg-elevado: #f3f1eb;
+    --bg-card: #ffffff;
+    --borda: rgba(24, 38, 58, 0.10);
+    --borda-forte: rgba(24, 38, 58, 0.22);
+    --txt: #121822;
+    --txt-2: #3b475a;
+    --muted: #64748b;
+    --accent: #14539a;
+    --accent-soft: rgba(20, 83, 154, 0.10);
+    --ouro: #b87d14;
+    --topbar-bg: rgba(250, 249, 246, 0.88);
+    --btn-pri-bg: #18202c;
+    --btn-pri-txt: #fffdf9;
+    --ok: #15803d;
+    --warn: #b45309;
+    --err: #b91c1c;
+    --cor-fotoeletrico: #7c3aed;
+    --cor-eletron: #0284c7;
+    --cor-optica: #e11d48;
+    --cor-termica: #ea580c;
+    --cor-atomica: #b45309;
+    --cor-nuclear: #15803d;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--txt);
+    font-family: var(--font-sans);
+    display: flex;
+    flex-direction: column;
+  }
+
+  sub, sup {
+    font-size: 0.72em;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sup { top: -0.45em; }
+  sub { bottom: -0.22em; }
+
+  /* Topbar oficial */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--topbar-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--borda);
+  }
+  .topbar__inner {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .topbar__marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--txt);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .topbar__icone {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--borda-forte);
+    background: var(--bg-card);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .topbar__icone img { width: 24px; height: 24px; object-fit: contain; display: block; }
+  .topbar__acoes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .topbar__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--borda-forte);
+    background: var(--bg-card);
+    color: var(--txt-2);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+  }
+  .topbar__link:hover { border-color: var(--txt-2); color: var(--txt); background: var(--bg-elevado); }
+  .btn-tema {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--borda-forte);
+    background: var(--bg-card);
+    color: var(--txt-2);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  }
+  .btn-tema:hover { border-color: var(--txt-2); color: var(--txt); background: var(--bg-elevado); }
+  .btn-tema svg { width: 15px; height: 15px; color: var(--ouro); }
+  [data-tema="claro"] .btn-tema svg { color: var(--accent); }
+  .btn-tema .ico-lua { display: none; }
+  [data-tema="claro"] .btn-tema .ico-sol { display: none; }
+  [data-tema="claro"] .btn-tema .ico-lua { display: block; }
+
+  main {
+    width: 100%;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 36px 24px 72px;
+    flex: 1 0 auto;
+  }
+
+  /* Hero */
+  .hero { margin-bottom: 24px; }
+  .hero__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ouro);
+    margin: 0 0 10px;
+  }
+  .hero h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3.8vw, 2.85rem);
+    font-weight: 600;
+    line-height: 1.12;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--cor-eletron);
+  }
+  .hero p {
+    margin: 0 0 20px;
+    color: var(--txt-2);
+    font-size: 0.98rem;
+    line-height: 1.62;
+    max-width: 780px;
+  }
+
+  /* Fluxo do relatório (3 etapas clicáveis) */
+  .fluxo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+  @media (max-width: 820px) {
+    .fluxo-grid { grid-template-columns: 1fr; }
+  }
+  .aba-card {
+    text-align: left;
+    padding: 15px 17px;
+    border-radius: 15px;
+    border: 1.5px solid var(--borda);
+    background: var(--bg-card);
+    color: var(--txt);
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .aba-card:hover {
+    border-color: var(--borda-forte);
+    transform: translateY(-2px);
+  }
+  .aba-card.ativo {
+    border-color: var(--aba-cor, var(--accent));
+    background: color-mix(in srgb, var(--aba-cor, var(--accent)) 10%, var(--bg-card));
+  }
+  .aba-card__etapa {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--aba-cor, var(--accent));
+    font-weight: 600;
+  }
+  .aba-card__titulo {
+    font-family: var(--font-serif);
+    font-size: 1.16rem;
+    font-weight: 600;
+  }
+  .aba-card__desc {
+    font-size: 0.8rem;
+    color: var(--txt-2);
+    line-height: 1.45;
+  }
+
+  .painel-aba { display: none; }
+  .painel-aba.ativo { display: block; }
+
+  .secao-bloco { margin-top: 32px; }
+  .secao-bloco:first-child { margin-top: 0; }
+  .secao-titulo {
+    font-family: var(--font-serif);
+    font-size: 1.58rem;
+    font-weight: 600;
+    margin: 0 0 6px;
+    letter-spacing: -0.015em;
+  }
+  .secao-titulo em {
+    font-style: italic;
+    color: var(--cor-fotoeletrico);
+  }
+  .secao-sub {
+    margin: 0 0 18px;
+    color: var(--txt-2);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  /* ================== ABA 1: FORMULÁRIO & CONSTANTES ================== */
+  .grid-constantes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
+    gap: 13px;
+  }
+  .card-const {
+    background: var(--bg-card);
+    border: 1px solid var(--borda);
+    border-radius: 15px;
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .card-const:hover {
+    border-color: var(--borda-forte);
+    transform: translateY(-2px);
+  }
+  .card-const__topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card-const__simb {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.32rem;
+    font-weight: 600;
+    color: var(--cor-const, var(--accent));
+  }
+  .btn-copiar {
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--borda);
+    background: var(--bg-elevado);
+    color: var(--txt-2);
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-copiar:hover { border-color: var(--accent); color: var(--txt); }
+  .btn-copiar.copiado {
+    border-color: var(--ok);
+    color: var(--ok);
+    background: rgba(34, 197, 94, 0.10);
+  }
+  .card-const__nome { font-size: 0.84rem; color: var(--txt-2); font-weight: 600; }
+  .card-const__valor { font-family: var(--font-mono); font-size: 0.9rem; color: var(--txt); }
+  .card-const__alt { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .filtro-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--borda);
+    background: var(--bg-card);
+    color: var(--txt-2);
+    font-family: var(--font-sans);
+    font-size: 0.81rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.15s ease;
+  }
+  .filtro-btn:hover { border-color: var(--borda-forte); color: var(--txt); }
+  .filtro-btn.ativo {
+    background: var(--btn-pri-bg);
+    color: var(--btn-pri-txt);
+    border-color: var(--btn-pri-bg);
+  }
+  .filtro-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .grid-formulas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+    gap: 16px;
+  }
+  .card-exp {
+    background: var(--bg-card);
+    border: 1px solid var(--borda);
+    border-top: 3px solid var(--cor-exp, var(--accent));
+    border-radius: 16px;
+    padding: 19px 21px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .card-exp__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-exp__area {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: var(--cor-exp, var(--accent));
+    background: color-mix(in srgb, var(--cor-exp, var(--accent)) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cor-exp, var(--accent)) 36%, transparent);
+    font-weight: 600;
+  }
+  .card-exp__ano {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .card-exp h3 {
+    font-family: var(--font-serif);
+    font-size: 1.26rem;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.25;
+  }
+  .card-exp h3 .destaque {
+    color: var(--cor-exp, var(--accent));
+  }
+  .eq-lista { display: flex; flex-direction: column; gap: 8px; }
+  .eq-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-elevado);
+    border: 1px solid var(--borda);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    color: var(--txt);
+    overflow-x: auto;
+  }
+  .eq-box__rotulo {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .card-exp__legenda {
+    font-size: 0.81rem;
+    color: var(--txt-2);
+    line-height: 1.52;
+    margin: 0;
+  }
+  .card-exp__uso {
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--cor-exp, var(--accent)) 8%, var(--bg-elevado));
+    border: 1px solid color-mix(in srgb, var(--cor-exp, var(--accent)) 24%, transparent);
+    font-size: 0.79rem;
+    color: var(--txt-2);
+    line-height: 1.45;
+  }
+  .card-exp__uso strong { color: var(--txt); }
+  .card-exp__links {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--borda);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .card-exp__link {
+    font-size: 0.79rem;
+    font-weight: 600;
+    color: var(--cor-exp, var(--accent));
+    text-decoration: none;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .card-exp__link:hover { text-decoration: underline; }
+  .card-exp__btn-reg {
+    margin-left: auto;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--cor-exp, var(--accent)) 45%, transparent);
+    background: color-mix(in srgb, var(--cor-exp, var(--accent)) 14%, transparent);
+    color: var(--txt);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .card-exp__btn-reg:hover {
+    background: color-mix(in srgb, var(--cor-exp, var(--accent)) 24%, transparent);
+  }
+
+  /* ================== ABA 2: REGRESSÃO LINEAR ================== */
+  .presets-barra {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .presets-barra__rotulo {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .btn-chip {
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--borda);
+    background: var(--bg-card);
+    color: var(--txt-2);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn-chip:hover {
+    border-color: var(--borda-forte);
+    color: var(--txt);
+  }
+
+  .bancada {
+    display: grid;
+    grid-template-columns: 460px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .bancada { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--borda);
+    border-radius: 18px;
+    padding: 20px 22px;
+  }
+  .card + .card { margin-top: 16px; }
+  .card__titulo {
+    font-family: var(--font-serif);
+    font-size: 1.24rem;
+    font-weight: 600;
+    margin: 0 0 14px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .campo { display: flex; flex-direction: column; gap: 4px; }
+  .campo--full { grid-column: 1 / -1; }
+  .campo label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--txt-2);
+    display: flex;
+    justify-content: space-between;
+  }
+  .campo label span { font-family: var(--font-mono); color: var(--muted); font-weight: 400; }
+  .campo input, .campo select, .campo textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--borda);
+    background: var(--bg-elevado);
+    color: var(--txt);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    outline: none;
+  }
+  .campo input.mono, .campo textarea.mono { font-family: var(--font-mono); }
+  .campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--accent); }
+
+  .tabela-wrap {
+    max-height: 300px;
+    overflow-x: auto;
+    overflow-y: auto;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    background: var(--bg-elevado);
+  }
+  table.dados-tab { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  table.dados-tab th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-card);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 8px;
+    border-bottom: 1px solid var(--borda);
+    text-align: left;
+  }
+  table.dados-tab td { padding: 5px 6px; border-bottom: 1px solid var(--borda); }
+  table.dados-tab tr:last-child td { border-bottom: none; }
+  table.dados-tab td.idx {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--muted);
+    width: 30px;
+    text-align: center;
+  }
+  table.dados-tab input {
+    width: 100%;
+    min-width: 56px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: var(--bg-card);
+    color: var(--txt);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    outline: none;
+  }
+  table.dados-tab input:focus { border-color: var(--accent); }
+  .btn-del {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .btn-del:hover { color: var(--err); border-color: rgba(239, 68, 68, 0.35); }
+
+  .acoes-tabela { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn {
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--borda);
+    background: var(--bg-elevado);
+    color: var(--txt);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--borda-forte); }
+  .btn--pri {
+    background: var(--btn-pri-bg);
+    color: var(--btn-pri-txt);
+    border-color: var(--btn-pri-bg);
+  }
+  .colar-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--bg-elevado);
+    border: 1px solid var(--borda);
+    display: none;
+  }
+  .colar-box.aberto { display: block; }
+  .colar-box p { margin: 0 0 8px; font-size: 0.78rem; color: var(--txt-2); }
+
+  .canvas-wrap {
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--borda);
+    background: var(--bg-elevado);
+  }
+  canvas#grafico { display: block; width: 100%; height: 390px; }
+  .export-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .export-bar__hint { font-size: 0.78rem; color: var(--muted); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi {
+    padding: 13px 15px;
+    border-radius: 12px;
+    background: var(--bg-elevado);
+    border: 1px solid var(--borda);
+  }
+  .kpi__label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .kpi__val {
+    font-family: var(--font-mono);
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--txt);
+    margin-top: 4px;
+    word-break: break-word;
+  }
+  .kpi__sub { font-size: 0.76rem; color: var(--txt-2); margin-top: 3px; }
+  .comp-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--bg-elevado);
+    border: 1px solid var(--borda);
+    font-size: 0.84rem;
+    color: var(--txt-2);
+    line-height: 1.5;
+  }
+  .tag-ok { color: var(--ok); font-weight: 700; }
+  .tag-warn { color: var(--warn); font-weight: 700; }
+  .tag-err { color: var(--err); font-weight: 700; }
+
+  details.formulas-det {
+    margin-top: 14px;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 10px 14px;
+    background: var(--bg-elevado);
+  }
+  details.formulas-det summary { cursor: pointer; font-size: 0.84rem; font-weight: 600; color: var(--txt); }
+  .formulas-lista {
+    margin: 10px 0 2px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.79rem;
+    color: var(--txt-2);
+  }
+
+  /* ================== ABA 3: CONVERSOR & ERRO % ================== */
+  .grid-ferramentas {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 920px) { .grid-ferramentas { grid-template-columns: 1fr; } }
+  .quando-usar {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    color: var(--tag-cor, var(--accent));
+    background: color-mix(in srgb, var(--tag-cor, var(--accent)) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tag-cor, var(--accent)) 36%, transparent);
+  }
+  .painel__desc {
+    margin: 0 0 16px;
+    color: var(--txt-2);
+    font-size: 0.87rem;
+    line-height: 1.55;
+  }
+  .presets-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .btn-preset {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--borda);
+    background: var(--bg-elevado);
+    color: var(--txt-2);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-preset:hover { border-color: var(--accent); color: var(--txt); }
+  .dot-cor { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .conv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 560px) { .conv-grid { grid-template-columns: 1fr; } }
+  .espectro-box {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--bg-elevado);
+    border: 1px solid var(--borda);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .espectro-swatch { display: inline-flex; align-items: center; gap: 10px; font-size: 0.86rem; font-weight: 600; }
+  .espectro-cor { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--borda-forte); flex-shrink: 0; }
+  .espectro-faixa { font-family: var(--font-mono); font-size: 0.76rem; color: var(--muted); }
+
+  .erro-res {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--bg-elevado);
+    border: 1px solid var(--borda);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .erro-kpi__label {
+    font-size: 0.71rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .erro-kpi__val { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 600; margin-top: 3px; }
+  .erro-diag {
+    grid-column: 1 / -1;
+    font-size: 0.84rem;
+    color: var(--txt-2);
+    padding-top: 8px;
+    border-top: 1px solid var(--borda);
+    line-height: 1.48;
+  }
+
+  /* Botao Tour do Prof. Foton */
+  .hero__cabecalho {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .btn-tour-foton {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in srgb, var(--ouro) 55%, var(--borda));
+    background: color-mix(in srgb, var(--ouro) 14%, var(--bg-card));
+    color: var(--txt);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    flex-shrink: 0;
+  }
+  .btn-tour-foton:hover {
+    transform: translateY(-2px);
+    border-color: var(--ouro);
+    background: color-mix(in srgb, var(--ouro) 22%, var(--bg-card));
+  }
+  .btn-tour-foton__av {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--bg-elevado);
+  }
+
+  /* Zona de Upload CSV (Arrastar e Soltar) */
+  .csv-dropzone {
+    border: 2px dashed var(--borda-forte);
+    border-radius: 16px;
+    padding: 18px 20px;
+    background: color-mix(in srgb, var(--accent) 6%, var(--bg-card));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .csv-dropzone:hover, .csv-dropzone.arrastando {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg-card));
+  }
+  .csv-dropzone__info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 240px;
+    flex: 1;
+  }
+  .csv-dropzone__ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .csv-dropzone__titulo {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--txt);
+    margin: 0 0 2px;
+  }
+  .csv-dropzone__sub {
+    font-size: 0.78rem;
+    color: var(--txt-2);
+    margin: 0;
+  }
+  .csv-status {
+    display: none;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    background: color-mix(in srgb, var(--ok) 12%, var(--bg-card));
+    border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+    color: var(--txt);
+  }
+  .csv-status.visivel { display: block; }
+  .csv-status.erro {
+    background: color-mix(in srgb, var(--err) 12%, var(--bg-card));
+    border-color: color-mix(in srgb, var(--err) 35%, transparent);
+  }
+  .roteiro-dica {
+    margin-bottom: 14px;
+    padding: 10px 13px;
+    border-radius: 11px;
+    background: var(--bg-elevado);
+    border-left: 3px solid var(--cor-roteiro, var(--accent));
+    font-size: 0.8rem;
+    color: var(--txt-2);
+    line-height: 1.48;
+  }
+  .btn-chip.ativo {
+    background: var(--btn-pri-bg);
+    color: var(--btn-pri-txt);
+    border-color: var(--btn-pri-bg);
+  }
+  .btn--excel {
+    background: color-mix(in srgb, var(--ok) 16%, var(--bg-elevado));
+    border-color: color-mix(in srgb, var(--ok) 45%, var(--borda));
+    color: var(--txt);
+  }
+  .btn--excel:hover {
+    background: color-mix(in srgb, var(--ok) 26%, var(--bg-elevado));
+  }
+</style>
+</head>
+<body data-audio-cena="inicio">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="topbar__marca" href="index.html">
+        <span class="topbar__icone"><img src="logo_atomo.png" alt="Logo Lab. Estrutura da Matéria"></span>
+        <span>Bancada de Cálculo · Lab. Estrutura da Matéria</span>
+      </a>
+      <nav class="topbar__acoes" aria-label="Navegação">
+        <a class="topbar__link" href="index.html">← Voltar ao Laboratório</a>
+        <a class="topbar__link" href="mapa-mundos.html">Mapa de Mundos</a>
+        <a class="topbar__link" href="mural-insignias.html">Mural de Insígnias</a>
+        <a class="topbar__link" href="loja-prof-foton.html">Loja do Fóton</a>
+        <a class="topbar__link" href="validar-certificado.html">Validar Certificado</a>
+        <button class="btn-tema" id="btn-tema" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema claro/escuro">
+          <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span id="btn-tema-texto">Claro</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero__cabecalho">
+        <div>
+          <p class="hero__eyebrow">FCT Unesp · Estação de Relatório Experimental</p>
+          <h1>Bancada de <em>Relatório &amp; Cálculo</em></h1>
+          <p>Estação completa para os roteiros da disciplina: consulte fórmulas e constantes CODATA, importe o CSV de qualquer um dos 9 simuladores, gere o gráfico exato do relatório e exporte a planilha formatada (.xls).</p>
+        </div>
+        <button class="btn-tour-foton" id="btn-tour-bancada" type="button" title="Abrir tour guiado com o Prof. Fóton">
+          <span class="btn-tour-foton__av" id="tour-btn-avatar"></span>
+          <span>Tour do Prof. Fóton</span>
+        </button>
+      </div>
+
+      <div class="fluxo-grid" id="fluxo-abas" role="tablist" aria-label="Etapas do relatório">
+        <button class="aba-card ativo" type="button" role="tab" aria-selected="true" data-aba="formulas" style="--aba-cor: var(--cor-fotoeletrico);">
+          <span class="aba-card__etapa">Etapa 1 · Consulta rápida</span>
+          <span class="aba-card__titulo">Formulário &amp; Constantes CODATA</span>
+          <span class="aba-card__desc">Equações alinhadas aos roteiros da FCT-Unesp e constantes CODATA 2022 prontas para copiar.</span>
+        </button>
+        <button class="aba-card" type="button" role="tab" aria-selected="false" data-aba="regressao" style="--aba-cor: var(--cor-eletron);">
+          <span class="aba-card__etapa">Etapa 2 · Estação de Relatório</span>
+          <span class="aba-card__titulo">Importar CSV, Gráficos &amp; Planilha .xls</span>
+          <span class="aba-card__desc">Arraste o CSV do simulador (ou digite os dados da aula), gere o gráfico do roteiro e baixe PNG + Excel.</span>
+        </button>
+        <button class="aba-card" type="button" role="tab" aria-selected="false" data-aba="ferramentas" style="--aba-cor: var(--cor-termica);">
+          <span class="aba-card__etapa">Etapa 3 · Fechamento</span>
+          <span class="aba-card__titulo">Conversor Quântico &amp; Erro %</span>
+          <span class="aba-card__desc">Converta λ da lâmpada de Hg e lasers em frequência/energia e valide seu resultado contra o CODATA.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         ABA 1: FORMULÁRIO & CONSTANTES CODATA
+         ================================================================== -->
+    <section class="painel-aba ativo" id="aba-formulas" role="tabpanel">
+      <div class="secao-bloco">
+        <h2 class="secao-titulo">Constantes Fundamentais <em>(CODATA 2022)</em></h2>
+        <p class="secao-sub">Clique em "Copiar" para levar o valor em notação científica direto para sua planilha ou calculadora.</p>
+        <div class="grid-constantes" id="grid-constantes"></div>
+      </div>
+
+      <div class="secao-bloco">
+        <h2 class="secao-titulo">Formulário dos <em>9 Experimentos</em></h2>
+        <p class="secao-sub">Organizado pelas 6 áreas oficiais do laboratório. Cada card indica qual gráfico linearizar no relatório e oferece atalho direto para a regressão.</p>
+        <div class="filtros" id="filtros-area" role="tablist" aria-label="Filtrar por categoria">
+          <button class="filtro-btn ativo" type="button" data-area="todos">Todos (9)</button>
+          <button class="filtro-btn" type="button" data-area="Efeito Fotoelétrico"><span class="filtro-dot" style="background:var(--cor-fotoeletrico)"></span>Efeito Fotoelétrico</button>
+          <button class="filtro-btn" type="button" data-area="Elétron"><span class="filtro-dot" style="background:var(--cor-eletron)"></span>Elétron</button>
+          <button class="filtro-btn" type="button" data-area="Óptica"><span class="filtro-dot" style="background:var(--cor-optica)"></span>Óptica</button>
+          <button class="filtro-btn" type="button" data-area="Radiação Térmica"><span class="filtro-dot" style="background:var(--cor-termica)"></span>Radiação Térmica</button>
+          <button class="filtro-btn" type="button" data-area="Física Atômica"><span class="filtro-dot" style="background:var(--cor-atomica)"></span>Física Atômica</button>
+          <button class="filtro-btn" type="button" data-area="Física Nuclear"><span class="filtro-dot" style="background:var(--cor-nuclear)"></span>Física Nuclear</button>
+        </div>
+        <div class="grid-formulas" id="grid-formulas"></div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         ABA 2: REGRESSÃO LINEAR & GRÁFICO PNG
+         ================================================================== -->
+    <section class="painel-aba" id="aba-regressao" role="tabpanel">
+      <div class="csv-dropzone" id="csv-dropzone" role="button" tabindex="0" aria-label="Importar arquivo CSV de um simulador">
+        <div class="csv-dropzone__info">
+          <div class="csv-dropzone__ico" aria-hidden="true">📂</div>
+          <div>
+            <p class="csv-dropzone__titulo">Arraste o arquivo .csv exportado por qualquer simulador aqui</p>
+            <p class="csv-dropzone__sub">Reconhecimento automático dos 9 experimentos (Planck, Thomson, Wien, Carga Específica, Michelson, Stefan-Boltzmann, Cubo de Leslie, Millikan e Geiger Partes 1, 2 e 3).</p>
+          </div>
+        </div>
+        <button class="btn btn--pri" id="btn-escolher-csv" type="button">Escolher arquivo .csv</button>
+        <input type="file" id="csv-input" accept=".csv,.txt" style="display:none;">
+      </div>
+      <div class="csv-status" id="csv-status"></div>
+
+      <div class="presets-barra" id="barra-roteiros">
+        <span class="presets-barra__rotulo">Roteiros FCT-Unesp:</span>
+        <button class="btn-chip ativo" type="button" data-roteiro="planck"><span class="filtro-dot" style="background:var(--cor-fotoeletrico)"></span>Planck</button>
+        <button class="btn-chip" type="button" data-roteiro="thomson"><span class="filtro-dot" style="background:var(--cor-eletron)"></span>Tubo de Thomson</button>
+        <button class="btn-chip" type="button" data-roteiro="wien"><span class="filtro-dot" style="background:var(--cor-eletron)"></span>Filtro de Wien</button>
+        <button class="btn-chip" type="button" data-roteiro="carga"><span class="filtro-dot" style="background:var(--cor-eletron)"></span>Carga Específica</button>
+        <button class="btn-chip" type="button" data-roteiro="michelson"><span class="filtro-dot" style="background:var(--cor-optica)"></span>Michelson</button>
+        <button class="btn-chip" type="button" data-roteiro="stefan"><span class="filtro-dot" style="background:var(--cor-termica)"></span>Stefan-Boltzmann</button>
+        <button class="btn-chip" type="button" data-roteiro="leslie"><span class="filtro-dot" style="background:var(--cor-termica)"></span>Cubo de Leslie</button>
+        <button class="btn-chip" type="button" data-roteiro="millikan"><span class="filtro-dot" style="background:var(--cor-atomica)"></span>Millikan</button>
+        <button class="btn-chip" type="button" data-roteiro="geiger1"><span class="filtro-dot" style="background:var(--cor-nuclear)"></span>Geiger P1 (N×t)</button>
+        <button class="btn-chip" type="button" data-roteiro="geiger2"><span class="filtro-dot" style="background:var(--cor-nuclear)"></span>Geiger P2 (Pb)</button>
+        <button class="btn-chip" type="button" data-roteiro="geiger3"><span class="filtro-dot" style="background:var(--cor-nuclear)"></span>Geiger P3 (Polar)</button>
+        <button class="btn-chip" type="button" data-roteiro="livre"><span class="filtro-dot" style="background:var(--muted)"></span>Livre (x, y)</button>
+      </div>
+
+      <div class="roteiro-dica" id="roteiro-dica"></div>
+
+      <div class="bancada">
+        <div>
+          <section class="card">
+            <h2 class="card__titulo">Configuração do Relatório</h2>
+            <div class="form-grid">
+              <div class="campo campo--full">
+                <label for="cfg-titulo">Título do gráfico</label>
+                <input id="cfg-titulo" type="text" value="">
+              </div>
+              <div class="campo">
+                <label for="cfg-xlabel">Eixo X (grandeza e unidade)</label>
+                <input id="cfg-xlabel" type="text" value="">
+              </div>
+              <div class="campo">
+                <label for="cfg-ylabel">Eixo Y (grandeza e unidade)</label>
+                <input id="cfg-ylabel" type="text" value="">
+              </div>
+            </div>
+
+            <h2 class="card__titulo" style="margin-top:6px;">Tabela de Medidas</h2>
+            <div class="tabela-wrap">
+              <table class="dados-tab">
+                <thead id="thead-dados"></thead>
+                <tbody id="tbody-dados"></tbody>
+              </table>
+            </div>
+
+            <div class="acoes-tabela">
+              <button class="btn btn--pri" id="btn-add-linha" type="button">+ Adicionar linha</button>
+              <button class="btn" id="btn-toggle-colar" type="button">Colar do Excel</button>
+              <button class="btn" id="btn-exemplo" type="button">Exemplo do roteiro</button>
+              <button class="btn" id="btn-limpar" type="button">Limpar</button>
+            </div>
+
+            <div class="colar-box" id="colar-box">
+              <p>Cole linhas separadas por Tab ou ponto e vírgula seguindo a ordem das colunas da tabela acima (aceita vírgula decimal):</p>
+              <div class="campo">
+                <textarea id="txt-colar" class="mono" rows="5" placeholder="Cole as linhas da sua planilha aqui..."></textarea>
+              </div>
+              <div class="acoes-tabela">
+                <button class="btn btn--pri" id="btn-importar" type="button">Importar linhas</button>
+                <button class="btn" id="btn-fechar-colar" type="button">Cancelar</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div>
+          <section class="card" id="card-grafico-export">
+            <h2 class="card__titulo">Gráfico do Roteiro &amp; Exportação</h2>
+            <div class="canvas-wrap">
+              <canvas id="grafico" width="760" height="440"></canvas>
+            </div>
+            <div class="export-bar">
+              <span class="export-bar__hint">Figura 2× (ABNT) e planilha formatada offline para Excel/Calc.</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn--pri" id="btn-exp-claro" type="button">PNG (Fundo claro)</button>
+                <button class="btn" id="btn-exp-atual" type="button">PNG (Tema atual)</button>
+                <button class="btn btn--excel" id="btn-exp-xls" type="button">Exportar Planilha (.xls)</button>
+                <button class="btn" id="btn-copiar-tab" type="button">Copiar Tabela (Word)</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="card__titulo">Análise Física &amp; Validação CODATA</h2>
+            <div class="kpi-grid" id="kpi-grid"></div>
+            <div class="comp-box" id="res-comp" style="display:none;"></div>
+
+            <details class="formulas-det">
+              <summary>Ver fórmulas dos Mínimos Quadrados Ordinários</summary>
+              <ul class="formulas-lista">
+                <li>a = [ N·Σ(x<sub>i</sub>·y<sub>i</sub>) - (Σx<sub>i</sub>)(Σy<sub>i</sub>) ] / [ N·Σ(x<sub>i</sub><sup>2</sup>) - (Σx<sub>i</sub>)<sup>2</sup> ]</li>
+                <li>b = (Σy<sub>i</sub> - a·Σx<sub>i</sub>) / N</li>
+                <li>s<sub>y</sub> = √[ Σ(y<sub>i</sub> - (a·x<sub>i</sub> + b))<sup>2</sup> / (N - 2) ]</li>
+                <li>σ<sub>a</sub> = s<sub>y</sub> · √[ N / (N·Σx<sub>i</sub><sup>2</sup> - (Σx<sub>i</sub>)<sup>2</sup>) ]</li>
+                <li>R<sup>2</sup> = 1 - [ Σ(y<sub>i</sub> - ŷ<sub>i</sub>)<sup>2</sup> / Σ(y<sub>i</sub> - ȳ)<sup>2</sup> ]</li>
+              </ul>
+            </details>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         ABA 3: CONVERSOR QUÂNTICO & ERRO PERCENTUAL VS. CODATA
+         ================================================================== -->
+    <section class="painel-aba" id="aba-ferramentas" role="tabpanel">
+      <div class="grid-ferramentas">
+        <div class="card">
+          <span class="quando-usar" style="--tag-cor: var(--cor-fotoeletrico);">Quando usar · Planck e Óptica</span>
+          <h2 class="card__titulo">Conversor Quântico Instantâneo</h2>
+          <p class="painel__desc">Ideal para converter o comprimento de onda λ dos LEDs ou lasers em frequência f (THz) antes de montar sua tabela na regressão linear, usando E = h·f = h·c/λ e T = E/k<sub>B</sub>.</p>
+          <div class="presets-row" id="presets-luz">
+            <button class="btn-preset" type="button" data-nm="405"><span class="dot-cor" style="background:#7c3aed"></span>Hg Violeta 405 nm</button>
+            <button class="btn-preset" type="button" data-nm="436"><span class="dot-cor" style="background:#2563eb"></span>Hg Azul 436 nm</button>
+            <button class="btn-preset" type="button" data-nm="546"><span class="dot-cor" style="background:#16a34a"></span>Hg Verde 546 nm</button>
+            <button class="btn-preset" type="button" data-nm="578"><span class="dot-cor" style="background:#eab308"></span>Hg Amarelo 578 nm</button>
+            <button class="btn-preset" type="button" data-nm="632.8"><span class="dot-cor" style="background:#dc2626"></span>Laser He-Ne 632,8 nm</button>
+            <button class="btn-preset" type="button" data-nm="0.1"><span class="dot-cor" style="background:#94a3b8"></span>Raio-X 0,1 nm</button>
+          </div>
+          <div class="conv-grid">
+            <div class="campo">
+              <label for="conv-nm">Comprimento de onda (λ) <span>nm</span></label>
+              <input id="conv-nm" class="mono" type="text" inputmode="decimal" value="525">
+            </div>
+            <div class="campo">
+              <label for="conv-thz">Frequência (f) <span>THz (10<sup>12</sup> Hz)</span></label>
+              <input id="conv-thz" class="mono" type="text" inputmode="decimal">
+            </div>
+            <div class="campo">
+              <label for="conv-ev">Energia do fóton (E) <span>eV</span></label>
+              <input id="conv-ev" class="mono" type="text" inputmode="decimal">
+            </div>
+            <div class="campo">
+              <label for="conv-j">Energia do fóton (E) <span>J</span></label>
+              <input id="conv-j" class="mono" type="text" inputmode="decimal">
+            </div>
+            <div class="campo campo--full">
+              <label for="conv-k">Temperatura térmica equivalente (E / k<sub>B</sub>) <span>K</span></label>
+              <input id="conv-k" class="mono" type="text" inputmode="decimal">
+            </div>
+          </div>
+          <div class="espectro-box">
+            <div class="espectro-swatch">
+              <span class="espectro-cor" id="esp-cor"></span>
+              <span id="esp-nome">Luz Visível (Verde)</span>
+            </div>
+            <span class="espectro-faixa" id="esp-faixa">380 nm a 750 nm</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="quando-usar" style="--tag-cor: var(--cor-termica);">Quando usar · Conclusão do Relatório</span>
+          <h2 class="card__titulo">Erro Percentual vs. CODATA</h2>
+          <p class="painel__desc">Depois de extrair h, e, e/m<sub>e</sub> ou σ da sua regressão linear, compare seu valor experimental com a referência CODATA e verifique a compatibilidade em σ.</p>
+          <div class="conv-grid">
+            <div class="campo campo--full">
+              <label for="err-preset">Constante de referência</label>
+              <select id="err-preset">
+                <option value="6.62607015e-34">Constante de Planck (h = 6,62607 × 10⁻³⁴ J·s)</option>
+                <option value="1.602176634e-19">Carga elementar (e = 1,60218 × 10⁻¹⁹ C)</option>
+                <option value="1.75882001076e11">Carga específica (e/mₑ = 1,75882 × 10¹¹ C/kg)</option>
+                <option value="5.670374419e-8">Stefan-Boltzmann (σ = 5,67037 × 10⁻⁸ W/m²K⁴)</option>
+                <option value="2.99792458e8">Velocidade da luz (c = 2,99792 × 10⁸ m/s)</option>
+                <option value="custom">Valor teórico personalizado</option>
+              </select>
+            </div>
+            <div class="campo campo--full">
+              <label for="err-ref">Valor de referência (V<sub>ref</sub>)</label>
+              <input id="err-ref" class="mono" type="text" value="6.62607015e-34">
+            </div>
+            <div class="campo">
+              <label for="err-exp">Valor medido (V<sub>exp</sub>)</label>
+              <input id="err-exp" class="mono" type="text" value="6.48e-34" placeholder="Ex: 6.48e-34">
+            </div>
+            <div class="campo">
+              <label for="err-inc">Incerteza (σ, opcional)</label>
+              <input id="err-inc" class="mono" type="text" value="0.20e-34" placeholder="Ex: 0.20e-34">
+            </div>
+          </div>
+          <div class="erro-res">
+            <div>
+              <div class="erro-kpi__label">Erro Percentual</div>
+              <div class="erro-kpi__val" id="out-err-pct">--</div>
+            </div>
+            <div>
+              <div class="erro-kpi__label">Desvio Absoluto</div>
+              <div class="erro-kpi__val" id="out-err-abs">--</div>
+            </div>
+            <div class="erro-diag" id="out-err-diag">Preencha os campos acima para avaliar a concordância experimental.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="banco-estrelas.js"></script>
+  <script src="foton-visual.js"></script>
+  <script src="prof-foton.js"></script>
+  <script src="perfil-aluno.js"></script>
+  <script src="rodape-global.js"></script>
+  <script src="bancada-relatorio.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    // ================== TEMA CLARO / ESCURO ==================
+    var btnTema = document.getElementById("btn-tema");
+    var txtTema = document.getElementById("btn-tema-texto");
+    function atualizarIconeTema() {
+      if (!txtTema) return;
+      var claro = document.documentElement.dataset.tema === "claro";
+      txtTema.textContent = claro ? "Escuro" : "Claro";
+    }
+    atualizarIconeTema();
+    if (btnTema) {
+      btnTema.addEventListener("click", function () {
+        var novo = document.documentElement.dataset.tema === "claro" ? "escuro" : "claro";
+        document.documentElement.dataset.tema = novo;
+        try { localStorage.setItem("lab-tema", novo); } catch (_) {}
+        atualizarIconeTema();
+        recalcular();
+      });
+    }
+
+    // ================== ABAS DO FLUXO ==================
+    function ativarAba(nome) {
+      var alvo = (nome === "regressao" || nome === "ferramentas") ? nome : "formulas";
+      document.querySelectorAll(".aba-card").forEach(function (b) {
+        var on = b.dataset.aba === alvo;
+        b.classList.toggle("ativo", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      document.querySelectorAll(".painel-aba").forEach(function (p) {
+        p.classList.toggle("ativo", p.id === "aba-" + alvo);
+      });
+      if (alvo === "regressao") {
+        setTimeout(renderCanvas, 30);
+      }
+    }
+
+    document.querySelectorAll(".aba-card").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        ativarAba(btn.dataset.aba);
+        try { history.replaceState(null, "", "#" + btn.dataset.aba); } catch (_) {}
+      });
+    });
+
+    var hashInit = (location.hash || "").replace("#", "").toLowerCase();
+    if (hashInit === "regressao" || hashInit === "ferramentas" || hashInit === "formulas") {
+      ativarAba(hashInit);
+    }
+
+    // ================== ABA 1: CONSTANTES CODATA (HTML sub/sup reais) ==================
+    var CONSTANTES = [
+      { simb: "h", cor: "var(--cor-fotoeletrico)", nome: "Constante de Planck", valorExib: "6,62607015 × 10<sup>-34</sup> J·s", copiar: "6.62607015e-34", alt: "4,13566770 × 10<sup>-15</sup> eV·s (exata)" },
+      { simb: "ħ", cor: "var(--cor-fotoeletrico)", nome: "Constante de Planck reduzida (h/2π)", valorExib: "1,054571817 × 10<sup>-34</sup> J·s", copiar: "1.054571817e-34", alt: "6,582119569 × 10<sup>-16</sup> eV·s" },
+      { simb: "c", cor: "var(--cor-optica)", nome: "Velocidade da luz no vácuo", valorExib: "2,99792458 × 10<sup>8</sup> m/s", copiar: "2.99792458e8", alt: "Exata por definição do SI" },
+      { simb: "e", cor: "var(--cor-atomica)", nome: "Carga elementar", valorExib: "1,602176634 × 10<sup>-19</sup> C", copiar: "1.602176634e-19", alt: "Referência para Millikan e Planck" },
+      { simb: "m<sub>e</sub>", cor: "var(--cor-eletron)", nome: "Massa de repouso do elétron", valorExib: "9,1093837015 × 10<sup>-31</sup> kg", copiar: "9.1093837015e-31", alt: "0,51099895 MeV/c<sup>2</sup>" },
+      { simb: "e/m<sub>e</sub>", cor: "var(--cor-eletron)", nome: "Razão carga-massa do elétron", valorExib: "1,7588200108 × 10<sup>11</sup> C/kg", copiar: "1.7588200108e11", alt: "Referência para Thomson e Wien" },
+      { simb: "σ", cor: "var(--cor-termica)", nome: "Constante de Stefan-Boltzmann", valorExib: "5,670374419 × 10<sup>-8</sup> W/(m<sup>2</sup>·K<sup>4</sup>)", copiar: "5.670374419e-8", alt: "2π<sup>5</sup> k<sub>B</sub><sup>4</sup> / (15 h<sup>3</sup> c<sup>2</sup>)" },
+      { simb: "k<sub>B</sub>", cor: "var(--cor-termica)", nome: "Constante de Boltzmann", valorExib: "1,380649 × 10<sup>-23</sup> J/K", copiar: "1.380649e-23", alt: "8,617333262 × 10<sup>-5</sup> eV/K (exata)" },
+      { simb: "h·c", cor: "var(--cor-optica)", nome: "Produto h·c (espectroscopia)", valorExib: "1239,841984 eV·nm", copiar: "1239.841984", alt: "1,98644586 × 10<sup>-25</sup> J·m" }
+    ];
+
+    function copiarTexto(texto, btn) {
+      function confirmar() {
+        var orig = btn.textContent;
+        btn.textContent = "Copiado ✓";
+        btn.classList.add("copiado");
+        setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("copiado");
+        }, 1400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(confirmar).catch(fallback);
+      } else {
+        fallback();
+      }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = texto;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); confirmar(); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+    }
+
+    var gridConst = document.getElementById("grid-constantes");
+    CONSTANTES.forEach(function (c) {
+      var card = document.createElement("article");
+      card.className = "card-const";
+      card.style.setProperty("--cor-const", c.cor);
+      card.innerHTML =
+        '<div class="card-const__topo">' +
+          '<span class="card-const__simb">' + c.simb + '</span>' +
+          '<button class="btn-copiar" type="button">Copiar</button>' +
+        '</div>' +
+        '<div class="card-const__nome">' + c.nome + '</div>' +
+        '<div class="card-const__valor">' + c.valorExib + '</div>' +
+        '<div class="card-const__alt">' + c.alt + '</div>';
+      card.querySelector(".btn-copiar").addEventListener("click", function () {
+        copiarTexto(c.copiar, this);
+      });
+      gridConst.appendChild(card);
+    });
+
+    // ================== ABA 1: 9 EXPERIMENTOS (ALINHADOS AOS ROTEIROS FCT-UNESP) ==================
+    var FORMULAS_EXP = [
+      {
+        id: "planck",
+        tituloHtml: 'Constante de <span class="destaque">Planck</span> (Fotoelétrico)',
+        area: "Efeito Fotoelétrico",
+        cor: "var(--cor-fotoeletrico)",
+        ano: "1900 / 1905",
+        roteiro: "planck",
+        eqs: [
+          { rotulo: "Equação de Einstein (potencial de corte)", eq: "e · U<sub>0</sub> = h · ν - W" },
+          { rotulo: "Inclinação da reta U<sub>0</sub> × ν (Lâmpada de Hg)", eq: "ΔU<sub>0</sub> / Δν = h / e &nbsp; ⇒ &nbsp; h = e · (ΔU<sub>0</sub> / Δν)" }
+        ],
+        legenda: "U<sub>0</sub>: potencial de corte (V); ν = c/λ: frequência (THz) dos filtros de Hg (578, 546, 436 e 405 nm); W: função trabalho.",
+        uso: "<strong>No roteiro:</strong> importe <code>planck_dados.csv</code> na Etapa 2 para gerar U<sub>0</sub> × ν, obter h e estimar W."
+      },
+      {
+        id: "deflexao-eletrons-campos",
+        tituloHtml: '<span class="destaque">Tubo de Thomson</span> (Campos E e B)',
+        area: "Elétron",
+        cor: "var(--cor-eletron)",
+        ano: "1897",
+        roteiro: "thomson",
+        eqs: [
+          { rotulo: "Trajetória parabólica elétrica (fator de borda 0,75)", eq: "y = 0,75 · [ U<sub>P</sub> / (4 · U<sub>A</sub> · d) ] · x<sup>2</sup>" },
+          { rotulo: "Deflexão magnética (N = 320, R = 6,7 cm)", eq: "e / m<sub>e</sub> = 2 · U<sub>A</sub> / (B · r)<sup>2</sup>" }
+        ],
+        legenda: "U<sub>A</sub> = 4,0 kV: tensão aceleradora; U<sub>P</sub>: placas (d = 5,5 cm); E<sub>exp</sub> = 0,75·(U<sub>P</sub>/d); B = μ<sub>0</sub>·(4/5)<sup>3/2</sup>·(N·I/R).",
+        uso: "<strong>No roteiro:</strong> importe <code>tubo_de_thomson_dados.csv</code> para ajustar as parábolas elétricas e extrair e/m<sub>e</sub>."
+      },
+      {
+        id: "carga-especifica-eletron",
+        tituloHtml: '<span class="destaque">Carga Específica</span> do Elétron (e/m<sub>e</sub>)',
+        area: "Elétron",
+        cor: "var(--cor-eletron)",
+        ano: "1897",
+        roteiro: "carga",
+        eqs: [
+          { rotulo: "Relação linear U × I<sup>2</sup> (r = 0,04 m fixo)", eq: "U = (e / 2·m<sub>e</sub>) · r<sup>2</sup> · k<sup>2</sup> · I<sup>2</sup>" },
+          { rotulo: "Constante das bobinas de Helmholtz (n = 130, R = 150 mm)", eq: "k = (4/5)<sup>3/2</sup> · (μ<sub>0</sub> · n / R) ≈ 0,78 mT/A" }
+        ],
+        legenda: "U: tensão aceleradora (200 a 300 V); I: corrente nas bobinas (A); r: raio da órbita (4 cm); α = ΔU/ΔI<sup>2</sup> ⇒ e/m<sub>e</sub> = 2α/(r<sup>2</sup>k<sup>2</sup>).",
+        uso: "<strong>No roteiro:</strong> importe <code>carga_especifica_eletron_dados.csv</code> para traçar U × I<sup>2</sup> e extrair e/m<sub>e</sub>."
+      },
+      {
+        id: "filtro-wien-carga-especifica",
+        tituloHtml: 'Filtro de Velocidades de <span class="destaque">Wien</span>',
+        area: "Elétron",
+        cor: "var(--cor-eletron)",
+        ano: "1898",
+        roteiro: "wien",
+        eqs: [
+          { rotulo: "Equilíbrio com correção de campo elétrico", eq: "E<sub>exp</sub> = 0,75 · (U<sub>P</sub> / d) &nbsp; | &nbsp; v = E<sub>exp</sub> / B" },
+          { rotulo: "Razão carga-massa nos pares compensados", eq: "e / m<sub>e</sub> = (1 / 2·U<sub>A</sub>) · (E<sub>exp</sub> / B)<sup>2</sup>" }
+        ],
+        legenda: "U<sub>A</sub> = 3, 4 e 5 kV; pares (U<sub>P</sub>, I) com feixe retilíneo; d = 5,5 cm; bobinas N = 320, R = 6,7 cm.",
+        uso: "<strong>No roteiro:</strong> importe <code>filtro_wien_thomson_dados.csv</code> para calcular E<sub>exp</sub>, B e a média de e/m<sub>e</sub>."
+      },
+      {
+        id: "interferometro-michelson",
+        tituloHtml: 'Interferômetro de <span class="destaque">Michelson</span>',
+        area: "Óptica",
+        cor: "var(--cor-optica)",
+        ano: "1881 / 1887",
+        roteiro: "michelson",
+        eqs: [
+          { rotulo: "Deslocamento micrométrico e franjas", eq: "Δs = 5 µm · N &nbsp; ⇒ &nbsp; λ = (2 · Δs) / Z" },
+          { rotulo: "Referência do laser He-Ne do laboratório", eq: "λ<sub>He-Ne</sub> = 632,8 nm" }
+        ],
+        legenda: "N: voltas do micrômetro (1, 2, 3); Δs: deslocamento do espelho (µm); Z: número de franjas contadas no anteparo.",
+        uso: "<strong>No roteiro:</strong> importe <code>interferometro_michelson_dados.csv</code> para plotar Δs × Z e validar λ contra 632,8 nm."
+      },
+      {
+        id: "cubo-de-leslie",
+        tituloHtml: 'Cubo de <span class="destaque">Leslie</span>',
+        area: "Radiação Térmica",
+        cor: "var(--cor-termica)",
+        ano: "1804",
+        roteiro: "leslie",
+        eqs: [
+          { rotulo: "Potência irradiada por cada face", eq: "U = k · ε · (T<sup>4</sup> - T<sub>0</sub><sup>4</sup>)" },
+          { rotulo: "Emissividade relativa (Lei de Kirchhoff)", eq: "ε<sub>face</sub> = a<sub>face</sub> / a<sub>preta</sub>" }
+        ],
+        legenda: "4 faces comparadas (preta, branca, metálica fosca e metálica polida); T e T<sub>0</sub> convertidas de °C para Kelvin (K).",
+        uso: "<strong>No roteiro:</strong> importe <code>cubo_de_leslie_dados.csv</code> para comparar as 4 retas no mesmo gráfico e obter ε."
+      },
+      {
+        id: "lei-stefan-boltzmann",
+        tituloHtml: 'Lei de <span class="destaque">Stefan-Boltzmann</span>',
+        area: "Radiação Térmica",
+        cor: "var(--cor-termica)",
+        ano: "1879 / 1884",
+        roteiro: "stefan",
+        eqs: [
+          { rotulo: "Irradiância do corpo negro", eq: "I = σ · T<sup>4</sup>" },
+          { rotulo: "Tensão na termopilha (aquecimento e resfriamento)", eq: "U = k · (T<sup>4</sup> - T<sub>0</sub><sup>4</sup>)" }
+        ],
+        legenda: "T de 25 °C a 450 °C (passo 25 °C); duas séries medidas: aquecimento (U<sub>↑</sub>) e resfriamento (U<sub>↓</sub>) em mV.",
+        uso: "<strong>No roteiro:</strong> importe <code>stefan_boltzmann_dados.csv</code> para plotar U<sub>↑</sub> e U<sub>↓</sub> contra (T<sup>4</sup> - T<sub>0</sub><sup>4</sup>)."
+      },
+      {
+        id: "gota-de-oleo-millikan",
+        tituloHtml: 'Gota de Óleo de <span class="destaque">Millikan</span>',
+        area: "Física Atômica",
+        cor: "var(--cor-atomica)",
+        ano: "1909",
+        roteiro: "millikan",
+        eqs: [
+          { rotulo: "Raio de Stokes e correção de Cunningham", eq: "r<sub>0</sub> = √[ 9ηv<sub>1</sub> / (2Δρg) ] &nbsp; | &nbsp; r = r<sub>0</sub>·(1 + b / p·r<sub>0</sub>)" },
+          { rotulo: "Carga quantizada da gota (q = n·e)", eq: "q<sub>0</sub> = (6·π·η·r<sub>0</sub>·d / U) · (v<sub>1</sub> + v<sub>2</sub>)" }
+        ],
+        legenda: "η = 1,82×10<sup>-5</sup> N·s/m<sup>2</sup>; ρ<sub>óleo</sub> = 900 kg/m<sup>3</sup>; b = 6,17×10<sup>-5</sup> Pa·m; 20 a 30 gotas.",
+        uso: "<strong>No roteiro:</strong> importe <code>gota_de_oleo_millikan_dados.csv</code> para montar o histograma quantizado e validar e."
+      },
+      {
+        id: "geiger-muller-radiacao",
+        tituloHtml: 'Contador <span class="destaque">Geiger-Müller</span> (Manto de Gás)',
+        area: "Física Nuclear",
+        cor: "var(--cor-nuclear)",
+        ano: "1928",
+        roteiro: "geiger1",
+        eqs: [
+          { rotulo: "Parte 1 e 2: Taxa líquida e área do diafragma de Pb", eq: "R<sub>líq</sub> = (N<sub>1</sub> - N<sub>0</sub>) / t &nbsp; | &nbsp; A = π · (Ø/2)<sup>2</sup>" },
+          { rotulo: "Parte 3: Incerteza Poissoniana e distribuição angular", eq: "σ<sub>N</sub> = √N &nbsp; | &nbsp; θ ∈ [-45°, +45°]" }
+        ],
+        legenda: "Parte 1: N × t (30 a 180 s) e fundo N<sub>0</sub>; Parte 2: diafragmas Ø 3,0 / 4,2 / 5,2 mm; Parte 3: diagrama polar.",
+        uso: "<strong>No roteiro:</strong> importe qualquer <code>geiger_muller_parte*_dados.csv</code> (Partes 1, 2 ou 3) direto na Etapa 2."
+      }
+    ];
+
+    var gridFormulas = document.getElementById("grid-formulas");
+    function renderFormulas(areaFiltro) {
+      gridFormulas.innerHTML = "";
+      FORMULAS_EXP.filter(function (item) {
+        return areaFiltro === "todos" || item.area === areaFiltro;
+      }).forEach(function (item) {
+        var eqHtml = item.eqs.map(function (e) {
+          return '<div class="eq-box"><span class="eq-box__rotulo">' + e.rotulo + '</span>' + e.eq + '</div>';
+        }).join("");
+        var btnReg = item.roteiro
+          ? '<button class="card-exp__btn-reg" type="button" data-abrir-roteiro="' + item.roteiro + '">Abrir na Estação de Relatório →</button>'
+          : '';
+        var card = document.createElement("article");
+        card.className = "card-exp";
+        card.style.setProperty("--cor-exp", item.cor);
+        card.innerHTML =
+          '<div class="card-exp__meta">' +
+            '<span class="card-exp__area">' + item.area + '</span>' +
+            '<span class="card-exp__ano">' + item.ano + '</span>' +
+          '</div>' +
+          '<h3>' + item.tituloHtml + '</h3>' +
+          '<div class="eq-lista">' + eqHtml + '</div>' +
+          '<p class="card-exp__legenda">' + item.legenda + '</p>' +
+          '<div class="card-exp__uso">' + item.uso + '</div>' +
+          '<div class="card-exp__links">' +
+            '<a class="card-exp__link" href="experimentos.html?id=' + encodeURIComponent(item.id) + '">Teoria →</a>' +
+            '<a class="card-exp__link" href="historia.html?exp=' + encodeURIComponent(item.id) + '">Dossiê →</a>' +
+            btnReg +
+          '</div>';
+        var bReg = card.querySelector("[data-abrir-roteiro]");
+        if (bReg) {
+          bReg.addEventListener("click", function () {
+            selecionarRoteiro(bReg.dataset.abrirRoteiro, null);
+            ativarAba("regressao");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        }
+        gridFormulas.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll("#filtros-area .filtro-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#filtros-area .filtro-btn").forEach(function (b) { b.classList.remove("ativo"); });
+        btn.classList.add("ativo");
+        renderFormulas(btn.dataset.area);
+      });
+    });
+    renderFormulas("todos");
+
+    // ================== ABA 2: ESTAÇÃO DE RELATÓRIO FCT-UNESP ==================
+    var BR = window.BancadaRelatorio;
+    var parseNum = BR.parseNum;
+    var roteiroAtual = "planck";
+    var ultimaAnalise = null;
+
+    var thead = document.getElementById("thead-dados");
+    var tbody = document.getElementById("tbody-dados");
+    var cfgTitulo = document.getElementById("cfg-titulo");
+    var cfgXlabel = document.getElementById("cfg-xlabel");
+    var cfgYlabel = document.getElementById("cfg-ylabel");
+    var elDica = document.getElementById("roteiro-dica");
+    var elKpiGrid = document.getElementById("kpi-grid");
+    var elComp = document.getElementById("res-comp");
+    var elCsvStatus = document.getElementById("csv-status");
+    var canvas = document.getElementById("grafico");
+
+    function mostrarStatusCSV(msg, isErro) {
+      elCsvStatus.innerHTML = msg;
+      elCsvStatus.classList.add("visivel");
+      elCsvStatus.classList.toggle("erro", !!isErro);
+    }
+
+    function montarCabecalhoTabela(colunas) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<th style="text-align:center;">#</th>' +
+        colunas.map(function (c) { return '<th>' + c.label + '</th>'; }).join("") +
+        '<th style="width:32px;"></th>';
+      thead.innerHTML = "";
+      thead.appendChild(tr);
+    }
+
+    function criarLinhaRoteiro(colunas, rowObj) {
+      var tr = document.createElement("tr");
+      if (rowObj && rowObj.d_cm !== undefined && rowObj.d_cm !== null) {
+        tr.dataset.dcm = String(rowObj.d_cm);
+      }
+      var tds = '<td class="idx"></td>';
+      colunas.forEach(function (c) {
+        var val = (rowObj && rowObj[c.key] !== undefined && rowObj[c.key] !== null) ? String(rowObj[c.key]) : "";
+        var ph = String(c.label || "").replace(/<[^>]+>/g, "").replace(/"/g, "&quot;");
+        tds += '<td><input type="text" data-col="' + c.key + '" value="' + val.replace(/"/g, "&quot;") + '" placeholder="' + ph + '"></td>';
+      });
+      tds += '<td><button class="btn-del" type="button" title="Remover linha">×</button></td>';
+      tr.innerHTML = tds;
+      tr.querySelectorAll("input").forEach(function (inp) {
+        inp.addEventListener("input", recalcular);
+      });
+      tr.querySelector(".btn-del").addEventListener("click", function () {
+        tr.remove();
+        renumerar();
+        recalcular();
+      });
+      tbody.appendChild(tr);
+    }
+
+    function renumerar() {
+      var linhas = tbody.querySelectorAll("tr");
+      for (var i = 0; i < linhas.length; i++) {
+        linhas[i].querySelector(".idx").textContent = String(i + 1);
+      }
+    }
+
+    function coletarLinhasTabela() {
+      var rot = BR.ROTEIROS[roteiroAtual] || BR.ROTEIROS.livre;
+      var lista = [];
+      tbody.querySelectorAll("tr").forEach(function (tr) {
+        var obj = {};
+        var temAlgum = false;
+        rot.colunas.forEach(function (c) {
+          var inp = tr.querySelector('input[data-col="' + c.key + '"]');
+          var v = inp ? inp.value.trim() : "";
+          if (v !== "") temAlgum = true;
+          obj[c.key] = v;
+        });
+        if (tr.dataset.dcm && obj.d_cm === undefined) obj.d_cm = tr.dataset.dcm;
+        if (temAlgum) lista.push(obj);
+      });
+      return lista;
+    }
+
+    function selecionarRoteiro(id, linhasPersonalizadas) {
+      var rot = BR.ROTEIROS[id] || BR.ROTEIROS.livre;
+      roteiroAtual = rot.id;
+      document.querySelectorAll("#barra-roteiros .btn-chip").forEach(function (b) {
+        b.classList.toggle("ativo", b.dataset.roteiro === rot.id);
+      });
+      cfgTitulo.value = rot.titulo;
+      cfgXlabel.value = rot.xlabel;
+      cfgYlabel.value = rot.ylabel;
+      elDica.style.setProperty("--cor-roteiro", rot.corVar);
+      elDica.innerHTML = "<strong>" + rot.nome + "</strong> (" + rot.csvEsperado + "): " + rot.dicaRoteiro;
+      montarCabecalhoTabela(rot.colunas);
+      tbody.innerHTML = "";
+      var dados = Array.isArray(linhasPersonalizadas) && linhasPersonalizadas.length ? linhasPersonalizadas : rot.exemplo;
+      dados.forEach(function (row) { criarLinhaRoteiro(rot.colunas, row); });
+      renumerar();
+      recalcular();
+    }
+
+    function renderCanvas() {
+      if (!ultimaAnalise) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var rect = canvas.getBoundingClientRect();
+      var w = Math.max(320, Math.round(rect.width || 720));
+      var h = 390;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      BR.desenharGrafico(ctx, w, h, ultimaAnalise, false);
+    }
+
+    function recalcular() {
+      var linhas = coletarLinhasTabela();
+      ultimaAnalise = BR.analisarRoteiro(roteiroAtual, linhas, {
+        titulo: cfgTitulo.value.trim(),
+        xlabel: cfgXlabel.value.trim(),
+        ylabel: cfgYlabel.value.trim()
+      });
+      elKpiGrid.innerHTML = "";
+      if (ultimaAnalise.kpis && ultimaAnalise.kpis.length) {
+        ultimaAnalise.kpis.forEach(function (k) {
+          var div = document.createElement("div");
+          div.className = "kpi";
+          div.innerHTML =
+            '<div class="kpi__label">' + k.label + '</div>' +
+            '<div class="kpi__val">' + k.val + '</div>' +
+            '<div class="kpi__sub">' + (k.sub || "") + '</div>';
+          elKpiGrid.appendChild(div);
+        });
+      } else {
+        elKpiGrid.innerHTML = '<div class="kpi"><div class="kpi__label">Aguardando dados</div><div class="kpi__val">--</div><div class="kpi__sub">Importe um CSV ou preencha a tabela ao lado.</div></div>';
+      }
+      if (ultimaAnalise.comparacaoHtml) {
+        elComp.innerHTML = ultimaAnalise.comparacaoHtml;
+        elComp.style.display = "block";
+      } else {
+        elComp.style.display = "none";
+      }
+      renderCanvas();
+    }
+
+    function exportarPNG(forcarClaro) {
+      if (!ultimaAnalise) return;
+      var off = document.createElement("canvas");
+      var w = 960, h = 540, dpr = 2;
+      off.width = w * dpr; off.height = h * dpr;
+      var ctx = off.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      BR.desenharGrafico(ctx, w, h, ultimaAnalise, forcarClaro);
+      var link = document.createElement("a");
+      link.download = "grafico_" + ultimaAnalise.roteiro.id + (forcarClaro ? "_abnt" : "") + ".png";
+      link.href = off.toDataURL("image/png");
+      link.click();
+    }
+
+    // Importacao de arquivo CSV (arrastar e soltar ou selecionar)
+    function processarArquivoCSV(file) {
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var texto = String(ev.target.result || "");
+        var parsed = BR.parseCSV(texto);
+        if (!parsed.rows.length) {
+          mostrarStatusCSV("Não foi possível ler linhas válidas em <strong>" + file.name + "</strong>. Verifique se o CSV foi exportado com cabeçalho e dados.", true);
+          return;
+        }
+        var det = BR.detectarExperimentoCSV(file.name, parsed.headers);
+        var linhas = BR.mapearCSVParaRoteiro(det, parsed);
+        if (!linhas.length) {
+          mostrarStatusCSV("O arquivo <strong>" + file.name + "</strong> foi reconhecido como <strong>" + BR.ROTEIROS[det].nome + "</strong>, mas não tinha valores numéricos válidos.", true);
+          return;
+        }
+        selecionarRoteiro(det, linhas);
+        mostrarStatusCSV("Arquivo <strong>" + file.name + "</strong> importado com sucesso! Experimento detectado automaticamente: <strong>" + BR.ROTEIROS[det].nome + "</strong> (" + linhas.length + " linhas carregadas).", false);
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    var dropzone = document.getElementById("csv-dropzone");
+    var csvInput = document.getElementById("csv-input");
+    document.getElementById("btn-escolher-csv").addEventListener("click", function (e) {
+      e.stopPropagation();
+      csvInput.click();
+    });
+    dropzone.addEventListener("click", function () { csvInput.click(); });
+    dropzone.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); csvInput.click(); }
+    });
+    dropzone.addEventListener("dragover", function (e) { e.preventDefault(); dropzone.classList.add("arrastando"); });
+    dropzone.addEventListener("dragleave", function () { dropzone.classList.remove("arrastando"); });
+    dropzone.addEventListener("drop", function (e) {
+      e.preventDefault();
+      dropzone.classList.remove("arrastando");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        processarArquivoCSV(e.dataTransfer.files[0]);
+      }
+    });
+    csvInput.addEventListener("change", function () {
+      if (csvInput.files && csvInput.files[0]) {
+        processarArquivoCSV(csvInput.files[0]);
+        csvInput.value = "";
+      }
+    });
+
+    document.querySelectorAll("#barra-roteiros .btn-chip").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        elCsvStatus.classList.remove("visivel");
+        selecionarRoteiro(btn.dataset.roteiro, null);
+      });
+    });
+    document.getElementById("btn-add-linha").addEventListener("click", function () {
+      var rot = BR.ROTEIROS[roteiroAtual] || BR.ROTEIROS.livre;
+      criarLinhaRoteiro(rot.colunas, {});
+      renumerar();
+    });
+    document.getElementById("btn-exemplo").addEventListener("click", function () {
+      elCsvStatus.classList.remove("visivel");
+      selecionarRoteiro(roteiroAtual, null);
+    });
+    document.getElementById("btn-limpar").addEventListener("click", function () {
+      var rot = BR.ROTEIROS[roteiroAtual] || BR.ROTEIROS.livre;
+      tbody.innerHTML = "";
+      for (var i = 0; i < 4; i++) criarLinhaRoteiro(rot.colunas, {});
+      renumerar(); recalcular();
+    });
+
+    var colarBox = document.getElementById("colar-box");
+    document.getElementById("btn-toggle-colar").addEventListener("click", function () { colarBox.classList.toggle("aberto"); });
+    document.getElementById("btn-fechar-colar").addEventListener("click", function () { colarBox.classList.remove("aberto"); });
+    document.getElementById("btn-importar").addEventListener("click", function () {
+      var rot = BR.ROTEIROS[roteiroAtual] || BR.ROTEIROS.livre;
+      var linhas = (document.getElementById("txt-colar").value || "").split(/\r?\n/);
+      var novas = [];
+      linhas.forEach(function (l) {
+        var t = l.trim();
+        if (!t) return;
+        var partes = t.split(/[\t;]+|\s{2,}/);
+        if (partes.length < rot.colunas.length) partes = t.split(/\s+/);
+        if (partes.length >= 2) {
+          var obj = {};
+          var temNumValido = false;
+          var temColNum = false;
+          rot.colunas.forEach(function (c, idx) {
+            var val = partes[idx] !== undefined ? partes[idx] : "";
+            obj[c.key] = val;
+            if (c.tipo === "num") {
+              temColNum = true;
+              if (isFinite(parseNum(val))) temNumValido = true;
+            }
+          });
+          if (!temColNum || temNumValido) novas.push(obj);
+        }
+      });
+      if (novas.length > 0) {
+        tbody.innerHTML = "";
+        novas.forEach(function (row) { criarLinhaRoteiro(rot.colunas, row); });
+        renumerar(); recalcular();
+        colarBox.classList.remove("aberto");
+      }
+    });
+
+    [cfgTitulo, cfgXlabel, cfgYlabel].forEach(function (el) {
+      el.addEventListener("input", recalcular);
+    });
+    document.getElementById("btn-exp-claro").addEventListener("click", function () { exportarPNG(true); });
+    document.getElementById("btn-exp-atual").addEventListener("click", function () { exportarPNG(false); });
+    document.getElementById("btn-exp-xls").addEventListener("click", function () {
+      if (ultimaAnalise) BR.exportarPlanilhaXLS(ultimaAnalise);
+    });
+    var btnCopiarTab = document.getElementById("btn-copiar-tab");
+    btnCopiarTab.addEventListener("click", function () {
+      if (!ultimaAnalise) return;
+      BR.copiarTabelaRelatorio(ultimaAnalise, function (ok) {
+        if (!ok) return;
+        var orig = btnCopiarTab.textContent;
+        btnCopiarTab.textContent = "Tabela copiada ✓";
+        setTimeout(function () { btnCopiarTab.textContent = orig; }, 1600);
+      });
+    });
+    window.addEventListener("resize", renderCanvas);
+    selecionarRoteiro("planck", null);
+
+    // ================== TOUR GUIADO DO PROF. FÓTON ==================
+    var avBtnTour = document.getElementById("tour-btn-avatar");
+    if (avBtnTour && window.ProfFoton && typeof window.ProfFoton.avatarSVG === "function") {
+      avBtnTour.innerHTML = window.ProfFoton.avatarSVG("empolgado", 26);
+    }
+    if (window.ProfFoton && typeof window.ProfFoton.iniciarTour === "function") {
+      var PASSOS_BANCADA = [
+        {
+          secao: "Boas-vindas · Estação de Relatório",
+          titulo: "Por que esta página existe?",
+          texto: "Olá! Eu sou o <strong>Prof. Fóton</strong>. Esta bancada é a etapa final da sua prática na FCT-Unesp: depois de coletar dados nos simuladores (ou no laboratório presencial), você traz seus números para cá e sai com os gráficos, cálculos e planilhas prontos para o relatório.",
+          expressao: "empolgado",
+          pos: "pos-centro"
+        },
+        {
+          secao: "Fluxo em 3 etapas",
+          titulo: "Navegue pelas 3 etapas do relatório",
+          texto: "A página segue a ordem natural da escrita científica: <strong>Etapa 1</strong> (Formulário e Constantes CODATA), <strong>Etapa 2</strong> (Importar CSV, Gráficos e Planilha .xls) e <strong>Etapa 3</strong> (Conversor Quântico e Erro Percentual).",
+          expressao: "neutro",
+          dom: "#fluxo-abas",
+          pos: "pos-abaixo"
+        },
+        {
+          secao: "Etapa 1 · Consulta rápida",
+          titulo: "Equações alinhadas aos roteiros da disciplina",
+          texto: "Aqui você copia constantes CODATA 2022 com um clique e confere as fórmulas exatas dos 9 experimentos, já incluindo o fator 0,75 de Thomson/Wien, a reta U × I² da Carga Específica e a correção de Cunningham em Millikan.",
+          expressao: "pensativo",
+          dom: "#filtros-area",
+          pos: "pos-abaixo",
+          aba: "formulas"
+        },
+        {
+          secao: "Etapa 2 · Importador Inteligente",
+          titulo: "Arraste o .csv do simulador aqui",
+          texto: "Todos os 9 simuladores exportam arquivos <strong>.csv</strong>. Basta arrastar o arquivo para esta caixa: a bancada reconhece o experimento automaticamente, faz as conversões de unidade e preenche a tabela do roteiro.",
+          expressao: "eureka",
+          dom: "#csv-dropzone",
+          pos: "pos-abaixo",
+          aba: "regressao"
+        },
+        {
+          secao: "Etapa 2 · Gráficos e Planilha .xls",
+          titulo: "Gráficos especializados e Excel pronto",
+          texto: "Além de regressão linear, a bancada gera parábolas (Thomson), multi-curvas (Stefan-Boltzmann e Cubo de Leslie), histograma quantizado (Millikan) e diagrama polar (Geiger Parte 3). Baixe o <strong>PNG em fundo claro (ABNT)</strong> ou a <strong>Planilha (.xls)</strong> formatada!",
+          expressao: "comemorando",
+          dom: "#card-grafico-export",
+          pos: "pos-abaixo",
+          aba: "regressao"
+        },
+        {
+          secao: "Etapa 3 · Fechamento",
+          titulo: "Conversor Quântico e Teste de Erro CODATA",
+          texto: "Na última etapa, converta rapidamente as linhas da lâmpada de Hg (405 a 578 nm) ou do laser He-Ne e valide seu resultado experimental em erro percentual e compatibilidade estatística (z-score). Bom relatório!",
+          expressao: "empolgado",
+          dom: "#presets-luz",
+          pos: "pos-abaixo",
+          aba: "ferramentas"
+        }
+      ];
+      var tourJaVisto = false;
+      var abaInicialTour = "formulas";
+      function capturarAbaAtiva() {
+        var ativa = document.querySelector("#fluxo-abas .aba-card.ativo");
+        return ativa && ativa.dataset.aba ? ativa.dataset.aba : "formulas";
+      }
+      var btnTourBancada = document.getElementById("btn-tour-bancada");
+      if (btnTourBancada) {
+        btnTourBancada.addEventListener("click", function () {
+          abaInicialTour = capturarAbaAtiva();
+        }, true);
+      }
+      try { tourJaVisto = localStorage.getItem("lab_tour_bancada_v1") === "1"; } catch (_) {}
+      window.ProfFoton.iniciarTour(PASSOS_BANCADA, {
+        botaoAbrir: "#btn-tour-bancada",
+        textoConcluir: "Começar a usar a bancada!",
+        autoIniciar: !tourJaVisto,
+        aoEntrar: function (passo, idx) {
+          if (idx === 0) abaInicialTour = capturarAbaAtiva();
+          if (passo && passo.aba) ativarAba(passo.aba);
+        },
+        aoEncerrar: function (pulou) {
+          try { localStorage.setItem("lab_tour_bancada_v1", "1"); } catch (_) {}
+          ativarAba(pulou ? abaInicialTour : "regressao");
+        }
+      });
+    }
+
+    // ================== ABA 3: CONVERSOR QUÂNTICO & ERRO % ==================
+    var H = 6.62607015e-34, C = 2.99792458e8, E_CHG = 1.602176634e-19, KB = 1.380649e-23;
+    var inNm = document.getElementById("conv-nm"), inThz = document.getElementById("conv-thz"),
+        inEv = document.getElementById("conv-ev"), inJ = document.getElementById("conv-j"),
+        inK = document.getElementById("conv-k"), espCor = document.getElementById("esp-cor"),
+        espNome = document.getElementById("esp-nome"), espFaixa = document.getElementById("esp-faixa");
+
+    function fmtNum(val, forceExp) {
+      if (!isFinite(val) || val <= 0) return "";
+      if (forceExp || val < 1e-3 || val >= 1e6) return val.toExponential(4);
+      return Number(val.toPrecision(5)).toString();
+    }
+
+    function corVisivel(nm) {
+      if (nm < 380) return { hex: "#7c3aed", nome: "Ultravioleta / Alta Energia", faixa: nm < 0.01 ? "Raios Gama (< 0,01 nm)" : nm < 10 ? "Raios-X (0,01 a 10 nm)" : "Ultravioleta (10 a 380 nm)" };
+      if (nm <= 450) return { hex: "#6d28d9", nome: "Luz Visível (Violeta)", faixa: "380 nm a 450 nm" };
+      if (nm <= 495) return { hex: "#2563eb", nome: "Luz Visível (Azul)", faixa: "450 nm a 495 nm" };
+      if (nm <= 570) return { hex: "#16a34a", nome: "Luz Visível (Verde)", faixa: "495 nm a 570 nm" };
+      if (nm <= 590) return { hex: "#eab308", nome: "Luz Visível (Amarelo)", faixa: "570 nm a 590 nm" };
+      if (nm <= 620) return { hex: "#f97316", nome: "Luz Visível (Laranja)", faixa: "590 nm a 620 nm" };
+      if (nm <= 750) return { hex: "#dc2626", nome: "Luz Visível (Vermelho)", faixa: "620 nm a 750 nm" };
+      if (nm <= 1e6) return { hex: "#991b1b", nome: "Infravermelho", faixa: "750 nm a 1 mm" };
+      return { hex: "#64748b", nome: "Micro-ondas / Rádio", faixa: "> 1 mm" };
+    }
+
+    function atualizarConversor(origem) {
+      var lambdaM = NaN;
+      if (origem === "nm") { var nm = parseNum(inNm.value); if (nm > 0) lambdaM = nm * 1e-9; }
+      else if (origem === "thz") { var thz = parseNum(inThz.value); if (thz > 0) lambdaM = C / (thz * 1e12); }
+      else if (origem === "ev") { var ev = parseNum(inEv.value); if (ev > 0) lambdaM = (H * C) / (ev * E_CHG); }
+      else if (origem === "j") { var j = parseNum(inJ.value); if (j > 0) lambdaM = (H * C) / j; }
+      else if (origem === "k") { var k = parseNum(inK.value); if (k > 0) lambdaM = (H * C) / (k * KB); }
+      if (!isFinite(lambdaM) || lambdaM <= 0) return;
+
+      var nmVal = lambdaM * 1e9, fHz = C / lambdaM, eJ = H * fHz, eEv = eJ / E_CHG, tK = eJ / KB;
+      if (origem !== "nm") inNm.value = fmtNum(nmVal, false);
+      if (origem !== "thz") inThz.value = fmtNum(fHz / 1e12, false);
+      if (origem !== "ev") inEv.value = fmtNum(eEv, false);
+      if (origem !== "j") inJ.value = fmtNum(eJ, true);
+      if (origem !== "k") inK.value = fmtNum(tK, false);
+
+      var info = corVisivel(nmVal);
+      espCor.style.background = info.hex;
+      espNome.textContent = info.nome;
+      espFaixa.textContent = info.faixa;
+    }
+
+    inNm.addEventListener("input", function () { atualizarConversor("nm"); });
+    inThz.addEventListener("input", function () { atualizarConversor("thz"); });
+    inEv.addEventListener("input", function () { atualizarConversor("ev"); });
+    inJ.addEventListener("input", function () { atualizarConversor("j"); });
+    inK.addEventListener("input", function () { atualizarConversor("k"); });
+    document.querySelectorAll("#presets-luz .btn-preset").forEach(function (btn) {
+      btn.addEventListener("click", function () { inNm.value = btn.dataset.nm; atualizarConversor("nm"); });
+    });
+    atualizarConversor("nm");
+
+    var errPreset = document.getElementById("err-preset"), errRef = document.getElementById("err-ref"),
+        errExp = document.getElementById("err-exp"), errInc = document.getElementById("err-inc"),
+        outPct = document.getElementById("out-err-pct"), outAbs = document.getElementById("out-err-abs"),
+        outDiag = document.getElementById("out-err-diag");
+
+    function calcularErro() {
+      var ref = parseNum(errRef.value), exp = parseNum(errExp.value), inc = parseNum(errInc.value);
+      if (!isFinite(ref) || ref === 0 || !isFinite(exp)) {
+        outPct.textContent = "--"; outAbs.textContent = "--";
+        outDiag.textContent = "Informe um valor de referência válido (diferente de zero) e um valor medido.";
+        return;
+      }
+      var diff = exp - ref, absDiff = Math.abs(diff), pct = (absDiff / Math.abs(ref)) * 100;
+      outPct.textContent = pct.toFixed(2).replace(".", ",") + "%";
+      outAbs.textContent = (diff >= 0 ? "+" : "-") + absDiff.toExponential(2);
+      var msg = "";
+      if (isFinite(inc) && inc > 0) {
+        var z = absDiff / inc;
+        if (z <= 1) msg = '<span class="tag-ok">Compatível dentro de 1σ</span> (z = ' + z.toFixed(2).replace(".", ",") + '). O valor CODATA está dentro da barra de incerteza experimental.';
+        else if (z <= 2) msg = '<span class="tag-warn">Compatível dentro de 2σ</span> (z = ' + z.toFixed(2).replace(".", ",") + '). Concordância aceitável; vale revisar fontes de erro sistemático.';
+        else msg = '<span class="tag-err">Discrepância acima de 2σ</span> (z = ' + z.toFixed(2).replace(".", ",") + '). Possível erro sistemático na calibração ou subestimação da incerteza.';
+      } else {
+        if (pct <= 5) msg = '<span class="tag-ok">Excelente concordância</span> (erro relativo abaixo de 5%). Preencha a incerteza σ para testar compatibilidade estatística.';
+        else if (pct <= 15) msg = '<span class="tag-warn">Concordância moderada</span> (erro entre 5% e 15%). Típico de montagens didáticas; analise desvios sistemáticos no relatório.';
+        else msg = '<span class="tag-err">Erro relativo elevado</span> (acima de 15%). Confira unidades, escalas e fatores de conversão.';
+      }
+      outDiag.innerHTML = msg;
+    }
+
+    errPreset.addEventListener("change", function () { if (errPreset.value !== "custom") errRef.value = errPreset.value; calcularErro(); });
+    errRef.addEventListener("input", function () { errPreset.value = "custom"; calcularErro(); });
+    errExp.addEventListener("input", calcularErro);
+    errInc.addEventListener("input", calcularErro);
+    calcularErro();
+  })();
+  </script>
+  <script src="sistema-audio.js"></script>
+</body>
+</html>

@@ -394,11 +394,46 @@
           : itens.length + ' ' + def.unidadeContagem[1] + ' concluídas'
       ),
       itens: itens,
+      dataIso: c.dataIso || new Date().toISOString(),
       dataHora: c.dataHora || formatarDataHora(c.dataIso),
+      codigoValidacao: c.codigoValidacao || gerarCodigoValidacaoInterno(tipo, c.dataIso, nome, c.entropiaCodigo),
       expressaoFoton: c.expressaoFoton || def.expressaoFoton,
       incluirFaixaInsignias: c.incluirFaixaInsignias !== false,
       nomeArquivo: c.nomeArquivo || ('certificado_' + slugArquivo(c.id || c.tituloAtividade) + '_' + slugArquivo(nome) + '.png')
     };
+  }
+
+  function gerarCodigoValidacaoInterno(tipo, dataIso, nomeAluno, entropiaFixa) {
+    if (global.LabValidadorCertificado && typeof global.LabValidadorCertificado.gerarCodigo === 'function') {
+      return global.LabValidadorCertificado.gerarCodigo({ tipo: tipo, dataIso: dataIso, nomeAluno: nomeAluno, entropia: entropiaFixa });
+    }
+    var ALF = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    var pad2 = function (n) { return n < 10 ? '0' + n : String(n); };
+    var d = dataIso ? new Date(dataIso) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    var ts = pad2(d.getFullYear() % 100) + pad2(d.getMonth() + 1) + pad2(d.getDate()) + pad2(d.getHours()) + pad2(d.getMinutes());
+    var t = String(tipo || '').toLowerCase();
+    var tl = t === 'simulacao' ? 'S' : (t === 'jogo' ? 'J' : 'G');
+    var limpo = String(nomeAluno || '').trim();
+    if (typeof limpo.normalize === 'function') limpo = limpo.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    limpo = limpo.toUpperCase().replace(/[^A-Z0-9]/g, '') || 'ESTUDANTE';
+    var txt = 'FCT-UNESP-LEM-2026|' + limpo;
+    var h1 = 2166136261, h2 = 5381;
+    for (var i = 0; i < txt.length; i++) {
+      var cc = txt.charCodeAt(i);
+      h1 ^= cc; h1 = Math.imul(h1, 16777619) >>> 0;
+      h2 = (((h2 << 5) + h2) ^ cc) >>> 0;
+    }
+    var ent = (entropiaFixa && /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{2}$/.test(entropiaFixa))
+      ? entropiaFixa
+      : (ALF[Math.floor(Math.random() * ALF.length)] + ALF[Math.floor(Math.random() * ALF.length)]);
+    var bloco4 = ent + ALF[h1 % ALF.length] + ALF[h2 % ALF.length];
+    var cadeia = 'LEM' + tl + ts + bloco4;
+    var acc = 37;
+    for (var j = 0; j < cadeia.length; j++) {
+      acc = (acc * 31 + cadeia.charCodeAt(j) * (j + 7) + 19) % 97;
+    }
+    return 'LEM-' + tl + '-' + ts + '-' + bloco4 + '-' + pad2(acc);
   }
 
   /* ==========================================================================
@@ -872,11 +907,17 @@
     ctx.textBaseline = 'alphabetic';
     ctx.font = '600 21px "Newsreader", Georgia, serif';
     ctx.fillStyle = pal.txt;
-    ctx.fillText('Prof. Fóton', 178, 876);
+    ctx.fillText('Prof. Fóton', 178, 868);
 
     ctx.font = '400 14.5px "Plus Jakarta Sans", "Segoe UI", sans-serif';
     ctx.fillStyle = pal.txt2;
-    ctx.fillText('Monitor Virtual • Laboratório de Estrutura da Matéria', 178, 900);
+    ctx.fillText('Monitor Virtual • Laboratório de Estrutura da Matéria', 178, 892);
+
+    if (cfg.codigoValidacao) {
+      ctx.font = '600 13px "JetBrains Mono", Consolas, monospace';
+      ctx.fillStyle = pal.ouro;
+      ctx.fillText('Código de validação: ' + cfg.codigoValidacao, 178, 918);
+    }
     ctx.restore();
 
     ctx.save();
@@ -1003,6 +1044,9 @@
       '.lc-btn--pri:hover{background:#f0bc58}',
       '.lc-btn--sec{background:transparent;border-color:rgba(226,232,240,.24);color:inherit;font-weight:600}',
       '.lc-btn--sec:hover{border-color:#6cb4ee}',
+      '.lc-cod-bar{margin-top:12px;padding:10px 14px;border-radius:10px;border:1px solid rgba(229,169,60,.32);background:rgba(229,169,60,.08);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.8rem}',
+      '.lc-cod-bar code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.82rem;font-weight:700;color:#e5a93c;letter-spacing:.04em}',
+      '[data-tema="claro"] .lc-cod-bar code{color:#8c5d0a}',
       '.lc-dica{font-size:.75rem;color:#7c889b;margin-top:10px}'
     ].join('\n');
     document.head.appendChild(style);
@@ -1010,7 +1054,10 @@
 
   function abrirModal(config) {
     injetarEstilosModal();
-    var cfgBase = Object.assign({}, config || {});
+    var ALF_ENT = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    var entropiaSessao = ALF_ENT[Math.floor(Math.random() * ALF_ENT.length)] + ALF_ENT[Math.floor(Math.random() * ALF_ENT.length)];
+    var dataIsoSessao = (config && config.dataIso) ? config.dataIso : new Date().toISOString();
+    var cfgBase = Object.assign({}, config || {}, { dataIso: dataIsoSessao, entropiaCodigo: entropiaSessao });
     var temaAtual = cfgBase.tema === 'claro' ? 'claro' : 'escuro';
     var nomeInicial = cfgBase.nomeAluno ||
       ((global.LabPerfil && typeof global.LabPerfil.obterNomeAtivo === 'function') ? global.LabPerfil.obterNomeAtivo() : '');
@@ -1052,6 +1099,10 @@
       '    <button type="button" class="lc-btn lc-btn--sec" id="lc-btn-atualizar">↻ Atualizar</button>',
       '    <button type="button" class="lc-btn lc-btn--pri" id="lc-btn-baixar">⬇ Baixar PNG</button>',
       '  </div>',
+      '  <div class="lc-cod-bar">',
+      '    <span>Código de autenticidade: <code id="lc-codigo-txt">...</code></span>',
+      '    <button type="button" class="lc-btn lc-btn--sec" id="lc-btn-copiar-cod" style="padding:6px 12px;font-size:.76rem">Copiar código</button>',
+      '  </div>',
       '  <div class="lc-dica">Dica: escolha <strong>Escuro</strong> (identidade do site, ótimo para tela/WhatsApp) ou <strong>Claro</strong> (ideal para imprimir). O arquivo PNG 1600×1000 px é gerado localmente no navegador.</div>',
       '</div>'
     ].join('\n');
@@ -1060,14 +1111,30 @@
 
     var inputNome = document.getElementById('lc-input-nome');
     var previewWrap = document.getElementById('lc-preview-wrap');
+    var codigoTxt = document.getElementById('lc-codigo-txt');
+    var ultimoCodigo = '';
 
     function atualizarPrevia() {
       var nomeAtual = (inputNome.value || '').trim() || 'Estudante do Laboratório';
-      var cfgAtual = Object.assign({}, cfgBase, { nomeAluno: nomeAtual, tema: temaAtual });
+      var cfgAtual = Object.assign({}, cfgBase, { nomeAluno: nomeAtual, tema: temaAtual, codigoValidacao: '' });
       return renderizarCanvas(cfgAtual).then(function (res) {
         var url = res.canvas.toDataURL('image/png');
         previewWrap.innerHTML = '<img src="' + url + '" alt="Pré-visualização do certificado" />';
+        ultimoCodigo = res.config.codigoValidacao || '';
+        if (codigoTxt) codigoTxt.textContent = ultimoCodigo;
         return res;
+      });
+    }
+
+    var btnCopiarCod = document.getElementById('lc-btn-copiar-cod');
+    if (btnCopiarCod) {
+      btnCopiarCod.addEventListener('click', function () {
+        if (!ultimoCodigo) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ultimoCodigo).catch(function () {});
+        }
+        btnCopiarCod.textContent = '✓ Copiado!';
+        setTimeout(function () { btnCopiarCod.textContent = 'Copiar código'; }, 1800);
       });
     }
 

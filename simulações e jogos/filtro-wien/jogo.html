@@ -150,10 +150,10 @@ body::after {
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 90;
+  z-index: 100;
   background: var(--bg-topbar);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--borda);
 }
 .topbar__inner {
@@ -164,7 +164,7 @@ body::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 .topbar__marca {
@@ -176,9 +176,9 @@ body::after {
   min-width: 0;
 }
 .topbar__icone {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   border: 1px solid var(--borda-forte);
@@ -187,8 +187,8 @@ body::after {
   flex-shrink: 0;
 }
 .topbar__icone img {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   display: block;
 }
@@ -491,11 +491,15 @@ footer {
         <span>Reiniciar</span>
       </button>
 
-      <a class="btn-top" href="../../experimentos.html?id=filtro-wien-carga-especifica">
+      <a class="btn-top" href="../../mapa-mundos.html">
         <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M19 12H5"/>
           <path d="M12 19l-7-7 7-7"/>
         </svg>
+        <span>Mapa de Mundos</span>
+      </a>
+
+      <a class="btn-top" href="../../experimentos.html?id=filtro-wien-carga-especifica">
         <span>Voltar à teoria</span>
       </a>
 

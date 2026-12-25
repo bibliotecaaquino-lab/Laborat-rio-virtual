@@ -414,11 +414,11 @@
         overscroll-behavior: none !important;
       }
 
-      /* Backdrop e Modal da Missão Guiada (Simulações) */
+      /* Backdrop e Modal da Missão Guiada (Padronizado com o Tour do Index) */
       .pf-tour-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(8, 12, 18, 0.72);
+        background: rgba(4, 8, 18, 0.74);
         z-index: 1000;
         display: none;
         backdrop-filter: blur(2px);
@@ -432,7 +432,10 @@
         position: relative !important;
         z-index: 1002 !important;
         background: var(--bg-card, #141b26) !important;
-        box-shadow: 0 0 0 2px var(--accent, #6cb4ee), 0 0 0 5px var(--accent-soft, rgba(108, 180, 238, 0.14)) !important;
+        box-shadow: 0 0 0 2px rgba(56, 242, 212, 0.88), 0 0 28px rgba(56, 242, 212, 0.42) !important;
+      }
+      [data-tema="claro"] .pf-tour-destaque {
+        box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.85), 0 0 24px rgba(15, 118, 110, 0.30) !important;
       }
       button.pf-tour-destaque.primario {
         background: var(--btn-pri-bg, #f1efe9) !important;
@@ -448,34 +451,45 @@
       }
       canvas.pf-tour-destaque {
         background: #070c14 !important;
-        box-shadow: 0 0 0 2px var(--ouro, #e5a93c), 0 0 0 5px var(--ouro-soft, rgba(229, 169, 60, 0.16)) !important;
+        box-shadow: 0 0 0 2px rgba(56, 242, 212, 0.88), 0 0 28px rgba(56, 242, 212, 0.42) !important;
       }
 
       .pf-tour-popup {
         position: fixed;
         z-index: 1010;
-        width: min(448px, calc(100vw - 28px));
-        background: var(--bg-card, #141b26);
-        border: 1px solid var(--borda-forte, rgba(226, 232, 240, 0.18));
-        border-radius: 16px;
-        padding: 18px 20px;
-        box-shadow: var(--sombra-modal, 0 24px 60px rgba(0, 0, 0, 0.62));
+        width: min(450px, calc(100vw - 28px));
+        max-height: calc(100vh - 28px);
+        overflow-y: auto;
+        background: linear-gradient(165deg, #0f172a 0%, #0b1324 100%);
+        color: #f8fafc;
+        border: 1px solid rgba(56, 242, 212, 0.45);
+        border-radius: 20px;
+        padding: 22px 22px 18px;
+        box-shadow: 0 26px 64px -16px rgba(0, 0, 0, 0.85), 0 0 36px rgba(56, 242, 212, 0.16);
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
         display: none;
         flex-direction: column;
-        gap: 13px;
-        transition: top 0.25s ease, left 0.25s ease, transform 0.25s ease;
+        gap: 0;
+        transition: top 0.32s cubic-bezier(0.22, 1, 0.36, 1), left 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s ease;
+      }
+      [data-tema="claro"] .pf-tour-popup {
+        background: linear-gradient(165deg, #ffffff 0%, #f1f5f9 100%);
+        color: #0f172a;
+        border-color: rgba(15, 118, 110, 0.38);
+        box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.30);
       }
       .pf-tour-popup.ativo { display: flex; }
 
       .pf-tour-popup.pos-centro {
         top: 50%;
         left: 50%;
+        width: min(510px, calc(100vw - 28px));
         transform: translate(-50%, -50%);
       }
       .pf-tour-popup.pos-esquerda {
         top: 96px;
         left: 24px;
-        width: min(365px, calc(100vw - 28px));
+        width: min(380px, calc(100vw - 28px));
         transform: none;
       }
       .pf-tour-popup.pos-direita {
@@ -488,119 +502,187 @@
         top: auto;
         bottom: 18px;
         left: 50%;
-        width: min(560px, calc(100vw - 28px));
+        width: min(520px, calc(100vw - 28px));
         max-height: calc(100vh - 28px);
         overflow-y: auto;
         transform: translateX(-50%);
       }
 
-      .pf-tour-cab {
+      .pf-tour-topo {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
+        margin-bottom: 12px;
       }
-      .pf-tour-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
+      .pf-tour-passo {
+        font-family: 'JetBrains Mono', Consolas, monospace;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #38f2d4;
         padding: 3px 10px;
         border-radius: 999px;
-        background: var(--ouro-soft, rgba(229, 169, 60, 0.12));
-        border: 1px solid var(--ouro-borda, rgba(229, 169, 60, 0.34));
-        color: var(--ouro, #e5a93c);
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 0.68rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
+        background: rgba(56, 242, 212, 0.12);
+        border: 1px solid rgba(56, 242, 212, 0.32);
       }
-      .pf-tour-contador {
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 0.72rem;
-        color: var(--muted, #7c889b);
-        background: var(--bg-item, rgba(12, 16, 23, 0.55));
-        border: 1px solid var(--borda, rgba(226, 232, 240, 0.09));
-        padding: 2px 8px;
-        border-radius: 6px;
+      [data-tema="claro"] .pf-tour-passo {
+        color: #0f766e;
+        background: rgba(15, 118, 110, 0.10);
+        border-color: rgba(15, 118, 110, 0.28);
+      }
+      .pf-btn-pular {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-family: inherit;
+        font-size: 0.77rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 4px 6px;
+        border-radius: 8px;
+        transition: color 0.15s ease, background 0.15s ease;
+      }
+      .pf-btn-pular:hover {
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.07);
+      }
+      [data-tema="claro"] .pf-btn-pular { color: #475569; }
+      [data-tema="claro"] .pf-btn-pular:hover {
+        color: #0f172a;
+        background: rgba(15, 23, 42, 0.06);
       }
 
-      .pf-tour-prog-trilha {
-        width: 100%;
-        height: 5px;
-        border-radius: 999px;
-        background: var(--borda, rgba(226, 232, 240, 0.09));
+      .pf-tour-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 10px;
+      }
+      .pf-tour-popup .pf-tour-av {
+        width: 70px;
+        height: 70px;
+        flex-shrink: 0;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle at 50% 35%, rgba(56, 242, 212, 0.20), rgba(15, 23, 42, 0.55));
+        border: 1px solid rgba(56, 242, 212, 0.35);
         overflow: hidden;
       }
-      .pf-tour-prog-fill {
-        height: 100%;
-        width: 0%;
-        background: var(--accent, #6cb4ee);
-        transition: width 0.25s ease;
+      [data-tema="claro"] .pf-tour-popup .pf-tour-av {
+        background: radial-gradient(circle at 50% 35%, rgba(15, 118, 110, 0.14), rgba(226, 232, 240, 0.65));
+        border-color: rgba(15, 118, 110, 0.30);
       }
+      .pf-tour-head-txt { min-width: 0; }
+      .pf-tour-eyebrow {
+        font-family: 'JetBrains Mono', Consolas, monospace;
+        font-size: 0.68rem;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #e5a93c;
+        font-weight: 700;
+      }
+      [data-tema="claro"] .pf-tour-eyebrow { color: #9a6508; }
+      .pf-tour-titulo {
+        margin: 2px 0 0;
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 1.34rem;
+        line-height: 1.18;
+        font-weight: 600;
+        color: inherit;
+      }
+      .pf-tour-titulo:empty { display: none; }
+
+      .pf-tour-texto {
+        margin: 0 0 14px;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-size: 0.89rem;
+        line-height: 1.58;
+        color: #cbd5e1;
+      }
+      [data-tema="claro"] .pf-tour-texto { color: #334155; }
+      .pf-tour-texto strong { color: #f8fafc; }
+      [data-tema="claro"] .pf-tour-texto strong { color: #0f172a; }
+
+      .pf-tour-dots {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .pf-tour-dots.compacto { gap: 5px; }
+      .pf-tour-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.32);
+        transition: width 0.2s ease, background 0.2s ease;
+      }
+      .pf-tour-dots.compacto .pf-tour-dot { width: 6px; height: 6px; }
+      .pf-tour-dot.ativo {
+        width: 22px;
+        background: linear-gradient(90deg, #38f2d4, #e5a93c);
+      }
+      .pf-tour-dots.compacto .pf-tour-dot.ativo { width: 18px; }
+      .pf-tour-dot.feito { background: rgba(56, 242, 212, 0.55); }
+      [data-tema="claro"] .pf-tour-dot.feito { background: rgba(15, 118, 110, 0.55); }
 
       .pf-tour-acoes {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        padding-top: 4px;
-      }
-      .pf-tour-nav {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .pf-btn-pular {
-        background: transparent;
-        border: 1px solid var(--borda-forte, rgba(226, 232, 240, 0.18));
-        color: var(--muted, #7c889b);
-        padding: 7px 11px;
-        border-radius: 8px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: border-color 0.16s, color 0.16s, background-color 0.16s;
-        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      }
-      .pf-btn-pular:hover {
-        border-color: var(--err-borda, rgba(248, 113, 113, 0.32));
-        color: var(--err-txt, #fca5a5);
-        background: var(--err-bg, rgba(239, 68, 68, 0.10));
+        gap: 10px;
+        flex-wrap: wrap;
       }
       .pf-btn-voltar {
-        background: var(--bg-elevado, #121822);
-        border: 1px solid var(--borda-forte, rgba(226, 232, 240, 0.18));
-        color: var(--txt-2, #b6c0cf);
-        padding: 7px 12px;
-        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: transparent;
+        border: 1px solid rgba(226, 232, 240, 0.22);
+        color: inherit;
+        padding: 8px 12px;
+        border-radius: 10px;
         font-size: 0.8rem;
         font-weight: 600;
         cursor: pointer;
-        transition: border-color 0.16s, color 0.16s;
-        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        transition: border-color 0.16s ease, opacity 0.16s ease;
+        font-family: inherit;
       }
-      .pf-btn-voltar:hover:not(:disabled) {
-        border-color: var(--accent, #6cb4ee);
-        color: var(--txt, #f1efe9);
-      }
+      .pf-btn-voltar:hover:not(:disabled) { border-color: #6cb4ee; }
+      [data-tema="claro"] .pf-btn-voltar { border-color: rgba(24, 38, 58, 0.22); }
+      [data-tema="claro"] .pf-btn-voltar:hover:not(:disabled) { border-color: #14539a; }
       .pf-btn-voltar:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
+        visibility: hidden;
+        pointer-events: none;
       }
       .pf-btn-prox {
-        background: var(--btn-pri-bg, #f1efe9);
-        border: 1px solid var(--btn-pri-bg, #f1efe9);
-        color: var(--btn-pri-txt, #0c1017);
-        padding: 7px 14px;
-        border-radius: 8px;
-        font-size: 0.8rem;
-        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-left: auto;
+        background: #6cb4ee;
+        border: 1px solid transparent;
+        color: #07101c;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 0.84rem;
+        font-weight: 700;
         cursor: pointer;
-        transition: opacity 0.16s;
-        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        transition: background 0.16s ease;
+        font-family: inherit;
       }
-      .pf-btn-prox:hover { opacity: 0.9; }
+      .pf-btn-prox:hover { background: #89c6f5; }
+      [data-tema="claro"] .pf-btn-prox {
+        background: #14539a;
+        color: #ffffff;
+      }
+      [data-tema="claro"] .pf-btn-prox:hover { background: #1b66ba; }
 
       @media (max-width: 1020px) {
         .pf-tour-popup.pos-esquerda,
@@ -773,30 +855,22 @@
     popup.setAttribute('aria-labelledby', 'pfTourTitulo');
 
     popup.innerHTML = `
-      <div class="pf-tour-cab">
-        <span class="pf-tour-badge" id="pfTourBadge">Guia · Reconhecimento</span>
-        <span class="pf-tour-contador" id="pfTourContador">1 / 1</span>
+      <div class="pf-tour-topo">
+        <span class="pf-tour-passo" id="pfTourContador">Passo 1 de 1</span>
+        <button class="pf-btn-pular" id="pfBtnPular" type="button">Pular tour ×</button>
       </div>
-      <div class="pf-tour-prog-trilha">
-        <div class="pf-tour-prog-fill" id="pfTourProgFill"></div>
-      </div>
-      <div class="pf-card">
-        <div class="pf-avatar" data-pf-exp="neutro" data-pf-tam="66">${gerarAvatarSVG('neutro', 66)}</div>
-        <div class="pf-corpo">
-          <div class="pf-nome">
-            <span>Prof. Fóton</span>
-            <span class="pf-humor" id="pfTourHumor">Guia</span>
-          </div>
-          <h3 class="pf-titulo" id="pfTourTitulo"></h3>
-          <p class="pf-fala" id="pfTourTexto"></p>
+      <div class="pf-tour-head">
+        <div class="pf-tour-av pf-avatar" data-pf-exp="neutro" data-pf-tam="64">${gerarAvatarSVG('neutro', 64)}</div>
+        <div class="pf-tour-head-txt">
+          <div class="pf-tour-eyebrow" id="pfTourBadge">Roteiro · Guia</div>
+          <h2 class="pf-tour-titulo" id="pfTourTitulo"></h2>
         </div>
       </div>
+      <div class="pf-tour-texto" id="pfTourTexto"></div>
+      <div class="pf-tour-dots" id="pfTourDots" aria-hidden="true"></div>
       <div class="pf-tour-acoes">
-        <button class="pf-btn-pular" id="pfBtnPular" type="button">Pular tudo</button>
-        <div class="pf-tour-nav">
-          <button class="pf-btn-voltar" id="pfBtnVoltar" type="button">← Anterior</button>
-          <button class="pf-btn-prox" id="pfBtnProx" type="button">Próximo →</button>
-        </div>
+        <button class="pf-btn-voltar" id="pfBtnVoltar" type="button">← Voltar</button>
+        <button class="pf-btn-prox" id="pfBtnProx" type="button">Próximo →</button>
       </div>
     `;
 
@@ -857,10 +931,16 @@
     const total = tourEstado.passos.length;
     if (!passo) return;
 
-    document.getElementById('pfTourBadge').textContent = passo.secao || 'Roteiro · Guia';
-    document.getElementById('pfTourContador').textContent = `${tourEstado.indice + 1} / ${total}`;
-    document.getElementById('pfTourProgFill').style.width = `${Math.round(((tourEstado.indice + 1) / total) * 100)}%`;
-    document.getElementById('pfTourHumor').textContent = passo.humor || 'Guia';
+    document.getElementById('pfTourBadge').textContent = passo.secao || passo.humor || 'Roteiro · Guia';
+    document.getElementById('pfTourContador').textContent = `Passo ${tourEstado.indice + 1} de ${total}`;
+    const dotsEl = document.getElementById('pfTourDots');
+    if (dotsEl) {
+      dotsEl.classList.toggle('compacto', total > 12);
+      dotsEl.innerHTML = tourEstado.passos.map((_, i) => {
+        const cls = i === tourEstado.indice ? 'ativo' : (i < tourEstado.indice ? 'feito' : '');
+        return `<span class="pf-tour-dot ${cls}"></span>`;
+      }).join('');
+    }
     document.getElementById('pfTourTitulo').innerHTML = passo.titulo || '';
     document.getElementById('pfTourTexto').innerHTML = passo.texto || passo.fala || '';
 
@@ -868,8 +948,8 @@
     if (tourAvatar) {
       const expPasso = passo.expressao || 'neutro';
       tourAvatar.dataset.pfExp = expPasso;
-      tourAvatar.dataset.pfTam = '66';
-      tourAvatar.innerHTML = gerarAvatarSVG(expPasso, 66);
+      tourAvatar.dataset.pfTam = '64';
+      tourAvatar.innerHTML = gerarAvatarSVG(expPasso, 64);
     }
 
     document.getElementById('pfBtnVoltar').disabled = (tourEstado.indice === 0);
