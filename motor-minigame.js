@@ -742,7 +742,7 @@
       '      <div class="mg-stat-item"><span class="mg-stat-lbl">🏆 Recorde</span><div class="mg-chip" id="mg-chip-rec"><span class="v" id="mg-stat-rec">' + estado.recorde + '</span></div></div>',
       '    </div>',
       '    <div class="mg-cockpit-btns" aria-label="Controles de Tela Cheia">',
-      '      <button type="button" class="mg-cockpit-btn" id="mg-cockpit-fs" title="Entrar ou sair da Tela Cheia (atalho: F)">⛶ Tela Cheia</button>',
+      '      <button type="button" class="mg-cockpit-btn" id="mg-cockpit-fs" title="Entrar ou sair da Tela Cheia (atalho: F11)">⛶ Tela Cheia</button>',
       '    </div>',
       '  </section>',
       '  <div id="mg-foton-slot"></div>',
@@ -772,6 +772,14 @@
       if (!document.fullscreenElement) return;
       requestAnimationFrame(function () {
         setTimeout(function () {
+          if (cfg.id === 'thomson') {
+            try {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (_) {
+              window.scrollTo(0, 0);
+            }
+            return;
+          }
           var alvo = host.querySelector('.mg-root') || $palco;
           if (!alvo) return;
           var rect = alvo.getBoundingClientRect();
@@ -792,6 +800,62 @@
     document.body.classList.toggle('mg-hud-v2', usarLayoutCompacto);
     var feedbackModalTimer = null;
 
+    function atualizarControlesMini() {
+      var $miniTema = $palco ? $palco.querySelector('#mg-btn-tema-mini') : null;
+      if ($miniTema) {
+        var claro = document.documentElement.dataset.tema === 'claro';
+        $miniTema.textContent = claro ? '☾' : '☀';
+        $miniTema.title = claro ? 'Mudar para tema escuro' : 'Mudar para tema claro';
+      }
+      var $miniAudio = $palco ? $palco.querySelector('#mg-btn-audio-mini') : null;
+      if ($miniAudio) {
+        var mudo = false;
+        try {
+          var raw = localStorage.getItem('lab_audio_cfg_v1');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.ativo === false) mudo = true;
+          }
+        } catch (_) {}
+        $miniAudio.textContent = mudo ? '🔇' : '🔊';
+        $miniAudio.title = mudo ? 'Ativar áudio' : 'Silenciar áudio';
+        $miniAudio.classList.toggle('ativo', !mudo);
+      }
+    }
+
+    function conectarControlesMini() {
+      var $miniFs = $palco ? $palco.querySelector('#mg-btn-fs-mini') : null;
+      if ($miniFs) $miniFs.addEventListener('click', alternarTelaCheia);
+      var $miniTema = $palco ? $palco.querySelector('#mg-btn-tema-mini') : null;
+      if ($miniTema) {
+        $miniTema.addEventListener('click', function () {
+          var btnTop = document.getElementById('btnTema');
+          if (btnTop) {
+            btnTop.click();
+          } else {
+            var prox = document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro';
+            document.documentElement.dataset.tema = prox;
+            try { localStorage.setItem('lab-tema', prox); } catch (_) {}
+          }
+          atualizarControlesMini();
+        });
+      }
+      var $miniAudio = $palco ? $palco.querySelector('#mg-btn-audio-mini') : null;
+      if ($miniAudio) {
+        $miniAudio.addEventListener('click', function () {
+          if (global.LabAudio && typeof global.LabAudio.alternarMudo === 'function') {
+            global.LabAudio.alternarMudo();
+          } else {
+            var btnMudoTop = document.getElementById('laHdrMudo');
+            if (btnMudoTop) btnMudoTop.click();
+          }
+          atualizarControlesMini();
+        });
+      }
+      atualizarBotaoTelaCheia();
+      atualizarControlesMini();
+    }
+
     function atualizarBotaoTelaCheia() {
       var ativo = Boolean(document.fullscreenElement);
       document.body.classList.toggle('mg-fullscreen-ativo', ativo);
@@ -802,9 +866,10 @@
       var $miniFs = $palco ? $palco.querySelector('#mg-btn-fs-mini') : null;
       if ($miniFs) {
         $miniFs.textContent = ativo ? '✕' : '⛶';
-        $miniFs.title = ativo ? 'Sair da Tela Cheia (ESC ou F)' : 'Ativar Tela Cheia (atalho: F)';
+        $miniFs.title = ativo ? 'Sair da Tela Cheia (ESC ou F11)' : 'Ativar Tela Cheia (atalho: F11)';
         $miniFs.classList.toggle('ativo', ativo);
       }
+      atualizarControlesMini();
       if (ativo) centralizarTelaCheia();
     }
 
@@ -824,13 +889,21 @@
       } catch (_) {}
     }
 
+    function sairTelaCheia() {
+      try {
+        if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+          var pExit = document.exitFullscreen();
+          if (pExit && typeof pExit.catch === 'function') pExit.catch(function () {});
+        }
+      } catch (_) {}
+    }
+
     function alternarTelaCheia() {
       try {
         if (!document.fullscreenElement) {
           ativarTelaCheia();
-        } else if (typeof document.exitFullscreen === 'function') {
-          var p2 = document.exitFullscreen();
-          if (p2 && typeof p2.catch === 'function') p2.catch(function () {});
+        } else {
+          sairTelaCheia();
         }
       } catch (_) {}
     }
@@ -964,11 +1037,11 @@
         '    <div class="mg-fs-keys">' +
         '      <div class="mg-fs-keybox">' +
         '        <strong>Como sair da Tela Cheia</strong>' +
-        '        Pressione <span class="mg-fs-kbd">ESC</span> no teclado ou clique no ícone <b>✕</b> no topo da fase.' +
+        '        Pressione <span class="mg-fs-kbd">ESC</span> ou <span class="mg-fs-kbd">F11</span> no teclado, ou clique no ícone <b>✕</b> no topo da fase.' +
         '      </div>' +
         '      <div class="mg-fs-keybox">' +
         '        <strong>Como voltar à Tela Cheia</strong>' +
-        '        Pressione <span class="mg-fs-kbd">F</span> no teclado ou clique no ícone <b>⛶</b> no topo da fase.' +
+        '        Pressione <span class="mg-fs-kbd">F11</span> no teclado ou clique no ícone <b>⛶</b> no topo da fase.' +
         '      </div>' +
         '    </div>' +
         '    <div class="mg-fs-actions">' +
@@ -1004,7 +1077,7 @@
       global.__mgCockpitKeyHandler = function (ev) {
         var tag = ev.target && ev.target.tagName ? ev.target.tagName.toUpperCase() : '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
-        if ((ev.key === 'f' || ev.key === 'F') && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        if (ev.key === 'F11' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
           if (document.body.classList.contains('mg-cockpit-ativo')) {
             ev.preventDefault();
             alternarTelaCheia();
@@ -1398,10 +1471,10 @@
         '    </div>' +
         '    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;margin-top:6px">' +
         (isFase
-          ? (isModoLivre
-              ? '      <button type="button" class="mg-btn mg-btn-pri" id="ac-vic-mapa">🧭 Voltar ao Mapa Quântico</button>'
-              : '      <button type="button" class="mg-btn mg-btn-pri" id="ac-vic-prox">▶ Avançar para ' + (proxMundo && proxMundo.titulo ? proxMundo.titulo : 'Próxima Fase') + '</button>' +
-                '      <button type="button" class="mg-btn mg-btn-sec" id="ac-vic-mapa">🧭 Ver Mapa Quântico</button>')
+          ? (proxMundo && opts.onProximaFase
+              ? '      <button type="button" class="mg-btn mg-btn-pri" id="ac-vic-prox">▶ Próxima Fase: ' + (proxMundo.titulo || ('Fase ' + ((opts.proximoIdx || 0) + 1))) + '</button>' +
+                '      <button type="button" class="mg-btn mg-btn-sec" id="ac-vic-mapa">🧭 Ver Mapa Quântico</button>'
+              : '      <button type="button" class="mg-btn mg-btn-pri" id="ac-vic-mapa">🧭 Voltar ao Mapa Quântico</button>')
           : '      <button type="button" class="mg-btn mg-btn-pri" id="ac-vic-cert" style="background:linear-gradient(135deg,#e5a93c,#d49222);color:#141008;border-color:rgba(246,224,168,.55)">🏅 Baixar Certificado (PNG)</button>' +
             '      <button type="button" class="mg-btn mg-btn-sec" id="ac-vic-resumo">📊 Ver Resultado & Insígnia</button>' +
             '      <button type="button" class="mg-btn mg-btn-sec" id="ac-vic-mapa">🧭 Mapa Quântico</button>') +
@@ -1551,13 +1624,14 @@
 
       overlay.querySelector('#mg-contencao-reiniciar').addEventListener('click', function () {
         fecharAlertaContencao();
-        if (estado.rejogarFase) entrarNoMundo(estado.mundoAtualIdx);
+        if (estado.rejogarFase) iniciarMundoAgora(estado.mundoAtualIdx);
         else reiniciarTudo();
       });
       overlay.querySelector('#mg-contencao-resumo').addEventListener('click', function () {
         fecharAlertaContencao();
         if (estado.rejogarFase) {
           estado.rejogarFase = false;
+          sairTelaCheia();
           mostrarMapa();
         } else {
           mostrarFim();
@@ -1918,6 +1992,7 @@
       estado.resultados = {};
       estado.mundosConcluidos = {};
       estado.novasConquistas = [];
+      sairTelaCheia();
       mostrarMapa();
     }
 
@@ -1988,7 +2063,11 @@
           '      <span class="mg-hud__lbl" style="margin-right:4px">Mundo ' + (estado.mundoAtualIdx + 1) + ' · ' + (subIdx + 1) + '/' + mundo.missoes.length + '</span>' +
                  dots +
           '    </div>' +
-          '    <button type="button" class="mg-btn-fs-mini" id="mg-btn-fs-mini" title="Alternar Tela Cheia (atalho: F)" aria-label="Alternar Tela Cheia">⛶</button>' +
+          (cfg.id === 'thomson'
+            ? '    <button type="button" class="mg-btn-fs-mini mg-btn-fs-only" id="mg-btn-tema-mini" title="Alternar Tema Claro/Escuro" aria-label="Alternar Tema">☀</button>' +
+              '    <button type="button" class="mg-btn-fs-mini mg-btn-fs-only" id="mg-btn-audio-mini" title="Silenciar / Ativar Áudio" aria-label="Alternar Áudio">🔊</button>'
+            : '') +
+          '    <button type="button" class="mg-btn-fs-mini" id="mg-btn-fs-mini" title="Alternar Tela Cheia (atalho: F11)" aria-label="Alternar Tela Cheia">⛶</button>' +
           '  </div>' +
           '</div>'
         );
@@ -2105,14 +2184,10 @@
       }
 
       conectarEventosPowerups(m);
-      $palco.querySelector('#mg-btn-mapa').addEventListener('click', function () { mostrarMapa(); });
-      $palco.querySelector('#mg-btn-voltar-rodape').addEventListener('click', function () { mostrarMapa(); });
+      $palco.querySelector('#mg-btn-mapa').addEventListener('click', function () { sairTelaCheia(); mostrarMapa(); });
+      $palco.querySelector('#mg-btn-voltar-rodape').addEventListener('click', function () { sairTelaCheia(); mostrarMapa(); });
       $palco.querySelector('#mg-btn-prox').addEventListener('click', avancarNaTrilha);
-      var $btnFsMiniQuiz = $palco.querySelector('#mg-btn-fs-mini');
-      if ($btnFsMiniQuiz) {
-        $btnFsMiniQuiz.addEventListener('click', alternarTelaCheia);
-        atualizarBotaoTelaCheia();
-      }
+      conectarControlesMini();
 
       $palco.querySelectorAll('.mg-opcao').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -2243,14 +2318,10 @@
       montarArenaParaMissao(m, mundo);
 
       conectarEventosPowerups(m);
-      $palco.querySelector('#mg-btn-mapa').addEventListener('click', function () { mostrarMapa(); });
-      $palco.querySelector('#mg-btn-voltar-rodape').addEventListener('click', function () { mostrarMapa(); });
+      $palco.querySelector('#mg-btn-mapa').addEventListener('click', function () { sairTelaCheia(); mostrarMapa(); });
+      $palco.querySelector('#mg-btn-voltar-rodape').addEventListener('click', function () { sairTelaCheia(); mostrarMapa(); });
       $palco.querySelector('#mg-btn-prox').addEventListener('click', avancarNaTrilha);
-      var $btnFsMiniPrat = $palco.querySelector('#mg-btn-fs-mini');
-      if ($btnFsMiniPrat) {
-        $btnFsMiniPrat.addEventListener('click', alternarTelaCheia);
-        atualizarBotaoTelaCheia();
-      }
+      conectarControlesMini();
 
       var $slot = $palco.querySelector('#mg-pratica-slot');
       var $fb = $palco.querySelector('#mg-feedback');
@@ -2414,15 +2485,20 @@
           estrelasDesempenhoFase: estrelasFase,
           saldoAtual: novoSaldo
         });
+        var proxLivreIdx = idxConcluido + 1;
+        var temProxLivre = proxLivreIdx < cfg.mundos.length;
+        if (!temProxLivre) sairTelaCheia();
         if (infoLivre && global.ArenaCombate) {
           mostrarModalVitoria({
             modo: 'fase',
             modoLivre: true,
             infoArena: infoLivre,
             faseConcluidaIdx: idxConcluido,
+            proximoIdx: temProxLivre ? proxLivreIdx : undefined,
             estrelasFase: estrelasFase,
             estrelasTotal: estrelasBancoFase,
-            onMapa: function () {}
+            onProximaFase: temProxLivre ? function () { iniciarMundoAgora(proxLivreIdx); } : null,
+            onMapa: function () { sairTelaCheia(); }
           });
         }
         return;
@@ -2453,8 +2529,8 @@
             proximoIdx: proximoIdx,
             estrelasFase: estrelasFase,
             ganhouVidaMundo: ganhouVidaMundo,
-            onProximaFase: function () { entrarNoMundo(proximoIdx); },
-            onMapa: function () {}
+            onProximaFase: function () { iniciarMundoAgora(proximoIdx); },
+            onMapa: function () { sairTelaCheia(); }
           });
         }
       } else {
@@ -2468,6 +2544,7 @@
     function mostrarFim() {
       pararTimer();
       limparAnimacoesAtivas();
+      sairTelaCheia();
       ativarModoCockpit(false);
       restaurarFotonTopo();
       estado.tela = 'fim';

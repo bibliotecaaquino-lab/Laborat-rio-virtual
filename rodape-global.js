@@ -227,10 +227,9 @@
     }
 
     if (antigo && antigo.parentNode) {
-      antigo.parentNode.replaceChild(footer, antigo);
-    } else {
-      document.body.appendChild(footer);
+      antigo.parentNode.removeChild(antigo);
     }
+    document.body.appendChild(footer);
   }
 
   if (document.readyState === 'loading') {

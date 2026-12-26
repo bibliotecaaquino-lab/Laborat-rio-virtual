@@ -101,6 +101,9 @@ body {
   color: var(--txt);
   line-height: 1.6;
   min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.2s ease, color 0.2s ease;
   background-image:
@@ -223,10 +226,13 @@ body {
 
 /* ============================ CONTEÚDO ============================ */
 .wrap {
-  max-width: 1220px;
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: min(1480px, 95vw);
   margin: 0 auto;
-  padding: 28px 24px 64px;
+  padding: 24px clamp(16px, 2vw, 28px) 48px;
 }
+.rg-footer { margin-top: auto !important; }
 .mapa-hero {
   display: flex;
   align-items: flex-end;
