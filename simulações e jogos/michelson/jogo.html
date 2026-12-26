@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio do Interferômetro de Michelson — Laboratório Virtual (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<style>
+:root, [data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-item: rgba(12, 16, 23, 0.55);
+  --grade-cor: rgba(255, 255, 255, 0.022);
+  --grade-tam: 64px;
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --accent: #f43f5e;
+  --ouro: #e5a93c;
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+  --accent-soft: rgba(244, 63, 94, 0.13);
+  --accent-borda: rgba(244, 63, 94, 0.36);
+  --ouro-soft: rgba(229, 169, 60, 0.12);
+  --ouro-borda: rgba(229, 169, 60, 0.34);
+  --mag: #c084fc;
+  --mag-soft: rgba(192, 132, 252, 0.11);
+  --mag-borda: rgba(192, 132, 252, 0.34);
+  --ok-bg: rgba(34, 197, 94, 0.09);
+  --ok-borda: rgba(74, 222, 128, 0.32);
+  --ok-txt: #86efac;
+  --err-bg: rgba(239, 68, 68, 0.10);
+  --err-borda: rgba(248, 113, 113, 0.34);
+  --err-txt: #fca5a5;
+  --luz-1: rgba(244, 63, 94, 0.06);
+  --luz-2: rgba(108, 180, 238, 0.045);
+  --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --sombra-modal: 0 24px 60px rgba(0, 0, 0, 0.62);
+}
+
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-item: #f6f4ee;
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --accent: #dc2626;
+  --ouro: #b46918;
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
+  --accent-soft: rgba(220, 38, 38, 0.09);
+  --accent-borda: rgba(220, 38, 38, 0.30);
+  --ouro-soft: rgba(180, 105, 24, 0.09);
+  --ouro-borda: rgba(180, 105, 24, 0.30);
+  --mag: #7e22ce;
+  --mag-soft: rgba(126, 34, 206, 0.07);
+  --mag-borda: rgba(126, 34, 206, 0.28);
+  --ok-bg: rgba(21, 128, 61, 0.08);
+  --ok-borda: rgba(21, 128, 61, 0.28);
+  --ok-txt: #166534;
+  --err-bg: rgba(185, 28, 28, 0.06);
+  --err-borda: rgba(185, 28, 28, 0.28);
+  --err-txt: #991b1b;
+  --luz-1: rgba(220, 38, 38, 0.055);
+  --luz-2: rgba(20, 83, 154, 0.04);
+  --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  --sombra-modal: 0 24px 60px rgba(24, 38, 58, 0.22);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--txt);
+  line-height: 1.55;
+  min-height: 100vh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+    radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+}
+.ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.ico-sm { width: 14px; height: 14px; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  width: 100%; padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+}
+.topbar__marca {
+  display: flex; align-items: center; gap: 11px;
+  text-decoration: none; color: var(--txt); min-width: 0;
+}
+.topbar__icone {
+  width: 32px; height: 32px; border-radius: 8px;
+  display: grid; place-items: center;
+  border: 1px solid var(--borda-forte); background: var(--bg-card); flex-shrink: 0;
+}
+.topbar__icone img { width: 24px; height: 24px; object-fit: contain; display: block; }
+.topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
+.topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); }
+.topbar__inst { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); }
+.topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-top {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 12px; border-radius: 8px;
+  border: 1px solid var(--borda); background: var(--bg-card); color: var(--txt-2);
+  text-decoration: none; font-family: inherit; font-size: 0.8rem; font-weight: 600;
+  cursor: pointer; transition: background-color 0.16s, border-color 0.16s, color 0.16s; white-space: nowrap;
+}
+.btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+.btn-top--destaque { border-color: var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); }
+.btn-top--destaque:hover { border-color: var(--ouro); color: var(--txt); }
+.btn-tema svg { color: var(--ouro); }
+[data-tema="claro"] .btn-tema svg { color: var(--accent); }
+.btn-tema .ico-lua { display: none; }
+.btn-tema .ico-sol { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 14px 24px 48px; }
+footer {
+  margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--borda);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.7rem; color: var(--muted);
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html">
+      <span class="topbar__icone"><img src="../../logo_atomo.png" alt="Logo"></span>
+      <span class="topbar__texto">
+        <span class="topbar__nome">Interferômetro de Michelson · Modo Guiado</span>
+        <span class="topbar__inst">Lab. Virtual de Estrutura da Matéria · FCT Unesp</span>
+      </span>
+    </a>
+
+    <nav class="topbar__acoes" aria-label="Navegação do minigame">
+      <a class="btn-top btn-top--destaque" href="index.html">
+        <span>🔬 Simulador Livre</span>
+      </a>
+
+      <button class="btn-top" id="mg-btn-reiniciar" type="button" title="Reiniciar progresso dos mundos">
+        <span>↺ Reiniciar</span>
+      </button>
+
+      <a class="btn-top" href="../../mapa-mundos.html">
+        <span>← Mapa de Mundos</span>
+      </a>
+
+      <a class="btn-top" href="../../experimentos.html?id=interferometro-michelson">
+        <span>Voltar à teoria</span>
+      </a>
+
+      <button class="btn-top btn-tema" id="btnTema" type="button" aria-label="Alternar tema claro ou escuro" title="Alternar tema claro ou escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Claro</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="minigame-root"></div>
+
+  <footer>
+    <span>Laboratório Virtual de Estrutura da Matéria · Departamento de Física · FCT Unesp</span>
+    <span>Minigame Oficial · Interferômetro de Michelson</span>
+  </footer>
+</main>
+
+<script src="../../banco-estrelas.js"></script>
+<script src="../../sistema-insignias.js"></script>
+<script src="../../foton-visual.js"></script>
+<script src="../../prof-foton.js"></script>
+<script src="../../perfil-aluno.js"></script>
+<script src="../../certificado-assets.js"></script>
+<script src="../../certificado-png.js"></script>
+<script src="../../mapa-quantico.js"></script>
+<script src="../../arena-combate.js"></script>
+<script src="../../motor-minigame.js"></script>
+
+<script>
+(function () {
+  var btn = document.getElementById('btnTema');
+  var txt = document.getElementById('txtTema');
+  function aplicar(t) {
+    document.documentElement.dataset.tema = t;
+    try { localStorage.setItem('lab-tema', t); } catch (e) {}
+    if (txt) txt.textContent = t === 'claro' ? 'Escuro' : 'Claro';
+  }
+  aplicar(document.documentElement.dataset.tema || 'escuro');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      aplicar(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro');
+    });
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      aplicar(e.newValue);
+    }
+  });
+})();
+
+/* =========================================================================
+   CONFIGURAÇÃO GENÉRICA PADRONIZADA — INTERFERÔMETRO DE MICHELSON
+   Estrutura pronta para copiar e colar questões finais (3 Mundos × 3 Missões)
+   ========================================================================= */
+MotorMinigame.iniciar('#minigame-root', {
+  id: 'michelson',
+  titulo: 'Interferômetro de Michelson',
+  subtitulo: 'Explore a divisão de feixe do laser He-Ne, conte franjas de interferência com o micrômetro e determine o comprimento de onda λ.',
+  eyebrow: 'Minigame Oficial · Estrutura da Matéria',
+  temaMapa: 'michelson',
+  vidasIniciais: 3,
+  fotonsIniciais: 1,
+  tempoBonusSeg: 35,
+  bloqueioSequencial: true,
+  insignia: {
+    id: 'arquiteto-da-luz',
+    nome: 'Arquiteto da Luz',
+    icone: '🔴',
+    descricao: 'Dominou o Interferômetro de Michelson, a contagem de franjas e a determinação do comprimento de onda λ.'
+  },
+
+  mundos: [
+    /* =====================================================================
+       MUNDO 1 — CAPANGAS · DIVISOR DE FEIXE & FRANJAS
+       ===================================================================== */
+    {
+      id: 'mundo-1',
+      kicker: 'Mundo 1 · Fundamentos Ópticos',
+      titulo: 'Divisor de Feixe & Franjas',
+      subtitulo: 'Coerência do laser He-Ne, braços ortogonais e condição de interferência',
+      icone: '🔴',
+      cor: 'accent',
+      falaConclusao: 'Excelente começo no Mundo 1! Os capangas ópticos foram calibrados. O portal do <strong>Mundo 2 · Micrômetro & Engrenagem Redutora</strong> está aberto!',
+      missoes: [
+        {
+          id: 'mi_m1_1',
+          tipo: 'quiz',
+          rotuloMapa: '1.1 Divisor de Feixe',
+          tag: 'Mundo 1 · Fundamentos',
+          titulo: 'Qual é a função principal do espelho semitransparente (divisor de feixe a 45°) no Interferômetro de Michelson?',
+          xpBase: 100,
+          falaIntro: 'Primeiro capanga óptico na mira! Observe como o feixe do laser entra no interferômetro e responde com precisão.',
+          opcoes: [
+            'Absorver metade da frequência do laser para mudar sua cor.',
+            'Dividir o feixe coerente incidente em dois feixes que percorrem braços perpendiculares e depois recombiná-los na tela.',
+            'Transformar o feixe de laser em elétrons livres por efeito fotoelétrico.',
+            'Bloquear totalmente a luz refletida pelo espelho móvel.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'O divisor de feixe divide a amplitude (intensidade), não a frequência da luz.',
+            '',
+            'O interferômetro de Michelson é um aparato puramente ondulatório/óptico.',
+            'Ambos os feixes refletidos precisam se recombinar para gerar o padrão de interferência.'
+          ],
+          explicacao: 'O divisor de feixe a $45^\\circ$ separa o feixe coerente do laser em dois caminhos perpendiculares (espelho fixo e espelho móvel) e os recombina rumo ao anteparo, produzindo franjas de interferência.',
+          falaAcerto: 'Disparo certeiro! Sem a divisão e recombinação coerente, não haveria padrão de franjas.',
+          falaErro: 'Pense no papel do espelho semitransparente a 45°: ele cria dois caminhos ópticos a partir de um único laser!'
+        },
+        {
+          id: 'mi_m1_2',
+          tipo: 'quiz',
+          rotuloMapa: '1.2 Caminho Óptico',
+          tag: 'Mundo 1 · Diferença de Caminho',
+          titulo: 'Quando o espelho móvel do interferômetro é deslocado de uma distância $\\Delta d$, qual é a variação total do caminho óptico $\\Delta L$ percorrido pela luz nesse braço?',
+          xpBase: 110,
+          falaIntro: 'Atenção à ida e volta do feixe no braço móvel! Esse fator 2 é clássico na interferometria.',
+          opcoes: [
+            '$\\Delta L = \\Delta d / 2$',
+            '$\\Delta L = \\Delta d$',
+            '$\\Delta L = 2\\,\\Delta d$',
+            '$\\Delta L = 4\\,\\Delta d$'
+          ],
+          correta: 2,
+          motivosErro: [
+            'A luz não percorre metade do deslocamento; ela vai até o espelho e volta.',
+            'Um deslocamento $\\Delta d$ altera tanto a trajetória de ida quanto a de volta.',
+            '',
+            'A reflexão simples no espelho plano introduz fator 2, não 4.'
+          ],
+          explicacao: 'Como o feixe vai até o espelho móvel e retorna ao divisor de feixe, deslocar o espelho de $\\Delta d$ altera o caminho óptico em <b>$\\Delta L = 2\\,\\Delta d$</b>.',
+          falaAcerto: 'Exato! Ida e volta dobra o deslocamento físico: $\\Delta L = 2\\,\\Delta d$.',
+          falaErro: 'Lembre-se de que o raio de luz vai até o espelho móvel e volta pelo mesmo braço!'
+        },
+        {
+          id: 'mi_m1_3',
+          tipo: 'quiz',
+          rotuloMapa: '1.3 Franja Completa',
+          tag: 'Mundo 1 · Contagem de Franjas',
+          titulo: 'Para que o padrão de interferência na tela avance exatamente 1 franja completa (de um máximo ao próximo máximo), de quanto o espelho móvel precisa se deslocar?',
+          xpBase: 120,
+          falaIntro: 'Último capanga do Mundo 1! Relacione $\\Delta L = \\lambda$ com o deslocamento físico $\\Delta d$ do espelho.',
+          opcoes: [
+            '$\\Delta d = \\lambda / 4$',
+            '$\\Delta d = \\lambda / 2$',
+            '$\\Delta d = \\lambda$',
+            '$\\Delta d = 2\\lambda$'
+          ],
+          correta: 1,
+          motivosErro: [
+            '$\\lambda/4$ gera diferença de caminho $\\lambda/2$ (meia franja: máximo vira mínimo).',
+            '',
+            'Um deslocamento de $\\lambda$ gera $\\Delta L = 2\\lambda$, avançando 2 franjas.',
+            'Um deslocamento de $2\\lambda$ avança 4 franjas completas.'
+          ],
+          explicacao: 'Para avançar 1 franja, é preciso $\\Delta L = 2\\,\\Delta d = \\lambda$, logo o espelho móvel desloca-se de <b>$\\Delta d = \\lambda / 2$</b>.',
+          falaAcerto: 'Perfeito! Cada deslocamento de $\\lambda/2$ faz passar exatamente uma franja inteira na tela!',
+          falaErro: 'Use $\\Delta L = 2\\,\\Delta d$ igual a um comprimento de onda $\\lambda$ para encontrar $\\Delta d$!'
+        }
+      ]
+    },
+
+    /* =====================================================================
+       MUNDO 2 — CAPANGAS · MICRÔMETRO & ENGRENAGEM REDUTORA
+       ===================================================================== */
+    {
+      id: 'mundo-2',
+      kicker: 'Mundo 2 · Bancada & Medidas',
+      titulo: 'Micrômetro & Engrenagem Redutora',
+      subtitulo: 'Relação $\\lambda = 2\\Delta d / N$, precisão mecânica e controle de folga',
+      icone: '⚙️',
+      cor: 'ouro',
+      falaConclusao: 'Mundo 2 concluído! Sua precisão interferométrica liberou o portal do <strong>Mundo 3 · Chefe Final</strong>!',
+      missoes: [
+        {
+          id: 'mi_m2_1',
+          tipo: 'quiz',
+          rotuloMapa: '2.1 Fórmula de λ',
+          tag: 'Mundo 2 · Medição Experimental',
+          titulo: 'Ao contar $N$ franjas passando pelo ponto de referência durante um deslocamento $\\Delta d$ do espelho móvel, qual expressão fornece o comprimento de onda $\\lambda$?',
+          xpBase: 120,
+          falaIntro: 'Vamos calibrar a equação experimental que liga a contagem de franjas $N$ ao deslocamento $\\Delta d$!',
+          opcoes: [
+            '$\\lambda = \\dfrac{2\\,\\Delta d}{N}$',
+            '$\\lambda = \\dfrac{\\Delta d}{2N}$',
+            '$\\lambda = \\dfrac{N}{2\\,\\Delta d}$',
+            '$\\lambda = 2\\,N\\,\\Delta d$'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'Esse fator 2 está invertido; lembre que $2\\,\\Delta d = N\\lambda$.',
+            'As unidades ficariam invertidas ($\\text{m}^{-1}$ em vez de metros).',
+            'O comprimento de onda diminui quando cabem mais franjas $N$ no mesmo $\\Delta d$.'
+          ],
+          explicacao: 'Como $2\\,\\Delta d = N\\lambda$, isolando o comprimento de onda obtemos <b>$\\lambda = 2\\,\\Delta d / N$</b>.',
+          falaAcerto: 'Na mosca! Essa é a equação central da determinação de $\\lambda$ no interferômetro.',
+          falaErro: 'Parta de $2\\,\\Delta d = N\\lambda$ e isole $\\lambda$!'
+        },
+        {
+          id: 'mi_m2_2',
+          tipo: 'quiz',
+          rotuloMapa: '2.2 Redução Mecânica',
+          tag: 'Mundo 2 · Engrenagem Redutora',
+          titulo: 'Por que o interferômetro didático utiliza uma engrenagem redutora (ou alavanca redutora) acoplada ao micrômetro do espelho móvel?',
+          xpBase: 120,
+          falaIntro: 'Como medir centenas de nanômetros com um parafuso micrométrico comum? Pense na escala de $\\lambda$!',
+          opcoes: [
+            'Para aumentar a potência luminosa do laser He-Ne.',
+            'Porque $\\lambda$ da luz visível é da ordem de centenas de nanômetros, exigindo deslocamentos muito menores que uma divisão comum do micrômetro.',
+            'Para girar o espelho fixo em alta velocidade angular.',
+            'Para eliminar a necessidade de contar franjas na tela.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'A engrenagem atua apenas no deslocamento mecânico do espelho móvel.',
+            '',
+            'O espelho fixo permanece estacionário durante a medição.',
+            'A contagem de franjas continua indispensável para determinar $\\lambda$.'
+          ],
+          explicacao: 'Como $\\lambda_{\\text{He-Ne}} \\approx 632{,}8\\text{ nm}$, cada franja equivale a $\\approx 0{,}316\\,\\mu\\text{m}$. A redução mecânica permite controlar deslocamentos submicrométricos com suavidade.',
+          falaAcerto: 'Brilhante! Sem a redução mecânica, um mínimo toque no micrômetro faria dezenas de franjas passarem rápido demais.',
+          falaErro: 'Compare a ordem de grandeza do comprimento de onda da luz visível (~0,6 μm) com o passo de um parafuso!'
+        },
+        {
+          id: 'mi_m2_3',
+          tipo: 'quiz',
+          rotuloMapa: '2.3 Folga (Backlash)',
+          tag: 'Mundo 2 · Boas Práticas',
+          titulo: 'Durante a contagem de franjas, por que devemos girar o micrômetro sempre no mesmo sentido antes de iniciar e finalizar a leitura?',
+          xpBase: 130,
+          falaIntro: 'Um detalhe experimental decisivo na bancada real: evite o erro de folga mecânica!',
+          opcoes: [
+            'Para evitar o erro sistemático causado pela folga mecânica (backlash) nas roscas e engrenagens ao inverter o sentido.',
+            'Porque o laser desliga automaticamente se o parafuso girar no sentido anti-horário.',
+            'Porque as franjas só existem quando o espelho se afasta do divisor.',
+            'Para aquecer a placa compensadora de vidro.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'O laser independe do movimento mecânico do micrômetro.',
+            'As franjas se deslocam em ambos os sentidos (para dentro ou para fora).',
+            'O giro do micrômetro não tem função térmica.'
+          ],
+          explicacao: 'Inverter o sentido do parafuso introduz uma zona morta devido à folga mecânica (<i>backlash</i>), fazendo o tambor girar sem deslocar o espelho na mesma proporção.',
+          falaAcerto: 'Perfeito! Manter o giro sempre no mesmo sentido garante medidas limpas e reprodutíveis.',
+          falaErro: 'Pense no que acontece com as roscas de um micrômetro quando você inverte o sentido de rotação!'
+        }
+      ]
+    },
+
+    /* =====================================================================
+       MUNDO 3 — CHEFE FINAL · ESPECTRO DO LASER He-Ne
+       ===================================================================== */
+    {
+      id: 'mundo-3',
+      kicker: 'Mundo 3 · Chefe Final',
+      titulo: 'Espectro do Laser He-Ne',
+      subtitulo: 'Cálculo de $\\lambda$, precisão estatística e placa compensadora',
+      icone: '👑',
+      cor: 'mag',
+      falaConclusao: 'VITÓRIA TOTAL! Você derrotou o Chefe do Interferômetro de Michelson e conquistou a insígnia <strong>Arquiteto da Luz</strong>!',
+      missoes: [
+        {
+          id: 'mi_m3_1',
+          tipo: 'quiz',
+          rotuloMapa: '3.1 Cálculo de λ',
+          tag: 'Mundo 3 · Chefe Final',
+          titulo: 'Em uma medida com laser He-Ne, o espelho móvel desloca-se $\\Delta d = 31{,}64\\,\\mu\\text{m}$ e contam-se exatamente $N = 100$ franjas. Qual é o valor medido de $\\lambda$?',
+          xpBase: 150,
+          falaIntro: 'O Chefe do Interferômetro entrou em cena! Aplique $\\lambda = 2\\Delta d / N$ para atingir o primeiro ponto fraco!',
+          opcoes: [
+            '$316{,}4\\text{ nm}$',
+            '$632{,}8\\text{ nm}$',
+            '$1265{,}6\\text{ nm}$',
+            '$532{,}0\\text{ nm}$'
+          ],
+          correta: 1,
+          motivosErro: [
+            'Você esqueceu o fator 2 do caminho de ida e volta ($\\Delta L = 2\\Delta d$).',
+            '',
+            'Você multiplicou por 4 em vez de 2.',
+            '532 nm corresponde a um laser verde (Nd:YAG dobrado), não ao resultado deste cálculo.'
+          ],
+          explicacao: 'Aplicando $\\lambda = \\dfrac{2\\,\\Delta d}{N} = \\dfrac{2 \\times 31{,}64\\,\\mu\\text{m}}{100} = 0{,}6328\\,\\mu\\text{m} = \\mathbf{632{,}8\\text{ nm}}$ (vermelho característico do laser He-Ne).',
+          falaAcerto: 'Impacto direto no Chefe! $632{,}8\\text{ nm}$ na ponta do lápis!',
+          falaErro: 'Atenção ao fator 2 e à conversão de micrômetros ($1\\,\\mu\\text{m} = 1000\\text{ nm}$)!'
+        },
+        {
+          id: 'mi_m3_2',
+          tipo: 'quiz',
+          rotuloMapa: '3.2 Incerteza Relativa',
+          tag: 'Mundo 3 · Chefe Final',
+          titulo: 'Por que contar $N = 100$ franjas em vez de apenas $N = 10$ franjas reduz a incerteza relativa na determinação de $\\lambda$?',
+          xpBase: 160,
+          falaIntro: 'O Chefe está enfraquecendo! Mostre domínio em tratamento de incertezas experimentais!',
+          opcoes: [
+            'Porque o erro de leitura do micrômetro e o erro de contagem de meia franja ficam divididos por um $N$ dez vezes maior.',
+            'Porque o comprimento de onda do laser aumenta quando contamos mais franjas.',
+            'Porque a velocidade da luz diminui para grandes deslocamentos.',
+            'Porque contar 100 franjas elimina totalmente a necessidade de alinhamento óptico.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            '$\\lambda$ é uma propriedade constante do laser.',
+            'A velocidade da luz no ar permanece constante.',
+            'O alinhamento dos espelhos continua essencial em toda a medição.'
+          ],
+          explicacao: 'A incerteza relativa $\\sigma_\\lambda / \\lambda$ combina $\\sigma_{\\Delta d}/\\Delta d$ e $\\sigma_N/N$. Aumentar $N$ (e consequentemente $\\Delta d$) dilui ambos os erros relativos por um fator $10\\times$.',
+          falaAcerto: 'Golpe crítico! A incerteza relativa cai drasticamente ao acumular mais franjas.',
+          falaErro: 'Compare $\\sigma_N / N$ quando $N = 10$ versus quando $N = 100$!'
+        },
+        {
+          id: 'mi_m3_3',
+          tipo: 'quiz',
+          rotuloMapa: '3.3 Placa Compensadora',
+          tag: 'Mundo 3 · Golpe Final',
+          titulo: 'Em interferômetros de Michelson de alta precisão (especialmente com luz branca), por que se coloca uma placa de vidro compensadora paralela ao divisor de feixe?',
+          xpBase: 180,
+          falaIntro: 'Golpe final contra o Chefe! Explique o papel da placa compensadora nos dois braços ópticos!',
+          opcoes: [
+            'Para igualar o número de travessias no vidro nos dois braços, compensando o atraso óptico e a dispersão do divisor de feixe.',
+            'Para polarizar circularmente o feixe de saída.',
+            'Para transformar as franjas circulares em um único ponto escuro.',
+            'Para duplicar o comprimento de onda do laser antes de atingir o anteparo.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'A placa compensadora é vidro óptico idêntico ao substrato do divisor, não uma lâmina de quarto de onda.',
+            'O objetivo é preservar o contraste e a simetria dos caminhos ópticos.',
+            'Vidro linear não altera a frequência nem duplica o comprimento de onda no ar.'
+          ],
+          explicacao: 'Um dos feixes atravessa o substrato de vidro do divisor três vezes, enquanto o outro atravessa apenas uma vez. A placa compensadora garante que ambos atravessem exatamente a mesma espessura de vidro.',
+          falaAcerto: 'CHEFE DERROTADO! Domínio completo do Interferômetro de Michelson!',
+          falaErro: 'Conte quantas vezes cada feixe passa pelo vidro do divisor de feixe sem a placa compensadora!'
+        }
+      ]
+    }
+  ]
+});
+</script>
+<script src="../../rodape-global.js"></script>
+<script src="../../sistema-audio.js"></script>
+</body>
+</html>

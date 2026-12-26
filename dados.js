@@ -251,7 +251,7 @@ const EXPERIMENTOS = [
     data: "2025",
     autor: "Lab. Estrutura da Matéria",
     simulacao: "simulações e jogos/michelson/index.html",
-    jogo:      "",
+    jogo:      "simulações e jogos/michelson/jogo.html",
     teoria: String.raw`
       <h3>Princípio do Interferômetro de Michelson</h3>
       <p>
@@ -607,7 +607,7 @@ const EXPERIMENTOS = [
     data: "2026",
     autor: "Lab. Estrutura da Matéria",
     simulacao: "simulações e jogos/cubo-de-leslie/index.html",
-    jogo:      "",
+    jogo:      "simulações e jogos/cubo-de-leslie/jogo.html",
     teoria: String.raw`
       <h3>Objetivos do experimento</h3>
       <ul>
@@ -676,7 +676,7 @@ const EXPERIMENTOS = [
     data: "2026",
     autor: "Lab. Estrutura da Matéria",
     simulacao: "simulações e jogos/gota-de-oleo-millikan/index.html",
-    jogo:      "",
+    jogo:      "simulações e jogos/gota-de-oleo-millikan/jogo.html",
     teoria: String.raw`
       <h3>Objetivos do experimento</h3>
       <ul>
@@ -738,7 +738,7 @@ const EXPERIMENTOS = [
     data: "2026",
     autor: "Lab. Estrutura da Matéria",
     simulacao: "simulações e jogos/geiger-muller-radiacao/index.html",
-    jogo:      "",
+    jogo:      "simulações e jogos/geiger-muller-radiacao/jogo.html",
     teoria: String.raw`
       <h3>Objetivos do experimento</h3>
       <ul>

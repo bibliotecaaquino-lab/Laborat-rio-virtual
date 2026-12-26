@@ -502,6 +502,7 @@ footer {
 <script src="../../certificado-assets.js"></script>
 <script src="../../certificado-png.js"></script>
 <script src="../../mapa-quantico.js"></script>
+<script src="../../arena-combate.js"></script>
 <script src="../../motor-minigame.js"></script>
 
 <script>
@@ -522,6 +523,11 @@ footer {
       aplicar(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro');
     });
   }
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      aplicar(e.newValue);
+    }
+  });
 })();
 
 /* =========================================================================
@@ -682,7 +688,7 @@ function montarBulboSimulador(container, cfg) {
     var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     var rect = canvas.getBoundingClientRect();
     var W = Math.max(320, Math.round(rect.width || 900));
-    var H = Math.max(260, Math.round(rect.height || 410));
+    var H = Math.max(210, Math.round(rect.height || 300));
     var tw = Math.round(W * dpr);
     var th = Math.round(H * dpr);
     if (canvas.width !== tw || canvas.height !== th) {

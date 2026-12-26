@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio Geiger-Müller & Radiação — Laboratório Virtual (FCT Unesp)</title>
+<link rel="icon" type="image/png" href="../../logo_atomo.png">
+<link rel="apple-touch-icon" href="../../logo_atomo.png">
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('lab-tema');
+      document.documentElement.dataset.tema = (t === 'claro' || t === 'escuro') ? t : 'escuro';
+    } catch (e) {
+      document.documentElement.dataset.tema = 'escuro';
+    }
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<style>
+:root, [data-tema="escuro"] {
+  --bg: #0c1017;
+  --bg-elevado: #121822;
+  --bg-card: #141b26;
+  --bg-card-hover: #192230;
+  --bg-topbar: rgba(12, 16, 23, 0.86);
+  --bg-item: rgba(12, 16, 23, 0.55);
+  --grade-cor: rgba(255, 255, 255, 0.022);
+  --grade-tam: 64px;
+  --borda: rgba(226, 232, 240, 0.09);
+  --borda-forte: rgba(226, 232, 240, 0.18);
+  --txt: #f1efe9;
+  --txt-2: #b6c0cf;
+  --muted: #7c889b;
+  --accent: #22c55e;
+  --ouro: #e5a93c;
+  --btn-pri-bg: #f1efe9;
+  --btn-pri-txt: #0c1017;
+  --accent-soft: rgba(34, 197, 94, 0.13);
+  --accent-borda: rgba(34, 197, 94, 0.36);
+  --ouro-soft: rgba(229, 169, 60, 0.12);
+  --ouro-borda: rgba(229, 169, 60, 0.34);
+  --mag: #c084fc;
+  --mag-soft: rgba(192, 132, 252, 0.11);
+  --mag-borda: rgba(192, 132, 252, 0.34);
+  --ok-bg: rgba(34, 197, 94, 0.09);
+  --ok-borda: rgba(74, 222, 128, 0.32);
+  --ok-txt: #86efac;
+  --err-bg: rgba(239, 68, 68, 0.10);
+  --err-borda: rgba(248, 113, 113, 0.34);
+  --err-txt: #fca5a5;
+  --luz-1: rgba(34, 197, 94, 0.06);
+  --luz-2: rgba(108, 180, 238, 0.045);
+  --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --sombra-modal: 0 24px 60px rgba(0, 0, 0, 0.62);
+}
+
+[data-tema="claro"] {
+  --bg: #f6f4ee;
+  --bg-elevado: #fbfaf6;
+  --bg-card: #fffdf9;
+  --bg-card-hover: #ffffff;
+  --bg-topbar: rgba(246, 244, 238, 0.88);
+  --bg-item: #f6f4ee;
+  --grade-cor: rgba(20, 50, 90, 0.045);
+  --grade-tam: 48px;
+  --borda: rgba(24, 38, 58, 0.11);
+  --borda-forte: rgba(24, 38, 58, 0.22);
+  --txt: #18202c;
+  --txt-2: #465366;
+  --muted: #6c788b;
+  --accent: #15803d;
+  --ouro: #b46918;
+  --btn-pri-bg: #18202c;
+  --btn-pri-txt: #fffdf9;
+  --accent-soft: rgba(21, 128, 61, 0.09);
+  --accent-borda: rgba(21, 128, 61, 0.30);
+  --ouro-soft: rgba(180, 105, 24, 0.09);
+  --ouro-borda: rgba(180, 105, 24, 0.30);
+  --mag: #7e22ce;
+  --mag-soft: rgba(126, 34, 206, 0.07);
+  --mag-borda: rgba(126, 34, 206, 0.28);
+  --ok-bg: rgba(21, 128, 61, 0.08);
+  --ok-borda: rgba(21, 128, 61, 0.28);
+  --ok-txt: #166534;
+  --err-bg: rgba(185, 28, 28, 0.06);
+  --err-borda: rgba(185, 28, 28, 0.28);
+  --err-txt: #991b1b;
+  --luz-1: rgba(21, 128, 61, 0.055);
+  --luz-2: rgba(20, 83, 154, 0.04);
+  --sombra-card: 0 1px 3px rgba(24, 38, 58, 0.06);
+  --sombra-modal: 0 24px 60px rgba(24, 38, 58, 0.22);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--txt);
+  line-height: 1.55;
+  min-height: 100vh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background-image:
+    linear-gradient(to right, var(--grade-cor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grade-cor) 1px, transparent 1px);
+  background-size: var(--grade-tam) var(--grade-tam);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(900px 420px at 14% -6%, var(--luz-1), transparent 70%),
+    radial-gradient(760px 380px at 88% 4%, var(--luz-2), transparent 72%);
+}
+.ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.ico-sm { width: 14px; height: 14px; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg-topbar);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--borda);
+}
+.topbar__inner {
+  width: 100%; padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+}
+.topbar__marca {
+  display: flex; align-items: center; gap: 11px;
+  text-decoration: none; color: var(--txt); min-width: 0;
+}
+.topbar__icone {
+  width: 32px; height: 32px; border-radius: 8px;
+  display: grid; place-items: center;
+  border: 1px solid var(--borda-forte); background: var(--bg-card); flex-shrink: 0;
+}
+.topbar__icone img { width: 24px; height: 24px; object-fit: contain; display: block; }
+.topbar__texto { display: flex; flex-direction: column; line-height: 1.2; }
+.topbar__nome { font-size: 0.88rem; font-weight: 600; color: var(--txt); }
+.topbar__inst { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.68rem; color: var(--muted); }
+.topbar__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-top {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 12px; border-radius: 8px;
+  border: 1px solid var(--borda); background: var(--bg-card); color: var(--txt-2);
+  text-decoration: none; font-family: inherit; font-size: 0.8rem; font-weight: 600;
+  cursor: pointer; transition: background-color 0.16s, border-color 0.16s, color 0.16s; white-space: nowrap;
+}
+.btn-top:hover { background: var(--bg-card-hover); border-color: var(--borda-forte); color: var(--txt); }
+.btn-top--destaque { border-color: var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); }
+.btn-top--destaque:hover { border-color: var(--ouro); color: var(--txt); }
+.btn-tema svg { color: var(--ouro); }
+[data-tema="claro"] .btn-tema svg { color: var(--accent); }
+.btn-tema .ico-lua { display: none; }
+.btn-tema .ico-sol { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-lua { display: inline-block; }
+[data-tema="claro"] .btn-tema .ico-sol { display: none; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 14px 24px 48px; }
+footer {
+  margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--borda);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.7rem; color: var(--muted);
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__marca" href="../../index.html">
+      <span class="topbar__icone"><img src="../../logo_atomo.png" alt="Logo"></span>
+      <span class="topbar__texto">
+        <span class="topbar__nome">Tubo Geiger-Müller · Modo Guiado</span>
+        <span class="topbar__inst">Lab. Virtual de Estrutura da Matéria · FCT Unesp</span>
+      </span>
+    </a>
+
+    <nav class="topbar__acoes" aria-label="Navegação do minigame">
+      <a class="btn-top btn-top--destaque" href="index.html">
+        <span>🔬 Simulador Livre</span>
+      </a>
+
+      <button class="btn-top" id="mg-btn-reiniciar" type="button" title="Reiniciar progresso dos mundos">
+        <span>↺ Reiniciar</span>
+      </button>
+
+      <a class="btn-top" href="../../mapa-mundos.html">
+        <span>← Mapa de Mundos</span>
+      </a>
+
+      <a class="btn-top" href="../../experimentos.html?id=geiger-muller-radiacao">
+        <span>Voltar à teoria</span>
+      </a>
+
+      <button class="btn-top btn-tema" id="btnTema" type="button" aria-label="Alternar tema claro ou escuro" title="Alternar tema claro ou escuro">
+        <svg class="ico ico-sm ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="ico ico-sm ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="txtTema">Claro</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="minigame-root"></div>
+
+  <footer>
+    <span>Laboratório Virtual de Estrutura da Matéria · Departamento de Física · FCT Unesp</span>
+    <span>Minigame Oficial · Tubo Geiger-Müller</span>
+  </footer>
+</main>
+
+<script src="../../banco-estrelas.js"></script>
+<script src="../../sistema-insignias.js"></script>
+<script src="../../foton-visual.js"></script>
+<script src="../../prof-foton.js"></script>
+<script src="../../perfil-aluno.js"></script>
+<script src="../../certificado-assets.js"></script>
+<script src="../../certificado-png.js"></script>
+<script src="../../mapa-quantico.js"></script>
+<script src="../../arena-combate.js"></script>
+<script src="../../motor-minigame.js"></script>
+
+<script>
+(function () {
+  var btn = document.getElementById('btnTema');
+  var txt = document.getElementById('txtTema');
+  function aplicar(t) {
+    document.documentElement.dataset.tema = t;
+    try { localStorage.setItem('lab-tema', t); } catch (e) {}
+    if (txt) txt.textContent = t === 'claro' ? 'Escuro' : 'Claro';
+  }
+  aplicar(document.documentElement.dataset.tema || 'escuro');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      aplicar(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro');
+    });
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      aplicar(e.newValue);
+    }
+  });
+})();
+
+/* =========================================================================
+   CONFIGURAÇÃO GENÉRICA PADRONIZADA — TUBO GEIGER-MÜLLER (MANTO RADIOATIVO)
+   Estrutura pronta para copiar e colar questões finais (3 Mundos × 3 Missões)
+   ========================================================================= */
+MotorMinigame.iniciar('#minigame-root', {
+  id: 'geiger-muller-radiacao',
+  titulo: 'Detecção com Tubo Geiger-Müller',
+  subtitulo: 'Analise taxas de pulsos do manto de gás radioativo, desconte a radiação de fundo N₀, teste blindagens de chumbo e mapeie a distribuição angular.',
+  eyebrow: 'Minigame Oficial · Estrutura da Matéria',
+  temaMapa: 'geiger-muller',
+  vidasIniciais: 3,
+  fotonsIniciais: 1,
+  tempoBonusSeg: 35,
+  bloqueioSequencial: true,
+  insignia: {
+    id: 'sentinela-geiger',
+    nome: 'Sentinela Geiger-Müller',
+    icone: '☢️',
+    descricao: 'Dominou a detecção de radiação ionizante, radiação de fundo N₀, blindagem e distribuição angular.'
+  },
+
+  mundos: [
+    /* =====================================================================
+       MUNDO 1 — CAPANGAS · PULSOS & RADIAÇÃO DE FUNDO N₀
+       ===================================================================== */
+    {
+      id: 'mundo-1',
+      kicker: 'Mundo 1 · Contagem & Estatística',
+      titulo: 'Pulsos & Fundo N₀',
+      subtitulo: 'Avalanche de ionização, taxa de contagem e subtração do fundo ambiente',
+      icone: '☢️',
+      cor: 'accent',
+      falaConclusao: 'Excelente começo no Mundo 1! Você calibrou o detector Geiger-Müller. O portal do <strong>Mundo 2 · Blindagem & Diafragmas</strong> está aberto!',
+      missoes: [
+        {
+          id: 'gm_m1_1',
+          tipo: 'quiz',
+          rotuloMapa: '1.1 Tubo Geiger',
+          tag: 'Mundo 1 · Princípio Físico',
+          titulo: 'Como um tubo Geiger-Müller detecta a passagem de uma partícula ou fóton de radiação ionizante?',
+          xpBase: 100,
+          falaIntro: 'Primeiro capanga nuclear! O que acontece dentro do cilindro com gás sob alta tensão?',
+          opcoes: [
+            'A radiação ioniza átomos do gás interno e o forte campo elétrico dispara uma avalanche de elétrons, gerando um pulso elétrico mensurável.',
+            'A radiação derrete um filamento metálico interno.',
+            'A radiação muda a cor de um líquido fluorescente.',
+            'O tubo mede apenas o aumento de temperatura do ar ambiente.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'Não há fusão de filamento; o processo é uma descarga controlada no gás.',
+            'Isso descreveria cintilação visual, não o pulso elétrico de avalanche do tubo Geiger.',
+            'A energia depositada por uma partícula é ínfima para aquecer o ar de forma perceptível.'
+          ],
+          explicacao: 'Ao entrar pela janela do tubo, a radiação cria pares íon-elétron no gás. Acelerados pela alta tensão, os elétrons causam uma <b>avalanche de ionização</b> que produz cada clique/pulso no contador.',
+          falaAcerto: 'Na mosca! Cada clique é uma avalanche de ionização disparada dentro do tubo.',
+          falaErro: 'Pense no que ocorre com um gás sob alta tensão quando uma radiação arranca elétrons de seus átomos!'
+        },
+        {
+          id: 'gm_m1_2',
+          tipo: 'quiz',
+          rotuloMapa: '1.2 Fundo N₀',
+          tag: 'Mundo 1 · Radiação de Fundo',
+          titulo: 'Mesmo sem o manto radioativo na bancada, o contador Geiger-Müller registra pulsos esporádicos ($N_0$). Como devemos tratar essa taxa de fundo $R_0$ ao medir a fonte?',
+          xpBase: 110,
+          falaIntro: 'Raios cósmicos e radioisótopos naturais nunca tiram folga! Como obter a taxa líquida da fonte?',
+          opcoes: [
+            'Somar $R_0$ à taxa medida com a fonte.',
+            'Subtrair a taxa de fundo $R_0$ da taxa total medida ($R_{\\text{fonte}} = R_{\\text{total}} - R_0$).',
+            'Multiplicar a taxa total por $R_0$.',
+            'Ignorar $R_0$, pois a radiação cósmica para quando colocamos a fonte.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'Somar duplicaria a contribuição do ambiente em vez de removê-la.',
+            '',
+            'As contagens de fontes independentes são aditivas, não multiplicativas.',
+            'A radiação de fundo continua presente durante toda a medição.'
+          ],
+          explicacao: 'O contador soma pulsos da fonte e do ambiente. Para isolar a atividade da fonte, subtraímos o fundo: <b>$R_{\\text{líquida}} = R_{\\text{total}} - R_0$</b>.',
+          falaAcerto: 'Correto! Subtrair $R_0$ é passo obrigatório em qualquer medida nuclear.',
+          falaErro: 'Se o detector mede (fonte + ambiente), que operação isola apenas a fonte?'
+        },
+        {
+          id: 'gm_m1_3',
+          tipo: 'quiz',
+          rotuloMapa: '1.3 Natureza Aleatória',
+          tag: 'Mundo 1 · Estatística de Poisson',
+          titulo: 'Por que duas medições consecutivas de 1 minuto da mesma fonte radioativa raramente resultam exatamente no mesmo número de pulsos $N$?',
+          xpBase: 120,
+          falaIntro: 'Último capanga da Fase 1! O decaimento nuclear é determinístico ou probabilístico?',
+          opcoes: [
+            'Porque o decaimento radioativo é um processo quântico aleatório (estatística de Poisson), com flutuação típica $\\sigma_N \\approx \\sqrt{N}$.',
+            'Porque a pilha do contador oscila aleatoriamente a cada segundo.',
+            'Porque o manto de gás perde toda sua radioatividade em 1 minuto.',
+            'Porque o tubo Geiger só conta pulsos em minutos pares.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'Mesmo com eletrônica perfeita, a flutuação estatística $\\sqrt{N}$ continua existindo.',
+            'A meia-vida do tório no manto é de bilhões de anos, então a atividade média é constante no laboratório.',
+            'O tubo conta continuamente em qualquer intervalo.'
+          ],
+          explicacao: 'O decaimento nuclear é intrinsecamente probabilístico e segue a <b>distribuição de Poisson</b>, cuja incerteza estatística natural é $\\sigma_N = \\sqrt{N}$.',
+          falaAcerto: 'Perfeito! Flutuações da ordem de $\\sqrt{N}$ são assinatura direta da mecânica quântica!',
+          falaErro: 'Lembre-se da natureza probabilística do decaimento radioativo!'
+        }
+      ]
+    },
+
+    /* =====================================================================
+       MUNDO 2 — CAPANGAS · BLINDAGEM & DIAFRAGMAS
+       ===================================================================== */
+    {
+      id: 'mundo-2',
+      kicker: 'Mundo 2 · Atenuação & Colimação',
+      titulo: 'Blindagem & Diafragmas',
+      subtitulo: 'Atenuação em chumbo, área útil do diafragma e penetração de α, β e γ',
+      icone: '🛡️',
+      cor: 'ouro',
+      falaConclusao: 'Mundo 2 concluído! Sua blindagem está calibrada para o <strong>Mundo 3 · Chefe Final (Distribuição Angular)</strong>!',
+      missoes: [
+        {
+          id: 'gm_m2_1',
+          tipo: 'quiz',
+          rotuloMapa: '2.1 Blindagem de Chumbo',
+          tag: 'Mundo 2 · Atenuação',
+          titulo: 'Por que o chumbo (Pb) é amplamente utilizado em placas e colimadores para blindar radiação ionizante no laboratório?',
+          xpBase: 120,
+          falaIntro: 'O que torna o chumbo tão eficiente na atenuação de raios gama e partículas beta?',
+          opcoes: [
+            'Por possuir alto número atômico ($Z = 82$) e elevada densidade, aumentando drasticamente a probabilidade de interação e absorção da radiação.',
+            'Por ser um material transparente aos raios gama.',
+            'Por ser o metal mais leve da tabela periódica.',
+            'Por gerar um campo magnético intenso que repele fótons.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'Ele é justamente um forte atenuador, não transparente.',
+            'O chumbo é muito denso ($11{,}3\\text{ g/cm}^3$).',
+            'Fótons gama não têm carga elétrica e não são desviados por campos magnéticos.'
+          ],
+          explicacao: 'O alto número atômico $Z = 82$ (muitos elétrons por átomo) e a alta densidade do chumbo maximizam a absorção fotoelétrica, o espalhamento Compton e o freamento de partículas carregadas.',
+          falaAcerto: 'Na mosca! Alta densidade + alto $Z$ fazem do chumbo o escudo clássico da física nuclear.',
+          falaErro: 'Pense no número atômico $Z$ e na densidade do chumbo!'
+        },
+        {
+          id: 'gm_m2_2',
+          tipo: 'quiz',
+          rotuloMapa: '2.2 Área do Diafragma',
+          tag: 'Mundo 2 · Colimação',
+          titulo: 'Ao substituir um diafragma circular de chumbo por outro com o DOBRO do diâmetro ($D_2 = 2D_1$), o que se espera que ocorra aproximadamente com a taxa líquida de pulsos colimados?',
+          xpBase: 120,
+          falaIntro: 'Cuidado com a geometria do círculo: dobrar o diâmetro dobra a área ou quadruplica?',
+          opcoes: [
+            'A taxa permanece inalterada.',
+            'A taxa dobra ($2\\times$).',
+            'A taxa aproximadamente quadruplica ($4\\times$), pois é proporcional à área $A = \\pi D^2 / 4$.',
+            'A taxa cai pela metade.'
+          ],
+          correta: 2,
+          motivosErro: [
+            'Uma abertura maior deixa passar mais radiação rumo ao detector.',
+            'A área do círculo cresce com o quadrado do diâmetro, não linearmente.',
+            '',
+            'Aumentar a abertura aumenta a taxa de contagem.'
+          ],
+          explicacao: 'A quantidade de radiação que atravessa o diafragma é proporcional à sua <b>área aberta $A = \\pi D^2/4$</b>. Dobrar $D$ multiplica a área (e a taxa líquida) por $2^2 = \\mathbf{4}$.',
+          falaAcerto: 'Brilhante! Área cresce com $D^2$, logo dobrar o diâmetro quadruplica a taxa colimada!',
+          falaErro: 'Calcule como muda a área $A = \\pi r^2$ de um círculo quando o diâmetro dobra!'
+        },
+        {
+          id: 'gm_m2_3',
+          tipo: 'quiz',
+          rotuloMapa: '2.3 Poder de Penetração',
+          tag: 'Mundo 2 · α, β e γ',
+          titulo: 'Ordenando as radiações nucleares alfa ($\\alpha$), beta ($\\beta$) e gama ($\\gamma$) do MENOR para o MAIOR poder de penetração na matéria, qual sequência está correta?',
+          xpBase: 130,
+          falaIntro: 'Compare uma folha de papel, uma lâmina de alumínio e um bloco de chumbo!',
+          opcoes: [
+            '$\\gamma < \\beta < \\alpha$',
+            '$\\alpha < \\beta < \\gamma$',
+            '$\\beta < \\alpha < \\gamma$',
+            '$\\alpha < \\gamma < \\beta$'
+          ],
+          correta: 1,
+          motivosErro: [
+            'Essa ordem está invertida!',
+            '',
+            'Partículas $\\alpha$ (núcleos de hélio) são muito mais pesadas e ionizantes, sendo barradas antes das $\\beta$.',
+            'Raios $\\gamma$ (fótons de alta energia) são os mais penetrantes dos três.'
+          ],
+          explicacao: 'Partículas $\\alpha$ são barradas por papel ou poucos cm de ar; partículas $\\beta$ exigem milímetros de alumínio/plástico; raios $\\gamma$ exigem espessuras consideráveis de chumbo ou concreto: <b>$\\alpha < \\beta < \\gamma$</b>.',
+          falaAcerto: 'Perfeito! $\\alpha < \\beta < \\gamma$ em poder de penetração.',
+          falaErro: 'Lembre qual delas é barrada até por uma folha de papel e qual exige chumbo!'
+        }
+      ]
+    },
+
+    /* =====================================================================
+       MUNDO 3 — CHEFE FINAL · DISTRIBUIÇÃO ANGULAR
+       ===================================================================== */
+    {
+      id: 'mundo-3',
+      kicker: 'Mundo 3 · Chefe Final',
+      titulo: 'Distribuição Angular',
+      subtitulo: 'Isotropia da emissão, lei do inverso do quadrado e contagem líquida',
+      icone: '👑',
+      cor: 'mag',
+      falaConclusao: 'VITÓRIA TOTAL! Você derrotou o Chefe da Física Nuclear e conquistou a insígnia <strong>Sentinela Geiger-Müller</strong>!',
+      missoes: [
+        {
+          id: 'gm_m3_1',
+          tipo: 'quiz',
+          rotuloMapa: '3.1 Emissão Isotrópica',
+          tag: 'Mundo 3 · Chefe Final',
+          titulo: 'Para uma fonte radioativa pontual sem blindagem, como se distribui a emissão de radiação nas diferentes direções do espaço?',
+          xpBase: 150,
+          falaIntro: 'O Chefe Nuclear entrou na arena! Existe direção privilegiada no decaimento espontâneo de um núcleo não polarizado?',
+          opcoes: [
+            'De forma isotrópica (igual em todas as direções, com mesma probabilidade por ângulo sólido).',
+            'Apenas na direção vertical para baixo devido à gravidade.',
+            'Apenas em um feixe fino tipo laser.',
+            'Somente no plano horizontal.'
+          ],
+          correta: 0,
+          motivosErro: [
+            '',
+            'A força nuclear independe da gravidade terrestre.',
+            'Fontes radioativas comuns emitem em $4\\pi$ esferorradianos, não como lasers.',
+            'A simetria da emissão é esférica em 3D.'
+          ],
+          explicacao: 'Um conjunto de núcleos radioativos orientados aleatoriamente emite de forma <b>isotrópica</b> em todas as direções ($4\\pi\\text{ sr}$). Qualquer variação angular observada vem da geometria da fonte ou de absorvedores.',
+          falaAcerto: 'Impacto direto no Chefe! A emissão radioativa espontânea é isotrópica!',
+          falaErro: 'Núcleos aleatórios não têm "frente" nem "costas": como eles emitem no espaço 3D?'
+        },
+        {
+          id: 'gm_m3_2',
+          tipo: 'quiz',
+          rotuloMapa: '3.2 Inverso do Quadrado',
+          tag: 'Mundo 3 · Chefe Final',
+          titulo: 'Se dobrarmos a distância entre uma fonte radioativa pontual e a janela do tubo Geiger-Müller (desprezando absorção no ar), o que ocorre com a taxa líquida de contagem?',
+          xpBase: 160,
+          falaIntro: 'A radiação se espalha sobre uma esfera de área $4\\pi r^2$! Calcule o fator de redução!',
+          opcoes: [
+            'Cai pela metade.',
+            'Cai para um quarto ($1/4$) do valor inicial.',
+            'Permanece constante.',
+            'Aumenta quatro vezes.'
+          ],
+          correta: 1,
+          motivosErro: [
+            'A intensidade cai com $1/r^2$, não com $1/r$.',
+            '',
+            'Quanto mais longe, menor o ângulo sólido subtendido pela janela do tubo.',
+            'Afastar-se da fonte reduz a exposição — princípio básico da radioproteção!'
+          ],
+          explicacao: 'Pela lei do inverso do quadrado da distância ($I \\propto 1/r^2$), dobrar a distância reduz a taxa líquida para <b>$1/2^2 = 1/4$</b>.',
+          falaAcerto: 'Golpe crítico! Distância é uma das principais regras da radioproteção ($1/r^2$)!',
+          falaErro: 'Como varia a área de uma esfera $4\\pi r^2$ quando o raio $r$ dobra?'
+        },
+        {
+          id: 'gm_m3_3',
+          tipo: 'quiz',
+          rotuloMapa: '3.3 Taxa Líquida',
+          tag: 'Mundo 3 · Golpe Final',
+          titulo: 'Em 2 minutos, o contador registra $N_{\\text{total}} = 460$ pulsos com o manto de gás e $N_0 = 60$ pulsos de radiação de fundo no mesmo intervalo. Qual é a taxa líquida da fonte em pulsos por minuto (cpm)?',
+          xpBase: 180,
+          falaIntro: 'Golpe final contra o Chefe! Subtraia o fundo e divida pelo tempo em minutos!',
+          opcoes: [
+            '$400\\text{ cpm}$',
+            '$200\\text{ cpm}$',
+            '$230\\text{ cpm}$',
+            '$260\\text{ cpm}$'
+          ],
+          correta: 1,
+          motivosErro: [
+            '400 pulsos é o total em 2 minutos; falta dividir por 2 min!',
+            '',
+            '230 cpm é a taxa total sem descontar a radiação de fundo.',
+            'Você somou o fundo em vez de subtrair.'
+          ],
+          explicacao: 'Descontando o fundo: $N_{\\text{líq}} = 460 - 60 = 400$ pulsos em $2\\text{ min}$. Logo, $R_{\\text{líq}} = 400 / 2 = \\mathbf{200\\text{ cpm}}$.',
+          falaAcerto: 'CHEFE DERROTADO! Você dominou o Tubo Geiger-Müller e fechou os 9 Mundos do Laboratório!',
+          falaErro: 'Primeiro faça $N_{\\text{total}} - N_0$ e depois divida pelos 2 minutos!'
+        }
+      ]
+    }
+  ]
+});
+</script>
+<script src="../../rodape-global.js"></script>
+<script src="../../sistema-audio.js"></script>
+</body>
+</html>

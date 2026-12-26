@@ -559,6 +559,7 @@ footer {
 <script src="../../certificado-assets.js"></script>
 <script src="../../certificado-png.js"></script>
 <script src="../../mapa-quantico.js"></script>
+<script src="../../arena-combate.js"></script>
 <script src="../../motor-minigame.js"></script>
 
 <script>
@@ -579,6 +580,11 @@ footer {
       aplicar(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro');
     });
   }
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'lab-tema' && (e.newValue === 'claro' || e.newValue === 'escuro')) {
+      aplicar(e.newValue);
+    }
+  });
 })();
 
 /* =========================================================================

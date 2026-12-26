@@ -144,12 +144,12 @@
       corClara: "#dc2626",
       titulo: "Interferômetro de Michelson",
       descricao: "Simulação interativa com laser He-Ne: observe franjas de interferência na tela, ajuste o micrômetro com engrenagem redutora e determine o comprimento de onda λ.",
-      falaFoton: "O jogo do Interferômetro de Michelson está em preparação, mas o <strong>simulador com laser He-Ne</strong> e o roteiro teórico já estão abertos para você explorar as franjas de interferência sem travar sua jornada!",
+      falaFoton: "Prepare o laser He-Ne! As 3 fases guiadas do <strong>Interferômetro de Michelson</strong> já estão ativas na arena 16-bit, além do simulador livre e do roteiro teórico.",
       tags: ["michelson", "interferometria", "laser"],
       fases: [
-        { id: "mundo03-fase1", codigo: "5-1", titulo: "Slot de Jogo 1 · Em preparação", desc: "Espaço reservado para o primeiro jogo deste mundo.", emblema: "franjas", jogoUrl: null },
-        { id: "mundo03-fase2", codigo: "5-2", titulo: "Slot de Jogo 2 · Em preparação", desc: "Espaço reservado para o segundo jogo deste mundo.", emblema: "engrenagem", jogoUrl: null },
-        { id: "mundo03-fase3", codigo: "5-3", titulo: "Slot de Jogo 3 · Em preparação", desc: "Espaço reservado para o terceiro jogo deste mundo.", emblema: "onda", jogoUrl: null }
+        { id: "mundo03-fase1", codigo: "5-1", titulo: "Divisor de Feixe & Franjas", desc: "Coerência do laser He-Ne, caminho óptico 2Δd e contagem de franjas.", emblema: "franjas", jogoUrl: "simulações e jogos/michelson/jogo.html" },
+        { id: "mundo03-fase2", codigo: "5-2", titulo: "Micrômetro & Engrenagem", desc: "Fórmula λ = 2Δd/N, redução mecânica e controle de folga (backlash).", emblema: "engrenagem", jogoUrl: "simulações e jogos/michelson/jogo.html" },
+        { id: "mundo03-fase3", codigo: "5-3", titulo: "Chefe Final · Espectro He-Ne", desc: "Determinação de λ, incerteza relativa e placa compensadora.", emblema: "onda", jogoUrl: "simulações e jogos/michelson/jogo.html" }
       ]
     },
     {
@@ -193,12 +193,12 @@
       corClara: "#b45309",
       titulo: "Determinação da Carga Elementar pelo Método da Gota de Óleo de Millikan",
       descricao: "Experimento de Millikan em capacitor de placas paralelas: observe gotas de óleo carregadas sob campo elétrico, meça velocidades de queda e subida e verifique a quantização da carga elétrica q = n·e.",
-      falaFoton: "Bem-vindo à <strong>Rodada 3</strong>! Enquanto as fases do jogo de Millikan estão em preparação, você já pode equilibrar gotas de óleo no simulador e verificar a quantização da carga elétrica.",
+      falaFoton: "Bem-vindo à <strong>Rodada 3</strong>! Encare as 3 fases guiadas do <strong>Experimento de Millikan</strong> ou equilibre gotas de óleo no simulador para verificar a quantização da carga elétrica.",
       tags: ["millikan", "gota de óleo", "carga elementar", "quantização"],
       fases: [
-        { id: "mundo07-fase1", codigo: "7-1", titulo: "Slot de Jogo 1 · Método da Flutuação", desc: "Espaço reservado para o primeiro jogo deste mundo: equilíbrio da gota de óleo no campo elétrico e velocidade de queda v₁.", emblema: "gota", jogoUrl: null },
-        { id: "mundo07-fase2", codigo: "7-2", titulo: "Slot de Jogo 2 · Queda e Subida", desc: "Espaço reservado para o segundo jogo deste mundo: medição dos tempos de queda e subida e correção do atrito de Stokes.", emblema: "capacitor", jogoUrl: null },
-        { id: "mundo07-fase3", codigo: "7-3", titulo: "Slot de Jogo 3 · Quantização da Carga", desc: "Espaço reservado para o terceiro jogo deste mundo: distribuição de frequências e determinação da carga elementar e.", emblema: "histograma", jogoUrl: null }
+        { id: "mundo07-fase1", codigo: "7-1", titulo: "Método da Flutuação", desc: "Equilíbrio da gota de óleo no campo elétrico e suspensão estática.", emblema: "gota", jogoUrl: "simulações e jogos/gota-de-oleo-millikan/jogo.html" },
+        { id: "mundo07-fase2", codigo: "7-2", titulo: "Queda, Subida & Stokes", desc: "Velocidade terminal, cálculo do raio da gota e arrasto viscoso de Stokes.", emblema: "capacitor", jogoUrl: "simulações e jogos/gota-de-oleo-millikan/jogo.html" },
+        { id: "mundo07-fase3", codigo: "7-3", titulo: "Chefe Final · Quantização da Carga", desc: "Múltiplos inteiros q = n·e e determinação da carga elementar.", emblema: "histograma", jogoUrl: "simulações e jogos/gota-de-oleo-millikan/jogo.html" }
       ]
     },
     {
@@ -217,12 +217,12 @@
       corClara: "#ea580c",
       titulo: "Confirmando as leis da radiação com o cubo de Leslie",
       descricao: "Estudo comparativo da emissão térmica das quatro superfícies do cubo de Leslie (preta, branca, metálica fosca e metálica polida) com termopilha de Moll para confirmar as leis de Kirchhoff e Stefan-Boltzmann.",
-      falaFoton: "O jogo do Cubo de Leslie está em preparação, mas o simulador interativo já está liberado para você comparar as 4 faces com a termopilha de Moll e confirmar a lei de Kirchhoff.",
+      falaFoton: "Hora de testar o <strong>Cubo de Leslie</strong>! Encare as 3 fases guiadas na arena 16-bit ou abra o simulador para comparar as 4 faces com a termopilha de Moll e confirmar a lei de Kirchhoff.",
       tags: ["cubo de leslie", "kirchhoff", "stefan-boltzmann", "termopilha"],
       fases: [
-        { id: "mundo08-fase1", codigo: "8-1", titulo: "Slot de Jogo 1 · Faces & Emissividade", desc: "Espaço reservado para o primeiro jogo deste mundo: comparação da radiação emitida pelas diferentes faces do cubo.", emblema: "cubo", jogoUrl: null },
-        { id: "mundo08-fase2", codigo: "8-2", titulo: "Slot de Jogo 2 · Termopilha de Moll", desc: "Espaço reservado para o segundo jogo deste mundo: medição da tensão térmica U durante o resfriamento da água.", emblema: "termopilha", jogoUrl: null },
-        { id: "mundo08-fase3", codigo: "8-3", titulo: "Slot de Jogo 3 · Kirchhoff & T⁴", desc: "Espaço reservado para o terceiro jogo deste mundo: ajuste linear U × (T⁴ − T₀⁴) e comportamento de corpos cinzentos.", emblema: "espectro", jogoUrl: null }
+        { id: "mundo08-fase1", codigo: "8-1", titulo: "Faces & Emissividade", desc: "Comparação da radiação emitida pelas quatro faces do cubo à mesma temperatura.", emblema: "cubo", jogoUrl: "simulações e jogos/cubo-de-leslie/jogo.html" },
+        { id: "mundo08-fase2", codigo: "8-2", titulo: "Termopilha de Moll", desc: "Medição da tensão térmica U durante o resfriamento e efeito Seebeck.", emblema: "termopilha", jogoUrl: "simulações e jogos/cubo-de-leslie/jogo.html" },
+        { id: "mundo08-fase3", codigo: "8-3", titulo: "Chefe Final · Kirchhoff & T⁴", desc: "Ajuste linear U × (T⁴ − T₀⁴) e comportamento de corpos cinzentos.", emblema: "espectro", jogoUrl: "simulações e jogos/cubo-de-leslie/jogo.html" }
       ]
     },
     {
@@ -241,12 +241,12 @@
       corClara: "#15803d",
       titulo: "Detecção da radiação emitida por um manto de gás radioativo",
       descricao: "Detecção de radiação ionizante com tubo Geiger-Müller: determine taxas de pulsos em função do tempo, meça a radiação de fundo N₀, teste diafragmas de chumbo e mapeie a distribuição angular.",
-      falaFoton: "Último mundo da <strong>Rodada 3</strong>! Enquanto as fases do desafio de Geiger-Müller ficam prontas, abra o simulador para medir radiação de fundo N₀, testar blindagens e mapear ângulos.",
+      falaFoton: "Último mundo da <strong>Rodada 3</strong>! Encare as 3 fases guiadas de <strong>Geiger-Müller</strong> na arena 16-bit ou abra o simulador para medir radiação de fundo N₀, testar blindagens e mapear ângulos.",
       tags: ["geiger-müller", "radioatividade", "radiação de fundo", "manto de gás"],
       fases: [
-        { id: "mundo09-fase1", codigo: "9-1", titulo: "Slot de Jogo 1 · Pulsos & Fundo N₀", desc: "Espaço reservado para o primeiro jogo deste mundo: contagem de pulsos N × t e distinção da radiação de fundo.", emblema: "geiger", jogoUrl: null },
-        { id: "mundo09-fase2", codigo: "9-2", titulo: "Slot de Jogo 2 · Blindagem & Diafragmas", desc: "Espaço reservado para o segundo jogo deste mundo: atenuação com chumbo e relação entre área do diafragma e taxa de pulsos.", emblema: "diafragma", jogoUrl: null },
-        { id: "mundo09-fase3", codigo: "9-3", titulo: "Slot de Jogo 3 · Distribuição Angular", desc: "Espaço reservado para o terceiro jogo deste mundo: mapeamento da emissão radioativa em diferentes ângulos.", emblema: "angular", jogoUrl: null }
+        { id: "mundo09-fase1", codigo: "9-1", titulo: "Pulsos & Fundo N₀", desc: "Contagem de pulsos N × t, avalanche de ionização e distinção da radiação de fundo.", emblema: "geiger", jogoUrl: "simulações e jogos/geiger-muller-radiacao/jogo.html" },
+        { id: "mundo09-fase2", codigo: "9-2", titulo: "Blindagem & Diafragmas", desc: "Atenuação com chumbo e relação entre área do diafragma e taxa de pulsos.", emblema: "diafragma", jogoUrl: "simulações e jogos/geiger-muller-radiacao/jogo.html" },
+        { id: "mundo09-fase3", codigo: "9-3", titulo: "Chefe Final · Distribuição Angular", desc: "Mapeamento da emissão radioativa, isotropia e lei do inverso do quadrado.", emblema: "angular", jogoUrl: "simulações e jogos/geiger-muller-radiacao/jogo.html" }
       ]
     },
     /* ===================== ATO FINAL · CHEFE FINAL ===================== */

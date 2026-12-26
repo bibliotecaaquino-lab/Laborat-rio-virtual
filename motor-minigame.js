@@ -619,6 +619,9 @@
      ========================================================================= */
   function iniciar(alvo, config) {
     injetarEstilos();
+    if (global.ArenaCombate && typeof global.ArenaCombate.injetarEstilos === 'function') {
+      global.ArenaCombate.injetarEstilos();
+    }
     var host = typeof alvo === 'string' ? document.querySelector(alvo) : alvo;
     if (!host) {
       console.error('[MotorMinigame] Elemento alvo não encontrado:', alvo);
@@ -738,6 +741,9 @@
       '      <div class="mg-stat-item"><span class="mg-stat-lbl mag">⚡ Fótons</span><div class="mg-chip mag" id="mg-chip-fotons"><span class="v" id="mg-stat-fotons">' + estado.fotons + '</span></div></div>',
       '      <div class="mg-stat-item"><span class="mg-stat-lbl">🏆 Recorde</span><div class="mg-chip" id="mg-chip-rec"><span class="v" id="mg-stat-rec">' + estado.recorde + '</span></div></div>',
       '    </div>',
+      '    <div class="mg-cockpit-btns" aria-label="Controles de Tela Cheia">',
+      '      <button type="button" class="mg-cockpit-btn" id="mg-cockpit-fs" title="Entrar ou sair da Tela Cheia (atalho: F)">⛶ Tela Cheia</button>',
+      '    </div>',
       '  </section>',
       '  <div id="mg-foton-slot"></div>',
       '  <section id="mg-palco"></section>',
@@ -758,13 +764,327 @@
     var $chipXp = host.querySelector('#mg-chip-xp');
     var $chipMult = host.querySelector('#mg-chip-mult');
     var $chipFotons = host.querySelector('#mg-chip-fotons');
+    var $cockpitFs = host.querySelector('#mg-cockpit-fs');
     var $fotonSlot = host.querySelector('#mg-foton-slot');
     var $palco = host.querySelector('#mg-palco');
+
+    function centralizarTelaCheia() {
+      if (!document.fullscreenElement) return;
+      requestAnimationFrame(function () {
+        setTimeout(function () {
+          var alvo = host.querySelector('.mg-root') || $palco;
+          if (!alvo) return;
+          var rect = alvo.getBoundingClientRect();
+          var topoAtual = window.pageYOffset || document.documentElement.scrollTop || 0;
+          var centroAlvo = rect.top + topoAtual + (rect.height / 2);
+          var destino = Math.max(0, Math.round(centroAlvo - (window.innerHeight / 2)));
+          try {
+            window.scrollTo({ top: destino, behavior: 'smooth' });
+          } catch (_) {
+            window.scrollTo(0, destino);
+          }
+        }, 90);
+      });
+    }
+
+    var usarLayoutCompacto = true;
+    document.body.dataset.jogo = cfg.id || '';
+    document.body.classList.toggle('mg-hud-v2', usarLayoutCompacto);
+    var feedbackModalTimer = null;
+
+    function atualizarBotaoTelaCheia() {
+      var ativo = Boolean(document.fullscreenElement);
+      document.body.classList.toggle('mg-fullscreen-ativo', ativo);
+      if ($cockpitFs) {
+        $cockpitFs.textContent = ativo ? '✕ Sair Tela Cheia' : '⛶ Tela Cheia';
+        $cockpitFs.classList.toggle('ativo', ativo);
+      }
+      var $miniFs = $palco ? $palco.querySelector('#mg-btn-fs-mini') : null;
+      if ($miniFs) {
+        $miniFs.textContent = ativo ? '✕' : '⛶';
+        $miniFs.title = ativo ? 'Sair da Tela Cheia (ESC ou F)' : 'Ativar Tela Cheia (atalho: F)';
+        $miniFs.classList.toggle('ativo', ativo);
+      }
+      if (ativo) centralizarTelaCheia();
+    }
+
+    function ativarTelaCheia() {
+      try {
+        if (!document.fullscreenElement) {
+          var alvo = document.documentElement;
+          if (alvo && typeof alvo.requestFullscreen === 'function') {
+            var p = alvo.requestFullscreen();
+            if (p && typeof p.then === 'function') {
+              p.then(function () { centralizarTelaCheia(); }).catch(function () {});
+            }
+          }
+        } else {
+          centralizarTelaCheia();
+        }
+      } catch (_) {}
+    }
+
+    function alternarTelaCheia() {
+      try {
+        if (!document.fullscreenElement) {
+          ativarTelaCheia();
+        } else if (typeof document.exitFullscreen === 'function') {
+          var p2 = document.exitFullscreen();
+          if (p2 && typeof p2.catch === 'function') p2.catch(function () {});
+        }
+      } catch (_) {}
+    }
+
+    function ativarModoCockpit(ativo) {
+      var on = Boolean(ativo);
+      document.body.classList.toggle('mg-cockpit-ativo', on);
+      document.body.classList.toggle('mg-layout-v2', on && usarLayoutCompacto);
+      atualizarBotaoTelaCheia();
+    }
+
+    function fecharModalFeedbackFoton(manterBotaoReabrir) {
+      if (feedbackModalTimer) {
+        clearTimeout(feedbackModalTimer);
+        feedbackModalTimer = null;
+      }
+      var el = document.getElementById('mg-feedback-modal');
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      if (!manterBotaoReabrir) {
+        var btnRe = document.getElementById('mg-fb-reabrir-btn');
+        if (btnRe && btnRe.parentNode) btnRe.parentNode.removeChild(btnRe);
+      }
+    }
+
+    function mostrarModalFeedbackFoton(opts) {
+      fecharModalFeedbackFoton(false);
+      opts = opts || {};
+      var tipo = opts.tipo || 'info';
+      var fotonHTML = (global.FotonVisual && typeof global.FotonVisual.renderDoUsuario === 'function')
+        ? global.FotonVisual.renderDoUsuario(opts.expressao || (tipo === 'ok' ? 'empolgado' : 'preocupado'), 54)
+        : '<span style="font-size:1.8rem">⚛️</span>';
+      var txtPri = opts.textoBotaoPrincipal || (opts.podeAvancar ? textoBotaoProximo() : 'Continuar');
+
+      var overlay = document.createElement('div');
+      overlay.id = 'mg-feedback-modal';
+      overlay.className = 'mg-fb-backdrop';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.innerHTML =
+        '<div class="mg-fb-card ' + tipo + '">' +
+        '  <div class="mg-fb-bar" aria-hidden="true"></div>' +
+        '  <div class="mg-fb-inner">' +
+        '    <div class="mg-fb-head">' +
+        '      <div class="mg-fb-avatar">' + fotonHTML + '</div>' +
+        '      <div>' +
+        '        <div class="mg-fb-kicker">📻 Prof. Fóton · ' + (opts.kicker || 'Revisão da Missão') + '</div>' +
+        '        <h3 class="mg-fb-title">' + (opts.titulo || '') + '</h3>' +
+        '      </div>' +
+        '    </div>' +
+        (opts.fala ? '    <p class="mg-fb-fala">' + opts.fala + '</p>' : '') +
+        (opts.corpoHTML ? '    <div class="mg-fb-exp">' + opts.corpoHTML + '</div>' : '') +
+        '    <div class="mg-fb-actions">' +
+        '      <button type="button" class="mg-btn mg-btn-sec" id="mg-fb-olhar">👁 Olhar tela</button>' +
+        '      <button type="button" class="mg-btn mg-btn-pri" id="mg-fb-avancar">' + txtPri + '</button>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>';
+
+      document.body.appendChild(overlay);
+      typesetMath(overlay);
+
+      var btnAvancar = overlay.querySelector('#mg-fb-avancar');
+      var btnOlhar = overlay.querySelector('#mg-fb-olhar');
+      if (btnAvancar) {
+        btnAvancar.addEventListener('click', function () {
+          fecharModalFeedbackFoton(false);
+          if (opts.podeAvancar) avancarNaTrilha();
+        });
+        setTimeout(function () { try { btnAvancar.focus(); } catch (_) {} }, 35);
+      }
+      if (btnOlhar) {
+        btnOlhar.addEventListener('click', function () {
+          fecharModalFeedbackFoton(false);
+          var btnRe = document.createElement('button');
+          btnRe.id = 'mg-fb-reabrir-btn';
+          btnRe.type = 'button';
+          btnRe.className = 'mg-fb-reabrir';
+          btnRe.textContent = opts.podeAvancar ? ('📋 Justificativa · ' + textoBotaoProximo()) : '📋 Ver justificativa do Prof. Fóton';
+          btnRe.addEventListener('click', function () {
+            mostrarModalFeedbackFoton(opts);
+          });
+          document.body.appendChild(btnRe);
+        });
+      }
+    }
+
+    function agendarModalFeedbackFoton(opts) {
+      fecharModalFeedbackFoton(false);
+      var delay = typeof opts.delayMs === 'number' ? opts.delayMs : 1200;
+      feedbackModalTimer = setTimeout(function () {
+        feedbackModalTimer = null;
+        if (estado.tela !== 'jogando') return;
+        if (document.getElementById('mg-contencao-overlay') || document.getElementById('mg-vitoria-overlay')) return;
+        mostrarModalFeedbackFoton(opts);
+      }, delay);
+    }
+
+    function fecharAvisoTelaCheia() {
+      var el = document.getElementById('mg-fs-overlay');
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+
+    function mostrarAvisoTelaCheia(mundo, mIdx, aoConfirmar) {
+      fecharAvisoTelaCheia();
+      if (global.ArenaCombate && typeof global.ArenaCombate.injetarEstilos === 'function') {
+        global.ArenaCombate.injetarEstilos();
+      }
+      var fotonHTML = (global.FotonVisual && typeof global.FotonVisual.renderDoUsuario === 'function')
+        ? global.FotonVisual.renderDoUsuario('empolgado', 56)
+        : '<span style="font-size:2rem">⚛️</span>';
+      var nomeFase = (mundo && mundo.titulo) ? ('Mundo ' + (mIdx + 1) + ' · ' + mundo.titulo) : ('Mundo ' + (mIdx + 1));
+
+      var overlay = document.createElement('div');
+      overlay.id = 'mg-fs-overlay';
+      overlay.className = 'mg-fs-backdrop';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', 'Aviso do Prof. Fóton sobre Tela Cheia');
+      overlay.innerHTML =
+        '<div class="mg-fs-card">' +
+        '  <div class="mg-fs-bar" aria-hidden="true"></div>' +
+        '  <div class="mg-fs-body">' +
+        '    <div class="mg-fs-head">' +
+        '      <div class="mg-fs-avatar">' + fotonHTML + '</div>' +
+        '      <div>' +
+        '        <div class="mg-fs-kicker">📻 Aviso do Prof. Fóton · ' + nomeFase + '</div>' +
+        '        <h2 class="mg-fs-title">Modo Tela Cheia ativado para esta missão</h2>' +
+        '      </div>' +
+        '    </div>' +
+        '    <p class="mg-fs-msg">Para você enxergar a <strong>arena de combate</strong>, o <strong>aparato experimental</strong> e as <strong>alternativas</strong> com mais espaço e conforto, vamos abrir esta fase em <strong>Tela Cheia</strong>. Você pode rolar a página normalmente se precisar.</p>' +
+        '    <div class="mg-fs-keys">' +
+        '      <div class="mg-fs-keybox">' +
+        '        <strong>Como sair da Tela Cheia</strong>' +
+        '        Pressione <span class="mg-fs-kbd">ESC</span> no teclado ou clique no ícone <b>✕</b> no topo da fase.' +
+        '      </div>' +
+        '      <div class="mg-fs-keybox">' +
+        '        <strong>Como voltar à Tela Cheia</strong>' +
+        '        Pressione <span class="mg-fs-kbd">F</span> no teclado ou clique no ícone <b>⛶</b> no topo da fase.' +
+        '      </div>' +
+        '    </div>' +
+        '    <div class="mg-fs-actions">' +
+        '      <button type="button" class="mg-btn mg-btn-sec" id="mg-fs-cancelar">Voltar ao Mapa</button>' +
+        '      <button type="button" class="mg-btn mg-btn-pri" id="mg-fs-iniciar">⛶ Ativar Tela Cheia e Iniciar</button>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>';
+
+      document.body.appendChild(overlay);
+
+      var btnIniciar = overlay.querySelector('#mg-fs-iniciar');
+      var btnCancelar = overlay.querySelector('#mg-fs-cancelar');
+      if (btnIniciar) {
+        btnIniciar.addEventListener('click', function () {
+          fecharAvisoTelaCheia();
+          ativarTelaCheia();
+          if (typeof aoConfirmar === 'function') aoConfirmar();
+        });
+        setTimeout(function () { try { btnIniciar.focus(); } catch (_) {} }, 30);
+      }
+      if (btnCancelar) {
+        btnCancelar.addEventListener('click', function () {
+          fecharAvisoTelaCheia();
+        });
+      }
+    }
+
+    if ($cockpitFs) $cockpitFs.addEventListener('click', alternarTelaCheia);
+    document.addEventListener('fullscreenchange', atualizarBotaoTelaCheia);
+
+    if (!global.__mgCockpitKeyHandler) {
+      global.__mgCockpitKeyHandler = function (ev) {
+        var tag = ev.target && ev.target.tagName ? ev.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
+        if ((ev.key === 'f' || ev.key === 'F') && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+          if (document.body.classList.contains('mg-cockpit-ativo')) {
+            ev.preventDefault();
+            alternarTelaCheia();
+          }
+        } else if (ev.key === 'Escape') {
+          var $fbMod = document.getElementById('mg-feedback-modal');
+          var $fsAviso = document.getElementById('mg-fs-overlay');
+          var $vic = document.getElementById('mg-vitoria-overlay');
+          var $der = document.getElementById('mg-contencao-overlay');
+          if ($fbMod) {
+            fecharModalFeedbackFoton(false);
+          } else if ($fsAviso) {
+            fecharAvisoTelaCheia();
+          } else if ($vic) {
+            fecharModalVitoria();
+          } else if ($der) {
+            fecharAlertaContencao();
+          }
+        }
+      };
+      document.addEventListener('keydown', global.__mgCockpitKeyHandler);
+    }
+
+    function ehMissaoSemTempo(m) {
+      return Boolean(
+        m && (
+          m.tipo === 'pratica' ||
+          m.tipo === 'bancada' ||
+          typeof m.montarPratica === 'function' ||
+          typeof m.montarBancada === 'function'
+        )
+      );
+    }
+
+    function restaurarFotonTopo() {
+      if ($fotonSlot && $palco && $palco.parentNode && $fotonSlot.parentNode !== $palco.parentNode) {
+        $fotonSlot.classList.remove('mg-foton-radio-ativo');
+        $palco.parentNode.insertBefore($fotonSlot, $palco);
+      } else if ($fotonSlot) {
+        $fotonSlot.classList.remove('mg-foton-radio-ativo');
+      }
+    }
+
+    function montarArenaParaMissao(m, mundo) {
+      var $radioHost = $palco.querySelector('#mg-foton-radio-host');
+      if ($radioHost && $fotonSlot) {
+        $fotonSlot.classList.add('mg-foton-radio-ativo');
+        $radioHost.appendChild($fotonSlot);
+      }
+      var $arenaHost = $palco.querySelector('#mg-arena-host');
+      if (!$arenaHost || !global.ArenaCombate || typeof global.ArenaCombate.montar !== 'function') return;
+      var totalNaFase = (mundo && Array.isArray(mundo.missoes) && mundo.missoes.length) ? mundo.missoes.length : 1;
+      var subAtual = typeof estado.subIdx === 'number' ? estado.subIdx : 0;
+      var ehBoss = estado.mundoAtualIdx >= (cfg.mundos.length - 1);
+      var hpMax = ehBoss ? totalNaFase : 1;
+      var hpAtual = ehBoss ? Math.max(1, totalNaFase - subAtual) : 1;
+      var capIdx = (m && typeof m._globalIdx === 'number' ? m._globalIdx : subAtual) % 3;
+      global.ArenaCombate.montar($arenaHost, {
+        jogoId: cfg.temaMapa || cfg.id,
+        modo: ehBoss ? 'boss' : 'capangas',
+        capangaIdx: capIdx,
+        hpMax: hpMax,
+        hpAtual: hpAtual,
+        combo: estado.combo,
+        cargaFoton: estado.cargaFoton
+      });
+    }
 
     function limparAnimacoesAtivas() {
       if (typeof estado.cleanupAtivo === 'function') {
         try { estado.cleanupAtivo(); } catch (_) {}
         estado.cleanupAtivo = null;
+      }
+      fecharModalFeedbackFoton(false);
+      fecharAvisoTelaCheia();
+      fecharModalVitoria();
+      fecharAlertaContencao();
+      if (global.ArenaCombate) {
+        if (typeof global.ArenaCombate.destruir === 'function') global.ArenaCombate.destruir();
+        if (typeof global.ArenaCombate.pararFxVitoria === 'function') global.ArenaCombate.pararFxVitoria();
       }
     }
 
@@ -934,6 +1254,13 @@
       pulsarChip($chipXp);
       if (estado.combo >= 2) pulsarChip($chipMult);
       atualizarHUD();
+      if (global.ArenaCombate && estado.tela === 'jogando') {
+        global.ArenaCombate.ataqueJogador({
+          isSuperCombo: Boolean(ganhouFoton || (estado.combo > 0 && estado.combo % 3 === 0)),
+          combo: estado.combo,
+          cargaFoton: estado.cargaFoton
+        });
+      }
 
       return { total: total, mult: mult, bonusAgilidade: bonusAgilidade, ganhouFoton: ganhouFoton };
     }
@@ -1002,65 +1329,226 @@
       setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 920);
     }
 
+    function fecharModalVitoria() {
+      var el = document.getElementById('mg-vitoria-overlay');
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      if (global.ArenaCombate && typeof global.ArenaCombate.pararFxVitoria === 'function') {
+        global.ArenaCombate.pararFxVitoria();
+      }
+      document.body.style.overflow = '';
+    }
+
+    function mostrarModalVitoria(opts) {
+      fecharModalVitoria();
+      opts = opts || {};
+      var info = opts.infoArena;
+      if (!info || !global.ArenaCombate) return;
+      global.ArenaCombate.injetarEstilos();
+
+      var isFase = opts.modo === 'fase';
+      var t = info.tema;
+      var bossObj = info.boss;
+      var lore = info.lore || { titulo: 'Experimento Dominado!', sub: 'Setor estabilizado com sucesso.' };
+      var mundoConc = isFase ? (cfg.mundos[opts.faseConcluidaIdx] || {}) : (cfg.mundos[cfg.mundos.length - 1] || {});
+      var proxMundo = isFase ? (cfg.mundos[opts.proximoIdx] || {}) : null;
+      var estrelasStr = isFase
+        ? ('★'.repeat(Math.max(1, Math.min(3, opts.estrelasFase || 3))) + '☆'.repeat(Math.max(0, 3 - (opts.estrelasFase || 3))))
+        : ('+' + (opts.estrelasTotal || 0) + ' ★');
+      var fotonHTML = (global.FotonVisual && typeof global.FotonVisual.renderDoUsuario === 'function')
+        ? global.FotonVisual.renderDoUsuario(isFase ? 'empolgado' : 'eureka', 48)
+        : '<span style="font-size:1.8rem">⚛️</span>';
+
+      var isModoLivre = Boolean(opts.modoLivre);
+      var kickerTxt = isFase
+        ? ('⚡ ' + (isModoLivre ? 'MODO LIVRE · ' : 'SETOR ESTABILIZADO · ') + (mundoConc.titulo || ('FASE ' + ((opts.faseConcluidaIdx || 0) + 1))).toUpperCase() + ' · ' + t.nome.toUpperCase())
+        : ('✦ ' + bossObj.mundo.toUpperCase() + ' · CHEFE DOMINADO · ' + t.nome.toUpperCase());
+      var tituloTxt = isFase ? (isModoLivre ? 'FASE CONCLUÍDA NO MODO LIVRE!' : 'INSTRUMENTOS CALIBRADOS!') : lore.titulo.toUpperCase();
+      var resumoHTML = isFase
+        ? (isModoLivre
+            ? ('Você concluiu <strong>' + (mundoConc.titulo || t.nome) + '</strong> no Modo Livre e garantiu <strong>+' + (opts.estrelasTotal || 0) + ' ★</strong> no banco de estrelas!')
+            : ('Os instrumentos de <strong>' + (mundoConc.titulo || t.nome) + '</strong> foram calibrados! ' +
+               (opts.proximoIdx >= cfg.mundos.length - 1
+                 ? ('<strong>' + bossObj.nome + '</strong> aguarda na Fase Final!')
+                 : ('O portal de <strong>' + (proxMundo ? proxMundo.titulo : 'Próxima Fase') + '</strong> acabou de abrir!'))))
+        : ('<strong>' + bossObj.nome + '</strong> foi estabilizado! ' + lore.sub);
+
+      var overlay = document.createElement('div');
+      overlay.id = 'mg-vitoria-overlay';
+      overlay.className = 'ac-victory-backdrop';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', isFase ? 'Vitória de Fase' : 'Vitória de Mundo');
+      overlay.innerHTML =
+        '<canvas id="ac-modal-victory-fx" class="ac-fx-canvas"></canvas>' +
+        '<div class="ac-victory-chamber' + (isFase ? ' modo-fase' : '') + '" style="--ac-accent:' + t.cor + '">' +
+        '  <div class="ac-gold-strip" aria-hidden="true"></div>' +
+        '  <div class="ac-victory-inner">' +
+        '    <div class="ac-victory-kicker">' + kickerTxt + '</div>' +
+        '    <div class="ac-victory-hero">' +
+        '      <div class="ac-victory-foton">' + fotonHTML + '</div>' +
+        '      <div class="ac-victory-emblem"><canvas id="ac-modal-victory-emblem" width="48" height="48"></canvas></div>' +
+        '    </div>' +
+        '    <h2 class="ac-victory-title">' + tituloTxt + '</h2>' +
+        '    <p style="margin:0;font-size:0.88rem;color:#cbd5e1;max-width:520px;line-height:1.48">' + resumoHTML + '</p>' +
+        '    <div class="ac-stats-4">' +
+        '      <div class="ac-stat-box"><span class="ac-stat-lbl">XP Atual</span><span class="ac-stat-val">' + estado.pontos + ' XP</span></div>' +
+        '      <div class="ac-stat-box"><span class="ac-stat-lbl">Núcleos</span><span class="ac-stat-val">' + estado.vidas + ' / ' + estado.maxVidas + (opts.ganhouVidaMundo ? ' (+1)' : '') + '</span></div>' +
+        '      <div class="ac-stat-box"><span class="ac-stat-lbl">Combo Máx.</span><span class="ac-stat-val">' + estado.maxCombo + '×</span></div>' +
+        '      <div class="ac-stat-box"><span class="ac-stat-lbl">Estrelas</span><span class="ac-stat-val">' + estrelasStr + '</span></div>' +
+        '    </div>' +
+        '    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;margin-top:6px">' +
+        (isFase
+          ? (isModoLivre
+              ? '      <button type="button" class="mg-btn mg-btn-pri" id="ac-vic-mapa">🧭 Voltar ao Mapa Quântico</button>'
+              : '      <button type="button" class="mg-btn mg-btn-pri" id="ac-vic-prox">▶ Avançar para ' + (proxMundo && proxMundo.titulo ? proxMundo.titulo : 'Próxima Fase') + '</button>' +
+                '      <button type="button" class="mg-btn mg-btn-sec" id="ac-vic-mapa">🧭 Ver Mapa Quântico</button>')
+          : '      <button type="button" class="mg-btn mg-btn-pri" id="ac-vic-cert" style="background:linear-gradient(135deg,#e5a93c,#d49222);color:#141008;border-color:rgba(246,224,168,.55)">🏅 Baixar Certificado (PNG)</button>' +
+            '      <button type="button" class="mg-btn mg-btn-sec" id="ac-vic-resumo">📊 Ver Resultado & Insígnia</button>' +
+            '      <button type="button" class="mg-btn mg-btn-sec" id="ac-vic-mapa">🧭 Mapa Quântico</button>') +
+        '    </div>' +
+        '  </div>' +
+        '  <div class="ac-gold-strip ac-gold-strip--bot" aria-hidden="true"></div>' +
+        '</div>';
+
+      document.body.style.overflow = 'hidden';
+      document.body.appendChild(overlay);
+
+      var $emb = overlay.querySelector('#ac-modal-victory-emblem');
+      if ($emb) {
+        global.ArenaCombate.desenharEmblema($emb, {
+          isBoss: !isFase,
+          bossId: bossObj.id,
+          capSprite: t.capangas[0] ? t.capangas[0].sprite : undefined,
+          enraged: false
+        });
+      }
+      var $fx = overlay.querySelector('#ac-modal-victory-fx');
+      if ($fx) {
+        global.ArenaCombate.iniciarFxVitoria($fx, t.cor, true);
+      }
+
+      var btnProx = overlay.querySelector('#ac-vic-prox');
+      if (btnProx) btnProx.addEventListener('click', function () { fecharModalVitoria(); if (opts.onProximaFase) opts.onProximaFase(); });
+      var btnCert = overlay.querySelector('#ac-vic-cert');
+      if (btnCert) btnCert.addEventListener('click', function () { fecharModalVitoria(); if (opts.onCertificado) opts.onCertificado(); });
+      var btnResumo = overlay.querySelector('#ac-vic-resumo');
+      if (btnResumo) btnResumo.addEventListener('click', function () { fecharModalVitoria(); if (opts.onVerResumo) opts.onVerResumo(); });
+      var btnMapa = overlay.querySelector('#ac-vic-mapa');
+      if (btnMapa) btnMapa.addEventListener('click', function () { fecharModalVitoria(); if (opts.onMapa) opts.onMapa(); });
+    }
+
     function fecharAlertaContencao() {
       var el = document.getElementById('mg-contencao-overlay');
       if (el && el.parentNode) el.parentNode.removeChild(el);
+      if (global.ArenaCombate && typeof global.ArenaCombate.pararFxDerrota === 'function') {
+        global.ArenaCombate.pararFxDerrota();
+      }
+      document.body.style.overflow = '';
     }
 
     function mostrarAlertaContencao() {
       fecharAlertaContencao();
-      var avatarHTML = (global.ProfFoton && typeof global.ProfFoton.avatarSVG === 'function')
-        ? global.ProfFoton.avatarSVG('preocupado')
-        : '<span style="font-size:3rem">😱</span>';
-      var sireneSVG =
-        '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">' +
-        '  <rect x="8" y="30" width="24" height="6" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>' +
-        '  <path d="M12 30 V18 A8 8 0 0 1 28 18 V30 Z" fill="#ef4444" stroke="#fecaca" stroke-width="1.4"/>' +
-        '  <path d="M16 17 A4 4 0 0 1 20 13" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.85"/>' +
-        '</svg>';
-      var vidroSVG =
-        '<svg class="mg-contencao-vidro" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">' +
-        '  <g fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-        '    <polyline points="0,0 130,95 215,175 185,260 250,330"/>' +
-        '    <polyline points="130,95 245,75 340,118"/>' +
-        '    <polyline points="215,175 315,200 375,185"/>' +
-        '    <polyline points="130,95 85,190 42,275"/>' +
-        '    <polyline points="1200,0 1070,108 985,160 1030,248 960,318"/>' +
-        '    <polyline points="1070,108 945,72 860,110"/>' +
-        '    <polyline points="985,160 885,198"/>' +
-        '    <polyline points="1200,800 1065,690 995,625 1045,540"/>' +
-        '    <polyline points="1065,690 935,725 845,695"/>' +
-        '    <polyline points="0,800 128,700 225,650 280,715"/>' +
-        '    <polyline points="128,700 90,595 145,530"/>' +
+      if (global.ArenaCombate && typeof global.ArenaCombate.injetarEstilos === 'function') {
+        global.ArenaCombate.injetarEstilos();
+      }
+      var infoArena = (global.ArenaCombate && typeof global.ArenaCombate.resolverPorJogo === 'function')
+        ? global.ArenaCombate.resolverPorJogo(cfg.temaMapa || cfg.id)
+        : null;
+      var corTema = (infoArena && infoArena.tema && infoArena.tema.cor) ? infoArena.tema.cor : (cfg.cor || '#f43f5e');
+      var mundoAtual = cfg.mundos[estado.mundoAtualIdx] || cfg.mundos[0] || {};
+      var ehBossAtual = estado.mundoAtualIdx >= (cfg.mundos.length - 1);
+      var bossInfo = (infoArena && infoArena.tema && infoArena.tema.bosses)
+        ? infoArena.tema.bosses[infoArena.bossIdx || 0]
+        : null;
+      var missaoAtualObj = (mundoAtual.missoes && mundoAtual.missoes[estado.subIdx]) ? mundoAtual.missoes[estado.subIdx] : null;
+      var capIdxAtual = (missaoAtualObj && typeof missaoAtualObj._globalIdx === 'number') ? (missaoAtualObj._globalIdx % 3) : (estado.subIdx % 3);
+      var capInfo = (infoArena && infoArena.tema && infoArena.tema.capangas)
+        ? infoArena.tema.capangas[capIdxAtual]
+        : null;
+      var nomeInimigo = ehBossAtual
+        ? (bossInfo ? bossInfo.nome : 'Chefe do Experimento')
+        : (capInfo ? capInfo.nome : 'Anomalia Experimental');
+      var nomeAtaque = capInfo ? capInfo.atkNome : 'Sobrecarga Quântica';
+      var concluidas = Object.keys(estado.resultados).length;
+      var dicaMundo = mundoAtual.dicaDerrota ||
+        (infoArena && infoArena.lore && infoArena.lore.dica) ||
+        ('Revise os parâmetros de ' + (mundoAtual.titulo || cfg.titulo) + ' e use os Fótons (⚡) para filtrar alternativas ou ativar a sonda na bancada.');
+      var fotonTipAvatar = (global.FotonVisual && typeof global.FotonVisual.renderDoUsuario === 'function')
+        ? global.FotonVisual.renderDoUsuario('pensativo', 38)
+        : '<span style="font-size:1.4rem">⚛️</span>';
+
+      var nucleoQuebradoSVG =
+        '<svg class="ac-nuc-svg" viewBox="0 0 80 70" aria-hidden="true">' +
+        '  <g class="ac-nuc-l">' +
+        '    <circle cx="29" cy="34" r="9" fill="#ef4444"/>' +
+        '    <circle cx="21" cy="44" r="7.5" fill="#60a5fa"/>' +
+        '    <circle cx="31" cy="47" r="7" fill="#f97316"/>' +
         '  </g>' +
-        '  <g fill="none" stroke="rgba(248,113,113,0.32)" stroke-width="4" stroke-linecap="round">' +
-        '    <polyline points="0,0 130,95 215,175"/>' +
-        '    <polyline points="1200,0 1070,108 985,160"/>' +
-        '    <polyline points="1200,800 1065,690 995,625"/>' +
+        '  <g class="ac-nuc-r">' +
+        '    <circle cx="51" cy="34" r="9" fill="#f97316"/>' +
+        '    <circle cx="59" cy="44" r="7.5" fill="#93c5fd"/>' +
+        '    <circle cx="49" cy="47" r="7" fill="#ef4444"/>' +
         '  </g>' +
+        '  <polyline points="43,10 36,33 44,39 34,62" fill="none" stroke="#fde047" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
         '</svg>';
+
       var overlay = document.createElement('div');
       overlay.id = 'mg-contencao-overlay';
-      overlay.className = 'mg-contencao-overlay';
+      overlay.className = 'ac-defeat-backdrop';
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
-      overlay.setAttribute('aria-label', 'Alerta de contenção do experimento');
+      overlay.setAttribute('aria-label', 'Contenção rompida');
       overlay.innerHTML =
-        '<div class="mg-contencao-alarme" aria-hidden="true"></div>' +
-        vidroSVG +
-        '<div class="mg-sirene esq" aria-hidden="true"><span class="mg-sirene__halo"></span>' + sireneSVG + '</div>' +
-        '<div class="mg-sirene dir" aria-hidden="true"><span class="mg-sirene__halo"></span>' + sireneSVG + '</div>' +
-        '<div class="mg-contencao-card">' +
-        '  <div class="mg-contencao-badge">🚨 ALERTA DE CONTENÇÃO · 0 / ' + estado.maxVidas + ' NÚCLEOS</div>' +
-        '  <div class="mg-contencao-avatar-wrap">' + avatarHTML + '<span class="mg-panico-marca" aria-hidden="true">!</span></div>' +
-        '  <h2>Ops! O experimento saiu de controle!</h2>' +
-        '  <p>Infelizmente os três núcleos sofreram fissão e o experimento deu errado desta vez! Respire fundo, porque na ciência errar faz parte da descoberta. Vamos recalibrar o laboratório e tentar de novo?</p>' +
-        '  <div class="mg-contencao-acoes">' +
-        '    <button type="button" class="mg-btn mg-btn-pri" id="mg-contencao-reiniciar">' + (estado.rejogarFase ? '↺ Tentar esta Fase de Novo' : '↺ Recalibrar e Tentar de Novo') + '</button>' +
-        '    <button type="button" class="mg-btn mg-btn-sec" id="mg-contencao-resumo">' + (estado.rejogarFase ? '🧭 Voltar ao Mapa Quântico' : '📊 Ver Resumo da Tentativa') + '</button>' +
+        '<canvas id="ac-defeat-fx-canvas" class="ac-fx-canvas"></canvas>' +
+        '<div class="ac-defeat-scanlines" aria-hidden="true"></div>' +
+        '<div class="ac-defeat-chamber" style="--ac-accent:' + corTema + '">' +
+        '  <div class="ac-hazard-strip" aria-hidden="true"></div>' +
+        '  <div class="ac-defeat-inner">' +
+        '    <div class="ac-defeat-kicker">⚠ COLAPSO DE CONTENÇÃO · 0 / ' + estado.maxVidas + ' NÚCLEOS · ' + (infoArena ? infoArena.tema.nome.toUpperCase() : cfg.titulo.toUpperCase()) + ' ⚠</div>' +
+        '    ' + nucleoQuebradoSVG +
+        '    <h2 class="ac-glitch-title" data-text="CONTENÇÃO ROMPIDA">CONTENÇÃO ROMPIDA</h2>' +
+        '    <div class="ac-killer-card">' +
+        '      <canvas id="ac-defeat-emblem" class="ac-killer-canvas" width="48" height="48"></canvas>' +
+        '      <div>' +
+        '        <div style="font-family:\'JetBrains Mono\',monospace;font-size:0.62rem;color:#fca5a5;text-transform:uppercase;letter-spacing:0.08em">' + (ehBossAtual ? 'CHEFE DO EXPERIMENTO' : 'CAPANGA DE FASE') + '</div>' +
+        '        <div style="font-weight:800;font-size:0.96rem;color:#fff1f2;margin-top:2px">' + nomeInimigo + '</div>' +
+        '        <div style="font-size:0.76rem;color:#d6c2c7;margin-top:2px">Abatido por "' + nomeAtaque + '" · ' + (mundoAtual.titulo || cfg.titulo) + '</div>' +
+        '      </div>' +
+        '    </div>' +
+        '    <div class="ac-stats-4">' +
+        '      <div class="ac-stat-box"><span class="ac-stat-lbl">Núcleos</span><span class="ac-stat-val">0 / ' + estado.maxVidas + '</span></div>' +
+        '      <div class="ac-stat-box"><span class="ac-stat-lbl">Missões</span><span class="ac-stat-val">' + concluidas + ' / ' + todasMissoes.length + '</span></div>' +
+        '      <div class="ac-stat-box"><span class="ac-stat-lbl">XP Atual</span><span class="ac-stat-val">' + estado.pontos + ' XP</span></div>' +
+        '      <div class="ac-stat-box"><span class="ac-stat-lbl">⚡ Fótons</span><span class="ac-stat-val">⚡ ' + estado.fotons + '</span></div>' +
+        '    </div>' +
+        '    <div class="ac-foton-tip"><div style="flex-shrink:0">' + fotonTipAvatar + '</div><div><strong>📻 Dica do Prof. Fóton:</strong> ' + dicaMundo + '</div></div>' +
+        '    <div class="mg-contencao-acoes" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;margin-top:4px">' +
+        '      <button type="button" class="mg-btn mg-btn-pri" id="mg-contencao-reiniciar">' + (estado.rejogarFase ? '↺ Tentar esta Fase de Novo' : '↺ Recalibrar e Tentar de Novo') + '</button>' +
+        '      <button type="button" class="mg-btn mg-btn-sec" id="mg-contencao-resumo">' + (estado.rejogarFase ? '🧭 Voltar ao Mapa Quântico' : '📊 Ver Resumo da Tentativa') + '</button>' +
+        '    </div>' +
         '  </div>' +
+        '  <div class="ac-hazard-strip ac-hazard-strip--bot" aria-hidden="true"></div>' +
         '</div>';
+
+      document.body.style.overflow = 'hidden';
       document.body.appendChild(overlay);
+
+      if (global.ArenaCombate) {
+        var $emb = overlay.querySelector('#ac-defeat-emblem');
+        if ($emb && typeof global.ArenaCombate.desenharEmblema === 'function') {
+          global.ArenaCombate.desenharEmblema($emb, {
+            isBoss: ehBossAtual,
+            bossId: bossInfo ? bossInfo.id : undefined,
+            capSprite: capInfo ? capInfo.sprite : undefined,
+            enraged: ehBossAtual
+          });
+        }
+        var $fx = overlay.querySelector('#ac-defeat-fx-canvas');
+        if ($fx && typeof global.ArenaCombate.iniciarFxDerrota === 'function') {
+          global.ArenaCombate.iniciarFxDerrota($fx, corTema);
+        }
+      }
+
       overlay.querySelector('#mg-contencao-reiniciar').addEventListener('click', function () {
         fecharAlertaContencao();
         if (estado.rejogarFase) entrarNoMundo(estado.mundoAtualIdx);
@@ -1102,6 +1590,9 @@
       void $vidasWrap.offsetWidth;
       $vidasWrap.classList.add('dano');
       atualizarHUD();
+      if (global.ArenaCombate && estado.tela === 'jogando') {
+        global.ArenaCombate.ataqueInimigo();
+      }
       dispararEfeitoFissao();
       if (!ehModoDev() && estado.vidas === 0) {
         if (global.LabAudio) global.LabAudio.tocarSFX('gameover');
@@ -1115,6 +1606,7 @@
     function renderizarHTMLPowerups(m) {
       var ehEscolha = m.tipo === 'quiz' || m.tipo === 'previsao';
       var ehPratica = m.tipo === 'pratica' || m.tipo === 'bancada';
+      var semTempo = ehMissaoSemTempo(m);
       return (
         '<div class="mg-powerups" id="mg-powerups">' +
         '  <div class="mg-powerups__lista">' +
@@ -1124,12 +1616,13 @@
           '  <span>🎯 Filtro 50/50</span><span class="mg-pup-custo">⚡1</span>' +
           '</button>' : '') +
         (ehPratica ?
-          '<button type="button" class="mg-pup-btn" id="mg-pup-sonda" title="Ativa guia visual de calibração no tubo e exibe dica">' +
-          '  <span>🔬 Dica + Sonda no Tubo</span><span class="mg-pup-custo">⚡1</span>' +
+          '<button type="button" class="mg-pup-btn" id="mg-pup-sonda" title="Ativa guia visual de calibração no aparato e exibe dica">' +
+          '  <span>🔬 Dica + Sonda</span><span class="mg-pup-custo">⚡1</span>' +
           '</button>' : '') +
-        '    <button type="button" class="mg-pup-btn" id="mg-pup-tempo" title="Congela o bônus de agilidade">' +
-        '      <span>⏳ Congelar Tempo</span><span class="mg-pup-custo">⚡1</span>' +
-        '    </button>' +
+        (!semTempo ?
+          '    <button type="button" class="mg-pup-btn" id="mg-pup-tempo" title="Congela o bônus de agilidade">' +
+          '      <span>⏳ Congelar Tempo</span><span class="mg-pup-custo">⚡1</span>' +
+          '    </button>' : '') +
         '    <button type="button" class="mg-pup-btn" id="mg-pup-pular" title="Pula esta missão sem perder vida e mantendo o combo">' +
         '      <span>⏭ Pular Missão</span><span class="mg-pup-custo">⚡2</span>' +
         '    </button>' +
@@ -1137,10 +1630,12 @@
           ? '    <button type="button" class="mg-pup-btn" id="mg-pup-gabarito" style="border-color:rgba(251,191,36,.65);color:#fbbf24;background:rgba(251,191,36,.12)" title="Modo Desenvolvedor: mostra a resposta certa e todas as justificativas"><span>👁 Gabarito</span><span class="mg-pup-custo" style="color:#fbbf24">DEV</span></button>'
           : '') +
         '  </div>' +
-        '  <div class="mg-timer-wrap" title="Acerte antes da barra acabar para ganhar 50 XP extras de agilidade">' +
-        '    <span id="mg-timer-txt">⏱ ' + cfg.tempoBonusSeg + 's</span>' +
-        '    <div class="mg-timer-bar"><div class="mg-timer-fill" id="mg-timer-fill"></div></div>' +
-        '  </div>' +
+        (semTempo
+          ? '  <div class="mg-pratica-sem-tempo" title="Questões de aparato experimental não possuem cronômetro">🧪 Aparato Experimental · Sem tempo</div>'
+          : '  <div class="mg-timer-wrap" title="Acerte antes da barra acabar para ganhar 50 XP extras de agilidade">' +
+            '    <span id="mg-timer-txt">⏱ ' + cfg.tempoBonusSeg + 's</span>' +
+            '    <div class="mg-timer-bar"><div class="mg-timer-fill" id="mg-timer-fill"></div></div>' +
+            '  </div>') +
         '</div>' +
         '<div class="mg-dica-banner" id="mg-dica-banner" role="status" aria-live="polite"></div>'
       );
@@ -1291,6 +1786,9 @@
           pararTimer();
           atualizarHUD();
           atualizarEstadoPowerups();
+          if (global.ArenaCombate && typeof global.ArenaCombate.saltoQuantico === 'function') {
+            global.ArenaCombate.saltoQuantico();
+          }
 
           var $fb = $palco.querySelector('#mg-feedback');
           var $prox = $palco.querySelector('#mg-btn-prox');
@@ -1305,6 +1803,18 @@
             fala: 'Missão pulada com segurança! Leia a explicação rápida acima para não perder o conceito e siga em frente.'
           });
           typesetMath($fb);
+          if (usarLayoutCompacto) {
+            agendarModalFeedbackFoton({
+              tipo: 'info',
+              expressao: 'pensativo',
+              kicker: '⏭ SALTO QUÂNTICO ATIVADO',
+              titulo: 'Missão pulada com segurança!',
+              fala: 'Você pulou esta missão sem perder núcleo e manteve seu combo intacto.',
+              corpoHTML: m.explicacao ? '<div class="mg-feedback__diag">' + m.explicacao + '</div>' : '',
+              podeAvancar: true,
+              delayMs: 1100
+            });
+          }
         });
       }
     }
@@ -1314,6 +1824,8 @@
       opts = opts || {};
       pararTimer();
       limparAnimacoesAtivas();
+      ativarModoCockpit(false);
+      restaurarFotonTopo();
       estado.tela = 'mapa';
       if (global.LabAudio) {
         global.LabAudio.tocarCena('jogo_menu');
@@ -1409,8 +1921,7 @@
       mostrarMapa();
     }
 
-    function entrarNoMundo(mIdx) {
-      if (!mundoDesbloqueado(mIdx)) return;
+    function iniciarMundoAgora(mIdx) {
       var mundo = cfg.mundos[mIdx];
       if (!mundo || !mundo.missoes || !mundo.missoes.length) return;
 
@@ -1443,13 +1954,45 @@
       carregarMissaoAtual();
     }
 
+    function entrarNoMundo(mIdx) {
+      if (!mundoDesbloqueado(mIdx)) return;
+      var mundo = cfg.mundos[mIdx];
+      if (!mundo || !mundo.missoes || !mundo.missoes.length) return;
+
+      var suportaFs = Boolean(document.documentElement && typeof document.documentElement.requestFullscreen === 'function');
+      if (suportaFs && !document.fullscreenElement) {
+        mostrarAvisoTelaCheia(mundo, mIdx, function () {
+          iniciarMundoAgora(mIdx);
+        });
+        return;
+      }
+      iniciarMundoAgora(mIdx);
+    }
+
     /* ---------------- TELA 2: MISSÃO DENTRO DO MUNDO ---------------- */
-    function renderizarCabecalhoMundo(mundo, subIdx) {
+    function renderizarCabecalhoMundo(mundo, subIdx, tagTexto, classeEyebrow) {
       var dots = mundo.missoes.map(function (ms, i) {
         var r = estado.resultados[ms.id];
         var cls = i === subIdx ? 'ativo' : (r === 'err' ? 'err' : (r ? 'feito' : ''));
         return '<span class="mg-mdot ' + cls + '" title="Missão ' + (i + 1) + '"></span>';
       }).join('');
+      if (usarLayoutCompacto) {
+        return (
+          '<div class="mg-missao-bar">' +
+          '  <div class="mg-missao-esq">' +
+          '    <button type="button" class="mg-btn-voltar" id="mg-btn-mapa">← Mapa Quântico</button>' +
+          (tagTexto ? '    <span class="mg-eyebrow ' + (classeEyebrow || '') + '" style="margin:0">' + tagTexto + '</span>' : '') +
+          '  </div>' +
+          '  <div class="mg-missao-dir">' +
+          '    <div class="mg-mundo-dots" aria-label="Progresso do mundo">' +
+          '      <span class="mg-hud__lbl" style="margin-right:4px">Mundo ' + (estado.mundoAtualIdx + 1) + ' · ' + (subIdx + 1) + '/' + mundo.missoes.length + '</span>' +
+                 dots +
+          '    </div>' +
+          '    <button type="button" class="mg-btn-fs-mini" id="mg-btn-fs-mini" title="Alternar Tela Cheia (atalho: F)" aria-label="Alternar Tela Cheia">⛶</button>' +
+          '  </div>' +
+          '</div>'
+        );
+      }
       return (
         '<div class="mg-missao-bar">' +
         '  <button type="button" class="mg-btn-voltar" id="mg-btn-mapa">← Mapa Quântico</button>' +
@@ -1481,6 +2024,7 @@
 
       pararTimer();
       limparAnimacoesAtivas();
+      ativarModoCockpit(true);
       estado.respondido = false;
       estado.usou5050 = false;
       estado.usouSonda = false;
@@ -1490,33 +2034,45 @@
       if (m.tipo === 'pratica' || m.tipo === 'bancada') renderizarPratica(m, mundo);
       else renderizarQuizOuPrevisao(m, mundo);
 
-      iniciarTimer();
+      if (!ehMissaoSemTempo(m)) {
+        iniciarTimer();
+      } else {
+        estado.timerSeg = 0;
+        estado.timerCongelado = false;
+      }
       atualizarEstadoPowerups();
-
-      requestAnimationFrame(function () {
-        $fotonSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
     }
 
     function renderizarQuizOuPrevisao(m, mundo) {
       var letras = ['A', 'B', 'C', 'D', 'E'];
       var classeEyebrow = mundo.cor === 'mag' ? 'mag' : (mundo.cor === 'ouro' ? 'ouro' : '');
+      var ehBoss = estado.mundoAtualIdx >= (cfg.mundos.length - 1);
+      var splitClass = m.tipo === 'previsao' ? 'mg-arena-split mg-arena-split--pratica' : 'mg-arena-split';
+      var ajudasNaEsquerda = usarLayoutCompacto && (m.tipo === 'previsao' || typeof m.montarPreview === 'function');
 
       fotonFalar({
         expressao: 'pensativo',
-        humor: mundo.titulo,
+        humor: ehBoss ? 'Combate ao Chefe!' : mundo.titulo,
         titulo: '',
-        fala: m.falaIntro || 'Analise com calma e escolha a alternativa correta. Acertar rápido garante um bônus extra de agilidade!'
+        fala: m.falaIntro || (ehBoss
+          ? 'O Chefe da Fase 3 está na mira! Acerte a física para disparar contra a barra de vida — 3 acertos seguidos ativam o Super Combo 3×!'
+          : 'Intercepte o instrumento inimigo respondendo corretamente! 3 acertos seguidos carregam seu Super Combo e geram +1 Fóton.')
       });
 
       $palco.innerHTML = [
         '<div class="mg-painel">',
-           renderizarCabecalhoMundo(mundo, estado.subIdx),
-        '  <span class="mg-eyebrow ' + classeEyebrow + '">' + (m.tag || mundo.titulo) + '</span>',
+           renderizarCabecalhoMundo(mundo, estado.subIdx, m.tag || mundo.titulo, classeEyebrow),
+        (usarLayoutCompacto ? '' : '  <span class="mg-eyebrow ' + classeEyebrow + '">' + (m.tag || mundo.titulo) + '</span>'),
         '  <h2>' + m.titulo + '</h2>',
-           renderizarHTMLPowerups(m),
-        (m.tipo === 'previsao' ? '<div class="mg-preview-slot" id="mg-preview-slot"></div>' : ''),
-        '  <div class="mg-opcoes" id="mg-opcoes">',
+        '  <div class="' + splitClass + '">',
+        '    <div class="mg-arena-col-esq">',
+        '      <div id="mg-arena-host"></div>',
+        '      <div class="mg-foton-radio-wrap" id="mg-foton-radio-host"></div>',
+        (ajudasNaEsquerda ? renderizarHTMLPowerups(m) : ''),
+        '    </div>',
+        '    <div class="mg-arena-col-dir">',
+        (m.tipo === 'previsao' ? '      <div class="mg-preview-slot" id="mg-preview-slot"></div>' : ''),
+        '      <div class="mg-opcoes" id="mg-opcoes">',
         m.opcoes.map(function (op, i) {
           return (
             '<button type="button" class="mg-opcao" data-idx="' + i + '">' +
@@ -1525,14 +2081,19 @@
             '</button>'
           );
         }).join(''),
-        '  </div>',
-        '  <div class="mg-feedback" id="mg-feedback"></div>',
-        '  <div class="mg-acoes">',
-        '    <button type="button" class="mg-btn mg-btn-sec" id="mg-btn-voltar-rodape">← Mapa Quântico</button>',
-        '    <button type="button" class="mg-btn mg-btn-pri" id="mg-btn-prox" disabled>' + textoBotaoProximo() + '</button>',
+        '      </div>',
+        (ajudasNaEsquerda ? '' : renderizarHTMLPowerups(m)),
+        '      <div class="mg-feedback" id="mg-feedback"></div>',
+        '      <div class="mg-acoes">',
+        '        <button type="button" class="mg-btn mg-btn-sec" id="mg-btn-voltar-rodape">← Mapa Quântico</button>',
+        '        <button type="button" class="mg-btn mg-btn-pri" id="mg-btn-prox" disabled>' + textoBotaoProximo() + '</button>',
+        '      </div>',
+        '    </div>',
         '  </div>',
         '</div>'
       ].join('\n');
+
+      montarArenaParaMissao(m, mundo);
 
       var $previewSlot = $palco.querySelector('#mg-preview-slot');
       var previewCtrl = null;
@@ -1547,6 +2108,11 @@
       $palco.querySelector('#mg-btn-mapa').addEventListener('click', function () { mostrarMapa(); });
       $palco.querySelector('#mg-btn-voltar-rodape').addEventListener('click', function () { mostrarMapa(); });
       $palco.querySelector('#mg-btn-prox').addEventListener('click', avancarNaTrilha);
+      var $btnFsMiniQuiz = $palco.querySelector('#mg-btn-fs-mini');
+      if ($btnFsMiniQuiz) {
+        $btnFsMiniQuiz.addEventListener('click', alternarTelaCheia);
+        atualizarBotaoTelaCheia();
+      }
 
       $palco.querySelectorAll('.mg-opcao').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -1586,6 +2152,19 @@
               titulo: '',
               fala: m.falaAcerto || 'Excelente raciocínio físico!'
             });
+            if (usarLayoutCompacto) {
+              var ehSuperQuiz = estado.combo > 0 && estado.combo % 3 === 0;
+              agendarModalFeedbackFoton({
+                tipo: 'ok',
+                expressao: estado.combo >= 3 ? 'eureka' : 'empolgado',
+                kicker: res.ganhouFoton ? 'ACERTO · +1 FÓTON ⚡' : (ehSuperQuiz ? '🔥 SUPER COMBO 3×!' : (estado.combo >= 2 ? 'COMBO ' + estado.combo + '×!' : 'DISPARO CERTEIRO')),
+                titulo: '✓ Correto!',
+                fala: m.falaAcerto || 'Excelente raciocínio físico!',
+                corpoHTML: (m.explicacao ? '<div>' + m.explicacao + '</div>' : '') + badges,
+                podeAvancar: true,
+                delayMs: ehSuperQuiz ? 1450 : 1150
+              });
+            }
           } else {
             registrarErro();
             estado.resultados[m.id] = 'err';
@@ -1601,7 +2180,21 @@
               titulo: '',
               fala: m.falaErro || 'Veja a explicação logo abaixo, pois esse detalhe faz toda diferença no experimento!'
             });
-            if (estado.vidas === 0) $prox.textContent = estado.rejogarFase ? 'Voltar ao Mapa Quântico →' : 'Ver resumo →';
+            if (estado.vidas === 0) {
+              $prox.textContent = estado.rejogarFase ? 'Voltar ao Mapa Quântico →' : 'Ver resumo →';
+            } else if (usarLayoutCompacto) {
+              agendarModalFeedbackFoton({
+                tipo: 'err',
+                expressao: 'preocupado',
+                kicker: ehModoDev() ? 'MODO DEV · REVISÃO RÁPIDA' : 'FISSÃO · −1 NÚCLEO · COMBO ZERADO',
+                titulo: '✕ Não foi dessa vez!',
+                fala: m.falaErro || 'Veja a explicação abaixo, pois esse detalhe faz toda diferença no experimento!',
+                corpoHTML: (diagEspecifico ? '<div>' + diagEspecifico + '</div>' : '') +
+                  (m.explicacao ? '<div class="mg-feedback__diag">' + m.explicacao + '</div>' : ''),
+                podeAvancar: true,
+                delayMs: 1450
+              });
+            }
           }
 
           atualizarEstadoPowerups();
@@ -1618,30 +2211,46 @@
 
       fotonFalar({
         expressao: 'pensativo',
-        humor: 'Desafio no Tubo!',
+        humor: 'Calibração na Bancada!',
         titulo: '',
-        fala: m.falaIntro || 'Ajuste os controles no tubo e confirme sua calibração!'
+        fala: m.falaIntro || 'Calibre o aparato experimental com calma (sem limite de tempo) e confirme sua medida para disparar contra o inimigo!'
       });
 
       $palco.innerHTML = [
         '<div class="mg-painel">',
-           renderizarCabecalhoMundo(mundo, estado.subIdx),
-        '  <span class="mg-eyebrow ' + classeEyebrow + '">' + (m.tag || mundo.titulo) + '</span>',
+           renderizarCabecalhoMundo(mundo, estado.subIdx, m.tag || mundo.titulo, classeEyebrow),
+        (usarLayoutCompacto ? '' : '  <span class="mg-eyebrow ' + classeEyebrow + '">' + (m.tag || mundo.titulo) + '</span>'),
         '  <h2>' + m.titulo + '</h2>',
-           renderizarHTMLPowerups(m),
-        '  <div class="mg-pratica-slot" id="mg-pratica-slot"></div>',
-        '  <div class="mg-feedback" id="mg-feedback"></div>',
-        '  <div class="mg-acoes">',
-        '    <button type="button" class="mg-btn mg-btn-sec" id="mg-btn-voltar-rodape">← Mapa Quântico</button>',
-        '    <button type="button" class="mg-btn mg-btn-pri" id="mg-btn-prox" disabled>' + textoBotaoProximo() + '</button>',
+        '  <div class="mg-arena-split mg-arena-split--pratica">',
+        '    <div class="mg-arena-col-esq">',
+        '      <div id="mg-arena-host"></div>',
+        '      <div class="mg-foton-radio-wrap" id="mg-foton-radio-host"></div>',
+        (usarLayoutCompacto ? renderizarHTMLPowerups(m) : ''),
+        '    </div>',
+        '    <div class="mg-arena-col-dir">',
+        '      <div class="mg-pratica-slot" id="mg-pratica-slot"></div>',
+        (usarLayoutCompacto ? '' : renderizarHTMLPowerups(m)),
+        '      <div class="mg-feedback" id="mg-feedback"></div>',
+        '      <div class="mg-acoes">',
+        '        <button type="button" class="mg-btn mg-btn-sec" id="mg-btn-voltar-rodape">← Mapa Quântico</button>',
+        '        <button type="button" class="mg-btn mg-btn-pri" id="mg-btn-prox" disabled>' + textoBotaoProximo() + '</button>',
+        '      </div>',
+        '    </div>',
         '  </div>',
         '</div>'
       ].join('\n');
+
+      montarArenaParaMissao(m, mundo);
 
       conectarEventosPowerups(m);
       $palco.querySelector('#mg-btn-mapa').addEventListener('click', function () { mostrarMapa(); });
       $palco.querySelector('#mg-btn-voltar-rodape').addEventListener('click', function () { mostrarMapa(); });
       $palco.querySelector('#mg-btn-prox').addEventListener('click', avancarNaTrilha);
+      var $btnFsMiniPrat = $palco.querySelector('#mg-btn-fs-mini');
+      if ($btnFsMiniPrat) {
+        $btnFsMiniPrat.addEventListener('click', alternarTelaCheia);
+        atualizarBotaoTelaCheia();
+      }
 
       var $slot = $palco.querySelector('#mg-pratica-slot');
       var $fb = $palco.querySelector('#mg-feedback');
@@ -1658,7 +2267,7 @@
           if (acertou) {
             estado.respondido = true;
             pararTimer();
-            var res = registrarAcerto(m.xpBase || 150, m.id, true);
+            var res = registrarAcerto(m.xpBase || 150, m.id, false);
             var badges = '<div class="mg-feedback__bonus">' +
               '<span class="mg-tag-bonus">+' + res.total + ' XP</span>' +
               '<span class="mg-tag-bonus">Multiplicador ' + formatarMult(res.mult) + '</span>' +
@@ -1675,6 +2284,19 @@
             });
             $prox.disabled = false;
             atualizarEstadoPowerups();
+            if (usarLayoutCompacto) {
+              var ehSuperPrat = estado.combo > 0 && estado.combo % 3 === 0;
+              agendarModalFeedbackFoton({
+                tipo: 'ok',
+                expressao: 'eureka',
+                kicker: res.ganhouFoton ? 'CALIBRAÇÃO PERFEITA · +1 FÓTON ⚡' : (ehSuperPrat ? '🔥 SUPER COMBO 3×!' : 'CALIBRAÇÃO CONCLUÍDA'),
+                titulo: '✓ ' + (info.titulo || 'Alvo atingido!'),
+                fala: info.falaProf || m.falaAcerto || 'Calibração impecável!',
+                corpoHTML: (info.detalhes ? '<div>' + info.detalhes + '</div>' : '') + badges,
+                podeAvancar: true,
+                delayMs: ehSuperPrat ? 1450 : 1200
+              });
+            }
           } else {
             registrarErro();
             $fb.className = 'mg-feedback visivel err';
@@ -1692,6 +2314,18 @@
               $prox.textContent = estado.rejogarFase ? 'Voltar ao Mapa Quântico →' : 'Ver resumo →';
               $prox.disabled = false;
               atualizarEstadoPowerups();
+            } else if (usarLayoutCompacto) {
+              agendarModalFeedbackFoton({
+                tipo: 'err',
+                expressao: 'preocupado',
+                kicker: ehModoDev() ? 'MODO DEV · AJUSTE FINO' : 'FISSÃO · −1 NÚCLEO',
+                titulo: '✕ ' + (info.titulo || 'Ajuste fora da tolerância'),
+                fala: info.falaProf || 'Veja a direção do desvio na tela luminosa e calibre novamente.',
+                corpoHTML: info.detalhes ? '<div>' + info.detalhes + '</div>' : '',
+                podeAvancar: false,
+                textoBotaoPrincipal: '🔧 Ajustar novamente',
+                delayMs: 1450
+              });
             }
           }
           typesetMath($fb);
@@ -1768,6 +2402,9 @@
             global.LabPerfil.salvarSnapshotAtual();
           }
         }
+        var infoLivre = (global.ArenaCombate && typeof global.ArenaCombate.resolverPorJogo === 'function')
+          ? global.ArenaCombate.resolverPorJogo(cfg.temaMapa || cfg.id)
+          : null;
         estado.rejogarFase = false;
         atualizarHUD();
         mostrarMapa({
@@ -1777,6 +2414,17 @@
           estrelasDesempenhoFase: estrelasFase,
           saldoAtual: novoSaldo
         });
+        if (infoLivre && global.ArenaCombate) {
+          mostrarModalVitoria({
+            modo: 'fase',
+            modoLivre: true,
+            infoArena: infoLivre,
+            faseConcluidaIdx: idxConcluido,
+            estrelasFase: estrelasFase,
+            estrelasTotal: estrelasBancoFase,
+            onMapa: function () {}
+          });
+        }
         return;
       }
 
@@ -1789,12 +2437,26 @@
 
       var proximoIdx = idxConcluido + 1;
       if (proximoIdx < cfg.mundos.length) {
-        // Volta ao Mapa Quântico com parabéns do Prof. Fóton e desbloqueio animado!
+        var infoFase = (global.ArenaCombate && typeof global.ArenaCombate.resolverPorJogo === 'function')
+          ? global.ArenaCombate.resolverPorJogo(cfg.temaMapa || cfg.id)
+          : null;
         mostrarMapa({
           mundoConcluidoIdx: idxConcluido,
           recemDesbloqueadoIdx: proximoIdx,
           ganhouVidaMundo: ganhouVidaMundo
         });
+        if (infoFase && global.ArenaCombate) {
+          mostrarModalVitoria({
+            modo: 'fase',
+            infoArena: infoFase,
+            faseConcluidaIdx: idxConcluido,
+            proximoIdx: proximoIdx,
+            estrelasFase: estrelasFase,
+            ganhouVidaMundo: ganhouVidaMundo,
+            onProximaFase: function () { entrarNoMundo(proximoIdx); },
+            onMapa: function () {}
+          });
+        }
       } else {
         atualizarHUD();
         desbloquearConquista('explorador');
@@ -1806,6 +2468,8 @@
     function mostrarFim() {
       pararTimer();
       limparAnimacoesAtivas();
+      ativarModoCockpit(false);
+      restaurarFotonTopo();
       estado.tela = 'fim';
 
       var venceu = estado.vidas > 0 && mundoConcluido(cfg.mundos.length - 1);
@@ -1944,10 +2608,25 @@
         return c ? '<span class="mg-conq-pill">' + c.icone + ' ' + c.nome + '</span>' : '';
       }).join('');
 
+      var infoFim = (global.ArenaCombate && typeof global.ArenaCombate.resolverPorJogo === 'function')
+        ? global.ArenaCombate.resolverPorJogo(cfg.temaMapa || cfg.id)
+        : null;
+      if (venceu && global.ArenaCombate) global.ArenaCombate.injetarEstilos();
+      var topoTriunfal = (venceu && infoFim)
+        ? '<div class="ac-victory-head">' +
+          '  <div class="ac-victory-emblem"><canvas id="ac-victory-boss-emblem" width="48" height="48"></canvas></div>' +
+          '  <div style="text-align:left">' +
+          '    <div style="font-family:\'JetBrains Mono\',monospace;font-size:0.68rem;font-weight:700;letter-spacing:0.1em;color:#fbbf24;text-transform:uppercase">✦ SETOR ESTABILIZADO · ' + infoFim.boss.nome.toUpperCase() + ' DOMINADO ✦</div>' +
+          '    <h1 style="margin:2px 0 2px;color:#fffbeb">' + infoFim.lore.titulo + '</h1>' +
+          '    <div style="font-size:0.84rem;color:#cbd5e1">' + infoFim.lore.sub + '</div>' +
+          '  </div>' +
+          '</div>'
+        : '<span class="mg-eyebrow ouro">Resumo da Expedição</span><h1>' + (venceu ? 'Expedição Concluída!' : 'Fim da Tentativa') + '</h1>';
+
       $palco.innerHTML = [
-        '<div class="mg-painel">',
-        '  <span class="mg-eyebrow ouro">Resumo da Expedição</span>',
-        '  <h1>' + (venceu ? 'Expedição Concluída!' : 'Fim da Tentativa') + '</h1>',
+        '<div class="' + (venceu && infoFim ? 'ac-victory-shell' : 'mg-painel') + '">',
+        (venceu && infoFim ? '  <canvas class="ac-fx-canvas" id="ac-victory-fx-canvas"></canvas>' : ''),
+           topoTriunfal,
         '  <div class="mg-insignia-box">',
         '    <div class="mg-insignia-ico" aria-hidden="true" style="width:68px;height:68px;display:grid;place-items:center;flex-shrink:0">' + iconeInsigniaHTML + '</div>',
         '    <div style="flex:1;min-width:0">',
@@ -1988,11 +2667,37 @@
         '</div>'
       ].join('\n');
 
+      if (venceu && infoFim && global.ArenaCombate) {
+        var $vicFx = $palco.querySelector('#ac-victory-fx-canvas');
+        var $vicEmb = $palco.querySelector('#ac-victory-boss-emblem');
+        if ($vicFx) global.ArenaCombate.iniciarFxVitoria($vicFx, infoFim.tema.cor, false);
+        if ($vicEmb) global.ArenaCombate.desenharEmblema($vicEmb, { isBoss: true, bossId: infoFim.boss.id, enraged: false });
+      }
+
+      var abrirCert = function () {
+        abrirCertificadoJogo(nomeInsigniaExibicao, estrelasDesempenho, venceu, venceu && insigniaJogoMural ? insigniaJogoMural.id : null);
+      };
+
       $palco.querySelector('#mg-btn-mapa-fim').addEventListener('click', function () { mostrarMapa(); });
       $palco.querySelector('#mg-btn-rejogar').addEventListener('click', reiniciarTudo);
-      $palco.querySelector('#mg-btn-relatorio').addEventListener('click', function () {
-        abrirCertificadoJogo(nomeInsigniaExibicao, estrelasDesempenho, venceu, venceu && insigniaJogoMural ? insigniaJogoMural.id : null);
-      });
+      $palco.querySelector('#mg-btn-relatorio').addEventListener('click', abrirCert);
+
+      if (venceu && infoFim && global.ArenaCombate) {
+        mostrarModalVitoria({
+          modo: 'mundo',
+          infoArena: infoFim,
+          estrelasTotal: resEst.total,
+          nomeInsignia: nomeInsigniaExibicao,
+          onCertificado: abrirCert,
+          onVerResumo: function () {
+            var $fxInline = $palco.querySelector('#ac-victory-fx-canvas');
+            if ($fxInline && global.ArenaCombate && typeof global.ArenaCombate.iniciarFxVitoria === 'function') {
+              global.ArenaCombate.iniciarFxVitoria($fxInline, infoFim.tema.cor, false);
+            }
+          },
+          onMapa: function () { mostrarMapa(); }
+        });
+      }
     }
 
     function garantirScriptsCertificado(callback) {
@@ -2096,21 +2801,21 @@
     /* ---------------- TOUR DO PROF. FÓTON ---------------- */
     var tourPassosPadrao = [
       {
-        secao: 'Tour · 1/3', humor: 'Bem-vindo!', expressao: 'empolgado',
-        titulo: 'Bem-vindo ao Mapa Quântico!',
-        texto: 'Olá! Eu sou o Prof. Fóton. Aqui você explora 3 Mundos em sequência: ao concluir o Mundo 1, você volta a este mapa para desbloquear o Mundo 2 e depois o Mundo 3!',
+        secao: 'Tour · 1/3', humor: 'Arena 16-Bit!', expressao: 'empolgado',
+        titulo: 'Combate Científico em 3 Fases!',
+        texto: 'Olá! Eu sou o Prof. Fóton. Pilote sua nave 16-bit pelo Mapa Quântico: nas Fases 1 e 2 você enfrenta 3 instrumentos-capangas do laboratório, e na Fase 3 encara o Chefe exclusivo do experimento!',
         pos: 'pos-centro'
       },
       {
-        secao: 'Tour · 2/3', humor: 'Combos!', expressao: 'eureka',
-        titulo: 'Núcleos, Fótons e Estrelas',
-        texto: 'Você começa com 3 núcleos estáveis: cada erro provoca uma fissão e perder todos aciona o alerta do laboratório. A cada 3 acertos seguidos você ganha 1 Fóton de Energia para ativar ajudas e dicas, e concluir uma fase realiza uma fusão que recupera 1 núcleo. Ao final do jogo, seu desempenho nas fases somado aos recursos restantes vira estrelas acumuladas para a loja: cada núcleo restante vale 1 estrela e cada 3 fótons valem 1 estrela.',
+        secao: 'Tour · 2/3', humor: 'Super Combo 3×!', expressao: 'eureka',
+        titulo: 'Núcleos, Super Combo e Bancada Sem Tempo',
+        texto: 'Você começa com 3 Núcleos estáveis (vidas): cada erro aciona o ataque inimigo e causa fissão. Acertos disparam ataques da nave, e 3 acertos seguidos liberam o Super Combo 3× + 1 Fóton para Ajudas & Dicas. Nas missões com aparato experimental, não há tempo limite para você calibrar com calma!',
         dom: 'mg-hud', pos: 'pos-abaixo'
       },
       {
-        secao: 'Tour · 3/3', humor: 'Vamos lá!', expressao: 'comemorando',
-        titulo: 'Clique no Mundo 1 para começar!',
-        texto: 'O portal do Mundo 1 já está liberado no Mapa Quântico. Clique na ilha ou no cartão abaixo dela para iniciar sua primeira missão!',
+        secao: 'Tour · 3/3', humor: 'Rádio Ativo!', expressao: 'comemorando',
+        titulo: 'Decole na Fase 1!',
+        texto: 'Durante cada combate, meu Rádio fica logo abaixo da barra de vida do inimigo para enviar dicas e alertas em tempo real. Clique no portal da Fase 1 abaixo para iniciar a missão!',
         dom: 'mg-mapa-quantico', pos: 'pos-abaixo'
       }
     ];
