@@ -742,7 +742,7 @@
       '      <div class="mg-stat-item"><span class="mg-stat-lbl">🏆 Recorde</span><div class="mg-chip" id="mg-chip-rec"><span class="v" id="mg-stat-rec">' + estado.recorde + '</span></div></div>',
       '    </div>',
       '    <div class="mg-cockpit-btns" aria-label="Controles de Tela Cheia">',
-      '      <button type="button" class="mg-cockpit-btn" id="mg-cockpit-fs" title="Entrar ou sair da Tela Cheia (atalho: F11)">⛶ Tela Cheia</button>',
+      '      <button type="button" class="mg-cockpit-btn" id="mg-cockpit-fs" title="Entrar ou sair da Tela Cheia (atalho: F)">⛶ Tela Cheia</button>',
       '    </div>',
       '  </section>',
       '  <div id="mg-foton-slot"></div>',
@@ -772,26 +772,12 @@
       if (!document.fullscreenElement) return;
       requestAnimationFrame(function () {
         setTimeout(function () {
-          if (cfg.id === 'thomson') {
-            try {
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            } catch (_) {
-              window.scrollTo(0, 0);
-            }
-            return;
-          }
-          var alvo = host.querySelector('.mg-root') || $palco;
-          if (!alvo) return;
-          var rect = alvo.getBoundingClientRect();
-          var topoAtual = window.pageYOffset || document.documentElement.scrollTop || 0;
-          var centroAlvo = rect.top + topoAtual + (rect.height / 2);
-          var destino = Math.max(0, Math.round(centroAlvo - (window.innerHeight / 2)));
           try {
-            window.scrollTo({ top: destino, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
           } catch (_) {
-            window.scrollTo(0, destino);
+            window.scrollTo(0, 0);
           }
-        }, 90);
+        }, 80);
       });
     }
 
@@ -800,7 +786,53 @@
     document.body.classList.toggle('mg-hud-v2', usarLayoutCompacto);
     var feedbackModalTimer = null;
 
+    var simuladorPixelCarregando = false;
+    var simuladorPixelFila = [];
+
+    function garantirSimuladorPixel(cb) {
+      if (global.SimuladorPixel) {
+        if (typeof cb === 'function') cb();
+        return;
+      }
+      if (typeof cb === 'function') simuladorPixelFila.push(cb);
+      if (simuladorPixelCarregando) return;
+      simuladorPixelCarregando = true;
+      var base = '';
+      var scripts = document.getElementsByTagName('script');
+      for (var i = 0; i < scripts.length; i++) {
+        var src = scripts[i].getAttribute('src') || '';
+        if (src.indexOf('motor-minigame.js') !== -1) {
+          base = src.replace(/motor-minigame\.js.*$/, '');
+          break;
+        }
+      }
+      var s = document.createElement('script');
+      s.src = base + 'simulador-pixel.js';
+      s.onload = function () {
+        simuladorPixelCarregando = false;
+        while (simuladorPixelFila.length) {
+          var fn = simuladorPixelFila.shift();
+          try { fn(); } catch (_) {}
+        }
+      };
+      s.onerror = function () { simuladorPixelCarregando = false; simuladorPixelFila = []; };
+      document.head.appendChild(s);
+    }
+
     function atualizarControlesMini() {
+      var $btnEstilo = $palco ? $palco.querySelector('#mg-btn-estilo-sim') : null;
+      if ($btnEstilo) {
+        if (global.SimuladorPixel && typeof global.SimuladorPixel.rotuloBotao === 'function') {
+          var infoBtn = global.SimuladorPixel.rotuloBotao(cfg.id);
+          $btnEstilo.textContent = infoBtn.texto;
+          $btnEstilo.title = infoBtn.titulo;
+        } else {
+          var isPixel = document.body.classList.contains('mg-sim-pixel') ||
+            (global.SimuladorPixel && global.SimuladorPixel.obterModo() === 'pixel');
+          $btnEstilo.textContent = isPixel ? '🎮 Visual: 16-Bit' : '🔬 Visual: Clássico';
+          $btnEstilo.title = isPixel ? 'Alternar simulador para o visual Clássico original' : 'Alternar simulador para o visual 16-Bit Pixel-Art';
+        }
+      }
       var $miniTema = $palco ? $palco.querySelector('#mg-btn-tema-mini') : null;
       if ($miniTema) {
         var claro = document.documentElement.dataset.tema === 'claro';
@@ -824,6 +856,21 @@
     }
 
     function conectarControlesMini() {
+      var $btnEstilo = $palco ? $palco.querySelector('#mg-btn-estilo-sim') : null;
+      if ($btnEstilo) {
+        $btnEstilo.addEventListener('click', function () {
+          garantirSimuladorPixel(function () {
+            if (global.SimuladorPixel) {
+              global.SimuladorPixel.alternarModo(cfg.id);
+              var $slotPrev = $palco.querySelector('#mg-preview-slot');
+              var $slotPrat = $palco.querySelector('#mg-pratica-slot');
+              var $alvoSim = ($slotPrat && $slotPrat.querySelector('canvas')) ? $slotPrat : ($slotPrev || $slotPrat);
+              if ($alvoSim) global.SimuladorPixel.ativarEm($alvoSim, cfg.id);
+            }
+            atualizarControlesMini();
+          });
+        });
+      }
       var $miniFs = $palco ? $palco.querySelector('#mg-btn-fs-mini') : null;
       if ($miniFs) $miniFs.addEventListener('click', alternarTelaCheia);
       var $miniTema = $palco ? $palco.querySelector('#mg-btn-tema-mini') : null;
@@ -866,7 +913,7 @@
       var $miniFs = $palco ? $palco.querySelector('#mg-btn-fs-mini') : null;
       if ($miniFs) {
         $miniFs.textContent = ativo ? '✕' : '⛶';
-        $miniFs.title = ativo ? 'Sair da Tela Cheia (ESC ou F11)' : 'Ativar Tela Cheia (atalho: F11)';
+        $miniFs.title = ativo ? 'Sair da Tela Cheia (ESC ou F)' : 'Ativar Tela Cheia (atalho: F)';
         $miniFs.classList.toggle('ativo', ativo);
       }
       atualizarControlesMini();
@@ -1037,11 +1084,11 @@
         '    <div class="mg-fs-keys">' +
         '      <div class="mg-fs-keybox">' +
         '        <strong>Como sair da Tela Cheia</strong>' +
-        '        Pressione <span class="mg-fs-kbd">ESC</span> ou <span class="mg-fs-kbd">F11</span> no teclado, ou clique no ícone <b>✕</b> no topo da fase.' +
+        '        Pressione <span class="mg-fs-kbd">ESC</span> no teclado ou clique no ícone <b>✕</b> no topo da fase.' +
         '      </div>' +
         '      <div class="mg-fs-keybox">' +
         '        <strong>Como voltar à Tela Cheia</strong>' +
-        '        Pressione <span class="mg-fs-kbd">F11</span> no teclado ou clique no ícone <b>⛶</b> no topo da fase.' +
+        '        Pressione <span class="mg-fs-kbd">F</span> no teclado ou clique no ícone <b>⛶</b> no topo da fase.' +
         '      </div>' +
         '    </div>' +
         '    <div class="mg-fs-actions">' +
@@ -1077,7 +1124,7 @@
       global.__mgCockpitKeyHandler = function (ev) {
         var tag = ev.target && ev.target.tagName ? ev.target.tagName.toUpperCase() : '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
-        if (ev.key === 'F11' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        if ((ev.key === 'f' || ev.key === 'F') && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
           if (document.body.classList.contains('mg-cockpit-ativo')) {
             ev.preventDefault();
             alternarTelaCheia();
@@ -1155,6 +1202,9 @@
       fecharAvisoTelaCheia();
       fecharModalVitoria();
       fecharAlertaContencao();
+      if (global.SimuladorPixel && typeof global.SimuladorPixel.desativar === 'function') {
+        global.SimuladorPixel.desativar();
+      }
       if (global.ArenaCombate) {
         if (typeof global.ArenaCombate.destruir === 'function') global.ArenaCombate.destruir();
         if (typeof global.ArenaCombate.pararFxVitoria === 'function') global.ArenaCombate.pararFxVitoria();
@@ -1327,7 +1377,11 @@
       pulsarChip($chipXp);
       if (estado.combo >= 2) pulsarChip($chipMult);
       atualizarHUD();
+      if (global.LabAudio) global.LabAudio.tocarSFX('acerto');
       if (global.ArenaCombate && estado.tela === 'jogando') {
+        if (global.LabAudio) {
+          setTimeout(function () { if (global.LabAudio) global.LabAudio.tocarSFX('emissao'); }, 110);
+        }
         global.ArenaCombate.ataqueJogador({
           isSuperCombo: Boolean(ganhouFoton || (estado.combo > 0 && estado.combo % 3 === 0)),
           combo: estado.combo,
@@ -1797,6 +1851,7 @@
           if (estado.respondido || estado.usou5050 || estado.fotons < 1) return;
           estado.fotons -= 1;
           estado.usou5050 = true;
+          if (global.LabAudio) global.LabAudio.tocarSFX('dica');
           var erradas = [];
           (m.opcoes || []).forEach(function (_, i) { if (i !== m.correta) erradas.push(i); });
           erradas.sort(function () { return Math.random() - 0.5; });
@@ -1820,6 +1875,7 @@
           if (estado.respondido || estado.usouSonda || estado.fotons < 1) return;
           estado.fotons -= 1;
           estado.usouSonda = true;
+          if (global.LabAudio) global.LabAudio.tocarSFX('dica');
           atualizarHUD();
           atualizarEstadoPowerups();
           if (typeof estado.onSondaCallback === 'function') estado.onSondaCallback();
@@ -1837,6 +1893,7 @@
           if (estado.respondido || estado.timerCongelado || estado.fotons < 1) return;
           estado.fotons -= 1;
           estado.timerCongelado = true;
+          if (global.LabAudio) global.LabAudio.tocarSFX('dica');
           estado.timerSeg = Math.max(estado.timerSeg, cfg.tempoBonusSeg);
           atualizarHUD();
           atualizarUITimer();
@@ -1855,6 +1912,7 @@
           if (estado.respondido || estado.fotons < 2) return;
           estado.fotons -= 2;
           estado.puladas += 1;
+          if (global.LabAudio) global.LabAudio.tocarSFX('dica');
           estado.respondido = true;
           estado.resultados[m.id] = 'pulada';
           pararTimer();
@@ -1904,7 +1962,7 @@
       if (global.LabAudio) {
         global.LabAudio.tocarCena('jogo_menu');
         if (opts.mundoConcluidoIdx !== undefined && opts.mundoConcluidoIdx >= 0) {
-          global.LabAudio.tocarSFX('conquista_curta');
+          global.LabAudio.tocarSFX('vitoria');
         }
       }
       atualizarHUD();
@@ -2025,7 +2083,14 @@
       estado.mundoAtualIdx = mIdx;
       estado.subIdx = primeiraPendente >= 0 ? primeiraPendente : 0;
       estado.tela = 'jogando';
-      if (global.LabAudio) global.LabAudio.tocarCena('jogo_fase');
+      if (global.LabAudio) {
+        var ehBossFase = mIdx >= (cfg.mundos.length - 1);
+        if (ehBossFase && typeof global.LabAudio.tocarBoss === 'function') {
+          global.LabAudio.tocarBoss(cfg.temaMapa || cfg.id);
+        } else {
+          global.LabAudio.tocarCena('jogo_fase');
+        }
+      }
       carregarMissaoAtual();
     }
 
@@ -2045,7 +2110,7 @@
     }
 
     /* ---------------- TELA 2: MISSÃO DENTRO DO MUNDO ---------------- */
-    function renderizarCabecalhoMundo(mundo, subIdx, tagTexto, classeEyebrow) {
+    function renderizarCabecalhoMundo(mundo, subIdx, tagTexto, classeEyebrow, temSimulador) {
       var dots = mundo.missoes.map(function (ms, i) {
         var r = estado.resultados[ms.id];
         var cls = i === subIdx ? 'ativo' : (r === 'err' ? 'err' : (r ? 'feito' : ''));
@@ -2059,15 +2124,16 @@
           (tagTexto ? '    <span class="mg-eyebrow ' + (classeEyebrow || '') + '" style="margin:0">' + tagTexto + '</span>' : '') +
           '  </div>' +
           '  <div class="mg-missao-dir">' +
+          (temSimulador
+            ? '    <button type="button" class="mg-btn-estilo-sim" id="mg-btn-estilo-sim" title="Alternar entre simulador Clássico e 16-Bit Pixel-Art">🔬 Visual: Clássico</button>'
+            : '') +
           '    <div class="mg-mundo-dots" aria-label="Progresso do mundo">' +
           '      <span class="mg-hud__lbl" style="margin-right:4px">Mundo ' + (estado.mundoAtualIdx + 1) + ' · ' + (subIdx + 1) + '/' + mundo.missoes.length + '</span>' +
                  dots +
           '    </div>' +
-          (cfg.id === 'thomson'
-            ? '    <button type="button" class="mg-btn-fs-mini mg-btn-fs-only" id="mg-btn-tema-mini" title="Alternar Tema Claro/Escuro" aria-label="Alternar Tema">☀</button>' +
-              '    <button type="button" class="mg-btn-fs-mini mg-btn-fs-only" id="mg-btn-audio-mini" title="Silenciar / Ativar Áudio" aria-label="Alternar Áudio">🔊</button>'
-            : '') +
-          '    <button type="button" class="mg-btn-fs-mini" id="mg-btn-fs-mini" title="Alternar Tela Cheia (atalho: F11)" aria-label="Alternar Tela Cheia">⛶</button>' +
+          '    <button type="button" class="mg-btn-fs-mini mg-btn-fs-only" id="mg-btn-tema-mini" title="Alternar Tema Claro/Escuro" aria-label="Alternar Tema">☀</button>' +
+          '    <button type="button" class="mg-btn-fs-mini mg-btn-fs-only" id="mg-btn-audio-mini" title="Silenciar / Ativar Áudio" aria-label="Alternar Áudio">🔊</button>' +
+          '    <button type="button" class="mg-btn-fs-mini" id="mg-btn-fs-mini" title="Alternar Tela Cheia (atalho: F)" aria-label="Alternar Tela Cheia">⛶</button>' +
           '  </div>' +
           '</div>'
         );
@@ -2138,9 +2204,10 @@
           : 'Intercepte o instrumento inimigo respondendo corretamente! 3 acertos seguidos carregam seu Super Combo e geram +1 Fóton.')
       });
 
+      var temSimPreview = m.tipo === 'previsao' || typeof m.montarPreview === 'function';
       $palco.innerHTML = [
         '<div class="mg-painel">',
-           renderizarCabecalhoMundo(mundo, estado.subIdx, m.tag || mundo.titulo, classeEyebrow),
+           renderizarCabecalhoMundo(mundo, estado.subIdx, m.tag || mundo.titulo, classeEyebrow, temSimPreview),
         (usarLayoutCompacto ? '' : '  <span class="mg-eyebrow ' + classeEyebrow + '">' + (m.tag || mundo.titulo) + '</span>'),
         '  <h2>' + m.titulo + '</h2>',
         '  <div class="' + splitClass + '">',
@@ -2181,6 +2248,10 @@
         if (previewCtrl && typeof previewCtrl.destruir === 'function') {
           estado.cleanupAtivo = previewCtrl.destruir;
         }
+        garantirSimuladorPixel(function () {
+          if (global.SimuladorPixel) global.SimuladorPixel.ativarEm($previewSlot, cfg.id);
+          atualizarControlesMini();
+        });
       }
 
       conectarEventosPowerups(m);
@@ -2293,7 +2364,7 @@
 
       $palco.innerHTML = [
         '<div class="mg-painel">',
-           renderizarCabecalhoMundo(mundo, estado.subIdx, m.tag || mundo.titulo, classeEyebrow),
+           renderizarCabecalhoMundo(mundo, estado.subIdx, m.tag || mundo.titulo, classeEyebrow, true),
         (usarLayoutCompacto ? '' : '  <span class="mg-eyebrow ' + classeEyebrow + '">' + (m.tag || mundo.titulo) + '</span>'),
         '  <h2>' + m.titulo + '</h2>',
         '  <div class="mg-arena-split mg-arena-split--pratica">',
@@ -2404,7 +2475,13 @@
       };
 
       var montarFn = m.montarPratica || m.montarBancada;
-      if (typeof montarFn === 'function') montarFn($slot, apiPratica);
+      if (typeof montarFn === 'function') {
+        montarFn($slot, apiPratica);
+        garantirSimuladorPixel(function () {
+          if (global.SimuladorPixel) global.SimuladorPixel.ativarEm($slot, cfg.id);
+          atualizarControlesMini();
+        });
+      }
       typesetMath($palco);
     }
 
@@ -2553,7 +2630,7 @@
       if (venceu) estado.jogoJaConcluido = true;
       if (global.LabAudio) {
         global.LabAudio.tocarCena('jogo_menu');
-        if (venceu) global.LabAudio.tocarSFX('conquista_epica');
+        if (venceu) global.LabAudio.tocarSFX('vitoria');
       }
       var semErros = Boolean(venceu && estado.vidas === estado.maxVidas);
       if (semErros) {

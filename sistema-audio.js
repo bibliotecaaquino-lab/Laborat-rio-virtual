@@ -25,7 +25,7 @@
       tipo: 'bgm',
       arquivo: 'Tela inicial - the-world-of-science.mp3',
       volumeBase: 0.72,
-      uso: 'Tela Inicial, Experimentos & Mural',
+      uso: 'Tela Inicial & Catálogo de Experimentos',
       titulo: 'The World Of Science',
       artista: 'Crab_Audio',
       fonte: 'Pixabay',
@@ -57,6 +57,18 @@
       licenca: 'Creative Commons Attribution 4.0 International (CC BY 4.0)',
       licencaUrl: 'https://creativecommons.org/licenses/by/4.0/'
     },
+    mural: {
+      tipo: 'bgm',
+      arquivo: 'Mural de insignias - 8-bit-music-no-copyright-background-instrumental-pixel-party.mp3',
+      volumeBase: 0.66,
+      uso: 'Mural de Insígnias',
+      titulo: '8-bit music no copyright background instrumental – Pixel Party',
+      artista: 'NoCopyrightSound633',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/music/video-games-8-bit-music-no-copyright-background-instrumental-pixel-party-322342/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
     jogo_menu: {
       tipo: 'bgm',
       arquivo: 'Tela dos jogos - standard-level-8bit.mp3',
@@ -71,15 +83,160 @@
     },
     jogo_fase: {
       tipo: 'bgm',
-      arquivo: 'Fases dos jogos -  8bitDungeonBoss.mp3',
-      volumeBase: 0.62,
-      uso: 'Fases Ativas dos Minigames',
-      titulo: '8bit Dungeon Boss',
-      artista: 'Kevin MacLeod',
-      fonte: 'Incompetech',
-      fonteUrl: 'https://incompetech.com/music/royalty-free/',
-      licenca: 'Creative Commons Attribution 4.0 International (CC BY 4.0)',
-      licencaUrl: 'https://creativecommons.org/licenses/by/4.0/'
+      arquivo: 'Fases - 8bit happy videogame.mp3',
+      volumeBase: 0.64,
+      uso: 'Fases Ativas dos Minigames (Mundos 1 e 2)',
+      titulo: 'Retro 8bit happy videogame music',
+      artista: 'NiKneT_Art',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/music/video-games-retro-8bit-happy-videogame-music-418479/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    boss_thomson: {
+      tipo: 'bgm',
+      arquivo: 'Boss - final boss 8 bit.mp3',
+      volumeBase: 0.66,
+      uso: 'Boss · Tubo de Thomson',
+      titulo: 'Final boss 8 bit',
+      artista: 'inono777',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/music/upbeat-final-boss-8-bit-406684/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    boss_carga: {
+      tipo: 'bgm',
+      arquivo: 'Boss - retro bgm chan boss battle part2.mp3',
+      volumeBase: 0.66,
+      uso: 'Boss · Carga Específica (e/m)',
+      titulo: 'BOSS Battle Part2_ ボスせん後半',
+      artista: 'Retro-BGM-Chan',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/music/video-games-boss-battle-part2-%E3%83%9C%E3%82%B9%E3%81%9B%E3%82%93%E5%BE%8C%E5%8D%8A-534626/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    boss_wien: {
+      tipo: 'bgm',
+      arquivo: 'Boss - 8 bit video game music boss.mp3',
+      volumeBase: 0.66,
+      uso: 'Boss · Filtro de Wien',
+      titulo: 'Fun 8-Bit Video Game Music - Boss',
+      artista: 'Keyframe_Audio',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/es/music/video-juegos-fun-8-bit-video-game-music-boss-133663/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    boss_planck: {
+      tipo: 'bgm',
+      arquivo: 'Boss - 8bit boss.mp3',
+      volumeBase: 0.66,
+      uso: 'Boss · Constante de Planck',
+      titulo: '8Bit Boss',
+      artista: 'SoyKhaler',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/music/video-games-8bit-boss-457720/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    boss_michelson: {
+      tipo: 'bgm',
+      arquivo: 'Boss - boss fight one.mp3',
+      volumeBase: 0.66,
+      uso: 'Boss · Interferômetro de Michelson',
+      titulo: 'Boss Fight One',
+      artista: 'BouncyRunner',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/music/upbeat-boss-fight-one-400508/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    boss_stefan: {
+      tipo: 'bgm',
+      arquivo: 'Boss  - the return of the 8 bit era.mp3',
+      volumeBase: 0.66,
+      uso: 'Boss · Lei de Stefan-Boltzmann',
+      titulo: 'The Return Of The 8-bit Era',
+      artista: 'DJARTMUSIC',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/music/video-games-the-return-of-the-8-bit-era-301292/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    boss_leslie: {
+      tipo: 'bgm',
+      arquivo: 'Boss - fun with my 8 bit game.mp3',
+      volumeBase: 0.66,
+      uso: 'Boss · Cubo de Leslie',
+      titulo: 'Fun With My 8-Bit Game',
+      artista: 'DJARTMUSIC',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/music/video-games-fun-with-my-8-bit-game-301278/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    boss_millikan: {
+      tipo: 'bgm',
+      arquivo: 'Boss - my 8 bit hero.mp3',
+      volumeBase: 0.66,
+      uso: 'Boss · Gota de Óleo de Millikan',
+      titulo: 'My 8-bit Hero',
+      artista: 'DJARTMUSIC',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/music/video-games-my-8-bit-hero-301280/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    boss_geiger: {
+      tipo: 'bgm',
+      arquivo: 'Boss - i love my 8 bit game console.mp3',
+      volumeBase: 0.66,
+      uso: 'Boss · Tubo Geiger-Müller',
+      titulo: 'I Love My 8-bit Game Console',
+      artista: 'DJARTMUSIC',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/music/video-games-i-love-my-8-bit-game-console-301272/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    boss_rush: {
+      tipo: 'bgm',
+      arquivo: 'Boss Rush - multi boss fast paced 8 bit chiptune.mp3',
+      volumeBase: 0.68,
+      uso: 'Modo Boss Rush',
+      titulo: 'Multi Boss | Fast-Paced 8-Bit Chiptune',
+      artista: 'NickPanek',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/music/video-games-multi-boss-fast-paced-8-bit-chiptune-358679/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    boss_secreto: {
+      tipo: 'bgm',
+      arquivo: 'Boss secreto - 8 bit metal.mp3',
+      volumeBase: 0.68,
+      uso: 'Boss Secreto · Catástrofe do Ultravioleta',
+      titulo: 'Dr. Akagi Stage | Intense 8-Bit Metal Chiptune',
+      artista: 'AcidicVoid',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/music/video-games-dr-akagi-stage-intense-8-bit-metal-chiptune-202312/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    acerto: {
+      tipo: 'sfx',
+      arquivo: 'Acertos - 8 bit correct answer.wav',
+      volumeBase: 0.82,
+      duck: 0.62,
+      uso: 'Efeito · Resposta Correta',
+      titulo: '8-bit Correct Answer',
+      artista: 'JapanYoshiTheGamer',
+      fonte: 'Freesound',
+      fonteUrl: 'https://freesound.org/people/JapanYoshiTheGamer/sounds/361263/',
+      licenca: 'Creative Commons CC0 1.0 Universal',
+      licencaUrl: 'https://creativecommons.org/publicdomain/zero/1.0/'
     },
     erro: {
       tipo: 'sfx',
@@ -94,25 +251,64 @@
       licenca: 'Creative Commons CC0 1.0 Universal',
       licencaUrl: 'https://creativecommons.org/publicdomain/zero/1.0/'
     },
+    dica: {
+      tipo: 'sfx',
+      arquivo: '(Usar dica) -  8 bit power up.wav',
+      volumeBase: 0.80,
+      duck: 0.68,
+      uso: 'Efeito · Usar Dica / Power-Up',
+      titulo: '8-Bit Power Up',
+      artista: 'Qvantor',
+      fonte: 'Freesound',
+      fonteUrl: 'https://freesound.org/people/Qvantor/sounds/878317/',
+      licenca: 'Creative Commons CC0 1.0 Universal',
+      licencaUrl: 'https://creativecommons.org/publicdomain/zero/1.0/'
+    },
+    emissao: {
+      tipo: 'sfx',
+      arquivo: 'Emissão - studio zap hit.mp3',
+      volumeBase: 0.78,
+      uso: 'Efeito · Emissão de Fótons / Disparo',
+      titulo: 'Zap Hit',
+      artista: 'DRAGON-STUDIO',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/sound-effects/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
+    vitoria: {
+      tipo: 'sfx',
+      arquivo: 'Vitoria - winsquare.mp3',
+      volumeBase: 1.0,
+      ganho: 2.3,
+      duck: 0.25,
+      uso: 'Efeito · Vitória de Fase / Minigame',
+      titulo: 'WinSquare',
+      artista: 'Fupicat (Freesound)',
+      fonte: 'Pixabay',
+      fonteUrl: 'https://pixabay.com/sound-effects/musical-winsquare-6993/',
+      licenca: 'Pixabay Content License',
+      licencaUrl: 'https://pixabay.com/service/license-summary/'
+    },
     gameover: {
       tipo: 'sfx',
-      arquivo: 'Perder o jogo - 8-bit-game-over.wav',
-      volumeBase: 0.85,
+      arquivo: 'Game Over  -  sci-fi system failure beep.wav',
+      volumeBase: 0.86,
       duck: 0.22,
       uso: 'Efeito · Fim de Jogo (Derrota)',
-      titulo: '8-bit Game Over Sound/Tune',
-      artista: 'EVRetro',
+      titulo: 'Sci-fi System Failure Beep',
+      artista: 'JapanYoshiTheGamer',
       fonte: 'Freesound',
-      fonteUrl: 'https://freesound.org/people/EVRetro/sounds/533034/',
+      fonteUrl: 'https://freesound.org/people/JapanYoshiTheGamer/sounds/361248/',
       licenca: 'Creative Commons CC0 1.0 Universal',
       licencaUrl: 'https://creativecommons.org/publicdomain/zero/1.0/'
     },
     conquista_curta: {
       tipo: 'sfx',
-      arquivo: 'Conquista - best-reward-short-version-3-.mp3',
-      volumeBase: 0.82,
+      arquivo: 'Liberar Conquista  - best-reward-short-version-3-.mp3',
+      volumeBase: 0.84,
       duck: 0.35,
-      uso: 'Efeito · Vitória de Fase / Insígnia Comum',
+      uso: 'Efeito · Liberar Conquista / Insígnia Comum',
       titulo: 'Best Reward - Short Version 3',
       artista: 'Hot_Dope',
       fonte: 'Pixabay',
@@ -135,10 +331,34 @@
     }
   };
 
+  var MAPA_BOSS_AUDIO = {
+    'thomson': 'boss_thomson',
+    'deflexao-eletrons-campos': 'boss_thomson',
+    'exp02_deflexao': 'boss_thomson',
+    'carga-especifica': 'boss_carga',
+    'exp04_helmholtz': 'boss_carga',
+    'filtro-wien': 'boss_wien',
+    'exp05_wien': 'boss_wien',
+    'planck': 'boss_planck',
+    'exp01_fotoeletrico': 'boss_planck',
+    'michelson': 'boss_michelson',
+    'interferometro-michelson': 'boss_michelson',
+    'exp03_michelson': 'boss_michelson',
+    'stefan-boltzmann': 'boss_stefan',
+    'exp06_stefan': 'boss_stefan',
+    'cubo-de-leslie': 'boss_leslie',
+    'exp07_leslie': 'boss_leslie',
+    'gota-de-oleo-millikan': 'boss_millikan',
+    'exp08_millikan': 'boss_millikan',
+    'geiger-muller-radiacao': 'boss_geiger',
+    'exp09_geiger': 'boss_geiger'
+  };
+
   if (!HABILITADO) {
     global.LabAudio = {
       habilitado: false,
       tocarCena: function () {},
+      tocarBoss: function () {},
       tocarSFX: function () {},
       abrirConfiguracoes: function () {},
       alternarMudo: function () {},
@@ -322,13 +542,42 @@
     }
   }
 
+  var audioCtxBoost = null;
+
+  function tocarBoss(jogoId) {
+    var key = String(jogoId || '').toLowerCase();
+    var cenaBoss = MAPA_BOSS_AUDIO[key] || 'boss_thomson';
+    tocarCena(cenaBoss);
+  }
+
   function tocarSFX(sfxId) {
     var item = CATALOGO_AUDIO[sfxId];
     if (!cfg.ativo || !item || item.tipo !== 'sfx') return;
 
     try {
       var sfx = new Audio(urlArquivo(item.arquivo));
-      sfx.volume = Math.max(0, Math.min(1, cfg.volSfx * (item.volumeBase || 0.8)));
+      var ganhoExtra = (typeof item.ganho === 'number' && item.ganho > 1) ? item.ganho : 1;
+      var volNormal = Math.max(0, Math.min(1, cfg.volSfx * (item.volumeBase || 0.8)));
+      sfx.volume = volNormal;
+
+      // Boost de ganho via Web Audio API para efeitos naturalmente baixos (ex.: WinSquare)
+      if (ganhoExtra > 1) {
+        try {
+          var Ctx = global.AudioContext || global.webkitAudioContext;
+          if (Ctx) {
+            if (!audioCtxBoost) audioCtxBoost = new Ctx();
+            if (audioCtxBoost.state === 'suspended') audioCtxBoost.resume().catch(function () {});
+            var srcNode = audioCtxBoost.createMediaElementSource(sfx);
+            var gainNode = audioCtxBoost.createGain();
+            gainNode.gain.value = Math.min(3.0, Math.max(0.1, cfg.volSfx * ganhoExtra));
+            srcNode.connect(gainNode);
+            gainNode.connect(audioCtxBoost.destination);
+            sfx.volume = 1;
+          }
+        } catch (_) {
+          sfx.volume = Math.min(1, volNormal * ganhoExtra);
+        }
+      }
 
       // Ducking suave na BGM enquanto o efeito toca
       if (bgmAudio && !bgmAudio.paused && typeof item.duck === 'number') {
@@ -376,6 +625,8 @@
 
     var path = decodeURIComponent((global.location && global.location.pathname) || '').toLowerCase();
     if (path.indexOf('loja-prof-foton') !== -1) return 'loja';
+    if (path.indexOf('mural-insignias') !== -1) return 'mural';
+    if (path.indexOf('boss-catastrofe') !== -1) return 'boss_secreto';
     if (path.indexOf('jogo.html') !== -1) return 'jogo_menu';
     if (path.indexOf('simula') !== -1) return 'simulador';
     return 'inicio';
@@ -777,6 +1028,7 @@
   global.LabAudio = {
     habilitado: true,
     tocarCena: tocarCena,
+    tocarBoss: tocarBoss,
     tocarSFX: tocarSFX,
     abrirConfiguracoes: abrirConfiguracoes,
     alternarMudo: alternarMudo,
