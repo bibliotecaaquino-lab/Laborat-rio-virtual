@@ -191,6 +191,38 @@ footer {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.7rem; color: var(--muted);
 }
+
+/* Simulador embutido — padrão unificado */
+.th-sim-wrap { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.tube-card { background: var(--bg-card); border: 1px solid var(--borda); border-radius: 14px; padding: 10px; box-shadow: var(--sombra-card); }
+.visor-barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 2px 6px 8px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.visor-barra__direita { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.visor-barra__modo { color: var(--accent); font-weight: 600; }
+.visor-barra__modo.ok { color: #4ade80; }
+.visor-barra__alvo { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); font-weight: 600; text-transform: none; letter-spacing: 0.02em; }
+canvas.th-tube-canvas { width: 100%; height: 390px; display: block; border-radius: 10px; background: #04070c; border: 1px solid rgba(226, 232, 240, 0.14); }
+.readouts-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; border-radius: 12px; }
+.ro-card { background: #0f1724; border: 1px solid rgba(226, 232, 240, 0.11); border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; min-width: 0; box-shadow: var(--sombra-card); }
+[data-tema="claro"] .ro-card { background: #141c2b; border-color: rgba(24, 38, 58, 0.22); }
+.ro-lbl { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-lbl.amber { color: #f59e0b; }
+.ro-val { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.9rem; font-weight: 600; color: #f8fafc; font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-val.cyan { color: #38bdf8; }
+.ro-val.ok { color: #4ade80; }
+.th-ctrl-panel { background: var(--bg-elevado); border: 1px solid var(--borda-forte); border-radius: 12px; padding: 13px 15px; display: flex; flex-direction: column; gap: 12px; }
+.th-ctrl-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; align-items: end; }
+.th-ctrl-grupo { display: flex; flex-direction: column; gap: 6px; }
+.th-ctrl-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.th-ctrl-lbl { font-size: 0.82rem; font-weight: 600; color: var(--txt); }
+.th-ctrl-val { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 700; color: var(--ouro); }
+.th-range { width: 100%; accent-color: var(--accent); cursor: pointer; height: 6px; }
+.th-range-limites { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); }
+.th-ctrl-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--borda); }
+.th-ctrl-fixos { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+.pl-filtros-wrap { display: flex; gap: 8px; flex-wrap: wrap; }
+.pl-filtro-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--borda-forte); background: var(--bg-item); color: var(--txt); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.pl-filtro-btn.ativo { border-color: var(--ouro); background: var(--ouro-soft); color: var(--ouro); }
+@media (max-width: 720px) { .readouts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -254,6 +286,7 @@ footer {
 <script src="../../certificado-png.js"></script>
 <script src="../../mapa-quantico.js"></script>
 <script src="../../arena-combate.js"></script>
+<script src="../../simulador-pixel.js"></script>
 <script src="../../motor-minigame.js"></script>
 
 <script>
@@ -279,9 +312,188 @@ footer {
 })();
 
 /* =========================================================================
-   CONFIGURAÇÃO GENÉRICA PADRONIZADA — INTERFERÔMETRO DE MICHELSON
-   Estrutura pronta para copiar e colar questões finais (3 Mundos × 3 Missões)
+   SIMULADOR INTERATIVO EMBUTIDO — INTERFERÔMETRO DE MICHELSON (He-Ne 632,8 nm)
    ========================================================================= */
+var LAMBDA_HENE_UM = 0.6328;
+function fmtBR(v, casas) {
+  return Number(v).toFixed(casas == null ? 2 : casas).replace('.', ',');
+}
+
+function montarBancadaMichelson(container, opts) {
+  opts = opts || {};
+  var s = {
+    dd: opts.dd != null ? opts.dd : 0,
+    lambdaUm: LAMBDA_HENE_UM,
+    alvoN: opts.alvoN != null ? opts.alvoN : null,
+    tolN: opts.tolN != null ? opts.tolN : 0.45,
+    ocultarN: !!opts.ocultarN,
+    sondaAtiva: false,
+    alvoTexto: opts.alvoTexto || ''
+  };
+
+  container.innerHTML = [
+    '<div class="th-sim-wrap">',
+    '  <div class="tube-card">',
+    '    <div class="visor-barra">',
+    '      <span>Interferômetro de Michelson · Laser He-Ne (632,8 nm)</span>',
+    '      <div class="visor-barra__direita">',
+    '        <span class="visor-barra__modo" data-role="modo">ΔL = 0,00 μm</span>',
+    (s.alvoTexto ? '        <span class="visor-barra__alvo">' + s.alvoTexto + '</span>' : ''),
+    '      </div>',
+    '    </div>',
+    '    <canvas class="th-tube-canvas" data-role="canvas"></canvas>',
+    '  </div>',
+    '  <div class="readouts-grid">',
+    '    <div class="ro-card"><span class="ro-lbl amber">Micrômetro (Δd)</span><span class="ro-val" data-role="r-dd">0,00 μm</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Caminho Óptico (ΔL = 2Δd)</span><span class="ro-val cyan" data-role="r-dl">0,00 μm</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Franjas Deslocadas (N)</span><span class="ro-val" data-role="r-n">0,0</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Comprimento de Onda (λ)</span><span class="ro-val">632,8 nm</span></div>',
+    '  </div>',
+    '</div>'
+  ].join('\n');
+
+  var canvas = container.querySelector('[data-role="canvas"]');
+  var ctx = canvas.getContext('2d');
+  var elModo = container.querySelector('[data-role="modo"]');
+  var elDd = container.querySelector('[data-role="r-dd"]');
+  var elDl = container.querySelector('[data-role="r-dl"]');
+  var elN = container.querySelector('[data-role="r-n"]');
+  function calcularN(dd) { return (2 * dd) / s.lambdaUm; }
+  var rafId = null;
+
+  function atualizarLeituras() {
+    var dl = 2 * s.dd;
+    var N = calcularN(s.dd);
+    var noAlvo = s.alvoN !== null && Math.abs(N - s.alvoN) <= s.tolN;
+    if (elDd) elDd.textContent = fmtBR(s.dd, 2) + ' μm';
+    if (elDl) elDl.textContent = fmtBR(dl, 2) + ' μm';
+    if (elN) {
+      elN.textContent = s.ocultarN ? '??,? (Calcule!)' : (fmtBR(N, 1) + ' franjas');
+      elN.classList.toggle('ok', !s.ocultarN && noAlvo);
+    }
+    if (elModo) {
+      elModo.textContent = noAlvo && !s.ocultarN ? 'Alvo atingido!' : ('ΔL = ' + fmtBR(dl, 2) + ' μm');
+      elModo.classList.toggle('ok', noAlvo && !s.ocultarN);
+    }
+  }
+
+  function desenhar() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = canvas.clientWidth || 720;
+    var H = canvas.clientHeight || 390;
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#070b13'); bg.addColorStop(1, '#04070d');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(244,63,94,0.06)'; ctx.lineWidth = 1;
+    for (var gx = 24; gx < W; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (var gy = 24; gy < H; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+    var N = calcularN(s.dd);
+    var splitX = W * 0.34, splitY = H * 0.50;
+    var m1Y = H * 0.16;
+    var m2BaseX = W * 0.52;
+    var shiftPx = (s.dd / 12) * (W * 0.06);
+    var m2X = m2BaseX + shiftPx;
+    var laserX = W * 0.05;
+    var detY = H * 0.85;
+
+    function feixe(x1, y1, x2, y2, alpha) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(244,63,94,' + (alpha * 0.32) + ')'; ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(251,113,133,' + alpha + ')'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.restore();
+    }
+    feixe(laserX + 64, splitY, splitX, splitY, 0.95);
+    feixe(splitX, splitY, splitX, m1Y + 8, 0.78);
+    feixe(splitX, splitY, m2X - 6, splitY, 0.78);
+    feixe(splitX, splitY, splitX, detY - 6, 0.92);
+
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+    ctx.fillRect(laserX, splitY - 18, 66, 36); ctx.strokeRect(laserX, splitY - 18, 66, 36);
+    ctx.fillStyle = '#f43f5e'; ctx.fillRect(laserX + 64, splitY - 6, 6, 12);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillText('He-Ne', laserX + 33, splitY + 4);
+
+    ctx.save(); ctx.translate(splitX, splitY); ctx.rotate(-Math.PI / 4);
+    ctx.fillStyle = 'rgba(125,211,252,0.28)'; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2;
+    ctx.fillRect(-30, -4, 60, 8); ctx.strokeRect(-30, -4, 60, 8);
+    ctx.restore();
+
+    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(splitX - 30, m1Y, 60, 8);
+    ctx.fillStyle = '#475569'; ctx.fillRect(splitX - 32, m1Y - 7, 64, 7);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillText('Espelho Fixo M₁', splitX, m1Y - 14);
+
+    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(m2X - 6, splitY - 30, 7, 60);
+    ctx.fillStyle = '#475569'; ctx.fillRect(m2X + 1, splitY - 32, 8, 64);
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(m2X + 9, splitY - 5, 20, 10);
+    ctx.fillStyle = '#e5a93c'; ctx.fillRect(m2X + 29, splitY - 12, 16, 24);
+    ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center';
+    ctx.fillText('M₂ (Δd)', m2X + 12, splitY - 40);
+
+    ctx.fillStyle = '#334155'; ctx.fillRect(splitX - 36, detY - 4, 72, 10);
+    ctx.fillStyle = '#f43f5e'; ctx.fillRect(splitX - 18, detY - 6, 36, 3);
+    ctx.fillStyle = '#94a3b8'; ctx.fillText('Anteparo', splitX, detY + 20);
+
+    var scX = W * 0.81, scY = H * 0.50, scR = Math.min(W * 0.16, H * 0.36);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(scX, scY, scR, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#090206'; ctx.fillRect(scX - scR, scY - scR, scR * 2, scR * 2);
+    for (var rr = scR; rr >= 1; rr -= 2.5) {
+      var norm = rr / scR;
+      var phase = Math.PI * (norm * norm * 5.2 - N);
+      var inten = Math.pow(Math.cos(phase), 2);
+      ctx.beginPath(); ctx.arc(scX, scY, rr, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(244,63,94,' + (0.06 + inten * 0.88).toFixed(3) + ')';
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(scX - scR, scY); ctx.lineTo(scX + scR, scY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(scX, scY - scR); ctx.lineTo(scX, scY + scR); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    ctx.strokeStyle = s.sondaAtiva ? '#facc15' : 'rgba(244,63,94,0.6)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(scX, scY, scR, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fda4af'; ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillText('PADRÃO DE FRANJAS', scX, scY - scR - 10);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(s.ocultarN ? 'N = ??,?' : ('N = ' + fmtBR(N, 1) + ' franjas'), scX, scY + scR + 18);
+    if (s.sondaAtiva && s.alvoN !== null) {
+      var ddAlvo = (s.alvoN * s.lambdaUm) / 2;
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('Sonda: Δd ≈ ' + fmtBR(ddAlvo, 2) + ' μm', scX, scY + scR + 34);
+    }
+  }
+
+  function loop() {
+    if (!canvas.__mgPixelAtivo) desenhar();
+    rafId = requestAnimationFrame(loop);
+  }
+  atualizarLeituras();
+  loop();
+
+  canvas.__mgSimApi = { id: 'michelson', s: s, fmtBR: fmtBR, calcularN: calcularN, desenharClassico: desenhar };
+
+  return {
+    atualizar: function (novo) {
+      if (novo.dd != null) s.dd = Number(novo.dd);
+      if (novo.sondaAtiva != null) s.sondaAtiva = !!novo.sondaAtiva;
+      atualizarLeituras();
+    },
+    obterEstado: function () { return { dd: s.dd, N: calcularN(s.dd), dL: 2 * s.dd }; },
+    destruir: function () { if (rafId) cancelAnimationFrame(rafId); }
+  };
+}
+
 MotorMinigame.iniciar('#minigame-root', {
   id: 'michelson',
   titulo: 'Interferômetro de Michelson',
@@ -391,91 +603,184 @@ MotorMinigame.iniciar('#minigame-root', {
     },
 
     /* =====================================================================
-       MUNDO 2 — CAPANGAS · MICRÔMETRO & ENGRENAGEM REDUTORA
+       MUNDO 2 — PRÁTICA NA BANCADA · INTERFERÔMETRO DE MICHELSON
        ===================================================================== */
     {
       id: 'mundo-2',
-      kicker: 'Mundo 2 · Bancada & Medidas',
-      titulo: 'Micrômetro & Engrenagem Redutora',
-      subtitulo: 'Relação $\\lambda = 2\\Delta d / N$, precisão mecânica e controle de folga',
+      kicker: 'Mundo 2 · Prática na Bancada',
+      titulo: 'Desafios no Interferômetro',
+      subtitulo: 'Ajuste do micrômetro Δd, contagem de franjas N = 2Δd/λ e precisão óptica',
       icone: '⚙️',
       cor: 'ouro',
-      falaConclusao: 'Mundo 2 concluído! Sua precisão interferométrica liberou o portal do <strong>Mundo 3 · Chefe Final</strong>!',
+      falaConclusao: 'Domínio total da bancada óptica no Mundo 2! Agora o portal do <strong>Mundo 3 · Chefe Final (Espectro He-Ne)</strong> está aberto!',
       missoes: [
         {
           id: 'mi_m2_1',
-          tipo: 'quiz',
-          rotuloMapa: '2.1 Fórmula de λ',
-          tag: 'Mundo 2 · Medição Experimental',
-          titulo: 'Ao contar $N$ franjas passando pelo ponto de referência durante um deslocamento $\\Delta d$ do espelho móvel, qual expressão fornece o comprimento de onda $\\lambda$?',
-          xpBase: 120,
-          falaIntro: 'Vamos calibrar a equação experimental que liga a contagem de franjas $N$ ao deslocamento $\\Delta d$!',
-          opcoes: [
-            '$\\lambda = \\dfrac{2\\,\\Delta d}{N}$',
-            '$\\lambda = \\dfrac{\\Delta d}{2N}$',
-            '$\\lambda = \\dfrac{N}{2\\,\\Delta d}$',
-            '$\\lambda = 2\\,N\\,\\Delta d$'
-          ],
-          correta: 0,
-          motivosErro: [
-            '',
-            'Esse fator 2 está invertido; lembre que $2\\,\\Delta d = N\\lambda$.',
-            'As unidades ficariam invertidas ($\\text{m}^{-1}$ em vez de metros).',
-            'O comprimento de onda diminui quando cabem mais franjas $N$ no mesmo $\\Delta d$.'
-          ],
-          explicacao: 'Como $2\\,\\Delta d = N\\lambda$, isolando o comprimento de onda obtemos <b>$\\lambda = 2\\,\\Delta d / N$</b>.',
-          falaAcerto: 'Na mosca! Essa é a equação central da determinação de $\\lambda$ no interferômetro.',
-          falaErro: 'Parta de $2\\,\\Delta d = N\\lambda$ e isole $\\lambda$!'
+          tipo: 'pratica',
+          rotuloMapa: '2.1 Avanço 10 Franjas',
+          tag: 'Mundo 2 · Contagem de Franjas',
+          titulo: 'Gire o micrômetro do espelho móvel M₂ até deslocar exatamente N = 10 franjas no anteparo (laser He-Ne, λ = 632,8 nm) e confirme a medição.',
+          xpBase: 140,
+          falaIntro: 'Mãos à obra no interferômetro! Avance o espelho móvel M₂ suavemente até completar exatamente 10 franjas no padrão concêntrico.',
+          dicaSonda: 'Ativei a sonda! Como Δd = N·λ/2, para N = 10 franjas precisamos de Δd ≈ 3,16 μm.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="mi21-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo"><span class="th-ctrl-lbl">Deslocamento do Espelho Móvel (Δd)</span><span class="th-ctrl-val" id="mi21-val">0,00 μm</span></div>',
+              '      <input type="range" class="th-range" id="mi21-rng" min="0" max="12" step="0.02" value="0">',
+              '      <div class="th-range-limites"><span>0,00 μm</span><span>6,00 μm</span><span>12,00 μm</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Alvo: N = 10,0 franjas (±0,4) · λ = 632,8 nm</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="mi21-btn">🔴 Confirmar contagem</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+            var bench = montarBancadaMichelson(slot.querySelector('#mi21-bench'), { dd: 0, alvoN: 10, tolN: 0.4, alvoTexto: 'Alvo: N = 10 franjas' });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+            var rng = slot.querySelector('#mi21-rng'), val = slot.querySelector('#mi21-val'), btn = slot.querySelector('#mi21-btn');
+            rng.addEventListener('input', function () {
+              if (api.jaRespondido()) return;
+              var d = parseFloat(rng.value);
+              val.textContent = fmtBR(d, 2) + ' μm';
+              bench.atualizar({ dd: d });
+            });
+            btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var st = bench.obterEstado();
+              if (Math.abs(st.N - 10) <= 0.4) {
+                rng.disabled = true; btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Contagem exata: N = ' + fmtBR(st.N, 1) + ' franjas!',
+                  detalhes: 'Com $\\Delta d = ' + fmtBR(st.dd, 2) + '\\,\\mu\\text{m}$, a diferença de caminho óptico foi $\\Delta L = 2\\Delta d = ' + fmtBR(st.dL, 2) + '\\,\\mu\\text{m} \\approx 10\\lambda$.',
+                  falaProf: 'Na mosca! 10 franjas completas com Δd ≈ 3,16 μm!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Desalinhado! Você registrou N = ' + fmtBR(st.N, 1) + ' franjas (−1 núcleo)',
+                  detalhes: 'O alvo é <b>$N = 10{,}0$ franjas</b> ($\\Delta d \\approx 3{,}16\\,\\mu\\text{m}$). Ajuste o micrômetro observando o visor de franjas.',
+                  falaProf: 'Quase lá! Ajuste o micrômetro até o contador marcar 10,0 franjas.'
+                });
+              }
+            });
+          }
         },
         {
           id: 'mi_m2_2',
-          tipo: 'quiz',
-          rotuloMapa: '2.2 Redução Mecânica',
-          tag: 'Mundo 2 · Engrenagem Redutora',
-          titulo: 'Por que o interferômetro didático utiliza uma engrenagem redutora (ou alavanca redutora) acoplada ao micrômetro do espelho móvel?',
-          xpBase: 120,
-          falaIntro: 'Como medir centenas de nanômetros com um parafuso micrométrico comum? Pense na escala de $\\lambda$!',
-          opcoes: [
-            'Para aumentar a potência luminosa do laser He-Ne.',
-            'Porque $\\lambda$ da luz visível é da ordem de centenas de nanômetros, exigindo deslocamentos muito menores que uma divisão comum do micrômetro.',
-            'Para girar o espelho fixo em alta velocidade angular.',
-            'Para eliminar a necessidade de contar franjas na tela.'
-          ],
-          correta: 1,
-          motivosErro: [
-            'A engrenagem atua apenas no deslocamento mecânico do espelho móvel.',
-            '',
-            'O espelho fixo permanece estacionário durante a medição.',
-            'A contagem de franjas continua indispensável para determinar $\\lambda$.'
-          ],
-          explicacao: 'Como $\\lambda_{\\text{He-Ne}} \\approx 632{,}8\\text{ nm}$, cada franja equivale a $\\approx 0{,}316\\,\\mu\\text{m}$. A redução mecânica permite controlar deslocamentos submicrométricos com suavidade.',
-          falaAcerto: 'Brilhante! Sem a redução mecânica, um mínimo toque no micrômetro faria dezenas de franjas passarem rápido demais.',
-          falaErro: 'Compare a ordem de grandeza do comprimento de onda da luz visível (~0,6 μm) com o passo de um parafuso!'
+          tipo: 'pratica',
+          rotuloMapa: '2.2 Calibração 25 Franjas',
+          tag: 'Mundo 2 · Precisão Interferométrica',
+          titulo: 'Avance o micrômetro para deslocar exatamente N = 25 franjas no anteparo (reduzindo a incerteza relativa de λ) e confirme.',
+          xpBase: 150,
+          falaIntro: 'Quanto mais franjas contamos, menor o erro relativo! Leve o espelho móvel até N = 25 franjas.',
+          dicaSonda: 'Sonda ativada! Para N = 25 franjas, Δd = 25 × 0,6328 / 2 ≈ 7,91 μm.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="mi22-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo"><span class="th-ctrl-lbl">Deslocamento do Espelho Móvel (Δd)</span><span class="th-ctrl-val" id="mi22-val">1,00 μm</span></div>',
+              '      <input type="range" class="th-range" id="mi22-rng" min="0" max="12" step="0.02" value="1">',
+              '      <div class="th-range-limites"><span>0,00 μm</span><span>6,00 μm</span><span>12,00 μm</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Alvo: N = 25,0 franjas (±0,5) · ΔL = 25λ</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="mi22-btn">🔴 Confirmar 25 franjas</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+            var bench = montarBancadaMichelson(slot.querySelector('#mi22-bench'), { dd: 1, alvoN: 25, tolN: 0.5, alvoTexto: 'Alvo: N = 25 franjas' });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+            var rng = slot.querySelector('#mi22-rng'), val = slot.querySelector('#mi22-val'), btn = slot.querySelector('#mi22-btn');
+            rng.addEventListener('input', function () {
+              if (api.jaRespondido()) return;
+              var d = parseFloat(rng.value);
+              val.textContent = fmtBR(d, 2) + ' μm';
+              bench.atualizar({ dd: d });
+            });
+            btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var st = bench.obterEstado();
+              if (Math.abs(st.N - 25) <= 0.5) {
+                rng.disabled = true; btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Calibração confirmada: N = ' + fmtBR(st.N, 1) + ' franjas!',
+                  detalhes: 'Em $\\Delta d = ' + fmtBR(st.dd, 2) + '\\,\\mu\\text{m}$, temos $\\lambda = 2\\Delta d / N \\approx 632{,}8\\text{ nm}$ com excelente precisão.',
+                  falaProf: 'Brilhante! 25 franjas registradas com precisão de laboratório!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Fora do alvo: N = ' + fmtBR(st.N, 1) + ' franjas (−1 núcleo)',
+                  detalhes: 'Precisamos de <b>$N = 25{,}0$ franjas</b> ($\\Delta d \\approx 7{,}91\\,\\mu\\text{m}$). Continue avançando o micrômetro.',
+                  falaProf: 'Olhe o contador de franjas: o alvo agora é 25,0 franjas!'
+                });
+              }
+            });
+          }
         },
         {
           id: 'mi_m2_3',
-          tipo: 'quiz',
-          rotuloMapa: '2.3 Folga (Backlash)',
-          tag: 'Mundo 2 · Boas Práticas',
-          titulo: 'Durante a contagem de franjas, por que devemos girar o micrômetro sempre no mesmo sentido antes de iniciar e finalizar a leitura?',
-          xpBase: 130,
-          falaIntro: 'Um detalhe experimental decisivo na bancada real: evite o erro de folga mecânica!',
-          opcoes: [
-            'Para evitar o erro sistemático causado pela folga mecânica (backlash) nas roscas e engrenagens ao inverter o sentido.',
-            'Porque o laser desliga automaticamente se o parafuso girar no sentido anti-horário.',
-            'Porque as franjas só existem quando o espelho se afasta do divisor.',
-            'Para aquecer a placa compensadora de vidro.'
-          ],
-          correta: 0,
-          motivosErro: [
-            '',
-            'O laser independe do movimento mecânico do micrômetro.',
-            'As franjas se deslocam em ambos os sentidos (para dentro ou para fora).',
-            'O giro do micrômetro não tem função térmica.'
-          ],
-          explicacao: 'Inverter o sentido do parafuso introduz uma zona morta devido à folga mecânica (<i>backlash</i>), fazendo o tambor girar sem deslocar o espelho na mesma proporção.',
-          falaAcerto: 'Perfeito! Manter o giro sempre no mesmo sentido garante medidas limpas e reprodutíveis.',
-          falaErro: 'Pense no que acontece com as roscas de um micrômetro quando você inverte o sentido de rotação!'
+          tipo: 'pratica',
+          rotuloMapa: '2.3 Cálculo Cego ΔL = 20λ',
+          tag: 'Mundo 2 · Desafio Prático Final',
+          titulo: 'O contador digital de franjas N foi desligado! Calcule Δd para gerar uma diferença de caminho óptico ΔL = 20λ (N = 20 franjas) com λ = 632,8 nm e ajuste o micrômetro.',
+          xpBase: 170,
+          falaIntro: 'Desafio cego no interferômetro! Use Δd = N·λ/2 para posicionar o espelho M₂ sem olhar o contador de franjas!',
+          dicaSonda: 'Sonda ativada! Δd = 20 × 0,6328 / 2 = 6,33 μm.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="mi23-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo"><span class="th-ctrl-lbl">Deslocamento do Espelho Móvel (Δd)</span><span class="th-ctrl-val" id="mi23-val">0,00 μm</span></div>',
+              '      <input type="range" class="th-range" id="mi23-rng" min="0" max="12" step="0.02" value="0">',
+              '      <div class="th-range-limites"><span>0,00 μm</span><span>6,00 μm</span><span>12,00 μm</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Alvo oculto: ΔL = 20λ (N = 20) · λ = 0,6328 μm</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="mi23-btn">🎯 Validar Δd</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+            var bench = montarBancadaMichelson(slot.querySelector('#mi23-bench'), { dd: 0, alvoN: 20, tolN: 0.55, ocultarN: true, alvoTexto: 'Alvo: ΔL = 20λ (N oculto)' });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+            var rng = slot.querySelector('#mi23-rng'), val = slot.querySelector('#mi23-val'), btn = slot.querySelector('#mi23-btn');
+            rng.addEventListener('input', function () {
+              if (api.jaRespondido()) return;
+              var d = parseFloat(rng.value);
+              val.textContent = fmtBR(d, 2) + ' μm';
+              bench.atualizar({ dd: d });
+            });
+            btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var st = bench.obterEstado();
+              if (Math.abs(st.N - 20) <= 0.55) {
+                rng.disabled = true; btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Cálculo impecável! Δd = ' + fmtBR(st.dd, 2) + ' μm → N = ' + fmtBR(st.N, 1),
+                  detalhes: 'Como $\\Delta L = 2\\Delta d = 20\\lambda$, obtemos $\\Delta d = 10\\lambda = 10 \\times 0{,}6328 = \\mathbf{6{,}33\\,\\mu\\text{m}}$.',
+                  falaProf: 'Impressionante! Você acertou o deslocamento de 20 franjas só no cálculo!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Erro no cálculo! Δd = ' + fmtBR(st.dd, 2) + ' μm gera N = ' + fmtBR(st.N, 1) + ' (−1 núcleo)',
+                  detalhes: 'Lembre-se do fator 2: $\\Delta d = N\\lambda / 2 = 20 \\times 0{,}6328 / 2 = 6{,}33\\,\\mu\\text{m}$.',
+                  falaProf: 'Cuidado com o fator 2 da ida e volta! Calcule Δd = 10 × λ.'
+                });
+              }
+            });
+          }
         }
       ]
     },

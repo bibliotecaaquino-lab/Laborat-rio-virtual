@@ -999,6 +999,16 @@ function montarBulboSimulador(container, cfg) {
     rafId = requestAnimationFrame(loop);
   }
 
+  canvas.__mgSimApi = {
+    id: 'carga-especifica',
+    s: s,
+    raioFisico: raioFisico,
+    campoB: campoB,
+    TUBO_R: TUBO_R,
+    getFase: function () { return fase; },
+    fmtBR: fmtBR
+  };
+
   atualizarLeituras();
   loop();
 

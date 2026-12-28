@@ -191,6 +191,38 @@ footer {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.7rem; color: var(--muted);
 }
+
+/* Simulador embutido — padrão unificado */
+.th-sim-wrap { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.tube-card { background: var(--bg-card); border: 1px solid var(--borda); border-radius: 14px; padding: 10px; box-shadow: var(--sombra-card); }
+.visor-barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 2px 6px 8px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.visor-barra__direita { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.visor-barra__modo { color: var(--accent); font-weight: 600; }
+.visor-barra__modo.ok { color: #4ade80; }
+.visor-barra__alvo { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); font-weight: 600; text-transform: none; letter-spacing: 0.02em; }
+canvas.th-tube-canvas { width: 100%; height: 390px; display: block; border-radius: 10px; background: #04070c; border: 1px solid rgba(226, 232, 240, 0.14); }
+.readouts-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; border-radius: 12px; }
+.ro-card { background: #0f1724; border: 1px solid rgba(226, 232, 240, 0.11); border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; min-width: 0; box-shadow: var(--sombra-card); }
+[data-tema="claro"] .ro-card { background: #141c2b; border-color: rgba(24, 38, 58, 0.22); }
+.ro-lbl { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-lbl.amber { color: #f59e0b; }
+.ro-val { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.9rem; font-weight: 600; color: #f8fafc; font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-val.cyan { color: #38bdf8; }
+.ro-val.ok { color: #4ade80; }
+.th-ctrl-panel { background: var(--bg-elevado); border: 1px solid var(--borda-forte); border-radius: 12px; padding: 13px 15px; display: flex; flex-direction: column; gap: 12px; }
+.th-ctrl-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; align-items: end; }
+.th-ctrl-grupo { display: flex; flex-direction: column; gap: 6px; }
+.th-ctrl-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.th-ctrl-lbl { font-size: 0.82rem; font-weight: 600; color: var(--txt); }
+.th-ctrl-val { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 700; color: var(--ouro); }
+.th-range { width: 100%; accent-color: var(--ouro); cursor: pointer; height: 6px; }
+.th-range-limites { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); }
+.th-ctrl-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--borda); }
+.th-ctrl-fixos { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+.pl-filtros-wrap { display: flex; gap: 8px; flex-wrap: wrap; }
+.pl-filtro-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--borda-forte); background: var(--bg-item); color: var(--txt); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.pl-filtro-btn.ativo { border-color: var(--ouro); background: var(--ouro-soft); color: var(--ouro); }
+@media (max-width: 720px) { .readouts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -254,6 +286,7 @@ footer {
 <script src="../../certificado-png.js"></script>
 <script src="../../mapa-quantico.js"></script>
 <script src="../../arena-combate.js"></script>
+<script src="../../simulador-pixel.js"></script>
 <script src="../../motor-minigame.js"></script>
 
 <script>
@@ -279,9 +312,208 @@ footer {
 })();
 
 /* =========================================================================
-   CONFIGURAÇÃO GENÉRICA PADRONIZADA — GOTA DE ÓLEO DE MILLIKAN
-   Estrutura pronta para copiar e colar questões finais (3 Mundos × 3 Missões)
+   SIMULADOR INTERATIVO EMBUTIDO — GOTA DE ÓLEO DE MILLIKAN (Stokes + qE)
    ========================================================================= */
+var ML_D = 0.006;
+var ML_RHO_EFF = 884.8;
+var ML_ETA = 1.82e-5;
+var ML_G = 9.81;
+var ML_E = 1.602176634e-19;
+
+function fmtBR(v, casas) {
+  return Number(v).toFixed(casas == null ? 2 : casas).replace('.', ',');
+}
+
+function montarBancadaMillikan(container, opts) {
+  opts = opts || {};
+  var s = {
+    U: opts.U != null ? opts.U : 0,
+    pol: opts.pol != null ? opts.pol : 1,
+    rUm: opts.rUm != null ? opts.rUm : 0.72,
+    nEl: opts.nEl != null ? opts.nEl : 2,
+    alvoVmm: opts.alvoVmm != null ? opts.alvoVmm : 0,
+    tolVmm: opts.tolVmm != null ? opts.tolVmm : 0.0045,
+    sondaAtiva: false,
+    alvoTexto: opts.alvoTexto || '',
+    dropY: 0.5
+  };
+
+  function fisica(U, pol) {
+    var r = s.rUm * 1e-6;
+    var Pef = (4 / 3) * Math.PI * r * r * r * ML_RHO_EFF * ML_G;
+    var kStokes = 6 * Math.PI * ML_ETA * r;
+    var q = s.nEl * ML_E;
+    var Fe = pol * q * (U / ML_D);
+    var vMs = (Fe - Pef) / kStokes;
+    var v1Ms = Pef / kStokes;
+    var Ueq = (Pef * ML_D) / q;
+    return { Pef: Pef, Fe: Fe, vMm: vMs * 1000, v1Mm: v1Ms * 1000, Ueq: Ueq, E: (U / ML_D) / 1000 };
+  }
+
+  container.innerHTML = [
+    '<div class="th-sim-wrap">',
+    '  <div class="tube-card">',
+    '    <div class="visor-barra">',
+    '      <span>Câmara de Millikan · Placas Paralelas (d = 6,0 mm)</span>',
+    '      <div class="visor-barra__direita">',
+    '        <span class="visor-barra__modo" data-role="modo">Queda livre</span>',
+    (s.alvoTexto ? '        <span class="visor-barra__alvo">' + s.alvoTexto + '</span>' : ''),
+    '      </div>',
+    '    </div>',
+    '    <canvas class="th-tube-canvas" data-role="canvas"></canvas>',
+    '  </div>',
+    '  <div class="readouts-grid">',
+    '    <div class="ro-card"><span class="ro-lbl amber">Tensão (U)</span><span class="ro-val" data-role="r-u">0 V</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Campo (E = U/d)</span><span class="ro-val cyan" data-role="r-e">0,0 kV/m</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Velocidade (v)</span><span class="ro-val" data-role="r-v">-0,054 mm/s</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Gota (r / q)</span><span class="ro-val" data-role="r-q">' + fmtBR(s.rUm, 2) + ' μm · −' + s.nEl + 'e</span></div>',
+    '  </div>',
+    '</div>'
+  ].join('\n');
+
+  var canvas = container.querySelector('[data-role="canvas"]');
+  var ctx = canvas.getContext('2d');
+  var elModo = container.querySelector('[data-role="modo"]');
+  var elU = container.querySelector('[data-role="r-u"]');
+  var elE = container.querySelector('[data-role="r-e"]');
+  var elV = container.querySelector('[data-role="r-v"]');
+  var rafId = null;
+
+  function atualizarLeituras() {
+    var f = fisica(s.U, s.pol);
+    var noAlvo = Math.abs(f.vMm - s.alvoVmm) <= s.tolVmm;
+    if (elU) elU.textContent = fmtBR(s.U, 0) + ' V (' + (s.pol > 0 ? 'Sup +' : 'Sup −') + ')';
+    if (elE) elE.textContent = fmtBR(f.E, 1) + ' kV/m';
+    if (elV) {
+      var sinal = f.vMm > 0.0005 ? '+' : '';
+      elV.textContent = sinal + fmtBR(f.vMm, 3) + ' mm/s';
+      elV.classList.toggle('ok', noAlvo);
+    }
+    if (elModo) {
+      if (noAlvo) elModo.textContent = s.alvoVmm === 0 ? 'Gota em flutuação!' : 'Velocidade alvo atingida!';
+      else if (f.vMm > 0.002) elModo.textContent = 'Subindo ↑';
+      else if (f.vMm < -0.002) elModo.textContent = 'Caindo ↓';
+      else elModo.textContent = 'Quase parada';
+      elModo.classList.toggle('ok', noAlvo);
+    }
+  }
+
+  function desenhar() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = canvas.clientWidth || 720;
+    var H = canvas.clientHeight || 390;
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#070b14'); bg.addColorStop(1, '#04070d');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    var f = fisica(s.U, s.pol);
+    var camX = W * 0.07, camW = W * 0.54, pTop = H * 0.16, pBot = H * 0.84;
+    ctx.fillStyle = '#0c1322'; ctx.strokeStyle = 'rgba(250,204,21,0.22)'; ctx.lineWidth = 1.5;
+    ctx.fillRect(camX, pTop, camW, pBot - pTop); ctx.strokeRect(camX, pTop, camW, pBot - pTop);
+
+    var corSup = s.U > 1 ? (s.pol > 0 ? '#ef4444' : '#38bdf8') : '#64748b';
+    var corInf = s.U > 1 ? (s.pol > 0 ? '#38bdf8' : '#ef4444') : '#64748b';
+    ctx.fillStyle = corSup; ctx.fillRect(camX - 6, pTop - 12, camW + 12, 12);
+    ctx.fillStyle = corInf; ctx.fillRect(camX - 6, pBot, camW + 12, 12);
+
+    ctx.font = '700 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(s.U > 1 ? (s.pol > 0 ? '+ + +  PLACA SUPERIOR (+)  + + +' : '− − −  PLACA SUPERIOR (−)  − − −') : 'PLACA SUPERIOR (0 V)', camX + camW / 2, pTop - 18);
+    ctx.fillText(s.U > 1 ? (s.pol > 0 ? '− − −  PLACA INFERIOR (−)  − − −' : '+ + +  PLACA INFERIOR (+)  + + +') : 'PLACA INFERIOR (0 V)', camX + camW / 2, pBot + 24);
+
+    if (s.U > 5) {
+      ctx.strokeStyle = 'rgba(56,189,248,0.22)'; ctx.lineWidth = 1.2;
+      for (var ix = 1; ix <= 5; ix++) {
+        var ex = camX + (camW * ix) / 6;
+        ctx.beginPath(); ctx.moveTo(ex, pTop + 10); ctx.lineTo(ex, pBot - 10); ctx.stroke();
+        var ay = s.pol > 0 ? pBot - 16 : pTop + 16;
+        var dir = s.pol > 0 ? 1 : -1;
+        ctx.beginPath(); ctx.moveTo(ex - 4, ay - dir * 6); ctx.lineTo(ex, ay); ctx.lineTo(ex + 4, ay - dir * 6); ctx.stroke();
+      }
+    }
+
+    var gx = camX + camW * 0.5;
+    var gy = pTop + 26 + s.dropY * (pBot - pTop - 52);
+    var noAlvo = Math.abs(f.vMm - s.alvoVmm) <= s.tolVmm;
+    ctx.save();
+    ctx.shadowColor = noAlvo ? '#4ade80' : '#facc15'; ctx.shadowBlur = 14;
+    ctx.fillStyle = noAlvo ? '#86efac' : '#fde047';
+    ctx.beginPath(); ctx.arc(gx, gy, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    var lenP = 38;
+    ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(gx, gy + 10); ctx.lineTo(gx, gy + 10 + lenP); ctx.stroke();
+    ctx.fillStyle = '#fb923c'; ctx.font = '600 10px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+    ctx.fillText('P_ef', gx + 10, gy + 10 + lenP);
+
+    if (s.U > 5) {
+      var lenE = Math.min(68, Math.abs(f.Fe / f.Pef) * lenP);
+      var dirFe = s.pol > 0 ? -1 : 1;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(gx, gy + dirFe * 10); ctx.lineTo(gx, gy + dirFe * (10 + lenE)); ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('F_e = qE', gx + 10, gy + dirFe * (10 + lenE));
+    }
+
+    var ox = W * 0.81, oy = H * 0.50, oR = Math.min(W * 0.15, H * 0.35);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(ox, oy, oR, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#060c14'; ctx.fillRect(ox - oR, oy - oR, oR * 2, oR * 2);
+    ctx.strokeStyle = 'rgba(250,204,21,0.28)'; ctx.lineWidth = 1;
+    for (var ri = -4; ri <= 4; ri++) {
+      var ry = oy + ri * (oR * 0.2);
+      ctx.beginPath(); ctx.moveTo(ox - (ri === 0 ? oR : 22), ry); ctx.lineTo(ox + (ri === 0 ? oR : 22), ry); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(ox, oy - oR); ctx.lineTo(ox, oy + oR); ctx.stroke();
+    var ogy = oy + (s.dropY - 0.5) * (oR * 1.5);
+    ctx.fillStyle = noAlvo ? '#4ade80' : '#facc15';
+    ctx.beginPath(); ctx.arc(ox, ogy, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = s.sondaAtiva ? '#facc15' : 'rgba(250,204,21,0.55)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(ox, oy, oR, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fde68a'; ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillText('OCULAR · RETÍCULO', ox, oy - oR - 10);
+    ctx.fillStyle = noAlvo ? '#4ade80' : '#f8fafc';
+    ctx.fillText('v = ' + (f.vMm > 0.0005 ? '+' : '') + fmtBR(f.vMm, 3) + ' mm/s', ox, oy + oR + 18);
+    if (s.sondaAtiva) {
+      var uAlvo = f.Ueq * (1 + s.alvoVmm / f.v1Mm);
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('Sonda: Sup (+) · U ≈ ' + fmtBR(uAlvo, 0) + ' V', ox, oy + oR + 34);
+    }
+  }
+
+  function loop() {
+    var f = fisica(s.U, s.pol);
+    s.dropY -= f.vMm * 0.055;
+    if (s.dropY > 0.92) s.dropY = 0.08;
+    if (s.dropY < 0.08) s.dropY = 0.92;
+    if (!canvas.__mgPixelAtivo) desenhar();
+    rafId = requestAnimationFrame(loop);
+  }
+  atualizarLeituras();
+  loop();
+
+  canvas.__mgSimApi = { id: 'millikan', s: s, fmtBR: fmtBR, fisica: fisica, desenharClassico: desenhar };
+
+  return {
+    atualizar: function (novo) {
+      if (novo.U != null) s.U = Number(novo.U);
+      if (novo.pol != null) s.pol = Number(novo.pol);
+      if (novo.sondaAtiva != null) s.sondaAtiva = !!novo.sondaAtiva;
+      atualizarLeituras();
+    },
+    obterEstado: function () { return { U: s.U, pol: s.pol, f: fisica(s.U, s.pol) }; },
+    destruir: function () { if (rafId) cancelAnimationFrame(rafId); }
+  };
+}
+
 MotorMinigame.iniciar('#minigame-root', {
   id: 'gota-de-oleo-millikan',
   titulo: 'Gota de Óleo de Millikan',
@@ -391,91 +623,195 @@ MotorMinigame.iniciar('#minigame-root', {
     },
 
     /* =====================================================================
-       MUNDO 2 — CAPANGAS · QUEDA, SUBIDA & LEI DE STOKES
+       MUNDO 2 — PRÁTICA NA BANCADA · CÂMARA DE MILLIKAN
        ===================================================================== */
     {
       id: 'mundo-2',
-      kicker: 'Mundo 2 · Dinâmica Viscosa',
-      titulo: 'Queda, Subida & Stokes',
-      subtitulo: 'Velocidade terminal sem campo, determinação do raio $r$ e método subida/descida',
+      kicker: 'Mundo 2 · Prática na Bancada',
+      titulo: 'Desafios na Câmara de Millikan',
+      subtitulo: 'Flutuação eletrostática (qE = P_ef), polaridade das placas e subida controlada',
       icone: '⏱️',
       cor: 'ouro',
-      falaConclusao: 'Mundo 2 dominado! Agora você está pronto para enfrentar o <strong>Mundo 3 · Chefe Final (Quantização da Carga e)</strong>!',
+      falaConclusao: 'Domínio total da câmara de Millikan! Agora enfrente o <strong>Mundo 3 · Chefe Final (Quantização da Carga e)</strong>!',
       missoes: [
         {
           id: 'ml_m2_1',
-          tipo: 'quiz',
-          rotuloMapa: '2.1 Queda Livre no Ar',
-          tag: 'Mundo 2 · Lei de Stokes',
-          titulo: 'Com o campo elétrico desligado ($U = 0$), por que a gota de óleo atinge rapidamente uma velocidade de queda constante $v_1$?',
-          xpBase: 120,
-          falaIntro: 'Observe o movimento no ar viscoso: o que freia a aceleração da gota até ela ficar uniforme?',
-          opcoes: [
-            'Porque a força de arrasto viscoso de Stokes ($6\\pi\\eta r v$) cresce com $v$ até igualar o peso aparente da gota.',
-            'Porque a gravidade desaparece entre as placas desligadas.',
-            'Porque a carga elétrica da gota zera automaticamente.',
-            'Porque a densidade do ar se torna maior que a do óleo.'
-          ],
-          correta: 0,
-          motivosErro: [
-            '',
-            'A gravidade atua continuamente sobre a gota.',
-            'A carga permanece na gota, mas sem campo elétrico não há força elétrica.',
-            'O óleo é muito mais denso que o ar, por isso a gota cai.'
-          ],
-          explicacao: 'Em milissegundos, o arrasto viscoso $F_v = 6\\pi\\eta r v_1$ iguala o peso aparente da gota, zerando a aceleração e estabelecendo a <b>velocidade terminal constante $v_1$</b>.',
-          falaAcerto: 'Exato! A velocidade terminal $v_1$ permite calcular o raio microscópico $r$ da gota!',
-          falaErro: 'Lembre-se da Lei de Stokes: o arrasto viscoso é proporcional à velocidade da gota!'
+          tipo: 'pratica',
+          rotuloMapa: '2.1 Flutuação (n = 2)',
+          tag: 'Mundo 2 · Método da Flutuação',
+          titulo: 'Ajuste a tensão U do capacitor até suspender exatamente a gota de óleo (r = 0,72 μm, q = −2e) em repouso no retículo (v = 0,000 mm/s).',
+          xpBase: 140,
+          falaIntro: 'Sua vez na câmara de Millikan! Aumente a tensão U suavemente até zerar a velocidade da gota na ocular.',
+          dicaSonda: 'Sonda ativada! Para esta gota de −2e, o equilíbrio qU/d = P_ef ocorre perto de U ≈ 251 V.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="ml21-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo"><span class="th-ctrl-lbl">Tensão no Capacitor (U)</span><span class="th-ctrl-val" id="ml21-val">0 V</span></div>',
+              '      <input type="range" class="th-range" id="ml21-rng" min="0" max="600" step="1" value="0">',
+              '      <div class="th-range-limites"><span>0 V</span><span>300 V</span><span>600 V</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Alvo: v = 0,000 mm/s (±0,004) · Placa Sup (+)</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="ml21-btn">💧 Confirmar equilíbrio</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+            var bench = montarBancadaMillikan(slot.querySelector('#ml21-bench'), { U: 0, pol: 1, rUm: 0.72, nEl: 2, alvoVmm: 0, tolVmm: 0.0045, alvoTexto: 'Alvo: v = 0,000 mm/s' });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+            var rng = slot.querySelector('#ml21-rng'), val = slot.querySelector('#ml21-val'), btn = slot.querySelector('#ml21-btn');
+            rng.addEventListener('input', function () {
+              if (api.jaRespondido()) return;
+              var u = parseFloat(rng.value); val.textContent = fmtBR(u, 0) + ' V'; bench.atualizar({ U: u });
+            });
+            btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var st = bench.obterEstado();
+              if (Math.abs(st.f.vMm) <= 0.0045) {
+                rng.disabled = true; btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Gota equilibrada em U = ' + fmtBR(st.U, 0) + ' V!',
+                  detalhes: 'Em <b>$U \\approx ' + fmtBR(st.f.Ueq, 0) + '\\text{ V}$</b>, a força elétrica $F_e = 2e\\,U/d$ iguala o peso efetivo da gota, parando-a no retículo.',
+                  falaProf: 'Na mosca! A gota ficou congelada bem no centro da ocular!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'A gota ainda se move (v = ' + fmtBR(st.f.vMm, 3) + ' mm/s) (−1 núcleo)',
+                  detalhes: 'Ajuste $U$ até a velocidade zerar ($v \\approx 0{,}000\\text{ mm/s}$). Se ela cai, aumente $U$; se ela sobe, reduza $U$.',
+                  falaProf: 'Observe a ocular: a gota ainda está se movendo! Ajuste fino na tensão U.'
+                });
+              }
+            });
+          }
         },
         {
           id: 'ml_m2_2',
-          tipo: 'quiz',
-          rotuloMapa: '2.2 Raio da Gota',
-          tag: 'Mundo 2 · Cálculo de r',
-          titulo: 'Por que precisamos medir a velocidade de queda $v_1$ (com $U = 0$) mesmo usando o método da flutuação?',
-          xpBase: 120,
-          falaIntro: 'Com a gota parada temos $qE = mg$, mas há uma grandeza que não conseguimos ler na balança. Qual é?',
-          opcoes: [
-            'Para determinar o raio $r$ (e assim a massa $m$) da gota, que é pequena demais para ser medida diretamente.',
-            'Para medir a temperatura da lâmpada de iluminação.',
-            'Para descobrir a distância $d$ entre as placas.',
-            'Para alterar o sinal da carga elétrica da gota.'
-          ],
-          correta: 0,
-          motivosErro: [
-            '',
-            'A velocidade de queda determina o raio pela Lei de Stokes, não a temperatura da lâmpada.',
-            'A distância $d$ é conhecida pela geometria fixa do capacitor.',
-            'Desligar o campo não altera a carga da gota.'
-          ],
-          explicacao: 'Uma gota de óleo tem raio típico de $\\sim 1\\,\\mu\\text{m}$. Medindo $v_1$ na queda livre no ar, obtemos $r = \\sqrt{\\dfrac{9\\eta v_1}{2(\\rho_{\\text{óleo}}-\\rho_{\\text{ar}})g}}$ e daí a massa $m$.',
-          falaAcerto: 'Brilhante! A queda sem campo revela o raio e a massa da gota invisível a olho nu.',
-          falaErro: 'Na equação $qU/d = mg$, qual variável depende diretamente do tamanho da gota?'
+          tipo: 'pratica',
+          rotuloMapa: '2.2 Gota Maior (n = 3)',
+          tag: 'Mundo 2 · Equilíbrio de Nova Gota',
+          titulo: 'Uma gota maior (r = 0,90 μm) capturou 3 elétrons (q = −3e). Encontre a nova tensão de flutuação U que zera sua velocidade.',
+          xpBase: 150,
+          falaIntro: 'Nova gota na câmara! O raio aumentou e a carga agora é −3e. Equilibre-a no retículo!',
+          dicaSonda: 'Sonda ativada! Como o peso cresce com r³, esta gota equilibra perto de U ≈ 327 V.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="ml22-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo"><span class="th-ctrl-lbl">Tensão no Capacitor (U)</span><span class="th-ctrl-val" id="ml22-val">100 V</span></div>',
+              '      <input type="range" class="th-range" id="ml22-rng" min="0" max="600" step="1" value="100">',
+              '      <div class="th-range-limites"><span>0 V</span><span>300 V</span><span>600 V</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Alvo: v = 0,000 mm/s (±0,005) · r = 0,90 μm · q = −3e</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="ml22-btn">💧 Confirmar flutuação</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+            var bench = montarBancadaMillikan(slot.querySelector('#ml22-bench'), { U: 100, pol: 1, rUm: 0.90, nEl: 3, alvoVmm: 0, tolVmm: 0.005, alvoTexto: 'Alvo: v = 0,000 mm/s' });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+            var rng = slot.querySelector('#ml22-rng'), val = slot.querySelector('#ml22-val'), btn = slot.querySelector('#ml22-btn');
+            rng.addEventListener('input', function () {
+              if (api.jaRespondido()) return;
+              var u = parseFloat(rng.value); val.textContent = fmtBR(u, 0) + ' V'; bench.atualizar({ U: u });
+            });
+            btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var st = bench.obterEstado();
+              if (Math.abs(st.f.vMm) <= 0.005) {
+                rng.disabled = true; btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Flutuação confirmada em U = ' + fmtBR(st.U, 0) + ' V!',
+                  detalhes: 'Mesmo com carga $q = -3e$, o volume maior ($r^3$) exige <b>$U_{\\text{eq}} \\approx ' + fmtBR(st.f.Ueq, 0) + '\\text{ V}$</b> para equilibrar o peso efetivo.',
+                  falaProf: 'Excelente controle! Mais uma gota calibrada na câmara!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Velocidade não nula: v = ' + fmtBR(st.f.vMm, 3) + ' mm/s (−1 núcleo)',
+                  detalhes: 'O equilíbrio desta gota ocorre perto de $U \\approx 327\\text{ V}$. Ajuste até $v \\approx 0{,}000\\text{ mm/s}$.',
+                  falaProf: 'A gota ainda não parou! Ajuste a tensão até zerar v.'
+                });
+              }
+            });
+          }
         },
         {
           id: 'ml_m2_3',
-          tipo: 'quiz',
-          rotuloMapa: '2.3 Queda e Subida',
+          tipo: 'pratica',
+          rotuloMapa: '2.3 Polaridade & Subida',
           tag: 'Mundo 2 · Método Dinâmico',
-          titulo: 'No método de queda ($v_1$) e subida ($v_2$), ao ligar o campo elétrico para fazer a gota subir com velocidade constante $v_2$, qual é a soma das forças para baixo?',
-          xpBase: 130,
-          falaIntro: 'Atenção ao sentido do arrasto viscoso quando a gota está SUBINDO!',
-          opcoes: [
-            'Apenas o peso aparente, pois o arrasto sempre aponta para cima.',
-            'O peso aparente somado à força de arrasto viscoso ($6\\pi\\eta r v_2$), ambos equilibrados pela força elétrica para cima.',
-            'Apenas a força elétrica.',
-            'Nenhuma força atua para baixo durante a subida.'
-          ],
-          correta: 1,
-          motivosErro: [
-            'O arrasto viscoso sempre se opõe ao movimento: se a gota sobe, o arrasto aponta para baixo!',
-            '',
-            'A força elétrica aponta para cima para fazer a gota subir.',
-            'A gravidade continua puxando a gota para baixo o tempo todo.'
-          ],
-          explicacao: 'Durante a subida, o arrasto viscoso opõe-se ao movimento (apontando para baixo). Logo: <b>$qE = P_{\\text{aparente}} + 6\\pi\\eta r v_2$</b>, o que leva a $q \\propto (v_1 + v_2)$.',
-          falaAcerto: 'Impecável! O arrasto sempre se opõe à velocidade, por isso entra somando na subida.',
-          falaErro: 'Se a gota está subindo, para qual sentido o ar viscoso resiste ao movimento dela?'
+          titulo: 'A polaridade está invertida (placa superior negativa)! Corrija a polaridade para puxar a gota (−2e) para cima e ajuste U para ela subir à velocidade v₂ = +0,051 mm/s (igual à queda livre v₁).',
+          xpBase: 170,
+          falaIntro: 'Atenção à chave de polaridade! Primeiro inverta as placas para atrair a gota negativa para cima, depois leve-a à velocidade de subida v₂ = +0,051 mm/s!',
+          dicaSonda: 'Sonda ativada! Coloque Placa Sup (+) e ajuste U ≈ 2·U_eq ≈ 462 V para v₂ = +0,051 mm/s.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="ml23-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <span class="th-ctrl-lbl">Polaridade das Placas</span>',
+              '      <div class="pl-filtros-wrap" id="ml23-pol">',
+              '        <button type="button" class="pl-filtro-btn ativo" data-pol="-1">Placa Sup (−) / Inf (+)</button>',
+              '        <button type="button" class="pl-filtro-btn" data-pol="1">Placa Sup (+) / Inf (−)</button>',
+              '      </div>',
+              '    </div>',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo"><span class="th-ctrl-lbl">Tensão no Capacitor (U)</span><span class="th-ctrl-val" id="ml23-val">150 V</span></div>',
+              '      <input type="range" class="th-range" id="ml23-rng" min="0" max="600" step="1" value="150">',
+              '      <div class="th-range-limites"><span>0 V</span><span>300 V</span><span>600 V</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Alvo: Subida v₂ = +0,051 mm/s (±0,006) · q = −2e</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="ml23-btn">🎯 Confirmar subida</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+            var bench = montarBancadaMillikan(slot.querySelector('#ml23-bench'), { U: 150, pol: -1, rUm: 0.70, nEl: 2, alvoVmm: 0.051, tolVmm: 0.006, alvoTexto: 'Alvo: v₂ = +0,051 mm/s' });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+            var rng = slot.querySelector('#ml23-rng'), val = slot.querySelector('#ml23-val'), btn = slot.querySelector('#ml23-btn');
+            var polBtns = slot.querySelectorAll('#ml23-pol button');
+            Array.prototype.forEach.call(polBtns, function (b) {
+              b.addEventListener('click', function () {
+                if (api.jaRespondido()) return;
+                var p = parseInt(b.getAttribute('data-pol'), 10);
+                Array.prototype.forEach.call(polBtns, function (x) { x.classList.toggle('ativo', x === b); });
+                bench.atualizar({ pol: p });
+              });
+            });
+            rng.addEventListener('input', function () {
+              if (api.jaRespondido()) return;
+              var u = parseFloat(rng.value); val.textContent = fmtBR(u, 0) + ' V'; bench.atualizar({ U: u });
+            });
+            btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var st = bench.obterEstado();
+              if (st.pol === 1 && Math.abs(st.f.vMm - 0.051) <= 0.006) {
+                rng.disabled = true; btn.disabled = true;
+                Array.prototype.forEach.call(polBtns, function (x) { x.disabled = true; });
+                api.registrarResultado(true, {
+                  titulo: 'Subida controlada confirmada (v₂ = +' + fmtBR(st.f.vMm, 3) + ' mm/s)!',
+                  detalhes: 'Com a <b>placa superior positiva</b> e $U \\approx ' + fmtBR(st.U, 0) + '\\text{ V} \\approx 2U_{\\text{eq}}$, $qE = P_{\\text{ef}} + 6\\pi\\eta r v_2 = 2P_{\\text{ef}}$, fazendo a gota subir à mesma velocidade da queda livre!',
+                  falaProf: 'Impecável! Você corrigiu a polaridade e atingiu v₂ = v₁ com maestria!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Ajuste incorreto: v = ' + fmtBR(st.f.vMm, 3) + ' mm/s (−1 núcleo)',
+                  detalhes: (st.pol !== 1 ? 'A placa superior ainda está negativa, empurrando a gota para baixo! ' : '') + 'Coloque <b>Placa Sup (+)</b> e ajuste $U \\approx 462\\text{ V}$ para subir a $+0{,}051\\text{ mm/s}$.',
+                  falaProf: 'Verifique a polaridade (Placa Sup +) e ajuste U até v marcar +0,051 mm/s!'
+                });
+              }
+            });
+          }
         }
       ]
     },

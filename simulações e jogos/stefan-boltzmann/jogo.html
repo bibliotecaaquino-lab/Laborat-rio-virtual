@@ -1307,6 +1307,15 @@ body::after {
       rafId = requestAnimationFrame(loop);
     }
 
+    canvas.__mgSimApi = {
+      id: 'stefan-boltzmann',
+      st: st,
+      U_model: U_model,
+      calcDeltaT4_1e10: calcDeltaT4_1e10,
+      bbColor: bbColor,
+      fmtBR: fmtBR
+    };
+
     rafId = requestAnimationFrame(loop);
 
     return {

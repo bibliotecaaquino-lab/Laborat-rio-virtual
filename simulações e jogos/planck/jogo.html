@@ -603,7 +603,7 @@ function montarBancadaSimulador(container, cfg) {
     '        <span class="visor-barra__modo" data-el="modo">Amarelo · 578 nm</span>',
     '      </div>',
     '    </div>',
-    '    <canvas class="th-tube-canvas" data-el="canvas" style="height:300px;"></canvas>',
+    '    <canvas class="th-tube-canvas" data-el="canvas"></canvas>',
     '  </div>',
     '  <div class="readouts-grid">',
     '    <div class="ro-card"><span class="ro-lbl">Filtro / λ</span><span class="ro-val" data-ro="lam">—</span></div>',
@@ -861,6 +861,14 @@ function montarBancadaSimulador(container, cfg) {
     desenhar();
     rafId = requestAnimationFrame(loop);
   }
+
+  canvas.__mgSimApi = {
+    id: 'planck',
+    s: s,
+    FILTERS: FILTERS,
+    getFase: function () { return fase; },
+    fmtBR: fmtBR
+  };
 
   atualizarLeituras();
   loop();

@@ -1247,6 +1247,16 @@ function montarWienSimulador(container, configInicial) {
     rafId = requestAnimationFrame(loop);
   }
 
+  cv.__mgSimApi = {
+    id: 'filtro-wien',
+    st: st,
+    calcularTrajetoriaRK4: calcularTrajetoriaRK4,
+    interpolarY: interpolarY,
+    getUltimoTh: function () { return ultimoTh || calcularTrajetoriaRK4(st); },
+    getFase: function () { return fase; },
+    fmtBR: fmtBR
+  };
+
   loop();
 
   return {

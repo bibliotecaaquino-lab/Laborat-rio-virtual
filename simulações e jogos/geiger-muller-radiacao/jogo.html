@@ -191,6 +191,38 @@ footer {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.7rem; color: var(--muted);
 }
+
+/* Simulador embutido — padrão unificado */
+.th-sim-wrap { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.tube-card { background: var(--bg-card); border: 1px solid var(--borda); border-radius: 14px; padding: 10px; box-shadow: var(--sombra-card); }
+.visor-barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 2px 6px 8px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.visor-barra__direita { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.visor-barra__modo { color: var(--accent); font-weight: 600; }
+.visor-barra__modo.ok { color: #4ade80; }
+.visor-barra__alvo { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); font-weight: 600; text-transform: none; letter-spacing: 0.02em; }
+canvas.th-tube-canvas { width: 100%; height: 390px; display: block; border-radius: 10px; background: #04070c; border: 1px solid rgba(226, 232, 240, 0.14); }
+.readouts-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; border-radius: 12px; }
+.ro-card { background: #0f1724; border: 1px solid rgba(226, 232, 240, 0.11); border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; min-width: 0; box-shadow: var(--sombra-card); }
+[data-tema="claro"] .ro-card { background: #141c2b; border-color: rgba(24, 38, 58, 0.22); }
+.ro-lbl { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-lbl.amber { color: #f59e0b; }
+.ro-val { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.9rem; font-weight: 600; color: #f8fafc; font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-val.cyan { color: #38bdf8; }
+.ro-val.ok { color: #4ade80; }
+.th-ctrl-panel { background: var(--bg-elevado); border: 1px solid var(--borda-forte); border-radius: 12px; padding: 13px 15px; display: flex; flex-direction: column; gap: 12px; }
+.th-ctrl-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; align-items: end; }
+.th-ctrl-grupo { display: flex; flex-direction: column; gap: 6px; }
+.th-ctrl-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.th-ctrl-lbl { font-size: 0.82rem; font-weight: 600; color: var(--txt); }
+.th-ctrl-val { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 700; color: var(--ouro); }
+.th-range { width: 100%; accent-color: var(--accent); cursor: pointer; height: 6px; }
+.th-range-limites { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); }
+.th-ctrl-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--borda); }
+.th-ctrl-fixos { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+.pl-filtros-wrap { display: flex; gap: 8px; flex-wrap: wrap; }
+.pl-filtro-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--borda-forte); background: var(--bg-item); color: var(--txt); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.pl-filtro-btn.ativo { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 720px) { .readouts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -254,6 +286,7 @@ footer {
 <script src="../../certificado-png.js"></script>
 <script src="../../mapa-quantico.js"></script>
 <script src="../../arena-combate.js"></script>
+<script src="../../simulador-pixel.js"></script>
 <script src="../../motor-minigame.js"></script>
 
 <script>
@@ -279,9 +312,199 @@ footer {
 })();
 
 /* =========================================================================
-   CONFIGURAÇÃO GENÉRICA PADRONIZADA — TUBO GEIGER-MÜLLER (MANTO RADIOATIVO)
-   Estrutura pronta para copiar e colar questões finais (3 Mundos × 3 Missões)
+   SIMULADOR INTERATIVO EMBUTIDO — TUBO GEIGER-MÜLLER (α, β, γ & D²)
    ========================================================================= */
+var GM_FUNDO = 24;
+var GM_PLACAS = [
+  { nome: 'Sem placa (Ar)', cor: '#334155', tA: 1.0, tB: 1.0, tG: 1.0, esp: 0 },
+  { nome: 'Papel (0,2 mm)', cor: '#fef3c7', tA: 0.0, tB: 0.98, tG: 1.0, esp: 5 },
+  { nome: 'Alumínio (4 mm)', cor: '#cbd5e1', tA: 0.0, tB: 0.0, tG: 0.92, esp: 10 },
+  { nome: 'Chumbo (15 mm)', cor: '#64748b', tA: 0.0, tB: 0.0, tG: 0.15, esp: 18 }
+];
+
+function fmtBR(v, casas) {
+  return Number(v).toFixed(casas == null ? 0 : casas).replace('.', ',');
+}
+
+function montarBancadaGeiger(container, opts) {
+  opts = opts || {};
+  var s = {
+    placa: opts.placa != null ? opts.placa : 0,
+    diam: opts.diam != null ? opts.diam : 20,
+    alvoPlaca: opts.alvoPlaca != null ? opts.alvoPlaca : null,
+    alvoRLiq: opts.alvoRLiq != null ? opts.alvoRLiq : null,
+    tolRLiq: opts.tolRLiq != null ? opts.tolRLiq : 20,
+    sondaAtiva: false,
+    alvoTexto: opts.alvoTexto || ''
+  };
+
+  function taxas(placaIdx, diam) {
+    var pl = GM_PLACAS[placaIdx] || GM_PLACAS[0];
+    var fArea = Math.pow(diam / 20, 2);
+    var rA = 420 * pl.tA * fArea;
+    var rB = 260 * pl.tB * fArea;
+    var rG = 120 * pl.tG * fArea;
+    var rLiq = rA + rB + rG;
+    return { rA: rA, rB: rB, rG: rG, rLiq: rLiq, rTot: rLiq + GM_FUNDO, pl: pl };
+  }
+
+  container.innerHTML = [
+    '<div class="th-sim-wrap">',
+    '  <div class="tube-card">',
+    '    <div class="visor-barra">',
+    '      <span>Bancada Geiger-Müller · Fonte α/β/γ + Blindagem + Diafragma</span>',
+    '      <div class="visor-barra__direita">',
+    '        <span class="visor-barra__modo" data-role="modo">800 cpm</span>',
+    (s.alvoTexto ? '        <span class="visor-barra__alvo">' + s.alvoTexto + '</span>' : ''),
+    '      </div>',
+    '    </div>',
+    '    <canvas class="th-tube-canvas" data-role="canvas"></canvas>',
+    '  </div>',
+    '  <div class="readouts-grid">',
+    '    <div class="ro-card"><span class="ro-lbl amber">Blindagem</span><span class="ro-val" data-role="r-pl">Sem placa</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Diafragma (D)</span><span class="ro-val cyan" data-role="r-d">20 mm</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Taxa Líquida (R_líq)</span><span class="ro-val" data-role="r-liq">800 cpm</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Total (R_líq + R₀)</span><span class="ro-val" data-role="r-tot">824 cpm</span></div>',
+    '  </div>',
+    '</div>'
+  ].join('\n');
+
+  var canvas = container.querySelector('[data-role="canvas"]');
+  var ctx = canvas.getContext('2d');
+  var elModo = container.querySelector('[data-role="modo"]');
+  var elPl = container.querySelector('[data-role="r-pl"]');
+  var elD = container.querySelector('[data-role="r-d"]');
+  var elLiq = container.querySelector('[data-role="r-liq"]');
+  var elTot = container.querySelector('[data-role="r-tot"]');
+  var rafId = null, tick = 0;
+
+  function atualizarLeituras() {
+    var tx = taxas(s.placa, s.diam);
+    var noAlvo = (s.alvoPlaca !== null && s.placa === s.alvoPlaca) || (s.alvoRLiq !== null && Math.abs(tx.rLiq - s.alvoRLiq) <= s.tolRLiq);
+    if (elPl) elPl.textContent = tx.pl.nome;
+    if (elD) elD.textContent = s.diam + ' mm';
+    if (elLiq) { elLiq.textContent = fmtBR(tx.rLiq, 0) + ' cpm'; elLiq.classList.toggle('ok', noAlvo); }
+    if (elTot) elTot.textContent = fmtBR(tx.rTot, 0) + ' cpm';
+    if (elModo) {
+      elModo.textContent = noAlvo ? 'Alvo atingido!' : ('R_líq = ' + fmtBR(tx.rLiq, 0) + ' cpm');
+      elModo.classList.toggle('ok', noAlvo);
+    }
+  }
+
+  function desenhar() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = canvas.clientWidth || 720;
+    var H = canvas.clientHeight || 390;
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#07100c'); bg.addColorStop(1, '#040907');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    var tx = taxas(s.placa, s.diam);
+    var midY = H * 0.48, benchY = H * 0.78;
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(W * 0.05, benchY, W * 0.90, 12);
+
+    // Fonte radioativa (esquerda)
+    var srcX = W * 0.11;
+    ctx.fillStyle = '#334155'; ctx.fillRect(srcX - 18, midY - 26, 36, 52);
+    ctx.fillStyle = '#facc15'; ctx.fillRect(srcX - 12, midY - 14, 24, 28);
+    ctx.fillStyle = '#0f172a'; ctx.font = '700 14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('☢', srcX, midY + 5);
+    ctx.fillStyle = '#fde68a'; ctx.font = '600 11px "JetBrains Mono", monospace';
+    ctx.fillText('FONTE α/β/γ', srcX, benchY + 28);
+
+    var shieldX = W * 0.34, diaX = W * 0.50, tubeX = W * 0.61;
+
+    // Partículas α (vermelho), β (ciano), γ (verde)
+    var tipos = [
+      { k: 'α', cor: '#ef4444', yOff: -22, passaPl: tx.pl.tA > 0, vel: 1.5, r: 4.5 },
+      { k: 'β', cor: '#38bdf8', yOff: 0, passaPl: tx.pl.tB > 0, vel: 2.3, r: 3.2 },
+      { k: 'γ', cor: '#4ade80', yOff: 22, passaPl: true, vel: 3.0, r: 2.6, aten: tx.pl.tG }
+    ];
+    tipos.forEach(function (tp, ti) {
+      var nPart = tp.k === 'γ' ? Math.max(1, Math.round(4 * tp.aten)) : 4;
+      for (var pi = 0; pi < nPart; pi++) {
+        var maxX = tp.passaPl ? (tubeX - 4) : (shieldX - 4);
+        var span = Math.max(20, maxX - (srcX + 20));
+        var pxPos = srcX + 20 + ((tick * tp.vel + pi * (span / nPart) + ti * 23) % span);
+        ctx.fillStyle = tp.cor;
+        ctx.beginPath(); ctx.arc(pxPos, midY + tp.yOff, tp.r, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+
+    // Placa de blindagem
+    if (tx.pl.esp > 0) {
+      ctx.fillStyle = tx.pl.cor; ctx.fillRect(shieldX - tx.pl.esp / 2, midY - 62, tx.pl.esp, 124);
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.strokeRect(shieldX - tx.pl.esp / 2, midY - 62, tx.pl.esp, 124);
+    } else {
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.setLineDash([4, 4]);
+      ctx.strokeRect(shieldX - 6, midY - 62, 12, 124); ctx.setLineDash([]);
+    }
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillText(tx.pl.nome, shieldX, benchY + 28);
+
+    // Diafragma colimador de chumbo
+    var gapH = (s.diam / 20) * 68;
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(diaX - 7, midY - 64, 14, Math.max(8, 64 - gapH / 2));
+    ctx.fillRect(diaX - 7, midY + gapH / 2, 14, Math.max(8, 64 - gapH / 2));
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('D = ' + s.diam + ' mm', diaX, benchY + 28);
+
+    // Tubo Geiger-Müller + pulso
+    var flash = (Math.sin(tick * (0.12 + tx.rLiq / 1200)) > 0.72) && tx.rTot > 20;
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = flash ? '#4ade80' : '#64748b'; ctx.lineWidth = 2.5;
+    ctx.fillRect(tubeX, midY - 28, 92, 56); ctx.strokeRect(tubeX, midY - 28, 92, 56);
+    ctx.fillStyle = '#f59e0b'; ctx.fillRect(tubeX, midY - 22, 6, 44);
+    if (flash) {
+      ctx.fillStyle = 'rgba(74,222,128,0.28)'; ctx.fillRect(tubeX + 6, midY - 24, 82, 48);
+    }
+    ctx.fillStyle = '#86efac'; ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillText('TUBO G-M', tubeX + 46, benchY + 28);
+
+    // Contador Digital (direita)
+    var dx = W * 0.77, dy = H * 0.22, dw = W * 0.19, dh = H * 0.48;
+    ctx.fillStyle = '#07120c'; ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2;
+    ctx.fillRect(dx, dy, dw, dh); ctx.strokeRect(dx, dy, dw, dh);
+    ctx.fillStyle = '#86efac'; ctx.fillText('CONTADOR', dx + dw / 2, dy + 22);
+    ctx.fillStyle = '#4ade80'; ctx.font = '700 22px "JetBrains Mono", monospace';
+    ctx.fillText(fmtBR(tx.rLiq, 0), dx + dw / 2, dy + 68);
+    ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.fillStyle = '#bbf7d0';
+    ctx.fillText('cpm (líq)', dx + dw / 2, dy + 88);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('R₀ = 24 cpm', dx + dw / 2, dy + 114);
+    if (s.sondaAtiva) {
+      ctx.fillStyle = '#facc15';
+      ctx.fillText(s.alvoRLiq ? 'Sonda: D = 10 mm' : ('Sonda: ' + GM_PLACAS[s.alvoPlaca || 0].nome.split(' ')[0]), dx + dw / 2, dy + dh - 14);
+    }
+  }
+
+  function loop() {
+    tick++;
+    if (!canvas.__mgPixelAtivo) desenhar();
+    rafId = requestAnimationFrame(loop);
+  }
+  atualizarLeituras();
+  loop();
+
+  canvas.__mgSimApi = { id: 'geiger-muller', s: s, fmtBR: fmtBR, PLACAS: GM_PLACAS, FUNDO: GM_FUNDO, taxas: taxas, desenharClassico: desenhar };
+
+  return {
+    atualizar: function (novo) {
+      if (novo.placa != null) s.placa = Number(novo.placa);
+      if (novo.diam != null) s.diam = Number(novo.diam);
+      if (novo.sondaAtiva != null) s.sondaAtiva = !!novo.sondaAtiva;
+      atualizarLeituras();
+    },
+    obterEstado: function () { var t = taxas(s.placa, s.diam); return { placa: s.placa, diam: s.diam, rLiq: t.rLiq, rTot: t.rTot }; },
+    destruir: function () { if (rafId) cancelAnimationFrame(rafId); }
+  };
+}
+
 MotorMinigame.iniciar('#minigame-root', {
   id: 'geiger-muller-radiacao',
   titulo: 'Detecção com Tubo Geiger-Müller',
@@ -391,91 +614,186 @@ MotorMinigame.iniciar('#minigame-root', {
     },
 
     /* =====================================================================
-       MUNDO 2 — CAPANGAS · BLINDAGEM & DIAFRAGMAS
+       MUNDO 2 — PRÁTICA NA BANCADA · BLINDAGEM & DIAFRAGMA GEIGER-MÜLLER
        ===================================================================== */
     {
       id: 'mundo-2',
-      kicker: 'Mundo 2 · Atenuação & Colimação',
-      titulo: 'Blindagem & Diafragmas',
-      subtitulo: 'Atenuação em chumbo, área útil do diafragma e penetração de α, β e γ',
+      kicker: 'Mundo 2 · Prática na Bancada',
+      titulo: 'Desafios no Tubo Geiger-Müller',
+      subtitulo: 'Blindagens α/β/γ (Papel, Alumínio, Chumbo), diafragma colimador D² e taxa líquida',
       icone: '🛡️',
       cor: 'ouro',
-      falaConclusao: 'Mundo 2 concluído! Sua blindagem está calibrada para o <strong>Mundo 3 · Chefe Final (Distribuição Angular)</strong>!',
+      falaConclusao: 'Domínio total da bancada nuclear no Mundo 2! Sua blindagem está calibrada para o <strong>Mundo 3 · Chefe Final (Distribuição Angular)</strong>!',
       missoes: [
         {
           id: 'gm_m2_1',
-          tipo: 'quiz',
-          rotuloMapa: '2.1 Blindagem de Chumbo',
-          tag: 'Mundo 2 · Atenuação',
-          titulo: 'Por que o chumbo (Pb) é amplamente utilizado em placas e colimadores para blindar radiação ionizante no laboratório?',
-          xpBase: 120,
-          falaIntro: 'O que torna o chumbo tão eficiente na atenuação de raios gama e partículas beta?',
-          opcoes: [
-            'Por possuir alto número atômico ($Z = 82$) e elevada densidade, aumentando drasticamente a probabilidade de interação e absorção da radiação.',
-            'Por ser um material transparente aos raios gama.',
-            'Por ser o metal mais leve da tabela periódica.',
-            'Por gerar um campo magnético intenso que repele fótons.'
-          ],
-          correta: 0,
-          motivosErro: [
-            '',
-            'Ele é justamente um forte atenuador, não transparente.',
-            'O chumbo é muito denso ($11{,}3\\text{ g/cm}^3$).',
-            'Fótons gama não têm carga elétrica e não são desviados por campos magnéticos.'
-          ],
-          explicacao: 'O alto número atômico $Z = 82$ (muitos elétrons por átomo) e a alta densidade do chumbo maximizam a absorção fotoelétrica, o espalhamento Compton e o freamento de partículas carregadas.',
-          falaAcerto: 'Na mosca! Alta densidade + alto $Z$ fazem do chumbo o escudo clássico da física nuclear.',
-          falaErro: 'Pense no número atômico $Z$ e na densidade do chumbo!'
+          tipo: 'pratica',
+          rotuloMapa: '2.1 Barrar Radiação α',
+          tag: 'Mundo 2 · Poder de Penetração',
+          titulo: 'A fonte emite partículas α, β e raios γ simultaneamente. Insira a blindagem MAIS FINA capaz de barrar 100% das partículas α sem bloquear β e γ.',
+          xpBase: 140,
+          falaIntro: 'Sua vez na bancada Geiger-Müller! Teste as placas de blindagem e observe quais partículas conseguem atravessar até o detector.',
+          dicaSonda: 'Sonda ativada! Uma simples folha de Papel (0,2 mm) já barra 100% das partículas α, deixando β e γ passarem!',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="gm21-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row pl-filtros-wrap" id="gm21-placas"></div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Diafragma fixo: D = 20 mm · Fundo R₀ = 24 cpm</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="gm21-btn">☢️ Confirmar blindagem</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+            var bench = montarBancadaGeiger(slot.querySelector('#gm21-bench'), { placa: 0, diam: 20, alvoPlaca: 1, alvoTexto: 'Alvo: Barrar α (mais fina)' });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+            var contP = slot.querySelector('#gm21-placas'), btn = slot.querySelector('#gm21-btn'), sel = 0;
+            GM_PLACAS.forEach(function (pl, idx) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'pl-filtro-btn' + (idx === sel ? ' ativo' : '');
+              b.innerHTML = '<span style="width:12px;height:12px;border-radius:3px;border:1px solid #94a3b8;background:' + pl.cor + ';display:inline-block;"></span>' + pl.nome;
+              b.addEventListener('click', function () {
+                if (api.jaRespondido()) return;
+                sel = idx;
+                Array.prototype.forEach.call(contP.children, function (x, k) { x.classList.toggle('ativo', k === idx); });
+                bench.atualizar({ placa: idx });
+              });
+              contP.appendChild(b);
+            });
+            btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var pl = GM_PLACAS[sel];
+              if (sel === 1) {
+                Array.prototype.forEach.call(contP.children, function (x) { x.disabled = true; });
+                btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Papel (0,2 mm) confirmado — α barrada, β e γ transmitidas!',
+                  detalhes: 'Partículas $\\alpha$ (núcleos de $^4\\text{He}$) têm baixíssimo poder de penetração e são 100% barradas por uma folha de <b>Papel</b>, enquanto $\\beta$ e $\\gamma$ seguem até o tubo Geiger.',
+                  falaProf: 'Na mosca! O papel já bloqueia totalmente as partículas alfa!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Blindagem inadequada (' + pl.nome + ') (−1 núcleo)',
+                  detalhes: (sel === 0 ? 'Sem placa, as partículas $\\alpha$ continuam atingindo o detector! ' : 'Esta placa é espessa demais e também bloqueou as partículas $\\beta$! ') + 'Teste a placa mais fina que barra apenas $\\alpha$.',
+                  falaProf: 'Observe as trajetórias coloridas (α vermelha, β ciano, γ verde) ao trocar as placas!'
+                });
+              }
+            });
+          }
         },
         {
           id: 'gm_m2_2',
-          tipo: 'quiz',
-          rotuloMapa: '2.2 Área do Diafragma',
-          tag: 'Mundo 2 · Colimação',
-          titulo: 'Ao substituir um diafragma circular de chumbo por outro com o DOBRO do diâmetro ($D_2 = 2D_1$), o que se espera que ocorra aproximadamente com a taxa líquida de pulsos colimados?',
-          xpBase: 120,
-          falaIntro: 'Cuidado com a geometria do círculo: dobrar o diâmetro dobra a área ou quadruplica?',
-          opcoes: [
-            'A taxa permanece inalterada.',
-            'A taxa dobra ($2\\times$).',
-            'A taxa aproximadamente quadruplica ($4\\times$), pois é proporcional à área $A = \\pi D^2 / 4$.',
-            'A taxa cai pela metade.'
-          ],
-          correta: 2,
-          motivosErro: [
-            'Uma abertura maior deixa passar mais radiação rumo ao detector.',
-            'A área do círculo cresce com o quadrado do diâmetro, não linearmente.',
-            '',
-            'Aumentar a abertura aumenta a taxa de contagem.'
-          ],
-          explicacao: 'A quantidade de radiação que atravessa o diafragma é proporcional à sua <b>área aberta $A = \\pi D^2/4$</b>. Dobrar $D$ multiplica a área (e a taxa líquida) por $2^2 = \\mathbf{4}$.',
-          falaAcerto: 'Brilhante! Área cresce com $D^2$, logo dobrar o diâmetro quadruplica a taxa colimada!',
-          falaErro: 'Calcule como muda a área $A = \\pi r^2$ de um círculo quando o diâmetro dobra!'
+          tipo: 'pratica',
+          rotuloMapa: '2.2 Atenuação em Chumbo',
+          tag: 'Mundo 2 · Radioproteção',
+          titulo: 'Mantendo o diafragma totalmente aberto (D = 20 mm), selecione a blindagem necessária para reduzir a taxa líquida da fonte para ABAIXO de 25 cpm.',
+          xpBase: 150,
+          falaIntro: 'Protocolo de radioproteção! Escolha a placa capaz de derrubar a contagem líquida abaixo de 25 cpm, atenuando inclusive os raios gama.',
+          dicaSonda: 'Sonda ativada! Somente o Chumbo (15 mm, Z = 82) atenua os raios γ o suficiente para cair abaixo de 25 cpm (~18 cpm).',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="gm22-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row pl-filtros-wrap" id="gm22-placas"></div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Alvo: Taxa líquida R_líq &lt; 25 cpm · D = 20 mm</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="gm22-btn">🛡️ Confirmar proteção</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+            var bench = montarBancadaGeiger(slot.querySelector('#gm22-bench'), { placa: 0, diam: 20, alvoPlaca: 3, alvoTexto: 'Alvo: R_líq < 25 cpm' });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+            var contP = slot.querySelector('#gm22-placas'), btn = slot.querySelector('#gm22-btn'), sel = 0;
+            GM_PLACAS.forEach(function (pl, idx) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'pl-filtro-btn' + (idx === sel ? ' ativo' : '');
+              b.innerHTML = '<span style="width:12px;height:12px;border-radius:3px;border:1px solid #94a3b8;background:' + pl.cor + ';display:inline-block;"></span>' + pl.nome;
+              b.addEventListener('click', function () {
+                if (api.jaRespondido()) return;
+                sel = idx;
+                Array.prototype.forEach.call(contP.children, function (x, k) { x.classList.toggle('ativo', k === idx); });
+                bench.atualizar({ placa: idx });
+              });
+              contP.appendChild(b);
+            });
+            btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var st = bench.obterEstado();
+              if (st.rLiq < 25) {
+                Array.prototype.forEach.call(contP.children, function (x) { x.disabled = true; });
+                btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Blindagem de Chumbo confirmada (R_líq = ' + fmtBR(st.rLiq, 0) + ' cpm)!',
+                  detalhes: 'Graças ao alto número atômico ($Z = 82$) e alta densidade, o <b>Chumbo (15 mm)</b> bloqueia $\\alpha$ e $\\beta$ e atenua fortemente os raios $\\gamma$, reduzindo $R_{\\text{líq}}$ para $\\approx 18\\text{ cpm}$.',
+                  falaProf: 'Excelente! O chumbo é o escudo clássico contra radiação gama!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Taxa ainda alta: R_líq = ' + fmtBR(st.rLiq, 0) + ' cpm (−1 núcleo)',
+                  detalhes: 'Com <b>' + GM_PLACAS[st.placa].nome + '</b>, os raios $\\gamma$ ainda mantêm a taxa líquida acima de 25 cpm. Use uma blindagem de alto número atômico $Z$.',
+                  falaProf: 'Os raios gama ainda estão passando! Qual metal denso bloqueia melhor o gama?'
+                });
+              }
+            });
+          }
         },
         {
           id: 'gm_m2_3',
-          tipo: 'quiz',
-          rotuloMapa: '2.3 Poder de Penetração',
-          tag: 'Mundo 2 · α, β e γ',
-          titulo: 'Ordenando as radiações nucleares alfa ($\\alpha$), beta ($\\beta$) e gama ($\\gamma$) do MENOR para o MAIOR poder de penetração na matéria, qual sequência está correta?',
-          xpBase: 130,
-          falaIntro: 'Compare uma folha de papel, uma lâmina de alumínio e um bloco de chumbo!',
-          opcoes: [
-            '$\\gamma < \\beta < \\alpha$',
-            '$\\alpha < \\beta < \\gamma$',
-            '$\\beta < \\alpha < \\gamma$',
-            '$\\alpha < \\gamma < \\beta$'
-          ],
-          correta: 1,
-          motivosErro: [
-            'Essa ordem está invertida!',
-            '',
-            'Partículas $\\alpha$ (núcleos de hélio) são muito mais pesadas e ionizantes, sendo barradas antes das $\\beta$.',
-            'Raios $\\gamma$ (fótons de alta energia) são os mais penetrantes dos três.'
-          ],
-          explicacao: 'Partículas $\\alpha$ são barradas por papel ou poucos cm de ar; partículas $\\beta$ exigem milímetros de alumínio/plástico; raios $\\gamma$ exigem espessuras consideráveis de chumbo ou concreto: <b>$\\alpha < \\beta < \\gamma$</b>.',
-          falaAcerto: 'Perfeito! $\\alpha < \\beta < \\gamma$ em poder de penetração.',
-          falaErro: 'Lembre qual delas é barrada até por uma folha de papel e qual exige chumbo!'
+          tipo: 'pratica',
+          rotuloMapa: '2.3 Lei da Área (D²)',
+          tag: 'Mundo 2 · Colimação Geométrica',
+          titulo: 'Sem placa de blindagem (R_líq = 800 cpm em D = 20 mm), ajuste o diâmetro D do diafragma colimador para reduzir a taxa líquida a exatamente 1/4 (200 cpm).',
+          xpBase: 170,
+          falaIntro: 'Atenção à geometria do círculo! Como a taxa colimada é proporcional à área A = πD²/4, qual diâmetro reduz a taxa a um quarto?',
+          dicaSonda: 'Sonda ativada! Como A ∝ D², reduzir a área para 1/4 exige reduzir o diâmetro pela metade: D = 10 mm!',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="gm23-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo"><span class="th-ctrl-lbl">Diâmetro do Diafragma (D)</span><span class="th-ctrl-val" id="gm23-val">20 mm</span></div>',
+              '      <input type="range" class="th-range" id="gm23-rng" min="4" max="20" step="1" value="20">',
+              '      <div class="th-range-limites"><span>4 mm</span><span>12 mm</span><span>20 mm</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Alvo: R_líq = 200 cpm (1/4 de 800 cpm) · Sem placa</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="gm23-btn">🎯 Confirmar diafragma</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+            var bench = montarBancadaGeiger(slot.querySelector('#gm23-bench'), { placa: 0, diam: 20, alvoRLiq: 200, tolRLiq: 20, alvoTexto: 'Alvo: R_líq = 200 cpm' });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+            var rng = slot.querySelector('#gm23-rng'), val = slot.querySelector('#gm23-val'), btn = slot.querySelector('#gm23-btn');
+            rng.addEventListener('input', function () {
+              if (api.jaRespondido()) return;
+              var d = parseInt(rng.value, 10); val.textContent = d + ' mm'; bench.atualizar({ diam: d });
+            });
+            btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var st = bench.obterEstado();
+              if (Math.abs(st.rLiq - 200) <= 20) {
+                rng.disabled = true; btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Diafragma calibrado em D = ' + st.diam + ' mm → R_líq = ' + fmtBR(st.rLiq, 0) + ' cpm!',
+                  detalhes: 'Como $A = \\pi D^2/4$, reduzir o diâmetro pela metade ($20\\text{ mm} \\to \\mathbf{10\\text{ mm}}$) reduz a área e a taxa líquida para $(1/2)^2 = 1/4$ ($800 \\to 200\\text{ cpm}$)!',
+                  falaProf: 'Perfeito! Metade do diâmetro = um quarto da área = 200 cpm!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Taxa fora do alvo: R_líq = ' + fmtBR(st.rLiq, 0) + ' cpm (D = ' + st.diam + ' mm) (−1 núcleo)',
+                  detalhes: 'Queremos $R_{\\text{líq}} = 200\\text{ cpm}$ ($1/4$ de $800\\text{ cpm}$). Ajuste o diâmetro $D$ até a área útil cair para um quarto ($D = 10\\text{ mm}$).',
+                  falaProf: 'Olhe a taxa líquida no visor: ajuste o diafragma até bater 200 cpm!'
+                });
+              }
+            });
+          }
         }
       ]
     },

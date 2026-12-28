@@ -191,6 +191,38 @@ footer {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.7rem; color: var(--muted);
 }
+
+/* Simulador embutido — padrão unificado */
+.th-sim-wrap { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.tube-card { background: var(--bg-card); border: 1px solid var(--borda); border-radius: 14px; padding: 10px; box-shadow: var(--sombra-card); }
+.visor-barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 2px 6px 8px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.visor-barra__direita { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.visor-barra__modo { color: var(--accent); font-weight: 600; }
+.visor-barra__modo.ok { color: #4ade80; }
+.visor-barra__alvo { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ouro-borda); background: var(--ouro-soft); color: var(--ouro); font-weight: 600; text-transform: none; letter-spacing: 0.02em; }
+canvas.th-tube-canvas { width: 100%; height: 390px; display: block; border-radius: 10px; background: #04070c; border: 1px solid rgba(226, 232, 240, 0.14); }
+.readouts-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; border-radius: 12px; }
+.ro-card { background: #0f1724; border: 1px solid rgba(226, 232, 240, 0.11); border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; min-width: 0; box-shadow: var(--sombra-card); }
+[data-tema="claro"] .ro-card { background: #141c2b; border-color: rgba(24, 38, 58, 0.22); }
+.ro-lbl { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-lbl.amber { color: #f59e0b; }
+.ro-val { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.9rem; font-weight: 600; color: #f8fafc; font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-val.cyan { color: #38bdf8; }
+.ro-val.ok { color: #4ade80; }
+.th-ctrl-panel { background: var(--bg-elevado); border: 1px solid var(--borda-forte); border-radius: 12px; padding: 13px 15px; display: flex; flex-direction: column; gap: 12px; }
+.th-ctrl-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; align-items: end; }
+.th-ctrl-grupo { display: flex; flex-direction: column; gap: 6px; }
+.th-ctrl-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.th-ctrl-lbl { font-size: 0.82rem; font-weight: 600; color: var(--txt); }
+.th-ctrl-val { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 700; color: var(--ouro); }
+.th-range { width: 100%; accent-color: var(--accent); cursor: pointer; height: 6px; }
+.th-range-limites { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); }
+.th-ctrl-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--borda); }
+.th-ctrl-fixos { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+.pl-filtros-wrap { display: flex; gap: 8px; flex-wrap: wrap; }
+.pl-filtro-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--borda-forte); background: var(--bg-item); color: var(--txt); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.pl-filtro-btn.ativo { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 720px) { .readouts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -254,6 +286,7 @@ footer {
 <script src="../../certificado-png.js"></script>
 <script src="../../mapa-quantico.js"></script>
 <script src="../../arena-combate.js"></script>
+<script src="../../simulador-pixel.js"></script>
 <script src="../../motor-minigame.js"></script>
 
 <script>
@@ -279,9 +312,190 @@ footer {
 })();
 
 /* =========================================================================
-   CONFIGURAÇÃO GENÉRICA PADRONIZADA — CUBO DE LESLIE
-   Estrutura pronta para copiar e colar questões finais (3 Mundos × 3 Missões)
+   SIMULADOR INTERATIVO EMBUTIDO — CUBO DE LESLIE & TERMOPILHA DE MOLL
    ========================================================================= */
+var LESLIE_FACES = [
+  { nome: 'Preta Fosca', eps: 0.95, cor: '#1e293b', borda: '#475569' },
+  { nome: 'Branca Fosca', eps: 0.88, cor: '#f1f5f9', borda: '#cbd5e1' },
+  { nome: 'Metálica Fosca', eps: 0.25, cor: '#94a3b8', borda: '#cbd5e1' },
+  { nome: 'Metálica Polida', eps: 0.06, cor: '#e2e8f0', borda: '#ffffff' }
+];
+var LESLIE_T0_K = 298.15;
+var LESLIE_K = 1.90e-10;
+
+function fmtBR(v, casas) {
+  return Number(v).toFixed(casas == null ? 2 : casas).replace('.', ',');
+}
+
+function montarBancadaLeslie(container, opts) {
+  opts = opts || {};
+  var s = {
+    face: opts.face != null ? opts.face : 0,
+    tempC: opts.tempC != null ? opts.tempC : 80,
+    alvoFace: opts.alvoFace != null ? opts.alvoFace : null,
+    alvoU: opts.alvoU != null ? opts.alvoU : null,
+    tolU: opts.tolU != null ? opts.tolU : 0.08,
+    sondaAtiva: false,
+    alvoTexto: opts.alvoTexto || ''
+  };
+
+  function sinalU(faceIdx, tempC) {
+    var fc = LESLIE_FACES[faceIdx] || LESLIE_FACES[0];
+    var T = tempC + 273.15;
+    return Math.max(0, LESLIE_K * fc.eps * (Math.pow(T, 4) - Math.pow(LESLIE_T0_K, 4)));
+  }
+
+  container.innerHTML = [
+    '<div class="th-sim-wrap">',
+    '  <div class="tube-card">',
+    '    <div class="visor-barra">',
+    '      <span>Cubo de Leslie · Termopilha de Moll (T₀ = 25 °C)</span>',
+    '      <div class="visor-barra__direita">',
+    '        <span class="visor-barra__modo" data-role="modo">Face ativa</span>',
+    (s.alvoTexto ? '        <span class="visor-barra__alvo">' + s.alvoTexto + '</span>' : ''),
+    '      </div>',
+    '    </div>',
+    '    <canvas class="th-tube-canvas" data-role="canvas"></canvas>',
+    '  </div>',
+    '  <div class="readouts-grid">',
+    '    <div class="ro-card"><span class="ro-lbl amber">Face Ativa</span><span class="ro-val" data-role="r-face">Preta Fosca</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Emissividade (ε)</span><span class="ro-val cyan" data-role="r-eps">0,95</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Temperatura (T)</span><span class="ro-val" data-role="r-t">80 °C (353 K)</span></div>',
+    '    <div class="ro-card"><span class="ro-lbl">Termopilha (U)</span><span class="ro-val" data-role="r-u">1,38 mV</span></div>',
+    '  </div>',
+    '</div>'
+  ].join('\n');
+
+  var canvas = container.querySelector('[data-role="canvas"]');
+  var ctx = canvas.getContext('2d');
+  var elModo = container.querySelector('[data-role="modo"]');
+  var elFace = container.querySelector('[data-role="r-face"]');
+  var elEps = container.querySelector('[data-role="r-eps"]');
+  var elT = container.querySelector('[data-role="r-t"]');
+  var elU = container.querySelector('[data-role="r-u"]');
+  var rafId = null, tick = 0;
+
+  function atualizarLeituras() {
+    var fc = LESLIE_FACES[s.face];
+    var U = sinalU(s.face, s.tempC);
+    var okFace = s.alvoFace === null || s.face === s.alvoFace;
+    var okU = s.alvoU === null || Math.abs(U - s.alvoU) <= s.tolU;
+    var noAlvo = okFace && okU && (s.alvoFace !== null || s.alvoU !== null);
+    if (elFace) elFace.textContent = fc.nome;
+    if (elEps) elEps.textContent = fmtBR(fc.eps, 2);
+    if (elT) elT.textContent = fmtBR(s.tempC, 0) + ' °C (' + fmtBR(s.tempC + 273.15, 0) + ' K)';
+    if (elU) { elU.textContent = fmtBR(U, 2) + ' mV'; elU.classList.toggle('ok', noAlvo); }
+    if (elModo) {
+      elModo.textContent = noAlvo ? 'Configuração no alvo!' : (fc.nome + ' · ' + fmtBR(U, 2) + ' mV');
+      elModo.classList.toggle('ok', noAlvo);
+    }
+  }
+
+  function desenhar() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = canvas.clientWidth || 720;
+    var H = canvas.clientHeight || 390;
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0a0d16'); bg.addColorStop(1, '#05070d');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    var fc = LESLIE_FACES[s.face];
+    var U = sinalU(s.face, s.tempC);
+    var inten = Math.min(1, U / 1.9);
+    var benchY = H * 0.78;
+
+    // Trilho óptico
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(W * 0.06, benchY, W * 0.88, 12);
+    ctx.fillStyle = '#475569'; ctx.fillRect(W * 0.06, benchY, W * 0.88, 3);
+
+    // Cubo de Leslie (esquerda) sobre base giratória
+    var cx = W * 0.22, cy = benchY - 120, cw = 110, ch = 104;
+    ctx.fillStyle = '#334155'; ctx.fillRect(cx - 10, benchY - 16, cw + 20, 16);
+    // Tampa superior + termômetro
+    ctx.fillStyle = '#64748b'; ctx.fillRect(cx, cy - 10, cw, 10);
+    ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx + cw / 2 - 3, cy - 52, 6, 44);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(cx + cw / 2 - 1.5, cy - 12 - ((s.tempC - 25) / 70) * 34, 3, ((s.tempC - 25) / 70) * 34 + 4);
+    // Corpo do cubo + face ativa virada para a direita
+    ctx.fillStyle = '#334155'; ctx.fillRect(cx, cy, cw - 18, ch);
+    ctx.fillStyle = fc.cor; ctx.fillRect(cx + cw - 18, cy, 18, ch);
+    ctx.strokeStyle = fc.borda; ctx.lineWidth = 2; ctx.strokeRect(cx + cw - 18, cy, 18, ch);
+    ctx.fillStyle = '#fed7aa'; ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillText('CUBO DE LESLIE', cx + cw / 2, benchY + 28);
+    ctx.fillStyle = '#fde68a';
+    ctx.fillText(fc.nome + ' (ε=' + fmtBR(fc.eps, 2) + ')', cx + cw / 2, benchY + 44);
+
+    // Ondas infravermelhas
+    var xStart = cx + cw + 8, xEnd = W * 0.56;
+    if (inten > 0.03) {
+      var nWaves = Math.max(1, Math.round(1 + inten * 5));
+      for (var wi = 0; wi < nWaves; wi++) {
+        var wy = cy + 16 + (wi / Math.max(1, nWaves - 1 || 1)) * (ch - 32);
+        ctx.strokeStyle = 'rgba(251,146,60,' + (0.28 + inten * 0.7).toFixed(2) + ')';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (var wx = xStart; wx <= xEnd; wx += 4) {
+          var off = Math.sin((wx - tick * 2.2) * 0.09 + wi) * (4 + inten * 4);
+          if (wx === xStart) ctx.moveTo(wx, wy + off); else ctx.lineTo(wx, wy + off);
+        }
+        ctx.stroke();
+      }
+    }
+
+    // Termopilha de Moll conectada ao trilho
+    var tx = W * 0.57, ty = cy + 20;
+    ctx.fillStyle = '#64748b'; ctx.fillRect(tx + 36, ty + 48, 8, benchY - (ty + 48));
+    ctx.fillStyle = '#475569'; ctx.fillRect(tx + 24, benchY - 8, 32, 8);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + 26, ty + 14); ctx.lineTo(tx + 26, ty + 48); ctx.lineTo(tx, ty + 62); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(tx + 26, ty + 14, 34, 34);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillText('TERMOPILHA', tx + 32, benchY + 28);
+
+    // Milivoltímetro digital (direita)
+    var dx = W * 0.73, dy = H * 0.22, dw = W * 0.22, dh = H * 0.48;
+    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2;
+    ctx.fillRect(dx, dy, dw, dh); ctx.strokeRect(dx, dy, dw, dh);
+    ctx.fillStyle = '#fdba74'; ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillText('MILIVOLTÍMETRO', dx + dw / 2, dy + 22);
+    ctx.fillStyle = '#052e16'; ctx.fillRect(dx + 12, dy + 36, dw - 24, 52);
+    ctx.fillStyle = '#4ade80'; ctx.font = '700 22px "JetBrains Mono", monospace';
+    ctx.fillText(fmtBR(U, 2) + ' mV', dx + dw / 2, dy + 70);
+    // Barra de sinal
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(dx + 12, dy + 106, dw - 24, 14);
+    ctx.fillStyle = '#fb923c'; ctx.fillRect(dx + 14, dy + 108, Math.round((dw - 28) * inten), 10);
+    if (s.sondaAtiva) {
+      ctx.fillStyle = '#facc15'; ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.fillText(s.alvoU ? ('Sonda: Branca ~88 °C') : ('Sonda: ' + LESLIE_FACES[s.alvoFace || 0].nome), dx + dw / 2, dy + dh - 14);
+    }
+  }
+
+  function loop() {
+    tick++;
+    if (!canvas.__mgPixelAtivo) desenhar();
+    rafId = requestAnimationFrame(loop);
+  }
+  atualizarLeituras();
+  loop();
+
+  canvas.__mgSimApi = { id: 'cubo-de-leslie', s: s, fmtBR: fmtBR, FACES: LESLIE_FACES, sinalU: sinalU, desenharClassico: desenhar };
+
+  return {
+    atualizar: function (novo) {
+      if (novo.face != null) s.face = Number(novo.face);
+      if (novo.tempC != null) s.tempC = Number(novo.tempC);
+      if (novo.sondaAtiva != null) s.sondaAtiva = !!novo.sondaAtiva;
+      atualizarLeituras();
+    },
+    obterEstado: function () { return { face: s.face, tempC: s.tempC, U: sinalU(s.face, s.tempC) }; },
+    destruir: function () { if (rafId) cancelAnimationFrame(rafId); }
+  };
+}
+
 MotorMinigame.iniciar('#minigame-root', {
   id: 'cubo-de-leslie',
   titulo: 'Cubo de Leslie',
@@ -391,91 +605,204 @@ MotorMinigame.iniciar('#minigame-root', {
     },
 
     /* =====================================================================
-       MUNDO 2 — CAPANGAS · TERMOPILHA DE MOLL & RESFRIAMENTO
+       MUNDO 2 — PRÁTICA NA BANCADA · CUBO DE LESLIE & TERMOPILHA
        ===================================================================== */
     {
       id: 'mundo-2',
-      kicker: 'Mundo 2 · Bancada & Leituras',
-      titulo: 'Termopilha de Moll',
-      subtitulo: 'Efeito Seebeck, distância fixa e medição durante o resfriamento',
+      kicker: 'Mundo 2 · Prática na Bancada',
+      titulo: 'Desafios no Cubo de Leslie',
+      subtitulo: 'Rotação das 4 faces, controle da temperatura T e resposta da termopilha de Moll',
       icone: '🌡️',
       cor: 'ouro',
-      falaConclusao: 'Mundo 2 concluído! Agora enfrente o <strong>Mundo 3 · Chefe Final (Kirchhoff & Lei T⁴)</strong>!',
+      falaConclusao: 'Domínio total da bancada térmica no Mundo 2! Agora enfrente o <strong>Mundo 3 · Chefe Final (Kirchhoff & Lei T⁴)</strong>!',
       missoes: [
         {
           id: 'cl_m2_1',
-          tipo: 'quiz',
-          rotuloMapa: '2.1 Termopilha',
-          tag: 'Mundo 2 · Detecção',
-          titulo: 'Como a termopilha de Moll converte a radiação infravermelha emitida pelo Cubo de Leslie em uma tensão elétrica $U$ mensurável?',
-          xpBase: 120,
-          falaIntro: 'Qual fenômeno físico opera dentro dos termopares em série da termopilha?',
-          opcoes: [
-            'Pelo efeito Seebeck: a radiação absorvida aquece as junções ativas em relação às junções de referência, gerando tensão proporcional ao fluxo líquido.',
-            'Por indução eletromagnética de Faraday em uma bobina giratória.',
-            'Por efeito fotoelétrico no espectro ultravioleta.',
-            'Por compressão mecânica de um cristal piezoelétrico.'
-          ],
-          correta: 0,
-          motivosErro: [
-            '',
-            'Não há partes giratórias nem variação de fluxo magnético.',
-            'Fótons infravermelhos têm energia muito menor que a função trabalho de metais.',
-            'Não há pressão mecânica envolvida.'
-          ],
-          explicacao: 'A termopilha associa vários termopares em série (efeito Seebeck). O aquecimento das junções expostas produz uma tensão <b>$U \\propto \\varepsilon\\,\\sigma(T^4 - T_0^4)$</b>.',
-          falaAcerto: 'Exato! O efeito Seebeck transforma o fluxo radiativo líquido diretamente em milivolts.',
-          falaErro: 'Lembre do princípio dos termopares ligados em série dentro da termopilha de Moll!'
+          tipo: 'pratica',
+          rotuloMapa: '2.1 Emissão Máxima',
+          tag: 'Mundo 2 · Emissividade Máxima',
+          titulo: 'Com o Cubo de Leslie preenchido com água a T = 80 °C, gire o cubo até posicionar diante da termopilha a face de MAIOR emissão térmica e confirme.',
+          xpBase: 140,
+          falaIntro: 'Sua vez na bancada térmica! Teste as 4 faces do cubo a 80 °C e confirme qual delas produz o maior sinal na termopilha de Moll.',
+          dicaSonda: 'Sonda ativada! A face Preta Fosca (ε = 0,95) gera a maior tensão (U ≈ 1,38 mV a 80 °C).',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="cl21-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row pl-filtros-wrap" id="cl21-faces"></div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Temperatura fixa: T = 80 °C (353 K) · Alvo: face de maior ε</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="cl21-btn">🔥 Confirmar face</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+            var bench = montarBancadaLeslie(slot.querySelector('#cl21-bench'), { face: 3, tempC: 80, alvoFace: 0, alvoTexto: 'Alvo: Emissão máxima' });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+            var contF = slot.querySelector('#cl21-faces'), btn = slot.querySelector('#cl21-btn'), sel = 3;
+            LESLIE_FACES.forEach(function (fc, idx) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'pl-filtro-btn' + (idx === sel ? ' ativo' : '');
+              b.innerHTML = '<span style="width:12px;height:12px;border-radius:3px;border:1px solid #94a3b8;background:' + fc.cor + ';display:inline-block;"></span>' + fc.nome;
+              b.addEventListener('click', function () {
+                if (api.jaRespondido()) return;
+                sel = idx;
+                Array.prototype.forEach.call(contF.children, function (x, k) { x.classList.toggle('ativo', k === idx); });
+                bench.atualizar({ face: idx });
+              });
+              contF.appendChild(b);
+            });
+            btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var fc = LESLIE_FACES[sel];
+              if (sel === 0) {
+                Array.prototype.forEach.call(contF.children, function (x) { x.disabled = true; });
+                btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Face Preta Fosca confirmada (ε = 0,95)!',
+                  detalhes: 'A face <b>Preta Fosca</b> ($\\varepsilon = 0{,}95$) aproxima-se de um corpo negro e gera o maior fluxo infravermelho ($U \\approx 1{,}38\\text{ mV}$ a $80\\,^\\circ\\text{C}$).',
+                  falaProf: 'Na mosca! Bons absorvedores são os melhores emissores térmicos!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Emissão abaixo do máximo (' + fc.nome + ') (−1 núcleo)',
+                  detalhes: 'A face <b>' + fc.nome + '</b> tem $\\varepsilon = ' + fmtBR(fc.eps, 2) + '$. Gire o cubo e compare todas as 4 leituras no milivoltímetro.',
+                  falaProf: 'Teste as outras faces do cubo e procure o maior valor no visor de mV!'
+                });
+              }
+            });
+          }
         },
         {
           id: 'cl_m2_2',
-          tipo: 'quiz',
-          rotuloMapa: '2.2 Distância Fixa',
-          tag: 'Mundo 2 · Geometria',
-          titulo: 'Ao girar o Cubo de Leslie para medir cada uma das 4 faces, por que é indispensável manter exatamente a mesma distância entre a face e o cone da termopilha?',
-          xpBase: 120,
-          falaIntro: 'Pense na geometria da irradiação: o que muda se aproximarmos ou afastarmos o cubo?',
-          opcoes: [
-            'Porque a intensidade captada varia com o ângulo sólido (inverso do quadrado da distância), alterando $U$ mesmo sem mudar $\\varepsilon$ ou $T$.',
-            'Porque a temperatura da água depende da distância até a termopilha.',
-            'Porque a emissividade do metal muda com a distância.',
-            'Para evitar que o cubo encoste no fio terra.'
-          ],
-          correta: 0,
-          motivosErro: [
-            '',
-            'A temperatura da água não depende da posição do detector.',
-            'A emissividade é propriedade intrínseca da superfície.',
-            'O motivo é geométrico/radiométrico.'
-          ],
-          explicacao: 'A fração de potência interceptada pela termopilha depende do ângulo sólido visto pelo sensor. Fixar a distância garante que a razão $U_{\\text{face}} / U_{\\text{preta}}$ meça diretamente a razão das emissividades.',
-          falaAcerto: 'Leitura precisa! Distância constante garante comparação justa entre as 4 faces.',
-          falaErro: 'Se você aproxima uma lâmpada ou superfície quente de um sensor, o que acontece com o fluxo recebido?'
+          tipo: 'pratica',
+          rotuloMapa: '2.2 Emissão Mínima',
+          tag: 'Mundo 2 · Superfície Refletora',
+          titulo: 'Mantendo o cubo a T = 80 °C, gire-o até encontrar a face que MENOS emite radiação infravermelha e confirme a medição.',
+          xpBase: 150,
+          falaIntro: 'Agora o oposto! Sem mudar a temperatura da água, encontre a face cuja emissividade é quase nula.',
+          dicaSonda: 'Sonda ativada! A face Metálica Polida (ε = 0,06) reflete quase todo o IV e marca apenas ~0,09 mV.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="cl22-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row pl-filtros-wrap" id="cl22-faces"></div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Temperatura fixa: T = 80 °C · Alvo: face de menor ε</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="cl22-btn">🪞 Confirmar face</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+            var bench = montarBancadaLeslie(slot.querySelector('#cl22-bench'), { face: 0, tempC: 80, alvoFace: 3, alvoTexto: 'Alvo: Emissão mínima' });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+            var contF = slot.querySelector('#cl22-faces'), btn = slot.querySelector('#cl22-btn'), sel = 0;
+            LESLIE_FACES.forEach(function (fc, idx) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'pl-filtro-btn' + (idx === sel ? ' ativo' : '');
+              b.innerHTML = '<span style="width:12px;height:12px;border-radius:3px;border:1px solid #94a3b8;background:' + fc.cor + ';display:inline-block;"></span>' + fc.nome;
+              b.addEventListener('click', function () {
+                if (api.jaRespondido()) return;
+                sel = idx;
+                Array.prototype.forEach.call(contF.children, function (x, k) { x.classList.toggle('ativo', k === idx); });
+                bench.atualizar({ face: idx });
+              });
+              contF.appendChild(b);
+            });
+            btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var fc = LESLIE_FACES[sel];
+              if (sel === 3) {
+                Array.prototype.forEach.call(contF.children, function (x) { x.disabled = true; });
+                btn.disabled = true;
+                api.registrarResultado(true, {
+                  titulo: 'Face Metálica Polida confirmada (ε = 0,06)!',
+                  detalhes: 'A face <b>Metálica Polida</b> reflete ~94% do infravermelho e emite pouquíssimo ($U \\approx 0{,}09\\text{ mV}$), mesmo estando a $80\\,^\\circ\\text{C}$!',
+                  falaProf: 'Excelente! Por isso garrafas térmicas têm paredes espelhadas!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Ainda há emissão elevada (' + fc.nome + ') (−1 núcleo)',
+                  detalhes: 'A face <b>' + fc.nome + '</b> tem $\\varepsilon = ' + fmtBR(fc.eps, 2) + '$. Procure a superfície com menor tensão na termopilha.',
+                  falaProf: 'Olhe o milivoltímetro: existe uma face que marca menos de 0,10 mV!'
+                });
+              }
+            });
+          }
         },
         {
           id: 'cl_m2_3',
-          tipo: 'quiz',
-          rotuloMapa: '2.3 Temperatura Ambiente',
-          tag: 'Mundo 2 · Equilíbrio',
-          titulo: 'Se o cubo resfriar completamente até atingir a temperatura ambiente ($T = T_0$), qual tensão $U$ a termopilha de Moll deve marcar para qualquer uma das 4 faces?',
-          xpBase: 130,
-          falaIntro: 'Quando $T = T_0$, ainda faz diferença olhar para a face preta ou para a face polida?',
-          opcoes: [
-            'A face preta marca tensão positiva e a polida marca zero.',
-            'Todas as 4 faces marcam $U = 0\\text{ mV}$, pois em equilíbrio térmico $T^4 - T_0^4 = 0$.',
-            'A face polida marca tensão negativa.',
-            'Todas marcam tensão máxima.'
-          ],
-          correta: 1,
-          motivosErro: [
-            'Em equilíbrio térmico, nenhuma face transfere calor líquido para o ambiente.',
-            '',
-            'Só há tensão negativa quando $T < T_0$.',
-            'O fluxo líquido zera quando $T = T_0$.'
-          ],
-          explicacao: 'Para qualquer emissividade $\\varepsilon$, o fluxo líquido é $\\varepsilon\\,\\sigma(T^4 - T_0^4)$. Quando $T = T_0$, todas as faces produzem <b>$U = 0\\text{ mV}$</b>.',
-          falaAcerto: 'Perfeito! No equilíbrio térmico ($T = T_0$), o fluxo líquido é nulo para qualquer superfície.',
-          falaErro: 'Substitua $T = T_0$ em $U = k\\,\\varepsilon\\,(T^4 - T_0^4)$!'
+          tipo: 'pratica',
+          rotuloMapa: '2.3 Calibração 1,50 mV',
+          tag: 'Mundo 2 · Desafio Face + Temperatura',
+          titulo: 'Selecione a face Branca Fosca (ε = 0,88) e ajuste a temperatura T da água até a termopilha marcar exatamente U = 1,50 mV (±0,08 mV).',
+          xpBase: 170,
+          falaIntro: 'Desafio combinado! Escolha a face Branca Fosca (surpreendentemente forte no infravermelho!) e aqueça a água até cravar 1,50 mV!',
+          dicaSonda: 'Sonda ativada! Com a face Branca Fosca (ε = 0,88), o sinal chega a 1,50 mV perto de T ≈ 88 °C.',
+          montarPratica: function (slot, api) {
+            slot.innerHTML = [
+              '<div id="cl23-bench"></div>',
+              '<div class="th-ctrl-panel">',
+              '  <div class="th-ctrl-row">',
+              '    <div class="th-ctrl-grupo">',
+              '      <span class="th-ctrl-lbl">Face voltada à Termopilha</span>',
+              '      <div class="pl-filtros-wrap" id="cl23-faces"></div>',
+              '    </div>',
+              '    <div class="th-ctrl-grupo">',
+              '      <div class="th-ctrl-topo"><span class="th-ctrl-lbl">Temperatura da Água (T)</span><span class="th-ctrl-val" id="cl23-val">50 °C</span></div>',
+              '      <input type="range" class="th-range" id="cl23-rng" min="25" max="95" step="1" value="50">',
+              '      <div class="th-range-limites"><span>25 °C</span><span>60 °C</span><span>95 °C</span></div>',
+              '    </div>',
+              '  </div>',
+              '  <div class="th-ctrl-footer">',
+              '    <span class="th-ctrl-fixos">Alvo: Face Branca Fosca + U = 1,50 mV (±0,08 mV)</span>',
+              '    <button type="button" class="mg-btn mg-btn-pri" id="cl23-btn">🎯 Confirmar calibração</button>',
+              '  </div>',
+              '</div>'
+            ].join('\n');
+            var bench = montarBancadaLeslie(slot.querySelector('#cl23-bench'), { face: 2, tempC: 50, alvoFace: 1, alvoU: 1.50, tolU: 0.08, alvoTexto: 'Alvo: Branca · U = 1,50 mV' });
+            api.registrarCleanup(bench.destruir);
+            api.registrarSonda(function () { bench.atualizar({ sondaAtiva: true }); });
+            var contF = slot.querySelector('#cl23-faces'), rng = slot.querySelector('#cl23-rng'), val = slot.querySelector('#cl23-val'), btn = slot.querySelector('#cl23-btn'), sel = 2;
+            LESLIE_FACES.forEach(function (fc, idx) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'pl-filtro-btn' + (idx === sel ? ' ativo' : '');
+              b.innerHTML = '<span style="width:12px;height:12px;border-radius:3px;border:1px solid #94a3b8;background:' + fc.cor + ';display:inline-block;"></span>' + fc.nome;
+              b.addEventListener('click', function () {
+                if (api.jaRespondido()) return;
+                sel = idx;
+                Array.prototype.forEach.call(contF.children, function (x, k) { x.classList.toggle('ativo', k === idx); });
+                bench.atualizar({ face: idx });
+              });
+              contF.appendChild(b);
+            });
+            rng.addEventListener('input', function () {
+              if (api.jaRespondido()) return;
+              var t = parseFloat(rng.value); val.textContent = fmtBR(t, 0) + ' °C'; bench.atualizar({ tempC: t });
+            });
+            btn.addEventListener('click', function () {
+              if (api.jaRespondido()) return;
+              var st = bench.obterEstado();
+              if (st.face === 1 && Math.abs(st.U - 1.50) <= 0.08) {
+                rng.disabled = true; btn.disabled = true;
+                Array.prototype.forEach.call(contF.children, function (x) { x.disabled = true; });
+                api.registrarResultado(true, {
+                  titulo: 'Calibração confirmada: Face Branca a ' + fmtBR(st.tempC, 0) + ' °C → ' + fmtBR(st.U, 2) + ' mV!',
+                  detalhes: 'No infravermelho térmico, a face <b>Branca Fosca</b> ($\\varepsilon = 0{,}88$) emite quase tanto quanto a preta, atingindo $U \\approx 1{,}50\\text{ mV}$ perto de $88\\,^\\circ\\text{C}$!',
+                  falaProf: 'Show! A face branca no infravermelho surpreende todo mundo no laboratório!'
+                });
+              } else {
+                api.registrarResultado(false, {
+                  titulo: 'Fora do alvo (' + LESLIE_FACES[st.face].nome + ', U = ' + fmtBR(st.U, 2) + ' mV) (−1 núcleo)',
+                  detalhes: (st.face !== 1 ? 'Selecione primeiro a face <b>Branca Fosca</b>! ' : '') + 'Ajuste $T$ até o milivoltímetro marcar $1{,}50\\text{ mV}$ ($\\pm 0{,}08\\text{ mV}$).',
+                  falaProf: 'Confira se a face Branca Fosca está selecionada e leve U até 1,50 mV!'
+                });
+              }
+            });
+          }
         }
       ]
     },

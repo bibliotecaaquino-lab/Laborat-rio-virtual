@@ -1226,6 +1226,16 @@ function montarTuboSimulador(container, configInicial) {
     rafId = requestAnimationFrame(loop);
   }
 
+  cv.__mgSimThomson = {
+    id: 'thomson',
+    st: st,
+    calcularTrajetoria: calcularTrajetoria,
+    calcularYEm: calcularYEm,
+    getFase: function () { return fase; },
+    fmtBR: fmtBR
+  };
+  cv.__mgSimApi = cv.__mgSimThomson;
+
   atualizarLeituras();
   loop();
 
